@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite this formalization and specify the commit used."
+type: software
+title: "Weighted Linear Delta-Matroid Intersection in Lean"
+authors:
+  - name: "KazukiMatoya"
+version: "1.0.0"
+repository-code: "https://github.com/tomabou/WeightedLDMI"
+abstract: >
+  Lean 4 formalization of a deterministic algorithm for weighted intersection
+  of two linear delta-matroids given by twisted, projected alternating matrices
+  over a common field. The main theorem covers optimality, recovery of both
+  witnesses, infeasibility, termination and bounds on operations and storage
+  in a unit-cost arithmetic and comparison model.
+keywords:
+  - delta-matroid intersection
+  - combinatorial optimization
+  - Lean 4
+  - formal verification

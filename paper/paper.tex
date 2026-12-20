@@ -1,0 +1,2748 @@
+% Run pdfLaTeX three times or latexmk -pdf.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=29mm,top=28mm,bottom=29mm,headheight=14pt,headsep=13pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,tabularx,array,enumitem,xcolor,fancyhdr,needspace,xurl}
+\usepackage{titlesec,tikz}
+\definecolor{ink}{HTML}{172F48}
+\definecolor{teal}{HTML}{006365}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdfauthor={KazukiMatoya},pdftitle={Weighted Linear Delta-Matroid Intersection in Lean},
+ pdfsubject={A deterministic algorithm with certified operation and space bounds},
+ pdfkeywords={linear delta-matroid, weighted intersection, blossom algorithm, Lean 4}]{hyperref}
+\usepackage{bookmark}
+\renewenvironment{abstract}
+  {\small\begin{list}{}{\leftmargin=1.2em\rightmargin=1.2em\topsep=1pt}\item[]\textbf{Abstract.}}
+  {\end{list}}
+\titleformat{\section}{\normalfont\large\bfseries\color{ink}}{\thesection}{.75em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{ink}}{\thesubsection}{.75em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}KazukiMatoya}
+\fancyhead[R]{\small\color{ink}Weighted Linear Delta-Matroid Intersection in Lean}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=4pt,itemsep=2pt,parsep=0pt,leftmargin=*}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{1.5em}
+\widowpenalty=9000
+\clubpenalty=9000
+\allowdisplaybreaks[2]
+\raggedbottom
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\repo}{https://github.com/tomabou/WeightedLDMI}
+\newcommand{\module}[1]{\href{\repo/blob/HEAD/LDMI/#1.lean}{\texttt{#1}}}
+\title{Weighted Linear Delta-Matroid Intersection in Lean}
+\author{KazukiMatoya}
+\date{20 December 2026}
+\begin{document}
+\thispagestyle{plain}
+\pdfbookmark[1]{Title and abstract}{title}
+\begin{center}
+{\fontsize{21}{25}\selectfont\bfseries\color{ink}Weighted Linear Delta-Matroid\\Intersection in Lean\par}
+\vspace{6pt}
+{\large A deterministic algorithm with certified operation and space bounds\par}
+\vspace{13pt}
+{\large KazukiMatoya\par}
+\vspace{3pt}
+{\small 20 December 2026\par}
+\end{center}
+\medskip
+\begin{abstract}
+We give a deterministic algorithm for maximum-weight intersection of two
+projected linear delta-matroids represented over a common field. For $n$
+public indices and $x,y$ private indices, put $N=n+x+y+1$. The algorithm
+uses $O(N^5)$ unit-cost arithmetic, comparison and array operations and
+$O(N^3)$ words, including the input. It returns a common optimum and both
+projection witnesses or reports infeasibility. The representation field
+may have characteristic two. Weights may have either sign and belong to a
+separate ordered field. The proof combines principal pivots with a
+primal--dual blossom search. Ordered routes force a unique support
+matching on the pivot set. A discrete potential can stall once but
+cannot stall twice in succession at a fixed site, and one regularity witness per real pair
+bounds the total work of rebuilding nested blossoms. The Lean~4 theorem
+\href{\repo/blob/HEAD/LDMI/Main.lean}{\texttt{LDMI.weighted\_ldmi}}
+relates the answer, operation trace and space charge of the same execution.
+\end{abstract}
+\medskip
+\section{Introduction}\label{sec:intro}
+
+Given two matrices, one can test a proposed common nonsingular principal
+submatrix by elimination. Choosing the best common index set is harder.
+Even when every index has weight one, a feasible set need not be
+extendible one element at a time. With alternating matrices, every
+nonsingular principal submatrix has even order. A search must coordinate
+several exchanges, and even a combinatorially plausible exchange may fail
+because terms in a determinant cancel.
+
+There is a further difficulty in the projected problem. Each matrix can
+have private indices invisible to the objective. A common choice of public
+indices may require different completions on the two sides. For instance,
+give each side a single public index and one private index and use the
+alternating block with upper entry $1$. With no twists the only feasible triples are $(\varnothing,\varnothing,\varnothing)$ and $(E,X_1,X_2)$. Changing the public weight
+from positive to negative changes both private witnesses. An algorithm
+returning only a value misses this part of the search problem.
+
+\subsection{Problem and result}
+
+A delta-matroid consists of a finite ground set and a nonempty family of
+feasible subsets satisfying symmetric exchange. For feasible $A,B$
+and $e\in A\triangle B$, some
+$f\in A\triangle B$, possibly $e$ itself, makes
+$A\triangle\{e,f\}$ feasible. We work with matrix presentations
+\cite{Bouchet,KW}. A matrix is \emph{alternating} if
+$A^{\mathsf T}=-A$ and its diagonal vanishes, including in characteristic
+two. Write $A[U]$ for a principal submatrix and put $\det A[\varnothing]=1$.
+A twist takes symmetric difference with a fixed set. Projection forgets
+private coordinates by existential quantification.
+
+Let $E,X_1,X_2$ be disjoint tagged sets of sizes $n,x,y$. The input on side
+$i$ consists of an alternating matrix $A_i$ indexed by $E\sqcup X_i$ over
+a common field $\mathbb K$ and a twist $T_i\subseteq E\sqcup X_i$.
+For an ordered field $\mathbb W$ let $w:E\to\mathbb W$ and write
+$w(X)=\sum_{e\in X} w_e$. The problem is
+\begin{equation}\label{eq:problem}
+ \max_{X\subseteq E,\ Z_i\subseteq X_i} w(X)
+ \quad\text{subject to}\quad
+ \det A_i[(X\sqcup Z_i)\triangle T_i]\ne0\quad(i=1,2).
+\end{equation}
+We use explicit representations and include the private dimensions in
+the size. No conversion between the two scalar fields is needed.
+
+\begin{theorem}[Weighted intersection]\label{thm:main}
+Put $N=n+x+y+1$. There is a deterministic algorithm for
+\eqref{eq:problem} with one fixed control tree for all fields and
+dimensions. Given exact field operations and a correct zero test on
+$\mathbb K$, and addition, subtraction, halving, zero and comparison on
+$\mathbb W$, it returns a maximizing triple $(X,Z_1,Z_2)$ if one exists
+and reports infeasibility otherwise. In the unit-cost model of
+Section~\ref{sec:cost}, the same execution satisfies
+\[
+ \begin{aligned}
+ \text{number of operations}&\le 1\,500\,000\,(312N)^5,\\
+ \text{input words plus peak workspace}&\le 1\,500\,028\,(312N)^3 .
+ \end{aligned}
+\]
+The tree has at most $1\,500\,000$ nodes and each individual scan has
+length at most $312N$. All dimensions may vanish. Termination,
+determinism and these bounds hold even for nonalternating input matrices.
+The optimality and infeasibility guarantees assume alternation.
+\end{theorem}
+
+The constants are convenient upper bounds for composition. The operation
+count is strongly polynomial in the arithmetic sense, independent of
+weight magnitudes, precision and field size. Section~\ref{sec:cost}
+distinguishes this statement from a bound on bit operations. Ties need
+no perturbation. In particular a successful empty public set is distinct
+from failure.
+
+\subsection{Relation to earlier work}
+
+Geelen, Iwata and Murota \cite{GIM} gave an augmenting-path algorithm for
+linear delta-matroid parity. Their minimum number of broken pairs detects
+whether a feasible union of pairs exists. Maximizing the weight of such
+a union introduces a separate optimization problem. Kakimura and Takamatsu
+\cite{KT} studied matching under delta-matroid constraints. Koana and
+Wahlstr\"om \cite[Theorem~5 and Corollary~6]{KW} obtained randomized
+algorithms for weighted intersection of projected linear delta-matroids.
+For weights in $\{1,\ldots,H\}$ their bounds, in their size parameter $s$,
+are $O(Hs^\omega)$ field operations for the value and
+$O(Hs^{\omega+1})$ for search, with high probability over a common field
+of size at least $\Omega(s^2)$. Here $\omega$ denotes the matrix
+multiplication exponent. Their dependence on $H$ is attractive for small
+weights. They ask for a deterministic maximum-cardinality algorithm and
+for strong polynomiality of weighted linear delta-matroid parity
+\cite[Section~5]{KW}.
+
+Theorem~\ref{thm:main} gives the deterministic cardinality algorithm by
+taking $w_e=1$. It also gives a weight-independent operation bound for
+the perfect parity version defined below. The algorithm draws on the
+buds, tips, grafts and internal searches of Iwata and Kobayashi for
+weighted \emph{linear matroid} parity \cite{IK}. In particular, our two
+counting arguments have their origins in Lemmas~9.2 and~10.4 of the
+preprint version of \cite{IK}. Here the matrix in an exchange need not
+have bipartite support. We work with regular principal tests throughout,
+including during the replacement of auxiliary coordinates. This gives
+a common invariant for arbitrary alternating matrices and for the two
+independently projected inputs.
+\begin{corollary}\label{cor:parity}
+Given one projected linear delta-matroid and disjoint weighted pairs
+on its public set, a maximum-weight feasible union of pairs, with a
+projection witness, can be found within the bounds of
+Theorem~\ref{thm:main} with $y=0$, once the second input below is formed.
+\end{corollary}
+\begin{proof}
+Use as the second matrix the direct sum of blocks
+$\left(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\right)$ on the given
+pairs, with zero rows and columns on any unpaired indices. Use the empty
+twist. Its regular principal sets are exactly unions of the prescribed
+pairs. Place each pair weight on one of its endpoints and assign zero to all remaining vertices. The two objectives agree.
+\end{proof}
+
+This is the maximum-weight perfect parity problem, where \emph{perfect}
+means that no pair is broken. Ordinary linear matroid independence also
+fits the model. Given a column representation $B$, use
+$\left(\begin{smallmatrix}0&B^{\mathsf T}\\-B&0\end{smallmatrix}\right)$
+and project the row indices. A column set $J$ has a completion $R$ exactly
+when $B[R,J]$ is square and nonsingular, equivalently when $J$ is independent.
+
+\subsection{Proof strategy}
+
+The reduction in Section~\ref{sec:reduce} makes the two public choices a
+single pair decision. A set of mandatory indices records the twists.
+An ordinary state (Section~\ref{sec:state}) consists of a partially
+satisfied instance together with a lower bound on every completion.
+A search either joins two roots or halts for a dual calculation.
+Two points require particular care.
+
+\begin{enumerate}
+\item \emph{Which exchanges survive cancellation?}
+In Section~\ref{sec:routes}, ordered routes through a blossom rule out
+alternative tight matchings on the proposed exchange. A slack identity
+then rules out all other support matchings. Before pivoting we split
+the single crossing of each affected positive-price blossom. This gives
+the even intersections needed to preserve the dual inequalities
+(Section~\ref{sec:augment}).
+\item \emph{How many times may the search start over?}
+There is no uniform positive lower bound on a dual step. Instead we compare
+successive stopped forests by an integer score
+(Section~\ref{sec:progress}). After a pivot, rebuilding each old blossom
+separately with the global bound would lose a factor of $N$. The
+regularity witnesses in Section~\ref{sec:internal} charge all those
+searches to a single linear budget.
+\end{enumerate}
+
+The formalization separates a mathematical transition from the code that
+implements it. Section~\ref{sec:cost} shows how both meet in one execution
+theorem. The \href{\repo}{companion Lean project} provides the full
+proof terms. Section~\ref{sec:artifact} maps the arguments to their entry
+points.
+\section{Reduction to a minimum-cost pair problem}
+\label{sec:reduce}
+
+We will work with a single alternating matrix $M$ on a set of
+mandatory vertices $S_0$ and a set of real vertices $V$. A family
+$\Pi$ partitions $V$ into unordered \emph{real pairs}. Each vertex
+$v\in V$ has a nonnegative cost $c_v\in\mathbb W$, equal to the cost
+of its mate $\bar v$. Call a union of real pairs a \emph{pair set}.
+Our intermediate problem is
+\begin{equation}\label{eq:pairs}
+ \min \left\{c(G)=\sum_{v\in G}c_v \ \middle|\
+ G\text{ is a pair set},\quad \det M[S_0\cup G]\ne 0\right\}.
+\end{equation}
+The pairs in $\Pi$ prescribe joint choices. They need not be edges
+of the matrix. To handle the twists and projections in
+\eqref{eq:problem} we first record two facts about such edges.
+
+\subsection{Support and cancellation}
+
+The support graph of an alternating matrix $C$ has its indices as
+vertices and an edge $uv$ for each $C_{uv}\ne0$. Write $C[U,W]$
+for the submatrix with row set $U$ and column set $W$, omitting
+braces on singleton indices. We identify a
+principal restriction with the matrix on the indicated indices,
+irrespective of any simultaneous permutation of its rows and columns.
+The empty matrix has determinant one and its support has one perfect
+matching, the empty matching.
+
+\begin{lemma}\label{lem:support}
+Let $C$ and $D$ be alternating matrices on the same finite index set.
+If their entries agree on every edge occurring in any perfect
+matching of the union of their supports, then $\det C=\det D$.
+Nonsingularity of $C$ implies that its support has a perfect
+matching, so its order is even. If the support has a unique perfect
+matching $N_0$, then
+\[
+                \det C=\prod_{uv\in N_0} C_{uv}^{\,2}\ne0 .
+\]
+\end{lemma}
+\begin{proof}
+Order the indices and expand by permutations. Fixed points give
+zero. In every remaining permutation with an odd cycle, reverse
+the cycle containing the least index on any odd cycle. This pairs
+distinct permutations, since the reversed cycle has length at least
+three. Its sign stays fixed and the product of entries changes by
+a factor of $-1$. The two terms sum to zero even in characteristic
+two.
+
+For a permutation with only even cycles, suppose its term is nonzero
+in at least one matrix. Each edge of every cycle belongs to a
+perfect matching of the union graph. Start at the chosen edge and
+take alternate edges of that cycle and of every other cycle, using
+the single edge for a transposition. Thus all factors agree, which
+proves the determinant identity. Applying the same construction to
+a surviving nonzero term for $C$ proves existence of a matching.
+Under uniqueness a nonzero term with only even cycles cannot have a
+cycle of length at least four, since shifting the choice on that
+cycle gives another matching. Only the transpositions of $N_0$
+remain. Each contributes $-C_{uv}C_{vu}=C_{uv}^2$.
+\end{proof}
+
+If no support perfect matching uses an edge between the parts of a
+partition $I=U\sqcup W$, zeroing the cross entries preserves the
+determinant by Lemma~\ref{lem:support}. The determinant is therefore
+$\det C[U]\det C[W]$. In particular, if a vertex $t$ has just one
+neighbor $b$, every perfect matching uses $bt$. We obtain the
+\emph{leaf elimination} identity
+\begin{equation}\label{eq:leaf}
+            \det C=C_{bt}^{\,2}\det C[I\setminus\{b,t\}].
+\end{equation}
+
+\subsection{Twists, signed costs and private coordinates}
+
+Put $P_+=\{e\in E:w_e>0\}$ and make the involutive change of variables
+\[
+ Y=X\triangle P_+,\qquad
+ R_i=Z_i\triangle(T_i\cap X_i),\qquad
+ U_i=(T_i\cap E)\triangle P_+ .
+\]
+Each omission of a positive weight and each inclusion of a negative
+one incurs the absolute value of the weight as a loss. Thus
+\begin{align}
+ w(X)&=w(P_+)-\sum_{e\in Y}|w_e|,\label{eq:loss}\\
+ (X\sqcup Z_i)\triangle T_i&=(Y\triangle U_i)\sqcup R_i .\notag
+\end{align}
+Zero-weight elements remain available.
+
+On side $i$ take a separate copy of $A_i$. For each $e\in U_i$
+make its original vertex mandatory and give it a private leaf,
+with entry $1$ from the original to the leaf and $-1$ in the
+opposite direction. This leaf is the choice vertex for $e$.
+For $e\notin U_i$ the original vertex itself is the choice vertex.
+Every member of $X_i$ is also a choice vertex. Select all mandatory
+vertices and the choices for $Y,R_i$. Eliminating the selected
+leaves with their neighbors by~\eqref{eq:leaf} leaves the original
+indices $(Y\triangle U_i)\sqcup R_i$ and preserves the determinant.
+
+Pair the two choice vertices for each $e\in E$, at cost $|w_e|$
+per endpoint. Pair each private vertex $z\in X_1\sqcup X_2$ with
+its own dummy $z'$, at zero cost per endpoint. Add a further
+mandatory dummy if
+$\epsilon=(|U_1|+|U_2|)\bmod 2$ equals one. On the ordered dummy
+vertices use the alternating matrix with every strictly upper
+triangular entry equal to one. Take $M$ to be the direct sum of
+the two sides and this dummy matrix.
+
+Every even principal restriction of the dummy matrix is nonsingular.
+For its positive even order $d$, subtracting consecutive equations
+for a kernel vector $z$ gives $z_j+z_{j+1}=0$ for $1\le j<d$.
+The first equation now gives $0=z_2+\cdots+z_d=-z_1$, proving
+the claim in every characteristic. When both side tests succeed,
+the sum of the orders of the two restrictions before leaf elimination,
+\[
+                |U_1|+|U_2|+2|Y|+|R_1|+|R_2|,
+\]
+is even by Lemma~\ref{lem:support}. The selected dummy count
+$\epsilon+|R_1|+|R_2|$ is therefore even as well. Conversely,
+nonsingularity of the direct sum implies both side tests.
+
+We have proved a bijection between feasible triples and feasible
+pair sets. The instance has $|\Pi|=n+x+y$ and
+$|S_0|=|U_1|+|U_2|+\epsilon\le 2n+1$. Its cost is
+\[
+                  c(G)=2\bigl(w(P_+)-w(X)\bigr).
+\]
+From any minimizing $G$, read off $Y,R_1,R_2$ and undo the three
+symmetric differences to recover an optimal $X$ and both witnesses.
+Infeasibility is preserved in both directions. In the fixed array
+layout we reserve a leaf position for every public index on each
+side and one position for the extra dummy. Unused positions are
+excluded from the mandatory and choice sets, so their entries do
+not affect any test in~\eqref{eq:pairs}.
+
+\section{Principal tests and a dual lower bound}
+\label{sec:state}
+
+The algorithm first imposes only some of the mandatory vertices.
+Its state certifies a feasible choice for that smaller problem and
+gives a lower bound for the full one. The key representation
+condition will hold for every principal test on the remaining
+vertices, including tests that split real pairs.
+
+\subsection{Principal pivots and shears}
+
+For an alternating matrix $C$ on $I$ and a set $L\subseteq I$
+with $D=C[L]$ nonsingular, order the indices as $L,\bar L$ and put
+\[
+ C=\begin{pmatrix}D&B\\-B^{\mathsf T}&E'\end{pmatrix},
+ \qquad
+ C*L=\begin{pmatrix}
+  D^{-1}&-D^{-1}B\\
+  -B^{\mathsf T}D^{-1}&E'+B^{\mathsf T}D^{-1}B
+ \end{pmatrix}.
+\]
+Write $C/L=(C*L)[\bar L]$ for the Schur complement.
+The principal pivot exchanges $x_i,y_i$ at $i\in L$ in the graph
+of $y=Cx$. Indeed, solving $y_L=Dx_L+Bx_{\bar L}$ for $x_L$
+and substituting gives exactly the displayed matrix.
+This exchange preserves $x^{\mathsf T}y=0$. Testing the resulting
+quadratic form on unit vectors and their pairwise sums shows that
+$C*L$ is alternating, including in characteristic two.
+
+The restriction $C[Z]$ is singular precisely when the graph contains
+a nonzero pair with $x_{\bar Z}=0$ and $y_Z=0$, by extending a
+kernel vector by zero. Exchanging coordinates interchanges these
+zero conditions on $L$. Hence
+\begin{equation}\label{eq:pivot}
+ \det (C*L)[Z]\ne0\quad\Longleftrightarrow\quad
+                  \det C[L\triangle Z]\ne0 .
+\end{equation}
+When defined, $(C*L)*Z=C*(L\triangle Z)$, since two exchanges
+cancel on the overlap. The block formula also shows that restriction
+to a set containing $L$ commutes with pivoting on $L$. Block
+elimination for $Z\subseteq\bar L$ gives
+$\det C[L\cup Z]=\det C[L]\det(C/L)[Z]$.
+With $L=\{b,t\}$ and $\gamma=C_{bt}\ne0$, the formulas specialize
+for $u,v\notin L$ to
+\begin{gather*}
+ (C*L)_{bt}=-1/\gamma,\qquad
+ (C*L)_{bu}=C_{tu}/\gamma,\qquad
+ (C*L)_{tu}=-C_{bu}/\gamma,\\
+ (C/L)_{uv}=C_{uv}+(C_{ub}C_{tv}-C_{ut}C_{bv})/\gamma .
+\end{gather*}
+
+A \emph{shear} with source $y$ replaces every coordinate vector $e_x$
+by $e_x+\lambda_x e_y$, where $\lambda_y=0$, and applies the resulting
+basis change on both axes. Its matrix is
+$C'=(I+e_y\lambda^{\mathsf T})^{\mathsf T}C(I+e_y\lambda^{\mathsf T})$.
+On any set containing $y$ the shear restricts to an invertible
+congruence. The next lemma handles a source outside the test.
+
+\begin{lemma}\label{lem:shear}
+Suppose $C[X]$ is nonsingular and $y\notin X$. If
+$C[(X\setminus\{x\})\cup\{y\}]$ is singular for each $x\in X$
+with $\lambda_x\ne0$, then $C'[X]$ is nonsingular.
+\end{lemma}
+\begin{proof}
+Let $D=C[X]$ and $v=D^{-1}C[X,y]$. For the alternating form on
+$X\cup\{y\}$, the vector $e_y$ has the same pairings with the
+vectors indexed by $X$ as $v$ supported on $X$. Both self-pairings
+are zero. Thus replacing $x$ by $y$ in the test is equivalent to
+replacing $e_x$ by $v$ in the basis for $D$. This change of columns
+has determinant $v_x$, so the exchanged test has determinant
+$v_x^2\det D$. The hypothesis implies $v_x=0$ on the support of
+$\lambda_X$. Consequently $\lambda_X^{\mathsf T}v=0$ and
+$I+v\lambda_X^{\mathsf T}$ has inverse $I-v\lambda_X^{\mathsf T}$.
+The same pairing calculation identifies $C'[X]$ with the congruence
+of $D$ by this invertible matrix.
+\end{proof}
+
+\subsection{The ordinary state}
+
+Let $S\subseteq S_0$ be the remaining mandatory vertices, called
+roots in a global search. Write $D_0=S_0\setminus S$ and let $F$
+be the current pair set. The live alternating matrix $C$ is indexed
+by $S\sqcup V\sqcup T$, where $T$ consists of the auxiliary pairs
+introduced below. We require, for every $Z\subseteq S\sqcup V$,
+\begin{equation}\label{eq:repr}
+ \det C[T\cup Z]\ne0\quad\Longleftrightarrow\quad
+        \det M[(D_0\cup F)\triangle Z]\ne0 .
+\end{equation}
+The equivalence includes singular tests. Its quantifier makes it
+possible to apply~\eqref{eq:pivot} again after an augmentation.
+
+A \emph{blossom} $H$ is a vertex set with its own auxiliary pair,
+a tip $t_H\in H$ and a bud $b_H\notin H$. Different blossoms have
+disjoint auxiliary pairs. The blossoms are laminar, and each has
+nonempty real support with
+\[
+ H=\left(\bigsqcup_{\pi\in\Pi,\,\pi\subseteq H}\pi\right)
+     \sqcup\{t_H\}
+     \sqcup\bigsqcup_{K\subsetneq H}\{b_K,t_K\},
+\]
+where $K$ ranges over live blossoms. In particular the bud lies in
+all strict ancestors and in no other blossom. These rules allow
+nested blossoms with identical real support during rebuilding.
+For every blossom impose the \emph{normality} conditions
+\begin{equation}\label{eq:normal}
+ C_{b_Ht_H}\ne0,\qquad
+ C[t_H,\bar H\setminus\{b_H\}]=0,\qquad
+ C[b_H,H\setminus\{t_H\}]=0 .
+\end{equation}
+Here complements are in the live set. In $C[T]$ the tip of a
+minimal blossom sees only its bud. Repeated leaf elimination from
+the inside out proves that $C[T]$ is nonsingular. Hence the empty
+test in~\eqref{eq:repr} gives $\det M[D_0\cup F]\ne0$.
+
+For a vertex $u$ keep a value $a_u\in\mathbb W$ and for a blossom
+$H$ a price $q_H\in\mathbb W_{\ge 0}$. Put
+\[
+ Q_{uv}=\sum_{H:\,|\{u,v\}\cap H|=1}q_H \quad(u\ne v),
+ \qquad Q_{uu}=0,\qquad \sigma_{uv}=a_u+a_v-Q_{uv}.
+\]
+This distance is the sum of nonnegative cut distances and satisfies
+the triangle inequality. Equivalently, connect each blossom to
+its immediate ancestor, or to a common root if maximal, by an edge
+of length $q_H$. Attach each vertex at zero length to its smallest
+containing blossom or to the common root. The path length is
+$Q_{uv}$. The dual conditions are
+\begin{equation}\label{eq:dual}
+\begin{aligned}
+ a_u+a_v&=
+ \begin{cases}
+    2c_u & \{u,v\}\cap F=\varnothing,\\
+   -2c_u & \{u,v\}\subseteq F
+ \end{cases} &&(\{u,v\}\in\Pi),\\
+ a_{b_H}+a_{t_H}&=q_H &&(\text{every blossom }H),\\
+ \sigma_{uv}&\ge0 &&(C_{uv}\ne0).
+\end{aligned}
+\end{equation}
+Only edges require nonnegative slack. Call an edge \emph{tight} if
+its slack is zero. An \emph{ordinary state} consists of the data
+and invariants of this subsection. It may have zero-price blossoms.
+Initially $F=T=D_0=\varnothing$, $S=S_0$ and $C=M$. Set $a_v=c_v$
+on $V$ and $a_s=0$ on $S$. These choices satisfy all the invariants.
+
+\subsection{The cut inequality and optimality}
+
+Write $a(Z)=\sum_{v\in Z}a_v$ and define the tax
+$\tau(Z)=\sum_H\eta_Hq_H$, where $\eta_H=|H\cap Z|\bmod 2$.
+A matching is \emph{tight} if it uses tight edges and crosses each
+positive-price blossom at most once. For a support perfect matching
+$N_0$ on $Z$ let $k_H$ count its edges crossing $H$. Counting
+vertices in $H\cap Z$ gives $k_H\equiv\eta_H\pmod 2$ and
+$k_H\ge\eta_H$. Summing the edge slacks yields
+\begin{equation}\label{eq:tax}
+ a(Z)-\tau(Z)
+   =\sum_{uv\in N_0}\sigma_{uv}
+      +\sum_H(k_H-\eta_H)q_H\ \ge 0 .
+\end{equation}
+This identity needs only the edge inequalities and nonnegative
+prices. Equality holds exactly when $N_0$ is tight. As the left
+side is independent of the matching, one tight perfect matching
+makes every support perfect matching tight. Consequently a unique
+tight perfect matching implies nonsingularity. Conversely,
+nonsingularity implies~\eqref{eq:tax} by Lemma~\ref{lem:support}.
+
+\begin{proposition}\label{prop:lower}
+In an ordinary state, every feasible pair set $G$ satisfies
+\begin{equation}\label{eq:lower}
+                    L=c(F)-a(S)\le c(G).
+\end{equation}
+When $S=\varnothing$, the current $F$ is optimal.
+\end{proposition}
+\begin{proof}
+Take $Z=S\sqcup(F\triangle G)$. Then
+$(D_0\cup F)\triangle Z=S_0\cup G$, so
+$C[T\cup Z]$ is nonsingular by~\eqref{eq:repr}.
+Each blossom meets $T\cup Z$ in its tip and complete pairs,
+giving $\tau(T\cup Z)=\sum_Hq_H=a(T)$. Moreover
+$a(F\triangle G)=c(G)-c(F)$ by the pair equalities.
+Substitution into~\eqref{eq:tax} proves~\eqref{eq:lower}.
+If $S=\varnothing$, the empty principal test already gave feasibility
+of $F$, and the lower bound equals its cost.
+\end{proof}
+\subsection{The algorithm at a glance}\label{sec:schedule}
+
+We describe the algorithm with early exits. Its implementation uses
+fixed scans and leaves a final answer unchanged for the remaining
+iterations. Set
+\[
+             m=52n+50(x+y)+5 .
+\]
+This is the number of available coordinate positions, including
+temporaries. Its derivation and the supply of fresh positions are given
+in Sections~\ref{sec:progress} and~\ref{sec:cost}. The fixed enumeration takes the two sides, the dummies,
+the buds and their copies, then the tips and their copies. Each side
+lists public choices, private indices, then reserved public positions.
+For $e\in U_i$ the original vertex and its leaf exchange positions.
+Within a tag we use input order. A scan selecting an arbitrary
+eligible index keeps the last one found. This applies to a fresh bud,
+an exposed zero-price blossom to expand or a minimal pending blossom.
+The explicit minimum rules for contacts and growth take precedence.
+
+A \emph{site} is the entire live set or the interior $D$ of a
+positive-price blossom awaiting removal. In the first case its roots
+are $S$ and its blossoms are all live blossoms. In the second case its
+sole root is $t_D$ and its blossoms are the strict descendants of $D$.
+The site splits into singleton roots, maximal site blossoms together
+with their buds, and the real pairs left over. Indeed, each site
+blossom lies below a unique maximal one, and the defining membership
+rule places its two auxiliary vertices in the corresponding block.
+No real pair is split by a block. The bud $b_D$ lies outside the
+internal site.
+
+A search uses additional route data on the blossoms of its site.
+Call a search followed by the decision or dual step it prescribes
+a \emph{round}. The following procedure uses the same round at both
+kinds of site.
+
+\begin{center}
+\begin{minipage}{.97\linewidth}
+\hrule\smallskip
+\textbf{Algorithm 1}\quad Weighted intersection with private witnesses
+\smallskip\hrule\medskip
+\begin{enumerate}[label=\arabic*.,leftmargin=1.7em,itemsep=3pt]
+\item Reduce the input to~\eqref{eq:pairs} and initialize the ordinary state.
+\item If $S=\varnothing$, go to line 5. Search globally. If this returns
+an augmenting set $P$, go to line 3. Otherwise form the width candidates
+of Section~\ref{sec:dual}. Return failure if the list is empty.
+Take the minimum dual step, discard the forest and repeat line 2.
+\item Split crossings, pivot and repair (Section~\ref{sec:augment}).
+This removes the two roots in $P$ and toggles $F$ on $P\cap V$.
+Mark every surviving blossom as pending.
+\item While the pending list is nonempty, choose an inclusion-minimal
+member $D$. At this same $D$ repeat the single-root search and minimum
+dual step until $q_D=0$. Expand $D$ and remove its label. Newly
+created blossoms do not join the list. When the list is empty, return to line 2.
+\item Decode $F$ and return the triple.
+\end{enumerate}
+\medskip\hrule
+\end{minipage}
+\end{center}
+
+The separation between the ordinary state and the route data is essential.
+The pivot restores the former after repair. The internal searches restore
+the latter, starting from the innermost pending blossoms. Thus no search
+uses a route invalidated by the pivot. A single-root search cannot
+return an augmentation, and its enclosing price supplies a finite width.
+\section{Ordered routes and the search forest}\label{sec:routes}
+
+An augmenting set must survive cancellation in the representation
+field. To see the difficulty, take the alternating matrix with upper
+entries $C_{12}=C_{13}=C_{24}=C_{34}=1$ and $C_{14}=C_{23}=0$.
+It has two perfect matchings in its support and two equal rows.
+Even if all four edges are tight, the matrix is singular.
+We will force a single matching by choosing an order in which an
+edge may leave each blossom. The order must also constrain matchings
+that try to leave the blossom several times.
+
+\subsection{Routes with holes}
+
+Let $U$ be a set of live vertices, $Z\subseteq U$ a set of \emph{holes}
+and $N$ a perfect matching of $U\setminus Z$ by tight edges.
+Write $N[A]$ for its edges internal to $A$ and $\delta(A)$ for the
+cut of $A$ in the entire live graph. Define
+\begin{equation}\label{eq:route-h}
+ h_A(Z,N)=|Z\cap A|+|N\cap\delta(A)|
+          =|U\cap A|-2|N[A]|.
+\end{equation}
+Thus a hole already counts as an edge to the exterior. Relative to a
+specified family of blossoms, the pair $(Z,N)$ is \emph{admissible}
+if $h_A(Z,N)\le 1$ at every positive-price member $A$.
+It is \emph{sharp} if $h_A(Z,N)=1$ at every member met by $U$,
+including members of price zero.
+
+To route through a blossom $H$, use a totally ordered set
+$B_H\subseteq H\setminus\{t_H\}$ containing every vertex other
+than $t_H$ incident with an edge leaving $H$. This test uses all
+nonzero entries, even outside the site of an internal search.
+Keep the full order when boundary edges disappear. For each
+$x\in B_H$ store a set $R_H(x)\subseteq H$ with the following
+properties.
+\begin{enumerate}
+\item It contains $x$ and $t_H$. Apart from $t_H$ it is a union of
+real and auxiliary pairs. It includes the auxiliary pair of every
+strict descendant it meets.
+\item Relative to the strict descendants of $H$, there is exactly one
+admissible $(Z,N)$ on $R_H(x)$ with
+$Z\subseteq\{y\in B_H:y\succeq x\}$.
+It has $Z=\{x\}$ and is sharp.
+\end{enumerate}
+Call this the \emph{route condition}. The order in this definition
+is local to $H$. The algorithm stores the sets and order.
+The specified matchings certify their properties and need not be
+stored. A singleton has itself as its only route, with empty matching.
+
+We call a blossom \emph{equipped} when it satisfies the route and
+boundary conditions together with three further invariants. Its set
+$B_H$ contains a real vertex, its real support strictly contains the
+real support of each strict descendant, and it has the fixed-hole
+property of Lemma~\ref{lem:fixed-hole} below. During a global search
+all blossoms are equipped. In a search inside $D$ we require this
+only of the strict descendants of $D$. In particular no current
+route of $D$ itself will be used.
+
+\begin{lemma}[Transport]\label{lem:route-transport}
+Suppose $H$ has routes, and its vertices and strict descendants
+correspond bijectively to those after an operation, preserving membership,
+pairings and tip designations.
+Suppose also that internal tight adjacency is unchanged, every
+positive-price strict descendant stays positive, and the new
+non-tip boundary is contained in the old $B_H$. Then one may keep
+the entire order and routes of $H$. Its own price may change.
+\end{lemma}
+\begin{proof}
+A candidate matching and its holes pull back with the same values
+of~\eqref{eq:route-h}. Every new admissible candidate was admissible
+before. Conversely the old specified matching is sharp even for a
+descendant that becomes positive. The same reasoning transports a
+witness with one prescribed hole, and the assertions on real
+vertices are invariant under the relabeling.
+\end{proof}
+
+Two rules for using a route will be useful. Restrict $(Z,N)$ to
+$U\cap A$ by keeping $N[A]$ and declaring
+\[
+ Z_A=(Z\cap A)\cup\{y\in A:yw\in N\text{ for some }w\notin A\}.
+\]
+Equation~\eqref{eq:route-h} gives
+$h_K(Z_A,N[A])=h_{K\cap A}(Z,N)$, so the constraints for
+$K\subseteq A$ survive restriction.
+Suppose $(Z,N)$ is admissible for the strict descendants of $H$, $U\cap H=R_H(x)$, the original holes in $H$ belong to $B_H$
+and $t_Hb_H\notin N$. Then every restricted hole lies in $B_H$ by the
+boundary condition. If none precedes $x$, the route condition
+forces the sole hole $x$ and the internal matching.
+
+Second, if no edge of $N$ joins a part of $U$ to its complement,
+each $h_K$ is the sum of its contributions from the two parts.
+One may remove a fully determined part and use the same upper
+bounds on the remainder to prove uniqueness. Other edges of the
+tight graph may still join these parts. Existence will be checked
+by exhibiting a sharp matching on the full set.
+
+\subsection{Three operations on the matrix}
+
+At a site the \emph{top blossoms} are the maximal blossoms being
+searched. These are the globally maximal ones in a global search
+and the maximal strict descendants of $D$ in an internal search.
+A block is a singleton root, a top blossom together with its bud,
+or an exposed real pair. All matrix operations below act on the
+entire live matrix. Throughout these operations $S,F$, the values of
+old real vertices and roots, and the prices of surviving old blossoms
+stay fixed.
+
+\paragraph{Insertion.}
+Take a nonempty union $U$ of nonroot blocks and a tight edge $rg$
+in the site with $r\notin U$, $g\in U$. Introduce a fresh bud $b$
+and tip $t$ and form $H=U\cup\{t\}$ with $q_H=0$. Both new
+vertices belong to $D$ and all its ancestors for an internal
+search, and to no other old blossom. This is a laminar extension
+since each old non-enclosing blossom together with its bud is
+either contained in $U$ or disjoint from $U$.
+
+For old $x\notin U$, $y\in U$, the new distances satisfy
+\[
+ Q_{xy}=Q'_{xy}=Q'_{xb}+Q'_{by},\qquad Q'_{bz}=Q'_{tz}
+ \quad\text{for every old }z.
+\]
+Indeed, on each old cut the membership of $b$ agrees with that of
+$y$ for an enclosing cut, with that of $x$ for a cut inside $U$,
+and with that of $y$ for a disjoint cut. The new cut has price zero.
+Set $a_b=Q'_{rb}-a_r=a_g-Q'_{bg}$ and $a_t=-a_b$.
+Extend $C$ by setting
+\[
+ \widetilde C_{bt}=\gamma=C_{rg},\qquad
+ \widetilde C_{by}=C_{ry},\qquad
+ \widetilde C_{xt}=C_{xg}.
+\]
+Complete by alternation and fill all other new entries with zero.
+The pivot $C'=\widetilde C*\{b,t\}$ is defined, since
+$\gamma\ne 0$. The two-coordinate pivot formula gives
+\begin{equation}\label{eq:wrap}
+\begin{aligned}
+ C'_{bt}&=-1/\gamma,& C'_{bx}&=-C_{xg}/\gamma,&
+ C'_{ty}&=-C_{ry}/\gamma,\\
+ C'_{by}&=C'_{tx}=0,&
+ C'_{xy}&= C_{xy}-C_{xg}C_{ry}/\gamma .
+\end{aligned}
+\end{equation}
+Old entries on the same side do not change. In particular
+$C'_{rb}=1$, $C'_{tg}=-1$, $C'[r,U]=0$, and $g$ loses every
+edge to the old exterior.
+
+\begin{lemma}[Insertion and expansion]\label{lem:wrap}
+Insertion preserves the ordinary state invariants. Conversely one
+may expand a zero-price blossom $H$ by taking the Schur complement
+of its auxiliary pair and discarding $H$ and the pair. In both
+operations all surviving old blossoms other than strict ancestors
+of $H$ retain their routes.
+\end{lemma}
+\begin{proof}
+Eliminating $\{b,t\}$ from $C'$ gives back $C$, by involutivity.
+Thus every regularity test that includes all auxiliaries is
+preserved when the new pair is included. The distance equalities
+and tightness of $rg$ imply
+\begin{equation}\label{eq:wrap-slack}
+ \sigma'_{bx}=\sigma_{xg},\qquad
+ \sigma'_{ty}=\sigma_{ry},\qquad
+ \sigma'_{xy}=\sigma_{xy}=\sigma_{xg}+\sigma_{ry}.
+\end{equation}
+The new pair is tight. A nonzero correction in~\eqref{eq:wrap}
+uses two old edges and hence two nonnegative slacks. In particular
+a change in tight adjacency between $x$ and $y$, even by
+cancellation, requires that $xg$ and $ry$ were both tight edges.
+
+For an old strict ancestor $A$, the bud has $C_{b_Ag}=0$ and its
+forbidden entries stay zero. Its tip and every old exterior point
+are on the same side of $U$. For any other old blossom $A$, its
+block $A\cup\{b_A\}$ lies entirely on one side. If inside,
+$C_{rt_A}=0$, and if outside, $C_{t_Ag}=0$. Hence the old tip
+acquires no forbidden edge. The same argument applies to any
+non-tip vertex of $A$ with no previous exterior edge. The copied
+entries and corrections involving that vertex vanish. Thus the
+internal tight graph is unchanged and Lemma~\ref{lem:route-transport}
+applies. The normal form of the new pair follows directly
+from~\eqref{eq:wrap}.
+
+For expansion write $b=b_H$, $t=t_H$. Now $C_{bt}\ne0$ by
+normality. Removing $b,t$ from all ancestors preserves laminarity
+and the regularity tests by Schur complementation. The only possible
+correction, for $x\notin H\cup\{b\}$, $y\in H\setminus\{t\}$, is
+\[
+ C'_{xy}=C_{xy}+C_{xb}C_{ty}/C_{bt},\qquad
+ \sigma'_{xy}=\sigma_{xy}=\sigma_{xb}+\sigma_{ty}.
+\]
+The second equality follows by the same cut decomposition with
+$q_H=a_b+a_t=0$. This proves dual feasibility. An ancestor bud
+has $C_{b_A b}=0$ and its tip and exterior are on the same side.
+Every other surviving blossom $A$ lies with its bud on one side.
+Its tip has $C_{tt_A}=0$ if inside and $C_{t_A b}=0$ if outside.
+As before, absence of an exterior edge for any non-tip vertex of
+$A$ kills the corresponding correction. The transport lemma
+therefore applies also to expansion, independently of how long
+ago the blossom was inserted.
+\end{proof}
+
+\paragraph{Forward growth by grafting.}
+We use the graft operation of Iwata and Kobayashi~\cite{IK} in
+an in-place form. Suppose a positive-price top blossom $H$ with
+bud $b$ and tip $t$ is reached from $r\notin H\cup\{b\}$ by a
+tight edge $rb$. For each $y\in H$ add
+$-C_{ry}/C_{rb}$ times column $b$ to column $y$ and perform the
+same operations on rows. All other coordinates and all dual
+variables remain in place. For $x\notin H$, $y\in H$,
+\begin{equation}\label{eq:graft-cross}
+ C'_{xy}=C_{xy}-C_{xb}C_{ry}/C_{rb},\qquad C'[r,H]=0 .
+\end{equation}
+
+\begin{lemma}[Graft]\label{lem:graft}
+This operation preserves the ordinary state and the routes of $H$,
+its descendants and the blossoms disjoint from its block.
+A change of tight adjacency across~\eqref{eq:graft-cross} requires
+both $xb$ and $ry$ to have been tight edges.
+\end{lemma}
+\begin{proof}
+Every test including all auxiliaries undergoes an invertible
+congruence since it contains $b$. The bud row itself is unchanged,
+and the coefficient for $t$ is zero. The only possible internal
+changes involve $t$. For $y$ with nonzero coefficient,
+\[
+ a_y-a_b\ge q_H+Q_{ty},\qquad
+ a_t+a_y-Q_{ty}\ge 2q_H>0.
+\]
+Indeed $Q_{ry}=Q_{rb}+q_H+Q_{ty}$, $rb$ is tight and
+$a_t+a_b=q_H$. Thus internal tight adjacency is unchanged.
+Across the cut we have $\sigma_{xy}=\sigma_{xb}+\sigma_{ry}$,
+by decomposing both $Q_{xy}$ and $Q_{ry}$ through $b$.
+This proves the last assertion and dual feasibility.
+For an enclosing blossom $A$ we have $C_{b_A b}=0$, and
+neither its tip nor the exterior receives a multiple of $b$.
+A descendant tip has zero coefficient and no edge to $b$.
+A disjoint blossom's tip has no edge to $b$ either. These facts
+preserve normality. For a non-tip vertex with no external edge in
+a descendant or disjoint blossom, the same zeros prevent new
+external edges. In $H$ itself a previously interior non-tip vertex
+has zero coefficient and retains its old exterior entries.
+Apply Lemma~\ref{lem:route-transport}.
+\end{proof}
+
+\subsection{Forest invariants and choice of the next operation}
+
+Start by expanding zero-price top blossoms as long as possible,
+including any newly exposed ones. A global search has roots $S$.
+A search in $D$ has the single root $t_D$, with $b_D$ outside its
+site. Only the singleton roots are initially reached. A reached
+nonroot block $K$ consists of a top blossom $H$ and its bud and
+has the following orientation.
+\[
+\begin{array}{c|cc}
+ &\text{entry side}&\text{outlet side}\\ \hline
+ \text{forward}&\{b_H\}&H\\
+ \text{reverse}&H\ (q_H>0)&\{b_H\}\\
+ \text{root }s&\text{absent}&\{s\}
+\end{array}
+\]
+On a blossom side the selectable vertices are $B_H$, and on a
+singleton the unique vertex is selectable. Denote their routes
+on entry and outlet sides by $I_K(y)$ and $J_K(x)$, respectively.
+The selectable outlet vertices are \emph{active}. Every edge
+between two reached blocks uses selectable endpoints, by normality
+and the boundary condition. The distinction between an entire
+outlet and its active vertices will matter for the dual step.
+
+Maintain a total order $\prec$ of active vertices extending each
+local outlet order. Each reached nonroot $K$ has a parent point
+$p_K$, active in its parent block, and a selected entry $e_K$.
+The following are the \emph{parent conditions}.
+\begin{enumerate}
+\item The point $p_K$ precedes every active vertex of $K$.
+The vertex $e_K$ is the first selectable entry tightly adjacent
+to $p_K$.
+\item There is no tight edge from $p_K$ to the outlet side of $K$,
+or from any active vertex preceding $p_K$ to any vertex of $K$.
+\end{enumerate}
+Following parents strictly decreases the active order and ends at a
+root. At every iteration apply the following priority rules afresh.
+\begin{enumerate}
+\item A \emph{contact} is a tight edge between active vertices of
+distinct blocks. Choose the lexicographically first such pair
+$(u,v)$, with $u\prec v$. For different roots return the union
+of the two chains described below. For a common root merge the
+two arms as described in Section~\ref{sec:route-merge}.
+\item If there is no contact, take the earliest active $r$ with a
+tight edge to an unreached vertex of the site. Take the first such
+neighbor in the fixed coordinate order and grow to its block.
+\item If neither operation applies, return the stopped forest.
+\end{enumerate}
+The coordinate order in the second rule chooses a block. The
+following entry rule is applied to that whole block.
+
+\paragraph{Growth.}
+For an exposed real pair $\{g,x\}$, with $g$ the selected
+neighbor, insert around the pair using $rg$ and orient the result
+forward. The only listed outlet is $x$, with route $\{t,g,x\}$.
+The new tip has a tight edge to $g$, and $g$ has lost every
+exterior neighbor. The sole possible hole is $x$ by parity, so
+this is a valid route. For an unreached blossom $H$, use a forward
+graft if $rb_H$ is tight. Otherwise orient the block in reverse
+without changing the matrix, choosing the earliest tightly
+adjacent entry in $B_H$. Such an entry exists since $r$ is outside
+the block. All unreached top blossoms have positive price, since
+new blossoms are reached on creation. In all cases set the parent
+point to $r$ and append the newly active vertices in local order.
+
+For forward growth the bud is the only entry, and the row of $r$
+on the outlet is zero by~\eqref{eq:wrap}
+or~\eqref{eq:graft-cross}. In reverse growth the tight edge to
+the outlet is absent by the rule itself. An active point $z\prec r$
+had no tight edge to this block. The two-factor tests in
+Lemmas~\ref{lem:wrap} and~\ref{lem:graft} prevent it from
+acquiring one, including to a newly copied bud
+by~\eqref{eq:wrap-slack}. Old reached blocks retain their mutual
+entries, and the new active points follow all old parent points.
+This proves the parent conditions after growth.
+
+\subsection{Forcing the two arms}
+
+A descending chain begins with an outlet route. Each step to a
+child $K$ uses the preceding outlet route designated at $p_K$,
+the edge $p_Ke_K$, and the entry route $I_K(e_K)$. The last
+outlet route is designated at the specified endpoint. Chains
+refer to unions of vertex sets, regardless of the direction in
+which they are described. The connecting edges specify witnesses.
+Admissibility in the next three lemmas refers to the blossoms of
+the site.
+
+\begin{lemma}[Forcing the first step]\label{lem:head}
+Fix an admissible matching with holes on a remaining set. Suppose this set meets a block $L$ only in $J_L(p)$ and
+takes the route $I_K(e_K)$ on the entry side of a child $K$ with
+$p=p_K$. Suppose original holes in $J_L(p)$ are selectable and
+strictly later than $p$. Assume no active point in $J_L(p)$ preceding
+$p$ has a tight edge to the remaining set outside $L$, and the
+only such destinations for $p$ are on the entry side of $K$.
+Then the two routes are matched internally by their specified
+matchings together with $pe_K$. They contain no original holes.
+\end{lemma}
+\begin{proof}
+If the outlet is a blossom its bud is absent. Restriction therefore
+leaves only selectable holes, all at or after $p$. The route forces
+the sole restricted hole $p$. The singleton case gives the same
+conclusion. Because $p$ is not an original hole, it must match a
+vertex $y$ of the given entry side. A blossom entry has positive
+price, so this edge exhausts its allowance in~\eqref{eq:route-h}.
+There is no other crossing or original hole there, including no
+tip--bud edge. The point $y$ is selectable and no earlier than
+$e_K$. Thus restriction forces $y=e_K$ and the specified matching.
+For a singleton entry this is immediate. All vertices of the two
+routes have now been accounted for.
+\end{proof}
+
+The entry argument alone also applies to an edge from a freshly
+inserted tip whose tight neighbors on that side are exactly those
+of the old parent point.
+
+\begin{lemma}[Root chain]\label{lem:rootchain}
+For any active $x$ the chain from its root $s$ to $x$ consists of
+$s$ and a union of pairs including the auxiliary pair of every
+site blossom it meets. With the sole hole fixed to $x$ it has a
+unique admissible matching, and this matching is sharp.
+\end{lemma}
+\begin{proof}
+Every traversed nonroot contributes both sides. The specified
+matchings and parent edges leave exactly $x$ as a hole. Restriction
+gives a single hole on each blossom side and sharpness on its
+touched descendants. Uniqueness follows by removing the first step
+repeatedly with Lemma~\ref{lem:head}. Indeed parent points strictly
+increase, so all blocks after the next child are forbidden to
+active vertices no later than the current parent. The last outlet
+route has the prescribed hole and hence its unique matching.
+\end{proof}
+
+\begin{lemma}[Two arms]\label{lem:twoarms}
+Take two block-disjoint descending chains ending at the endpoints
+$u\prec v$ of the selected contact. Each begins with just its
+outlet route. On their union there is a unique admissible matching
+without holes, and it is sharp.
+\end{lemma}
+\begin{proof}
+Use the specified route matchings, parent edges and $uv$.
+Each used blossom side has exactly one restricted hole at its
+designated point. Restricting again proves sharpness for every
+descendant met by the union.
+
+For uniqueness, every parent point on the two chains precedes
+$u$. This follows on the first chain from increasing order. On
+the second, if the last parent existed and were at or after $u$,
+the edge $uv$ to its child's outlet would violate a parent condition.
+Suppose at least one step remains. The earlier of the two initial
+designated points is then a parent $p$. All later blocks on either
+chain have parents strictly after $p$ except its immediate child.
+The opposite initial block has only its outlet present. An edge
+from an active point at or before $p$ to that outlet, if tight,
+would be a contact earlier than $uv$. Thus Lemma~\ref{lem:head}
+applies. Removing the two determined routes leaves the child's
+outlet as the new first route, reducing the total number of steps
+by one with the same forest and choice of contact.
+
+At zero steps only $J(u)$ and $J(v)$ remain, suppressing block
+subscripts. No selectable point before $u$ in the first route can
+cross by a tight edge. Restriction forces $u$ to be the sole
+crossing endpoint there. Its partner cannot precede $v$ by the
+choice of contact. Restriction on the other side forces $v$ and
+its internal matching as well.
+\end{proof}
+
+For distinct roots take both chains from their roots. Their union
+$P$ contains precisely two roots and is otherwise a union of pairs,
+including the auxiliary pair of each blossom it meets.
+Lemma~\ref{lem:twoarms} gives the unique tight perfect matching and
+one crossing of each touched blossom, even at price zero.
+The dual equality for this matching forces every support perfect
+matching to be tight. Consequently the support matching is unique
+and $C[P]$ is nonsingular. This is the augmenting set returned by
+the search. An internal search cannot return such a set because
+it has only one root.
+
+\subsection{Merging a contact in one tree}\label{sec:route-merge}
+
+Let $K_0$ be the last common block of the parent chains to $u,v$.
+The two portions strictly below $K_0$ are the arms. Let $c,d$
+be the active points of $K_0$ leading to the arms, using the
+contact endpoint itself on an empty arm. All references to
+parent points, orders and the minimum contact in this construction
+use the forest \emph{before} insertion.
+
+\begin{enumerate}
+\item If $c=d$, set $r=c$ and take for $U$ the union of all blocks
+on the arms. Both arms are nonempty. Otherwise a contact from $r$
+would go to a child's outlet or to a block whose parent is later
+than $r$. Let $g,h$ be the selected entries of the first blocks
+on the $u$-arm and $v$-arm, respectively.
+\item If $c\ne d$, also include $K_0$ in $U$. Having two distinct
+active points makes $K_0$ a forward nonroot block.
+Set $r=p_{K_0}$ and $g=e_{K_0}$, its bud. One arm may be empty.
+\end{enumerate}
+In either case $U$ contains at least two nonroot blocks and $rg$
+is a tight parent edge. Insert $H=U\cup\{t\}$ using this edge
+and orient the new block forward with parent point $r$ and entry
+$b$. Outside children keep their old parent points, now owned by
+the new block whenever those points lie in $U$.
+
+\paragraph{Ordering the new outlets.}
+Keep all active points in their original order. Append the
+selectable entry vertices of the merged blocks in \emph{decreasing}
+order of their parent points, preserving each local entry order.
+The only tie between different blocks occurs at the first two
+entries when $c=d$. Indeed parents increase strictly along an arm,
+and after divergence the arms share no block. For this tie
+append both portions before their selected entries, then $g,h$,
+then both portions after their selected entries, taking the
+$u$-arm first within each portion. Denote this temporary order by
+$\preceq_*$. Omit $g$ and restrict to $H$ to obtain $B_H$.
+
+This list covers the boundary. Any new exterior edge of a point
+$y\in U$ requires an old exterior edge or a nonzero $C_{ry}$
+by~\eqref{eq:wrap}. Either makes $y$ selectable in its old block,
+and $g$ loses all exterior edges. A forward constituent contributes
+a real active point. If all constituents are reverse, each of at
+least two entries contributes a real point before $g$ is omitted.
+Thus $B_H$ contains a real point. Each constituent has a real
+pair, so the new real support strictly contains that of every
+descendant.
+
+\paragraph{Preservation of parents.}
+All constituent parent points are at or after $r$, so all old
+active points in $U$ follow $r$. An earlier active point than $r$
+had no tight edge to $U$ and acquires none to the new block
+by~\eqref{eq:wrap-slack}. The new parent edge is tight and
+$C'[r,H]=0$. For any old active $y\in U$, the edge $ry$ was
+absent or nontight, by the parent conditions at the old block of
+$y$. Thus no tight adjacency from $y$ to an outside child, or to
+any other outside block, changes by~\eqref{eq:wrap-slack}.
+The new points come last. This proves the parent conditions,
+including those excluding earlier points. In particular there is
+still a forest.
+
+\paragraph{Constructing the new routes.}
+On $U$ all tight adjacencies are unchanged. Every old site
+blossom met by $U$ is a strict descendant of $H$, with unchanged
+price and interior. Thus admissibility for the descendants supplies
+all the old blossom bounds on the two arms. From $t$ into $U$
+the tight neighbors are exactly the old tight neighbors of $r$.
+For $c=d$ these lie only on the two first entry sides. For
+$c\ne d$ the only such neighbor is $g$. In the latter case include
+$t,g$ in every route with the forced edge $tg$, and begin the
+remaining description on the outlet side of $K_0$.
+
+For an old active $x$ in $U$, descend along just the arm leading
+to its block $K$, ending with $J_K(x)$. If $c=d$, begin at $t$
+with the edge to that arm's first selected entry. If $c\ne d$,
+use the outlet route in $K_0$ leading to that arm, or just
+$J_{K_0}(x)$ when $K=K_0$.
+
+For a newly active $x$ on the old entry side of $K$, call its
+arm B and the opposite arm A. Here $K\ne K_0$, since the only
+entry of an included $K_0$ was omitted. Descend along A to the
+contact, starting as above. Cross the contact and follow B back
+to the outlet of $K$, using just the suffix of B from $K$ to the
+contact. Complete the set with $I_K(x)$ in place of $I_K(e_K)$.
+If A is empty its contribution after $tg$ is simply the outlet
+route of $K_0$ to its contact endpoint.
+
+Every included old block contributes one route on each side.
+The union therefore has the required pairs and one extra tip $t$.
+The specified matchings joined by the described edges leave only
+$x$ open. On each blossom side the sole restricted hole is its
+designated point. Equation~\eqref{eq:route-h} gives sharpness
+also on the descendants.
+
+\begin{lemma}[Uniqueness after merging]\label{lem:merged-routes}
+Among matchings admissible for the strict descendants of $H$
+in the constructed route for $x$, allowing holes anywhere in the
+suffix of $B_H$ starting at $x$ forces precisely the specified
+matching with sole hole $x$.
+\end{lemma}
+\begin{proof}
+If $c\ne d$, first remove $tg$, since neither endpoint can be a
+hole. For an old active $x$ only one descent is used. In the case
+$c=d$, the tip must enter the first block of that descent. Its
+entry and internal matching are forced by the entry argument of
+Lemma~\ref{lem:head}. At each subsequent step the parent point
+precedes $x$, so an allowed hole on the leading outlet would be
+later than this parent. All blocks beyond the immediate child have
+strictly later parents. Lemma~\ref{lem:head} removes the step
+without losing a hole. The final outlet route forces the conclusion
+by its own local order.
+
+Now let $x$ be newly active and put $p=p_K$. The number of holes
+is odd. All old outlets precede the appended entries, and the
+entries are in reverse parent order. Thus holes are confined to
+$I_K(x)$ and to entry routes of A with parents at or before $p$.
+In particular no entry strictly below $K$ on B can have a hole.
+
+The entries on A with parent strictly before $p$ form an initial
+segment. None can contain a hole. Indeed, if $c=d$ and $r\prec p$,
+the first block of B is absent and $t$ must enter A. This forces
+the first entry of A. At any ordinary step in the segment with
+parent $p'\prec p$, points at or before $p'$ have no tight edge
+to the entire used portion of B by the parent conditions there.
+The same exclusion holds beyond the immediate child on A.
+The leading outlet has no original hole. Lemma~\ref{lem:head}
+now removes the step, proving the assertion by induction.
+
+If no entry on A has parent $p$, all holes lie in $I_K(x)$.
+A singleton or a positive-price blossom entry admits at most one.
+Odd parity gives exactly one, excluding any crossing edge of its
+matching. The local order forces that hole to be $x$.
+
+The remaining possibility is $c=d$, with $K$ the first block of
+B. Each first entry admits at most one hole, so again there is
+exactly one in total. If $t$ enters A the hole must be on B and
+the preceding argument applies. Suppose instead that $t$ enters
+B at $y$ and the hole on A is $z$. Denote the designated entries
+of the two blocks by $e_A,e_B$. Then
+\[
+ e_B\preceq_* y\preceq_* x\prec_* z\preceq_* e_A .
+\]
+The first inequality follows from the choice of $e_B$.
+The edge $ty$ uses the entire crossing allowance on B, so $y$
+is the sole restricted hole there. If $x\prec_*y$ the local route
+would force $y=x$. The strict middle inequality follows from the
+allowed suffix and disjointness. On A the hole $z$ excludes any
+crossing, and $e_A\prec_* z$ would likewise force $z=e_A$.
+Since the two designated entries are consecutive in the temporary
+order, the displayed inequalities imply $x=e_B$ and $z=e_A$.
+One of them is the omitted vertex $g$, a contradiction.
+
+We have located the sole hole. Return to the full route with this
+information. The side $I_K(x)$ is closed to matching edges from
+outside, so its matching is forced and can be removed. For $c=d$
+the first entry of B is now absent, either by this removal or by
+construction. Thus $t$ and A's first entry are forced. For
+$c\ne d$ remove $tg$. The remaining chains start at the outlet
+on A and the outlet of $K$ on B. They share no block and have no
+holes. Lemma~\ref{lem:twoarms} proves uniqueness on their union.
+\end{proof}
+
+\subsection{A witness for every real pair}
+
+The list $B_H$ need not retain either endpoint of a given real
+pair. The following stronger invariant will allow the internal
+searches to be counted together.
+
+\begin{lemma}[Fixed hole]\label{lem:fixed-hole}
+The search operations establish and preserve the following property
+whenever they create or retain routes for $H$. For each real pair
+$\pi$ in $H$ there is a vertex $v\in\pi$ and a set $P\subseteq H$ containing $\pi$
+and $t_H$ such that $P\setminus\{t_H\}$ is a union of pairs,
+including the auxiliary pair of every strict descendant met.
+With the sole hole prescribed at $v$ there is exactly one
+admissible matching relative to the strict descendants, and it
+is sharp. The vertex $v$ need not belong to $B_H$.
+\end{lemma}
+\begin{proof}
+We verify the invariant by induction on construction.
+A wrapped real pair has the asserted route at its listed vertex.
+Transport, expansion and grafting preserve witnesses whenever
+they preserve the old routes. For a merge let the old block $K$
+containing $\pi$ have the witness $P_K,v$ in its blossom.
+
+If $K$ was forward, use the single descent to $K$ and replace
+its last outlet route by $P_K$. The proof forcing successive
+entries still works because the parent exclusions apply to
+whole blocks. At this stage no restriction of $P_K$ to a suffix
+has been used. Once the entry of $K$ has been removed, only
+$P_K$ with its prescribed hole remains. Its matching is forced
+by induction, even if its blossom has price zero.
+
+If $K$ was reverse, use the construction through the opposite
+arm and the contact, with $P_K$ replacing $I_K(x)$. The
+positive price of the blossom in $K$ and the prescribed hole
+$v$ forbid every crossing of that blossom. Hence $P_K$ is
+isolated in the matching and is forced by induction. Remove it.
+As in the last paragraph of Lemma~\ref{lem:merged-routes},
+the tip's edge and the two remaining chains are forced.
+This includes $v=g$ if the omitted entry was real.
+In both cases existence and sharpness follow by joining the
+specified matchings, using the old witness at $K$. These
+witnesses enter only the proof.
+\end{proof}
+
+\paragraph{Termination of one search.}
+Every growth appends at least one active vertex. Each merge
+retains all old active vertices and adds the selectable entries
+of at least two blocks with just one deletion. Hence the number
+of active vertices strictly increases on each continuing step.
+With $m$ available coordinates, $m$ iterations suffice.
+In the fixed scan a terminal state is held unchanged and the test
+is repeated at readout. Thus the search returns either an
+augmenting set with the properties proved above or a forest
+admitting neither contact nor growth.
+\section{The dual step at a halted search}\label{sec:dual}
+
+Assume $S\ne\varnothing$ at a global site or $q_D>0$ at an internal
+one. Suppose neither growth nor contact is possible. For a width
+$\delta\ge0$, decrease $a_s$ by $\delta$ for every site root $s$.
+For a reached nonroot block with blossom $H$, put $\varepsilon_H=1$
+if forward and $-1$ if reverse. Change
+\[
+       \Delta a_{b_H}=\Delta q_H=\varepsilon_H\delta .
+\]
+Inside $D$, also decrease $q_D$ by $\delta$, keeping $a_{b_D}$ fixed.
+All other values and the matrix stay fixed. Since the single internal
+root is $t_D$, this rule preserves every pair equality in~\eqref{eq:dual}.
+
+\begin{lemma}[Limiting width]\label{lem:width}
+The ordinary state remains valid exactly when $\delta$ is at most every
+entry in the following list. The edge tests use support edges inside
+the site.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Condition & Candidate\\
+\midrule
+Active $u$ and unreached $v$ joined by $uv$ & $\sigma_{uv}$\\
+Active $u,v$ in distinct blocks joined by $uv$ & $\sigma_{uv}/2$\\
+Reverse block with blossom $H$ & $q_H$\\
+Internal site $D$ & $q_D$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All entries are strictly positive. At any allowed width the site
+blossoms keep their routes.
+\end{lemma}
+\begin{proof}
+For a site vertex $u$ subtract from $\Delta a_u$ the changes in prices
+of reached top blossoms containing $u$. The result is
+$\lambda_u\delta$ with
+\[
+ \lambda_u=\begin{cases}
+ -1&\text{on an outlet side, including every root},\\
+  1&\text{on an entry side},\\
+  0&\text{on an unreached block}.
+ \end{cases}
+\]
+In a reached block the interior vertices have coefficient
+$-\varepsilon_H$ and the bud has coefficient $\varepsilon_H$.
+The enclosing $D$ is excluded from this calculation.
+
+Within one block, slack is unchanged. Indeed, a bud and an interior
+vertex gain equal changes to the sum of values and to their distance.
+Two interior vertices have unchanged values and distance. Between
+different blocks the change is
+\[
+                 \Delta\sigma_{uv}=(\lambda_u+\lambda_v)\delta ,
+\]
+because no changing top blossom contains both endpoints. An outlet
+vertex having an edge to a different block is active by normality
+and the boundary condition. Thus exactly the first two rows of the list
+account for negative coefficients, respectively $-1$ and $-2$. A zero
+slack there would allow growth or contact. Only the last two rows can
+limit price nonnegativity, and both prices are positive by the search
+invariants.
+
+If $u\in D$ and $v\notin D$, the price decrease at $D$ supplies
+another $\delta$ of slack. Thus
+$\Delta\sigma_{uv}=(1+\lambda_u)\delta\ge0$. Edges completely outside
+$D$ are unchanged. This accounts for all inequalities and proves
+necessity as well as sufficiency. Every site blossom lies in one block.
+The matrix, its internal tight adjacency and the prices of its strict
+descendants remain fixed, so Lemma~\ref{lem:route-transport} applies.
+\end{proof}
+
+Choose the minimum when the list is nonempty. At least one constraint
+is met, even if several tie. The forest is then discarded. The lower
+bound $L$ in~\eqref{eq:lower} increases by $|S|\delta$ globally and is
+unchanged internally.
+
+\begin{proposition}\label{prop:fail}
+An empty candidate list certifies that the input is infeasible.
+\end{proposition}
+\begin{proof}
+An internal site always contributes its enclosing price, so the site
+is global. Every $\delta>0$ is allowed. If a feasible $G$ existed,
+choose $\delta=(c(G)-L+1)/|S|$, positive by~\eqref{eq:lower}.
+The new lower bound would be $c(G)+1$, contradicting
+Proposition~\ref{prop:lower}.
+\end{proof}
+
+This last choice of $\delta$ is only a proof of impossibility. In
+particular the algorithm never divides a weight by $|S|$, and the proof
+does not need an Archimedean assumption on the ordered field.
+
+\begin{example}[An optimal empty set and an infeasible instance]\label{ex:singleton}
+Take $E=\{e\}$, no private indices, both matrices zero and $w_e=1$.
+With both twists empty, $P_+=U_1=U_2=E$. The reduction makes
+two mandatory roots $r,s$, each joined to its own leaf, say $g,h$.
+The leaves form a real pair at unit cost per endpoint. Initially the
+only edges have slack one. The two identical width candidates give
+$\delta=1$, so $a_r=a_s=-1$ and $L=2$.
+
+In the next search let $r$ grow to $g$. Insertion makes $h$ active
+and leaves $sh$ tight since $C_{sg}=0$ in~\eqref{eq:wrap}. The contact
+$sh$ joins the two roots. The augmentation of Section~\ref{sec:augment}
+selects both leaves at cost two, attaining the bound. Decoding
+$Y=E$ gives $X=\varnothing$. If instead only the first twist
+contains $e$, there is one mandatory original and one mandatory
+dummy. The dummy is isolated. After the sole root-to-leaf edge
+becomes tight, growth makes the isolated choice on the other side
+active. No edge qualifies for a width candidate and there is no
+reverse block. The empty
+width list certifies failure, as the two twists now force opposite
+choices for $e$.
+\end{example}
+\section{Augmentation and repair}\label{sec:augment}
+
+A global search has returned an augmenting set $P$. We want to remove
+the two roots in $P$ and toggle the real pairs it contains. For each
+blossom $H$ met by $P$, the intersection $P\cap H$ consists of $t_H$
+and whole pairs. Thus toggling $P$ changes the parity of intersection
+with $H$. We first enlarge $P$ so that the pivot preserves this parity
+at every positive-price blossom. Two
+passes then restore the required zeros in the auxiliary rows. The order
+of the splits will also certify the divisions used in these passes.
+
+\subsection{Splitting the crossings}
+
+Call a blossom \emph{used} if it meets $P$. By the search guarantee,
+its bud and tip both belong to $P$, and neither belongs to $P$ for an
+unused blossom. Every ancestor of a used blossom is used. Discard the
+route tables. Scan the labels once in coordinate order, expanding
+each unused blossom of price zero when encountered. For each such
+blossom $K$, the row $C[t_K,P]$ is zero by the tip condition. Thus the
+two-coordinate Schur correction vanishes on $P\times P$. Expansion
+preserves the tip condition for all remaining blossoms, so this argument
+applies at every step. Distances on $P$ and the intersections of the
+remaining blossoms with $P$ are unchanged. Write $C_0,T_0$ for the
+resulting matrix and auxiliary set.
+
+The unique tight perfect matching on $P$ is the unique support perfect
+matching by the equality case of the cut inequality. In particular
+$C_0[P]$ is nonsingular. The algorithm can recover the matching from the
+mask of $P$ alone. For distinct $i,j\in P$, the test is
+\[
+ (C_0)_{ij}\ne 0 \quad\text{and}\quad (C_0*P)_{ij}\ne 0.
+\]
+Indeed, the second condition is equivalent to nonsingularity on
+$P\setminus\{i,j\}$ before the pivot. A support perfect matching there extends
+by $ij$ if the first condition holds. Conversely, deleting an edge of
+the unique matching leaves a uniquely matched set and hence a
+nonsingular minor. Use this pivot only to recover the partners, keeping
+$C_0$ for the construction below.
+
+Index the positive-price blossoms $H_1,\ldots,H_r$ by increasing
+cardinality, breaking ties by the fixed index order. Every proper
+descendant precedes its ancestors, even if their real pairs coincide.
+Freeze this order. Process $i=r,\ldots,1$, skipping unused blossoms.
+
+At a used blossom $H=H_i$, let $C,P',N$ denote the current matrix,
+enlarged set and matching. Let $xy$ be the unique matching edge with
+$x\in H$ and $y\notin H$. The induction below justifies this choice.
+Give two fresh indices $\beta,\tau$ the memberships of $b_H,t_H$,
+respectively. Thus both enter every proper ancestor of $H$, only
+$\tau$ enters $H$, and neither enters any other blossom. Retain all old
+entries. For every existing index $z$, including earlier copies, put
+\[
+ C_{\beta z}=\begin{cases}C_{xz}&z\notin H,\\0&z\in H,\end{cases}
+ \qquad
+ C_{\tau z}=\begin{cases}C_{yz}&z\in H,\\0&z\notin H,\end{cases}
+ \qquad C_{\beta\tau}=0.
+\]
+Complete the matrix by alternation. Set
+$a_\beta=a_x-Q_{x\beta}$ and $a_\tau=a_y-Q_{y\tau}$.
+Adjoin $\beta,\tau$ to $P'$ and replace $xy$ by $x\tau,\beta y$ in
+$N$ (Figure~\ref{fig:split}). Old buds and tips stay in place during all splits.
+For the temporary indices we require only the edge inequalities.
+Their pair equalities and the restrictions on their incident edges
+will be established after the pivot.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,thick,
+ vtx/.style={circle,draw=ink,fill=white,inner sep=1pt,minimum size=5.5mm},
+ newv/.style={vtx,fill=teal!11,draw=teal}]
+ \begin{scope}
+ \draw[fill=ink!3,draw=ink!40,rounded corners=7pt] (0,0) rectangle (2.45,1.9);
+ \node[text=ink] at (.45,1.53) {$H$};
+ \draw[ink,line width=1.1pt](1.3,.9)--(3.65,.9);
+ \node[vtx] at (1.3,.9) {$x$};
+ \node[vtx] at (3.65,.9) {$y$};
+ \node[font=\small] at (2.4,-.4) {One crossing};
+ \end{scope}
+ \draw[->,ink!75] (4.68,.9)--node[above,font=\small]{split}(5.87,.9);
+ \begin{scope}[xshift=6.25cm]
+ \draw[fill=ink!3,draw=ink!40,rounded corners=7pt] (0,0) rectangle (2.87,1.9);
+ \node[text=ink] at (.43,1.53) {$\widehat H$};
+ \draw[teal,line width=1.1pt](.78,.9)--(2.10,.9);
+ \draw[teal,line width=1.1pt](3.63,.9)--(4.95,.9);
+ \node[vtx] at (.78,.9) {$x$};
+ \node[newv] at (2.10,.9) {$\tau$};
+ \node[newv] at (3.63,.9) {$\beta$};
+ \node[vtx] at (4.95,.9) {$y$};
+ \node[font=\small] at (2.85,-.4) {No crossing};
+ \end{scope}
+\end{tikzpicture}
+\caption{Splitting an edge at a positive-price blossom. Shading marks the
+interior. Only matching edges are drawn. The entry $C_{xy}$ stays in
+the matrix. The two new vertices copy opposite endpoints on their
+respective sides, and their values sum to $-q_H$.}
+\label{fig:split}
+\end{figure}
+
+\begin{lemma}\label{lem:augsplit}
+Each split is defined and preserves the edge inequalities. At every
+stage the current enlarged set has a unique support perfect matching,
+which is tight. Its principal submatrix is nonsingular.
+\end{lemma}
+\begin{proof}
+Initially the prescribed matching crosses each used blossom once
+and each unused blossom zero times. At a split the new membership
+patterns and laminarity give
+\begin{align*}
+ Q_{xz}&=Q_{x\beta}+Q_{\beta z} &&(z\notin H),\\
+ Q_{yz}&=Q_{y\tau}+Q_{\tau z} &&(z\in H),\\
+ Q_{x\beta}+Q_{y\tau}&=Q_{xy}+q_H.
+\end{align*}
+For the first identity, the cuts separating $x$ from $\beta$ are $H$
+and the proper descendants containing $x$. The remaining cuts
+separating $x$ from $z$ separate $\beta$ from $z$. For the second,
+the cuts between $\tau$ and $z$ are exactly the proper descendants
+containing $z$. In the last sum $H$ is counted twice and every other
+cut separating $x,y$ once. Thus each copied nonzero entry inherits
+its original slack, and tightness of $xy$ gives
+$a_\beta+a_\tau=-q_H$. In particular the replacement edges are
+nonzero and tight.
+
+The crossing count drops from one to zero at $H$. At each proper
+ancestor and each disjoint blossom, $x,\beta,\tau$ have identical
+membership. At each proper descendant, $y,\beta,\tau$ have identical
+membership. Hence all other crossing counts are unchanged. This proves
+inductively that each required crossing exists, even if several splits
+trace back to the same initial edge.
+
+For uniqueness let $A=P'\cap H$ and $B=P'\setminus H$ just before the
+split. Removing $xy$ leaves matchings on $A\setminus\{x\}$ and
+$B\setminus\{y\}$. Since the new matching is tight, every support
+perfect matching on the enlarged set is tight by the cut inequality.
+The set $A\cup\{\tau\}$ is even and $q_H>0$, so the number of crossings
+is even and at most one. It is zero. Relabeling $\tau$ as $y$ in the
+inside matching and adjoining the old matching on $B\setminus\{y\}$
+gives a perfect matching before the split. Inductive uniqueness forces
+the inside matching. Relabeling $\beta$ as $x$ and adjoining the old
+matching on $A\setminus\{x\}$ forces the outside one. Nonsingularity
+follows from uniqueness on the support.
+\end{proof}
+
+Write $\widehat C,\widehat a,\widehat H,P^*$ for the matrix, values,
+extended blossoms and enlarged set after the last split.
+
+\begin{lemma}\label{lem:augparts}
+If $I$ is the set of endpoints of any subcollection of the final
+matching edges, then
+\[
+ \widehat a(I)=0,\qquad
+ |I\cap\widehat H|\equiv0\pmod 2\quad(q_H>0),\qquad
+ \det\widehat C[I]\ne0.
+\]
+\end{lemma}
+\begin{proof}
+Each edge stays on one side of every positive-price cut. Its distance
+and hence its sum of endpoint values are zero. A second matching on
+$I$ would extend by the remaining edges to a second matching on $P^*$.
+This also proves the claim for the empty and full subcollections.
+\end{proof}
+
+\subsection{The pivot and the surviving coordinates}
+
+Write $R=P\cap S$, $L_V=P\cap V$ and $W_0=R\sqcup L_V$. Split $T_0$
+into the old pairs $T_{\rm use}$ of used blossoms and $T_{\rm keep}$
+of unused blossoms. Let $T_{\rm new}$ consist of all copied pairs.
+Compute
+\[
+ B=\widehat C*P^*,\qquad
+ a'_v=\begin{cases}
+ -\widehat a_v&v\in P^*,\\
+ \widehat a_v&v\notin P^*.
+ \end{cases}
+\]
+Delete $R\sqcup T_{\rm use}$ from $B$ to obtain $B_0$. Set
+$S'=S\setminus R$, $F'=F\triangle L_V$ and
+$T'=T_{\rm keep}\sqcup T_{\rm new}$. The identities
+\[
+ P^*=W_0\sqcup T_{\rm use}\sqcup T_{\rm new},
+ \qquad P^*\triangle T'=W_0\sqcup T_0
+\]
+will account for both the toggle and the auxiliary indices.
+
+Discard all zero-price blossoms. For each survivor $H_i$ use the new
+pair $U_i=\{b_i,t_i\}$ if it was split and its original pair otherwise.
+Here $b_i,t_i$ name the surviving bud and tip. Restrict $\widehat H_i$
+to the retained indices to obtain $H_i'$. Each $H_i'$ contains its
+tip, its original real pairs and exactly the auxiliary pairs of its
+surviving proper descendants. The tip of each ancestor still lies
+outside its proper descendants. In particular
+$U_\ell\cap H_k'=\varnothing$ whenever $k<\ell$.
+
+For any set $X$ of retained indices,
+\[
+ a'(X)=\widehat a(P^*\triangle X)-\widehat a(P^*)
+       =\widehat a(P^*\triangle X).
+\]
+By Lemma~\ref{lem:augparts}, $X$ and $P^*\triangle X$ also give the same
+parity at each positive-price cut, using $H_i'$ and $\widehat H_i$,
+respectively. For an edge $uv$ of $B_0$, the minor on $\{u,v\}$ is
+nonsingular, so $\widehat C[P^*\triangle\{u,v\}]$ is nonsingular.
+The cut inequality gives $a'_u+a'_v\ge Q_{uv}$ in the retained
+system. Each split pair now has value sum $q_{H_i}$, and each
+unchanged auxiliary pair keeps that sum. For each real pair toggled in
+$F$ we negate both endpoint values, leaving the other pairs unchanged. Thus all pair equalities
+hold. The old and new auxiliary contributions on $P^*$ cancel pairwise,
+with zero contribution from used zero-price blossoms. Consequently
+\[
+ 0=\widehat a(P^*)=a(R)+c(F')-c(F),\qquad
+ c(F')-a'(S')=c(F)-a(S).
+\]
+
+For every $Z\subseteq S'\sqcup V$ the principal pivot identity yields
+\begin{align*}
+ \det B_0[T'\cup Z]\ne0
+ &\iff \det\widehat C[P^*\triangle(T'\cup Z)]\ne0\\
+ &\iff \det C_0[T_0\cup(W_0\triangle Z)]\ne0\\
+ &\iff \det M[\bigl((S_0\setminus S')\cup F'\bigr)\triangle Z]\ne0 .
+\end{align*}
+The middle step uses that splitting never changes entries on old
+indices. The last uses the old representation and
+$((S_0\setminus S)\cup F)\triangle W_0=(S_0\setminus S')\cup F'$.
+This proves the representation for all principal tests before repair.
+
+\begin{lemma}\label{lem:augprefix}
+For $J_j=\bigsqcup_{i=1}^j U_i$ and every $0\le j\le r$,
+$B_0[J_j]$ is nonsingular.
+\end{lemma}
+\begin{proof}
+Let $\mathcal I$ be the set of indices of the used positive-price
+blossoms. Immediately after processing $r,\ldots,j+1$ the enlarged
+set was
+\[
+ P_j=P\sqcup\bigsqcup_{\substack{i>j\\ i\in\mathcal I}}U_i,
+ \qquad
+ P^*\triangle J_j=P_j\sqcup
+ \bigsqcup_{\substack{i\le j\\ i\notin\mathcal I}}U_i .
+\]
+By Lemma~\ref{lem:augsplit}, $\widehat C[P_j]$ is nonsingular, since
+later splits preserve its entries. For an unused blossom $K$, the
+tip row on the initial set $P$ is zero. It stays zero on the growing
+set because each new entry in this row is either zero or copied,
+up to sign, from the same row at a point of the current set.
+The entry at $b_K$ stays nonzero.
+
+Now remove the unused pairs on the right in increasing order of index.
+At $U_i$ every remaining such pair is outside $H_i$, so $t_i$ is
+adjacent only to $b_i$ in the current minor. Leaf elimination gives
+\[
+ \det\widehat C[P^*\triangle J_j]
+ =\det\widehat C[P_j]\!
+   \prod_{\substack{i\le j\\ i\notin\mathcal I}}
+      \widehat C_{b_it_i}^{\,2}\ne0.
+\]
+The pivot identity applies because $J_j$ contains no deleted index.
+\end{proof}
+
+\subsection{Two passes of congruence operations}
+
+Starting with $C=B_0$, hold memberships, prices and values fixed,
+writing $a$ for $a'$. To clear row $w$ on a target set $E_0$ avoiding
+$w,y$, take $C_{wy}\ne0$ and let
+\[
+ \lambda_x=\begin{cases}
+ -C_{wx}/C_{wy}&x\in E_0,\\
+ 0&x\notin E_0.
+ \end{cases}
+ \qquad
+ C'_{uv}=C_{uv}+\lambda_u C_{yv}+\lambda_v C_{uy}.
+\]
+This is the congruence $e_x\mapsto e_x+\lambda_xe_y$ on each target.
+The quadratic term vanishes since $C_{yy}=0$. These operations commute
+because $e_y$ is fixed. The row of $y$ stays unchanged, as does every
+row $z$ satisfying $\lambda_z=0$ and $C_{zy}=0$.
+
+\begin{proposition}\label{prop:augrepair}
+The following two passes are defined and restore the ordinary state
+with only positive-price blossoms. The lower bound is unchanged and
+the number of unprocessed mandatory indices decreases by two.
+\end{proposition}
+\begin{proof}
+In increasing order $i=1,\ldots,r$, take
+$w=t_i$, $y=b_i$ and $E_0=\overline{H_i'}\setminus\{b_i\}$, with
+the complement in the retained set. At the start of step $i$, all
+earlier tips are clear outside their own blossoms except at their
+buds, with nonzero bud entries. All $C[J_j]$ for $j\ge i$ are
+nonsingular, initially by Lemma~\ref{lem:augprefix}. Peel the earlier
+pairs from $C[J_i]$ in increasing order. Each tip is a leaf when
+removed since all higher-index pairs lie outside its blossom. Hence
+\[
+ 0\ne\det C[J_i]
+ =\left(\prod_{k<i} C_{b_kt_k}^{\,2}\right) C_{b_it_i}^{\,2}.
+\]
+This proves that the next division is valid. The step clears $t_i$
+while retaining its entry at $b_i$. For $k<i$ we have
+$C_{t_kt_i}=C_{t_kb_i}=0$, so $\lambda_{t_k}=0$ and the entire row
+of $t_k$ stays fixed. For $j>i$, $b_i\in J_j$ makes the operation
+on $C[J_j]$ an invertible congruence. This closes the induction.
+
+In decreasing order $i=r,\ldots,1$, take $w=b_i$, $y=t_i$ and
+$E_0=H_i'\setminus\{t_i\}$. The tip row of $t_i$ is fixed. Every
+$z\notin H_i'$ other than $b_i$ has $\lambda_z=0$ and $C_{zt_i}=0$,
+so its row stays fixed. This includes all buds already treated in
+this pass and all other tips except those of proper descendants.
+For each descendant $H_k'$ the tip condition gives
+$C_{t_kb_i}=C_{t_kt_i}=0$, so its tip row also stays fixed. Thus all
+bud--tip entries stay nonzero, and every bud is cleared inside its
+blossom except at its tip.
+
+In both passes the source $y$ is in $T'$, so each principal test
+containing $T'$ undergoes an invertible congruence. For a nonzero
+coefficient $\lambda_x$, the edge $wx$ is present and $x$ is on the
+same side of $H_i'$ as $y$. The only blossom separating $w,y$ is
+$H_i'$. Hence
+\begin{equation}\label{eq:repairbound}
+ a_x-a_y=(a_x+a_w)-(a_y+a_w)
+ \ge Q_{wx}-q_{H_i}=Q_{xy}.
+\end{equation}
+A newly nonzero entry $xz$ created by adding $y$ to $x$ requires a
+previously nonzero entry $yz$. Thus
+$a_x+a_z\ge Q_{xy}+Q_{yz}\ge Q_{xz}$. This argument applies to each
+individual addition since the pivot entry and the unprocessed entries
+of row $w$ stay fixed. It proves the edge inequalities throughout.
+All pair equalities and the lower bound remain unchanged. Finally,
+$|S'|=|S|-2$ by the search guarantee. If $r=0$ both passes are empty.
+\end{proof}
+
+\section{A weight-independent search bound}
+\label{sec:progress}
+
+A dual step can make an edge tight and the next search can eliminate
+that edge by a graft. Thus counting newly tight edges would require
+a persistence property that we do not have. Following the use of
+blossom orientations in weighted linear matroid parity~\cite{IK},
+we count progress at the ends of searches. A nonsingular principal
+submatrix certifies the information that survives a change of forest.
+We then analyze the matrix entries only when the count fails to
+increase.
+
+\subsection{Intervals and the supply of blossom labels}
+
+A global interval starts with $S\ne\varnothing$ and ends with an
+augmentation or a proof of infeasibility. An internal interval processes
+one old blossom $D$ until $q_D=0$. Use $S_*,V_*,\mathcal H$ for the
+roots, real vertices and blossoms of the current search. Globally they
+are $S,V$ and all live blossoms. Inside $D$ they are $\{t_D\}$,
+$V\cap D$ and the strict descendants of $D$. Write
+\[
+ T_*=\bigcup_{H\in\mathcal H}\{b_H,t_H\}.
+\]
+The roots, real pairs, $F$ and the values of real vertices stay fixed
+throughout an interval. The sets $\mathcal H$ and $T_*$ are evaluated
+in the current state.
+
+We first justify using a fixed set of labels, even on a finite prefix
+of an interval whose termination is still to be proved. The real
+support of $H$ is $V\cap H$. Every strict descendant of an
+equipped blossom has strictly smaller real support. Wrapping a real pair
+creates a blossom supported on that pair, and a merge joins at least two
+disjoint nonempty supports. Grafting retains the support, and expanding
+a blossom preserves the supports and inclusions of the survivors.
+The same strict inclusions hold immediately after repair, since the
+surviving blossoms have retained their real vertices and their nesting.
+
+On a set of $r>0$ vertices a laminar family of distinct nonempty
+subsets has at most $2r-1$ members. Indeed, add the whole set and
+the singletons, and form the inclusion tree. Each internal node has
+at least two children, so there are at most $r-1$ internal nodes.
+For $r=0$ the family is empty. The support sets here are distinct
+within a family with strict inclusions, since incomparable blossoms
+are disjoint.
+
+For rebuilding, the following count uses the preservation of equipped
+new blossoms in Lemma~\ref{lem:internal-coverage}. That lemma is an
+induction on finite prefixes and does not assume termination.
+During rebuilding, an old blossom and a newly created one can have
+equal real support. The old labels still pending form a subset of the
+labels present just after repair and number at most $2|V|$.
+The new equipped blossoms also number at most $2|V|$ by the
+same tree bound. Thus at the start of a search there are at most
+$4|V|$ labels outside its family. During that search the outside
+labels stay fixed and the current family has at most $2|V_*|$
+members. The reserved $6|V|+1=12(n+x+y)+1$ bud positions therefore
+always leave a free position for insertion. Each has a distinct tip
+position. The separate copies used during augmentation never compete
+for these positions. In what follows $m=52n+50(x+y)+5$ counts all
+positions in the representation, including the copies.
+
+A \emph{stop} is a forest admitting neither contact nor growth, just
+before a positive dual step of minimum limiting width. A search with
+no limiting width ends the global interval by infeasibility and is
+counted separately. Write $A\to B$ for successive stops at the same
+site. From $A$ we take the dual step, discard the forest, expand
+zero-price top blossoms until no such blossom remains,
+and search again from the roots. In an internal interval the step
+at $A$ must leave $q_D>0$ for $B$ to occur. All arguments below
+apply to arbitrary finite sequences of such stops.
+
+\subsection{Witnesses for active vertices}
+
+Let $s\in S_*$, let $G\subseteq V_*$ be a union of real pairs,
+and take $v\in G\cup T_*$. Define
+\begin{align*}
+ X(s,G,v)&=(\{s\}\cup G\cup T_*)\setminus\{v\},\\
+ f(s,G,v)&=a_s+a(G)-a_v+
+                  \sum_{\substack{H\in\mathcal H\\v\in H}}q_H .
+\end{align*}
+Before deletion of $v$, the intersection with each $H\in\mathcal H$
+consists of its tip and complete pairs. Hence $X=X(s,G,v)$ meets
+$H$ oddly exactly when $v\notin H$. Blossoms outside $\mathcal H$
+contain either all or none of the even set $X$. As
+$a(T_*)=\sum_{H\in\mathcal H}q_H$, the matching inequality~\eqref{eq:tax} gives
+\begin{equation}
+ \det C[X]\ne0
+ \quad\Longrightarrow\quad
+ f(s,G,v)=a(X)-\tau(X)\ge 0 .
+ \label{eq:progress-gap}
+\end{equation}
+Call $(s,G)$ a \emph{witness} for $v$ if $C[X]$ is nonsingular and
+$f(s,G,v)=0$. Witnesses are used in the proof alone.
+
+\begin{lemma}\label{lem:progress-witness}
+Every active vertex other than a root has a witness.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:rootchain} to the chain from the root $s$
+to the block of $v$. Its vertex set $U$ consists of $s$, a union
+$G$ of real pairs and the auxiliary pairs of precisely the site
+blossoms met by $U$. The chain gives a matching with the sole hole
+$v$. Deleting $v$ leaves a tight perfect matching on
+$U\setminus\{v\}$.
+
+To check uniqueness, take any tight perfect matching on this last
+set. For each positive-price site blossom containing $v$, the
+intersection with $U\setminus\{v\}$ is even. Its crossing count is
+even and at most one, hence zero. Restoring the hole $v$ therefore
+respects the bound of one on crossings plus holes at every
+positive-price site blossom. The uniqueness assertion for the chain
+forces the entire matching. It follows that the corresponding
+principal matrix is nonsingular by Lemma~\ref{lem:support}, since
+the matching inequality is an equality and every support perfect
+matching must be tight.
+
+Now include the auxiliary pairs of all unused site blossoms. For an
+inclusion-minimal unused blossom the only vertex of its interior
+still present among these added pairs is its tip, which can match
+only its bud. Removing this pair and continuing from the inside out
+forces all the added edges. Each is tight and crosses only its own
+blossom. Thus the enlarged set, exactly $X(s,G,v)$, also has a unique
+tight perfect matching. This proves both assertions in the definition.
+\end{proof}
+
+\begin{lemma}\label{lem:progress-transfer}
+At a stop every vertex with a witness lies on an outlet side.
+The witness survives the dual step. It also survives a sequence
+of expansions, insertions, reverse growths and grafts provided $v$
+is never deleted and no graft uses $v$ as its bud.
+\end{lemma}
+\begin{proof}
+The matrix and the test set stay fixed during the dual step. For
+a positive admissible width $\delta$ the root contributes $-\delta$
+to the change of $f$, and $a(G)$ stays fixed. The dual update gives
+\[
+ \Delta f(s,G,v)=
+ \begin{cases}
+ 0 & \text{on an outlet side},\\
+ -2\delta & \text{on an entry side},\\
+ -\delta & \text{in an unreached block}.
+ \end{cases}
+\]
+For an internal search the summation defining $f$ excludes $D$.
+Since $f$ starts at zero, \eqref{eq:progress-gap} forces the first
+case. Membership in the outlet side alone need not imply membership
+in its ordered set of active vertices.
+
+On insertion of a zero-price blossom, the test set gains both
+auxiliary vertices. Pivoting on these two positions recovers the old
+principal test, so nonsingularity is equivalent before and after.
+Expansion uses the converse equivalence. Neither operation changes
+$f$. A graft is a simultaneous row and column shear using its bud
+$b_H$. When $v\ne b_H$, the test set contains $b_H$, so restriction
+to the test set is itself an invertible congruence. Prices and vertex
+values stay fixed. Reverse growth makes no change to the matrix or
+the dual variables. Induction proves the assertion, with $T_*$
+recomputed after each operation.
+\end{proof}
+
+\subsection{A monotone integer potential}
+
+At a stop $A$ assign each site blossom $H$ a score
+\[
+ s_A(H)=
+ \begin{cases}
+  1 & \text{if $H$ is a forward top blossom or lies inside one},\\
+ -1 & \text{if $H$ itself is a reverse top blossom},\\
+ -2 & \text{otherwise}.
+ \end{cases}
+\]
+Set $\Phi(A)=\sum_{H\in\mathcal H}s_A(H)$. Give unused positions and positions outside the site score zero.
+Thus $-2m\le\Phi(A)\le m$. We call $A\to B$ a \emph{tie} when
+$\Phi(A)=\Phi(B)$.
+
+\begin{lemma}\label{lem:progress-monotone}
+For $A\to B$ one has $\Phi(A)\le\Phi(B)$. In a tie there is
+no expansion, wrapping of a real pair or merge. The blocks,
+their reached status, their orientations and the sets of active
+vertices in them agree at the two stops.
+\end{lemma}
+\begin{proof}
+Compare the labels at both stops through the intermediate family
+left after zero-price expansions. A label removed in this phase
+and a new label assigned to the same position count as a deletion
+and an insertion.
+
+A forward top blossom $H$ has positive price after the step.
+Neither it nor its descendants can be expanded. Its ordered set
+$B_H$ contains a real active vertex. By
+Lemmas~\ref{lem:progress-witness} and~\ref{lem:progress-transfer}
+this vertex lies on an outlet side at $B$. If $H$ stays maximal,
+the presence of this vertex inside $H$ forces the forward orientation.
+If a merge absorbs $H$, the enclosing block is forward and every
+subsequent merge keeps it inside a forward block. Thus all labels
+of score $1$ retain that score.
+
+A reverse top blossom that survives expansion either undergoes
+a forward graft, is absorbed in a merge, or remains maximal without
+such a change. In the first two cases it ends with score $1$.
+In the last case its old active bud keeps its witness, as no graft
+uses that bud. An outlet at the bud forces the reverse orientation.
+All other surviving labels start at $-2$, the least possible score.
+Every deleted label consequently had negative score. Every new label
+starts in a forward block and ends in one, possibly as a descendant.
+These comparisons prove monotonicity position by position, including
+positions used twice.
+
+Equality precludes every deletion, insertion and strict score increase.
+Only growth into existing top blossoms can occur. Their scores
+distinguish the three possibilities of forward, reverse and unreached.
+The ordered sets $B_H$ are unchanged by these growths. Together with
+the roots and the reverse buds they determine the same active sets
+at the two stops. The parent choices and the order across blocks
+may still differ.
+\end{proof}
+
+\subsection{Why two successive ties are impossible}
+
+For a forward top blossom $H$ write $p_H$ for the active parent
+point of the block $H\cup\{b_H\}$. Call a stop \emph{cleared} if
+\[
+                  C[p_H,H]=0
+       \qquad\text{for every forward top blossom }H .
+\]
+The second stop of a tie is cleared. Indeed, the search producing
+it uses only growth into existing blocks. A forward graft clears
+the whole parent row on $H$ by \eqref{eq:graft-cross}. Later grafts
+act on disjoint unreached blocks and leave both that row's index
+and $H$ outside their target. Reverse growth leaves the matrix fixed.
+
+\begin{lemma}\label{lem:progress-advance}
+If $A\to B\to E$, then $\Phi(A)<\Phi(E)$.
+\end{lemma}
+\begin{proof}
+It suffices to prove that a tie cannot start at a cleared stop.
+Suppose $B\to E$ is a tie and $B$ is cleared. All block names,
+orientations and parent vertices below refer to $B$ unless explicitly
+specified. Let $B^+$ denote the state just after its dual step.
+From $B^+$ to $E$ the dual data are fixed and all changes to $C$
+are grafts at distinct forward top blossoms.
+
+Consider such a graft on $H$ with bud $b=b_H$ and actual parent $r$
+in the new search. Write $C$ for the matrix just before this graft.
+For $i\notin H$, $j\in H$ the update and the distance identity give
+\begin{align*}
+ C'_{ij}&=C_{ij}-C_{ib}C_{rj}/C_{rb},\\
+ \sigma_{ij}&=\sigma_{ib}+\sigma_{rj}.
+\end{align*}
+Indeed, $Q_{ij}=Q_{ib}+Q_{bj}$ and $Q_{rj}=Q_{rb}+Q_{bj}$,
+and $rb$ is tight. A change of tight adjacency requires
+$\sigma_{ij}=0$ and both numerator factors nonzero. Their slacks
+are then nonnegative and sum to zero, so both factors are tight
+edges. Tight adjacency within $H$ is preserved by Lemma~\ref{lem:graft},
+and outside $H$ the entries do not change.
+
+Start with an empty set $Z$. At the graft on $H$ put into $Z$
+every $j\in H$ for which $rj$ is tight immediately before the graft.
+No vertex outside the forward blossoms can enter $Z$. We claim that
+after every prefix of grafts the following two assertions hold.
+\begin{enumerate}
+ \item For any two vertices outside $Z$, tight adjacency agrees with
+ its value at $B^+$.
+ \item For each forward $H$, if $j\in H\cap Z$ and $p_H\notin Z$,
+ then $p_Hj$ is tight.
+\end{enumerate}
+The first assertion follows directly from the preceding calculation.
+For the second, consider the instant $j$ enters $Z$. Before this
+graft both $j$ and the bud $b$ lie outside $Z$ by disjointness.
+The old parent edge $p_Hb$ is tight at $B^+$, since its endpoints
+are an outlet and an entry in distinct blocks. If $p_H$ is
+still outside $Z$, the first assertion preserves this edge. It also
+shows that $p_Hj$ was not tight immediately before the graft,
+since its entry was zero at $B^+$. But
+$\sigma_{p_Hj}=\sigma_{p_Hb}+\sigma_{rj}=0$, so the entry just
+before the graft must itself be zero. The update gives
+\[
+             C'_{p_Hj}=-C_{p_Hb}C_{rj}/C_{rb}\ne0 .
+\]
+This proves the second assertion for a new member. For an earlier
+member $j$, a later graft on a different block can alter this
+adjacency only if it adds $p_H$ to $Z$, by the same calculation.
+This completes the induction.
+
+If any active vertex of $B$ belongs to the final $Z$, choose the
+earliest such $j$ in the active order of $B$. It lies in a forward
+blossom $H$, whose old parent $p_H$ is earlier and active. Hence
+$p_H\notin Z$. The second assertion now gives a tight edge between
+active vertices in distinct blocks at $E$, a forbidden contact.
+Thus every old active vertex stays outside $Z$, as does every vertex
+of an unreached block.
+
+The limiting width at $B$ cannot be the price of a reverse top
+blossom, since that would force expansion. Nor can it be $q_D$
+in an internal search, since that would end the interval. Some edge
+therefore attains the limiting width. It joins an active vertex to an
+unreached block or joins active vertices of different blocks. It is
+tight at $B^+$ and remains tight at $E$ by the first assertion.
+Growth or contact is possible at $E$, a contradiction. Thus a tie
+ends at a cleared stop and cannot start at one. Monotonicity proves
+the strict inequality.
+\end{proof}
+
+\subsection{The bound for one interval}
+
+\begin{proposition}\label{prop:progress-rounds}
+A global interval takes at most $6m+3$ searches, including its final
+decision. At a fixed internal site there are at most $6m+2$
+positive dual steps.
+\end{proposition}
+\begin{proof}
+For a nonempty finite prefix of stops $A_1,\ldots,A_s$, set $\epsilon_1=0$
+and let $\epsilon_i$ for $i>1$ indicate a tie in the preceding
+transition. The integer
+\[
+          \rho_i=2\bigl(m-\Phi(A_i)\bigr)+1-\epsilon_i
+\]
+lies between $0$ and $6m+1$. A strict increase of $\Phi$ lowers
+$\rho$ by at least one. In a tie, Lemma~\ref{lem:progress-advance}
+forces $\epsilon_i=0$ and $\epsilon_{i+1}=1$, again lowering
+$\rho$. Hence $s\le6m+2$. A global interval can require one more
+search to augment or decide infeasibility. At an internal site there
+is only one root, and $q_D$ always supplies a finite width while
+positive. The final dual step there brings $q_D$ to zero.
+\end{proof}
+
+Every search is finite, so the bound on all finite prefixes proves
+termination of each interval. After an augmentation the finite set
+of pending old blossoms loses one member per completed internal
+interval. The next global interval has two fewer roots. This proves
+termination independently of the magnitude or spacing of weights.
+A bound on the \emph{total} number of internal searches after an
+augmentation requires the additional argument below.
+\section{Rebuilding the routes after augmentation}\label{sec:internal}
+
+The two repair passes restore the matrix conditions. A route through
+a blossom, however, depends on the tight graph before the pivot.
+We discard all such routes. Following the idea of searching inside
+blossoms in weighted linear matroid parity~\cite{IK}, we remove the
+surviving blossoms from the inside out, using a single root at a time.
+Bounding each search interval separately would allow a quadratic
+number of searches per augmentation. We prove a linear bound by
+tracking one endpoint of every real pair in each surviving blossom.
+
+\subsection{Internal witnesses}
+
+Following the predicate \texttt{Dual.Paid}, call a set $X$ \emph{paid}
+if $C[X]$ is nonsingular and
+$a(X)=\tau(X)$, with the tax of~\eqref{eq:tax}. For a real pair
+$\pi\subseteq H$, an \emph{internal witness} consists of a union $G$
+of real pairs in $H$ containing $\pi$ and an endpoint $v\in\pi$ for which
+\begin{equation}\label{eq:internal-test}
+ X_H=(T\cap H)\sqcup(G\setminus\{v\})\qquad\text{is paid}.
+\end{equation}
+Here $T\cap H$ consists of $t_H$ and the auxiliary pairs of all strict
+descendants of $H$. Thus this is precisely the test $X(t_H,G,v)$
+at the internal site $H$. The witness need not designate an active
+vertex. It is used only in the proof.
+
+\begin{lemma}\label{lem:internal-completion}
+Every equipped blossom in an ordinary state has an internal witness
+for each of its real pairs.
+\end{lemma}
+\begin{proof}
+Fix $\pi$ and take a set $P$ and a hole $v$ from
+Lemma~\ref{lem:fixed-hole}. Put $G=P\cap V$. Let $\mathcal J$ consist
+of the strict descendants of $H$ disjoint from $P$. Since $P$ contains
+the auxiliary pair of each descendant it meets and cannot contain
+a bud without its tip,
+\[
+ X_H=(P\setminus\{v\})\ \sqcup\
+       \bigsqcup_{J\in\mathcal J}\{b_J,t_J\}.
+\]
+Every descendant of a member of $\mathcal J$ also belongs to
+$\mathcal J$. Process these blossoms from the inside out. At the
+turn of $J$, the only remaining vertex in $J$ is $t_J$, which
+forces the edge $t_Jb_J$ by~\eqref{eq:normal}. This edge is tight
+and crosses only the cut of $J$.
+
+Consequently the matching in the fixed-hole lemma extends to a tight
+perfect matching on $X_H$. Conversely, remove the forced edges from
+any tight perfect matching on $X_H$. For each positive-price strict
+descendant $K$ containing $v$, the intersection $X_H\cap K$ is even.
+Indeed, before removing $v$ the intersection consists of $t_K$ and
+whole pairs. The matching crosses $K$ an even number of times and
+at most once, hence never. Restoring the hole at $v$ therefore respects
+the bound of one on holes plus crossings. For all other positive-price
+descendants the hole contributes zero. There are no crossings of $H$
+or any ancestor. The two constructions are inverse, so there is exactly
+one tight perfect matching. Equality in~\eqref{eq:tax} follows, and
+every support perfect matching is tight by the same equality.
+Lemma~\ref{lem:support} now gives nonsingularity.
+\end{proof}
+
+\subsection{Transport through the pivot and repair}
+
+\begin{lemma}\label{lem:internal-shift}
+Every positive-price blossom $H$ before augmentation retains an
+internal witness for each real pair after the large pivot and deletion,
+before either repair pass.
+\end{lemma}
+\begin{proof}
+Fix $G,v$ as in Lemma~\ref{lem:internal-completion}. First consider the
+preliminary expansion of an unused zero-price blossom $K$. If
+$K\subsetneq H$, its auxiliary pair $E_K=\{b_K,t_K\}$ lies in $X_H$,
+and
+\[
+ \det C[X_H]=C_{b_Kt_K}^{\,2}\det(C/E_K)[X_H\setminus E_K].
+\]
+The removed pair has value zero and meets each surviving blossom in
+zero or two vertices. If $K$ is an ancestor or disjoint, the expansion
+leaves entries on $H$ unchanged because all vertices of $H$ are on
+the same side of $K$ and outside $E_K$. In either case the disappearing
+price is zero. This proves preservation throughout the preliminary
+expansions.
+
+Write $X$ for the resulting test and hold its indices fixed during
+subdivision. Denote the extended cut by $\widehat H$. The enlarged
+matrix $\widehat C$ agrees with the old matrix on old indices.
+Values, prices and memberships of those indices are unchanged, so $X$
+is still paid and lies in $\widehat H$. Split the final pivot set into
+\[
+ Y=P^*\cap\widehat H,\qquad Z=P^*\setminus\widehat H.
+\]
+Each part is a union of edges of the designated matching, since this
+matching crosses no positive-price cut. By Lemma~\ref{lem:augparts}
+both parts have value zero and even intersection with every
+positive-price cut, and $\widehat C[Z]$ is nonsingular.
+
+We claim that $X\sqcup Z$ is paid. Adding $Z$ preserves both the value
+and the tax, so equality holds. Every support perfect matching on the
+union is therefore tight. Its number of crossings of $\widehat H$ is
+even because $|X|$ is even, and is at most one because $q_H>0$.
+No such matching uses a cross edge. Zeroing the cross entries thus
+preserves the determinant by Lemma~\ref{lem:support}, giving
+\[
+ \det\widehat C[X\sqcup Z]
+   =\det\widehat C[X]\det\widehat C[Z]\ne0 .
+\]
+This argument allows nonzero cross entries and multiple perfect
+matchings on $X$.
+
+Put $X'=X\triangle Y$. Then $P^*\triangle X'=X\sqcup Z$, even
+if $X$ and $Y$ overlap. The principal pivot identity proves that
+$B[X']$ is nonsingular. The sign change gives
+\[
+ a'(X')=\widehat a(X\sqcup Z)-\widehat a(P^*)=\widehat a(X).
+\]
+The parity of the intersection with every positive-price cut is
+unchanged by toggling $Y$. The zero-price cuts can be forgotten in
+this calculation.
+
+It remains to check the indices. Put $L_H=Y\cap V$, a union of real
+pairs. The new real part is $G'\setminus\{v'\}$, where
+\[
+ G'=(G\triangle L_H)\cup\pi,\qquad
+ v'=\begin{cases}
+       \bar v & \pi\subseteq L_H,\\
+       v & \pi\cap L_H=\varnothing .
+     \end{cases}
+\]
+Indeed, toggling both ends of $\pi$ exchanges the missing endpoint.
+Neither $X$ nor $Y$ contains a mandatory vertex. For the auxiliary
+indices the use of the extended cut gives
+\begin{align*}
+ X\setminus V&=\widehat H\cap(T_{\rm use}\sqcup T_{\rm keep}),\\
+ Y\setminus V&=\widehat H\cap(T_{\rm use}\sqcup T_{\rm new}),\\
+ X'\setminus V&=\widehat H\cap(T_{\rm keep}\sqcup T_{\rm new})
+               =H'\cap T'.
+\end{align*}
+For the pair of $H$ itself, only the tip of each version belongs
+to $\widehat H$. Thus $X'$ avoids all deleted coordinates and
+$B_0[X']=B[X']$. After renaming the retained copies the test has
+exactly the form~\eqref{eq:internal-test}.
+The value and parity identities above prove the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:internal-repair}
+Both repair passes preserve all these internal witnesses with their
+indices fixed.
+\end{lemma}
+\begin{proof}
+Fix one test $X=X_H$ immediately before a repair shear with source
+$y$ and coefficients $\lambda_x$. The source is auxiliary. If it
+belongs to $X$, the shear restricts to an invertible congruence on
+$X$. Otherwise $y\notin H$, since $X$ contains every auxiliary
+index of $H$. Consider any $x\in X$ with $\lambda_x\ne0$.
+By~\eqref{eq:repairbound} we have $a_x-a_y\ge Q_{xy}$. Write
+$X''=(X\setminus\{x\})\cup\{y\}$ and let $e$ be the sum of the
+prices of cuts separating $x,y$ whose intersection with $X$ is even.
+The cut of $H$ contributes, so $e\ge q_H>0$. Exactly the separating
+cuts change parity. It follows that
+\[
+ \tau(X'')-\tau(X)=2e-Q_{xy},\qquad
+ a(X'')-a(X)\le -Q_{xy}.
+\]
+Hence $a(X'')\le\tau(X'')-2q_H<\tau(X'')$. This strict inequality
+is in the ordered weight field, including when the representation
+has characteristic two. By~\eqref{eq:tax} the exchanged minor has
+no support perfect matching and is singular. Lemma~\ref{lem:shear}
+applies to all nonzero coefficients at once and preserves
+nonsingularity on $X$. No prices, values or memberships change.
+All tests thus survive the same shear, independently of their
+choices of $G,v$. Induction over both passes proves the assertion.
+\end{proof}
+
+\subsection{One root and complete coverage}
+
+Call the blossoms present just after repair \emph{old}. Let $J$ be
+the set of their pending labels. All blossoms created during this
+rebuilding are \emph{new}. Let $\mathcal N$ be the current set of
+new labels. A label freed by expanding an old blossom may later name
+a new one. It never re-enters $J$.
+
+If $J$ is nonempty, select an inclusion-minimal $D$ in $J$ by the
+fixed scan. Search inside $D$ with sole root $t_D$. Both endpoints of
+each contact or growth edge lie in $D$, which excludes $b_D$. Matrix
+operations and boundary tests still use the full instance. There
+cannot be an augmentation, since one needs two distinct roots. At
+the stop the list of limiting widths includes $q_D$. Perform the
+internal dual step at the minimum of this list. Its width satisfies
+$0<\delta\le q_D$. Discard the forest. Continue at $D$ if its price
+is still positive. Otherwise expand $D$, remove its label from $J$,
+and select the next minimal old blossom if one remains.
+
+\begin{lemma}\label{lem:internal-coverage}
+At every internal stop all nonroot blocks are forward blossom blocks.
+Until its expansion each pending $H$ retains a witness for each of
+its real pairs with the same choice of $G,v$ as after repair.
+\end{lemma}
+\begin{proof}
+We prove the two claims together by induction over the rebuilding
+steps. At the start of a step the state is ordinary, $J$ is upward
+closed in the current containment forest, and all pending prices are
+positive. Every new blossom is equipped, and every blossom maximal
+among the new ones has positive price. We also require the stated
+witnesses, with $X_H$ formed using the \emph{current} auxiliary
+indices. Initially $\mathcal N$ is empty and the preceding lemmas
+supply all witnesses.
+
+By minimality of $D$ every strict descendant is new. By upward
+closure every ancestor of $D$ is old. The maximal strict descendants
+are therefore maximal among the new blossoms, so the preliminary
+zero-price expansion scan does nothing. All routes needed by the
+search are available. A wrap or merge takes nonroot blocks immediately
+inside $D$. The new blossom excludes $t_D$ and is a strict descendant
+even if it contains all real pairs of $D$. A graft operates in place
+on a new blossom, and reverse growth changes only the forest.
+The search preservation rules thus equip every new blossom, including
+those in other branches, and preserve the order among pending
+blossoms. The only old blossoms whose sets can gain auxiliary
+vertices are $D$ and its ancestors. No old price changes in the search.
+
+Fix a pending $H$. It is disjoint from $D$ or contains $D$.
+In the disjoint case the local operations leave entries inside $H$,
+its vertex values and its descendant prices unchanged. In the
+containment case, inserting a blossom adds both of its auxiliary
+indices to $X_H$. The two-index pivot recovers the old test, and the
+new price is zero. A graft uses an auxiliary bud already in $X_H$,
+so its restriction is an invertible congruence. These are the transfer
+arguments of Lemma~\ref{lem:progress-transfer}, now applied to the
+test in the possibly larger blossom $H$. Thus the witnesses are valid
+at the stop.
+
+During the dual step the matrix and the test sets stay fixed.
+For $D\subseteq H$ the gap from~\eqref{eq:progress-gap} is
+\[
+ f_H=a_{t_H}+a(G)-a_v+\sum_{\substack{K\subsetneq H\\v\in K}}q_K .
+\]
+If $v\notin D$, then $H\ne D$ and every term stays fixed. Suppose
+$v\in D$. Give its block in $D$ the sign $\eta=1$ if forward,
+$\eta=-1$ if reverse, and $\eta=0$ if unreached. An exposed real pair
+is unreached. Among the strict descendants of $D$ containing $v$,
+only the maximal one can have a price change, giving total change
+$\eta\delta$. When $H=D$, its tip loses $\delta$ and $q_D$ is
+absent from the sum. When $D\subsetneq H$, its tip $t_H$ has fixed
+value and $q_D$ in the sum loses $\delta$. The real values stay fixed.
+In both cases
+\[
+                  \Delta f_H=(\eta-1)\delta .
+\]
+The gap was zero and must remain nonnegative by nonsingularity and
+dual feasibility. As $\delta>0$, this forces $\eta=1$ and keeps
+the gap zero, including the step that exhausts $q_D$.
+
+For $H=D$ this puts one endpoint of each real pair in a forward
+block at the stop. Blocks never split pairs and each nonroot block
+contains a real pair. Thus every nonroot block is a forward blossom
+block, and each top blossom gains $\delta$ in price.
+This statement about the stop allows reverse growth during a search.
+It also allows the limiting width to come from an edge between
+different outlet sides, so several steps at $D$ may be necessary.
+
+The step leaves internal slacks and strict descendant prices of
+each new blossom fixed. The matrix is unchanged, so
+Lemma~\ref{lem:route-transport} preserves all new routes. Every
+maximal new blossom either gained $\delta$ inside $D$ or kept
+its positive price in a disjoint branch.
+If $q_D$ vanishes, expanding $D$ preserves all remaining new routes
+because every ancestor of $D$ is pending. For a pending strict
+ancestor $H$, both indices $b_D,t_D$ are in $X_H$. Removing this
+zero-price pair preserves the test by the same Schur complement
+argument as in Lemma~\ref{lem:internal-shift}. The new labels and
+their mutual containment relations are unchanged, and $J\setminus
+\{D\}$ is upward closed among the survivors. If $q_D$ remains
+positive, the same site is still minimal. This completes the induction.
+\end{proof}
+
+\subsection{A single bound for all internal searches}
+
+\begin{proposition}\label{prop:rebuild}
+The entire rebuilding after one augmentation fits in a loop of
+$5m+3$ iterations, each performing at most one search and dual step.
+On exit every live blossom is equipped. The sets $S,F$ and the
+lower bound~\eqref{eq:lower} are unchanged during rebuilding.
+\end{proposition}
+\begin{proof}
+With $J,\mathcal N$ as above, put $j=|J|$, $u=|\mathcal N|$.
+No new label is lost. Indeed, the initial expansion scan at each
+search is ineffective by Lemma~\ref{lem:internal-coverage}, a graft
+uses the same label, and the only expansion after the dual step
+removes an old label. A wrap or merge adds one new label and retains
+all labels it encloses.
+
+For consecutive stops $A\to B$ at $D$, at each stop every strict descendant of
+$D$ then present has score one because all maximal blocks are
+forward. Every change of label count occurs strictly inside $D$.
+Consequently
+\[
+                  u_B-u_A=\Phi(B)-\Phi(A).
+\]
+This identity is local to two stops at the same site. The count $u$
+itself carries over to the next site.
+
+Use an integer $k$ for the proof. Start each site with $k=2$.
+After a step that continues the site set $k=1$ for the first stop
+or for a strict increase since the preceding stop, and $k=0$ for
+a tie. Reset $k=2$ whenever an old blossom is expanded. Consider
+\begin{equation}\label{eq:pending-cost}
+                     3j+2(m-u)+k .
+\end{equation}
+This is nonnegative since all labels occupy distinct positions.
+The first continuing step lowers $k$ and cannot decrease $u$.
+A later continuing step with strict increase raises $u$ by at least
+one, while $k$ grows by at most one. In a tie the previous value of
+$k$ must be one by Lemma~\ref{lem:progress-advance}, so it falls to
+zero. Finally, a step expanding $D$ lowers $j$ by one, never lowers
+$u$, and increases $k$ by at most two. Thus every step with a pending
+label decreases~\eqref{eq:pending-cost} by at least one.
+
+Initially $j\le m$, $u=0$ and $k=2$. The bound is therefore
+$5m+2$ on steps with pending labels. A loop of length $5m+3$ suffices
+with the state held fixed once $J$ is empty, including when no
+old blossom survives repair. All remaining blossoms are then new and
+equipped. The only root used in an internal search is a tip.
+No operation changes $S,F$ or the values on $S$, which proves the
+last assertion.
+\end{proof}
+\section{From the algorithm to a bounded execution}\label{sec:cost}
+
+\subsection{A finite schedule}
+
+It is now possible to replace each of the open-ended loops in
+Algorithm~1 by a scan. We reserve $4n+2(x+y)+1$ positions for the two
+sides, their leaves, and the dummy matrix. There are $12(n+x+y)+1$
+slots each for buds, tips, and their two corresponding temporary copies.
+The sum is $m=52n+50(x+y)+5$. Positions for the transient split
+vertices cannot collide with the live auxiliary vertices. Indices are
+tagged so that the first slot of a reserved bank exists even for the
+empty problem.
+
+The preparation for one search has $m$ iterations, each expanding one
+zero-price top blossom if any exists. This suffices since expansion
+deletes a label. Another $m$ iterations and a final readout suffice for
+the forest by Section~\ref{sec:routes}. Proposition~\ref{prop:progress-rounds}
+gives a scan of length $6m+3$ for a global interval.
+Proposition~\ref{prop:rebuild} supplies a single scan of length $5m+3$
+for the subsequent rebuilding, across all its sites.
+
+\begin{proposition}\label{prop:finite}
+A scan of $m$ outer iterations, each allowing a global interval
+and, on augmentation, one pivot procedure and one rebuilding, computes
+the solution of~\eqref{eq:pairs}.
+\end{proposition}
+\begin{proof}
+With $h$ iterations left, retain either a justified failure or an
+ordinary state with all blossoms equipped and $|S|\le h$. Initially
+$|S_0|\le m$. Failure and a state with $S=\varnothing$ can be carried
+forward unchanged. For a nonempty $S$ the interval terminates within
+its allowance. An empty width list justifies failure by
+Proposition~\ref{prop:fail}. Otherwise the decision is an augmentation.
+By Proposition~\ref{prop:augrepair} and Proposition~\ref{prop:rebuild}
+the new state is ordinary, all its blossoms are equipped and two roots
+have disappeared. Thus $|S|\le h-1$. At $h=0$ any remaining state
+satisfies the optimality criterion of Proposition~\ref{prop:lower}.
+\end{proof}
+
+\subsection{The elementary operations}
+
+The formal cost model has two scalar sorts, tagged finite indices,
+natural-number counters, Boolean values, products, sums, options,
+records, masks and tables. A word carries a scalar, a discrete value
+or a reference. Stored values are immutable. The operations on
+$\mathbb K$ are $0,1,+,-,\times$, a zero test and guarded inversion.
+A reciprocal first tests its input and uses the inverse only in the
+nonzero branch. The operations on $\mathbb W$ are $0,+,-$, halving and
+$\le$. All divisions by two of slacks take place in $\mathbb W$.
+A table lookup reads one slot. A mask has one Boolean slot per index.
+Taking a mask view of a Boolean table aliases precisely those slots.
+A membership test reads one bit. A union, a symmetric difference
+or a count is implemented by a loop over slots.
+
+The remaining operations include index comparisons, successor,
+predecessor, parity, tag operations, branches, reading and writing
+slots, moves and loop control. Each elementary event costs one.
+A product holds two slots with their reachable values. A record uses
+the layout of its underlying product. If a table of length $\ell$ has
+element layout of size $b$, its layout reserves $1+\ell(1+b)$ words.
+The extra slot per entry permits a reference to the element. The
+layout of a mask has size $1+\ell$.
+
+A program is built from the listed instructions by pairing, sequential
+composition, branching, tabulation and scans with an accumulator.
+A scan visits a finite index range in order, passing the previous
+result to the next iteration. In the compiled solver, its length is an affine expression in
+$n,x,y$ with coefficients and constant in $\{0,\ldots,312\}$. Each
+tagged segment has its own size expression. The enumeration visits
+the intended indices once each. All loops have length at most $s=312N$.
+
+\subsection{Observing time and space together}
+
+In the Lean development \cite{Lean}, a term of type
+$\lean{Code}\ o\ f$ is syntax indexed by a denotation $f$ and scalar
+operations $o$. Its constructors provide no instruction for invoking an
+arbitrary $f$. The relation $\lean{Exec}$ produces an execution
+$(v,t,p)$ with result $v$, an ordered event list $t$ and a reservation
+$p$ for temporary storage including retained output. The execution
+evaluates a branch condition and the selected arm only. Tabulation
+evaluates each cell once and writes it. The list is a mathematical
+observation unavailable to the program.
+
+Write $T(u),P(u)$ for the static time and workspace bounds of a program
+$u$. An atomic instruction has bounds $(1,3)$ and a guarded reciprocal
+has bounds $(3,3)$. For paired programs time adds with two writes.
+Sequential composition adds one move. Both reserve the sum of the two
+workspace bounds plus two. A Boolean test followed by a branch costs
+the test, one event and the maximum of the arm bounds. A tag case uses
+two events instead of one. Their workspace adds the test bound, three
+words and the maximum arm bound. If $u$ is a cell or transition body,
+$a$ initializes the accumulator and $b$ is its layout size, the loop
+rules are
+\begin{equation}\label{eq:loops}
+\begin{aligned}
+ T(\operatorname{tab}_{\ell} u)&=11+\ell(T(u)+4),\\
+ P(\operatorname{tab}_{\ell} u)&=3+\ell(P(u)+1),\\
+ T(\operatorname{scan}_{\ell}(a,u))&=T(a)+11+\ell(T(u)+3),\\
+ P(\operatorname{scan}_{\ell}(a,u))&=P(a)+5+2b+P(u).
+\end{aligned}
+\end{equation}
+Nine events evaluate the affine length. Starting and making the final
+test cost two more even when $\ell=0$. The tabulation bound reserves
+separate storage per cell. The scan keeps both old and new accumulator
+layouts and reuses the body workspace.
+
+\begin{lemma}[Execution]\label{lem:exec}
+For every program $u$ of denotation $f$ and input $I$ there is a
+unique finite execution $(v,t,p)$. It has $v=f(I)$, $|t|\le T(u)$
+and $p\le P(u)$. The evaluator that omits the event list returns
+$(v,|t|,p)$.
+\end{lemma}
+\begin{proof}
+Induct on the syntax. Atomic instructions have fixed results and
+events. For mask and record views the encoding and decoding maps are
+mutual inverses, so the required alias has a unique value. A guarded
+reciprocal has a unique branch. In a composition the first result
+determines the input to the second subprogram. In a conditional the
+test uniquely selects the arm. Concatenating the corresponding traces
+and applying the storage rules gives the claimed bounds.
+
+For a loop use a second induction on the finite enumeration. The empty
+suffix gives a final test. In tabulation the head evaluation fixes
+the stored value and the events for that cell. Each index occurs once,
+so the resulting table is determined extensionally. In a scan the
+head evaluation fixes the accumulator at the start of the suffix.
+Summing the costs over the enumeration and respectively adding the
+cell reservations or taking the maximum body reservation gives
+\eqref{eq:loops}. Replacing concatenation by addition of lengths
+in the same inductions proves the statement for the evaluator.
+\end{proof}
+\subsection{Accounting for the implementation}
+
+The matrix and the table of blossom memberships each use $O(m^2)$
+slots. For each blossom we store an ordered set and a family of
+route masks indexed by outlets. These take $O(m^2)$ words per
+blossom and $O(m^3)$ words in total. Each forest update can retain
+the unmodified route tables by reference. It installs at most one new table of routes,
+using a constant number of temporary tables. We give some details of the costs since the
+distinction between updating one table and copying all tables is
+important here.
+
+\paragraph{A search.}
+Finding a zero-price top blossom uses pairwise containment tests
+of labels by membership of their buds, and expanding it uses a
+two-coordinate Schur update. Each preparation iteration is quadratic.
+At the start of the search we sum the separating prices to obtain all
+distances in cubic time. Inserting a zero-price blossom keeps the old
+distances. The new bud and tip have the same distances to each old
+vertex, computable by one sum over the old blossoms per vertex.
+Updating the distance table therefore takes quadratic time.
+A growth into an existing blossom keeps the distances.
+
+With this table, one can test tightness in constant time and select
+the first contact or growth by a double scan. The forest records
+owners, parent points, entries, and a table of the active order.
+Chains are traced by following parents, at most $m$ times. For each arm the program builds a mask of its path points,
+a map from each block on it to the corresponding path point, and
+arrays of the old entry and outlet routes. It also builds the union
+for the entire opposite arm. These preparations take quadratic time.
+For each new route, a prefix or suffix of path points is selected by
+the stored order. To decide the contribution of this segment at a
+vertex, look up the path point of its owner, check its membership in
+the segment and inspect the relevant old route bits with the endpoint
+exceptions from Section~\ref{sec:route-merge}. This takes constant
+work per cell, as implemented in \module{LaneCode}.
+Pairwise tests construct the new order.
+In particular the computation does not retrace an arm for every
+cell of the route table. Insertion and grafting each update the
+matrix by a constant number of operations per entry. This gives
+quadratic time per forest step. The $m$ steps and the final readout,
+the preparation, and even a direct scan of all pairs with fresh
+distance sums for the dual width fit in cubic time per round.
+
+\paragraph{An augmentation.}
+Pruning unused zero-price blossoms takes at most $m$ two-coordinate
+Schur updates, hence cubic time. We can order blossoms by counting, for each one, the number of
+predecessors by size and index. This uses a table of sizes and
+quadratic time. Each split and each repair shear takes at most
+quadratic time, and there are only linearly many of them. To pivot
+on a nonsingular principal set, find a nonzero off-diagonal entry
+in its remaining restriction and pivot on that pair. The Schur
+complement on the remaining set is nonsingular by~\eqref{eq:pivot}.
+Continuing gives the requested principal pivot by composition, at
+cubic cost. This includes allowance for a separate cubic pivot to
+recover the original matching partners. Searches, pivots, repairs
+and reconstruction all use the same fixed supply of coordinates.
+
+\paragraph{Explicit certificates.}
+The object named \lean{Prog} packages syntax for a given denotation
+with a certificate $(d,c)$ that
+\[
+        T\le c s^d,\qquad P\le c s^{\min(3,d)},\qquad
+        \text{number of syntax nodes}\le c,\qquad s=312N .
+\]
+It also certifies the common dimension parameters and the range bound
+for every loop. A tabulation multiplies both time and space by at
+most a linear factor, up to the overhead of~\eqref{eq:loops}.
+Its body is required to have degree below three. A scan of a body
+of degree $d$ and initializer of degree $e$ uses time degree
+$\max(e,d+1)$, with space governed by the initializer, accumulator layout and
+body. These rules require explicit numerical inequalities when a
+coefficient or degree is enlarged. Both arms count toward syntax size.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Operation & Lean declaration & $d$ & $c$\\
+\midrule
+Reduce both inputs & \lean{Compile.transform} &2&15\,000\\
+One forest transition & \lean{Compile.tick} &2&300\,000\\
+Search and decision or step & \lean{Compile.play} &3&640\,000\\
+Augment and repair & \lean{Compile.augment} &3&70\,000\\
+Global interval & \lean{Compile.interval} &4&645\,000\\
+Rebuild all old blossoms & \lean{Compile.rebuild} &4&655\,000\\
+One outer iteration & \lean{Compile.outer} &4&1\,380\,000\\
+Solve the pair problem & \lean{Compile.solve} &5&1\,400\,000\\
+Complete program & \lean{program} &5&1\,500\,000\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:finite} and the bijection in
+Section~\ref{sec:reduce} give correctness for alternating input.
+The code generator builds the last row of the table by composing
+the input transformation, solver and decoding programs. The Lean
+proof of each row applies the syntax bounds to the code that
+computes its specified value. Lemma~\ref{lem:exec} now supplies a
+unique execution with the stated answer and resource inequalities.
+The input layout, including the three dimensions, contributes at most
+$28s^3$ words by \lean{inputWords\_bound}. The size and execution
+arguments use only the shapes of the inputs.
+
+Finally, erase types, proofs and realized dimensions from the code.
+The resulting \lean{Control} tree retains operation names, Boolean
+literals, both arms of each branch, and the tagged range shapes and
+affine expressions of the loops. Each loop body occurs once.
+The proof of \lean{commonControl} uses the tree at rational scalar
+types and dimensions $(0,0,0)$ as a representative. With the fields
+and dimensions still variables, the Lean kernel checks definitional
+equality to that representative. A zero test satisfying
+$z(a)=\mathrm{true}\iff a=0$ induces decidable equality by testing
+$a-b$. The compatibility proof identifies the primitives used in the
+generator with those using this supplied test. Transport across this
+equality preserves the tree and the bounds. Thus the solver and a
+single erased tree are fixed before quantifying over the fields,
+dimensions and data.
+\end{proof}
+
+\subsection{Scope of the bounds}
+
+The space charge is a conservative reservation in a model with
+reference sharing and reuse between iterations. It excludes proof
+objects, the observational trace and the heap used by Lean to evaluate
+mathematical functions. Uniformity refers to the specified erasure of
+typed code. The theorem does not verify a compiler to a fixed-width
+machine or bound bit complexity.
+
+One further observation about rational \emph{weights} is useful and
+is separate from the formal theorem. Let $D$ be the product of their
+input denominators and $B$ the total binary encoding length. After $t$
+elementary operations each weight scalar in reduced form has denominator dividing
+$D2^t$ and magnitude at most $2^t\max(1,\max_e |w_e|)$, with the
+maximum taken to be $1$ for empty input. This follows inductively
+because only addition, subtraction and halving form new weight
+scalars. Numerators and denominators therefore have $O(B+t+1)$ bits.
+The argument gives no corresponding estimate for pivots over a
+rational representation field.
+\section{Guide to the formal proof}\label{sec:artifact}
+
+The main theorem in the \href{\repo}{Lean project} is \href{\repo/blob/HEAD/LDMI/Main.lean}{\lean{LDMI.weighted\_ldmi}}.
+Its conclusion first fixes an algorithm $A$ equal to \lean{solver}
+and a control tree. Only then are the two scalar types, their structures,
+the zero test and its correctness proof, the dimensions and the instance
+quantified. The program itself receives the matrices, twists and weights
+at run time.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.17}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.40\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Mathematical obligation & Lean modules and selected declarations\\
+\midrule
+Input and decoding, Sections~\ref{sec:intro}--\ref{sec:reduce}
+ & \module{Input}, \module{Leaves}, \module{Lift}.
+ \lean{Input.Spec} and \lean{Reduction.answer\_spec}\\
+Regularity and lower bound, Section~\ref{sec:state}
+ & \module{Det}, \module{Support}, \module{Pivot}, \module{Parity}.
+ \lean{reg\_det} and \lean{Ordinary.bound}\\
+Ordered routes and search, Section~\ref{sec:routes}
+ & \module{Route}, \module{Merge}, \module{Boost}, \module{Search}.
+ \lean{Boost.rigid} and \lean{Launch.search}\\
+Width and infeasibility, Section~\ref{sec:dual}
+ & \module{Stopped}, \module{Minimum}.
+ \lean{Halt.no\_solution} and \lean{Halt.step}\\
+Splitting and repair, Section~\ref{sec:augment}
+ & \module{Split}, \module{Shift}, \module{Denominator}, \module{Augment}.
+ \lean{Raw.denominator} and \lean{Boost.augment}\\
+No consecutive ties, Section~\ref{sec:progress}
+ & \module{Changes}, \module{Advance}, \module{Interval}.
+ \lean{Follows.advance} and \lean{Waiting.interval}\\
+Internal searches, Section~\ref{sec:internal}
+ & \module{Covered}, \module{Allowance}, \module{Rebuild}.
+ \lean{Stop.covered} and \lean{Repaired.rebuild}\\
+Result and resource bounds, Section~\ref{sec:cost}
+ & \module{Interpreter}, \module{Run}, \module{Compile}, \module{Uniform},
+ \module{Main}. \lean{Code.run\_eq} and \lean{compute\_spec}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\clearpage
+\subsection{Interpreting the formal statement}
+
+The hypothesis \lean{Input.Good} in the correctness clause states
+alternation of the two matrices. In \lean{Input.Spec}, the success
+case compares the returned triple to every feasible triple. The
+failure case rules out every such triple. Thus the two outcomes in
+Example~\ref{ex:singleton} are distinguished in the specification itself.
+
+The formal development uses the kernel condition \lean{Reg} for
+principal tests and relates it to the determinant of the principal
+submatrix in mathlib. For instance, \lean{Rigid.reg} derives
+nonsingularity from a unique support perfect matching for an
+alternating matrix. Lemma~\ref{lem:support} also evaluates the
+determinant. The code stores sets of vertices for routes. The
+matching witnesses used to prove uniqueness, the potentials used
+to justify the schedule and the proof of eventual coverage are
+absent from the input. The parity corollary and the observation on
+rational weight encodings are mathematical consequences discussed here
+separately from the public Lean theorem.
+
+\subsection{Reproducing the proof}
+
+The source, verification instructions and a copy of this paper are at
+\begin{center}
+\url{https://github.com/tomabou/WeightedLDMI}
+\end{center}
+Use the pinned Lean~4.28.0 toolchain and mathlib revision
+\href{https://github.com/leanprover-community/mathlib4/commit/8f9d9cff6bd728b17a24e163c9402775d9e6a365}{\lean{8f9d9cff6bd7}}.
+From the repository root, \href{\repo/blob/HEAD/scripts/verify.sh}{\lean{bash scripts/verify.sh}}
+builds the proof, runs \href{\repo/blob/HEAD/Audit.lean}{\lean{Audit.lean}}
+and \href{\repo/blob/HEAD/Checks.lean}{\lean{Checks.lean}}, and invokes
+the Lean kernel replay tool. The audit rejects any axiom dependency of
+the main theorem outside \lean{propext}, \lean{Classical.choice}
+and \lean{Quot.sound}. The checks derive consequences for characteristic
+two, conflicting twists and signed weights, and evaluate the empty input.
+Neither check file is imported by the main theorem. The
+\href{\repo/blob/HEAD/VERIFICATION.md}{verification record}
+also maps section numbers in older source comments to this paper.
+
+The SHA-256 digest of the repository's
+\href{\repo/blob/HEAD/PROOF-SHA256SUMS}{\lean{PROOF-SHA256SUMS}}
+manifest identifies the 168 Lean files and three toolchain and build
+inputs used for this paper. The digest is
+\begin{center}
+\footnotesize\texttt{de9b1f38e2cff7d233f223b7fd26a077516481d123860f9a2110341f7c166604}
+\end{center}
+
+\paragraph{AI assistance.}
+AI tools assisted with the mathematical arguments, Lean development,
+manuscript preparation and consistency checks. The internal review compared the mathematical
+exposition against the typed program and its proofs.
+\phantomsection
+\pdfbookmark[1]{References}{refs}
+\begin{thebibliography}{9}
+\small
+\bibitem{Bouchet}
+A.~Bouchet.
+Greedy algorithm and symmetric matroids.
+\emph{Mathematical Programming} 38 (1987), 147--159.
+\href{https://doi.org/10.1007/BF02604639}{doi:10.1007/BF02604639}.
+
+\bibitem{Lean}
+L.~de Moura and S.~Ullrich.
+The Lean 4 theorem prover and programming language.
+In \emph{Automated Deduction -- CADE 28}, LNCS 12699 (2021), 625--635.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{GIM}
+J.~F.~Geelen, S.~Iwata and K.~Murota.
+The linear delta-matroid parity problem.
+\emph{Journal of Combinatorial Theory, Series B} 88 (2003), 377--398.
+\href{https://doi.org/10.1016/S0095-8956(03)00039-X}{doi:10.1016/S0095-8956(03)00039-X}.
+
+\bibitem{IK}
+S.~Iwata and Y.~Kobayashi.
+A weighted linear matroid parity algorithm.
+\emph{SIAM Journal on Computing} 51 (2022), STOC17-238--STOC17-280.
+\href{https://doi.org/10.1137/17M1141709}{doi:10.1137/17M1141709}.
+Preprint \href{https://arxiv.org/abs/1905.13371}{arXiv:1905.13371}.
+
+\bibitem{KT}
+N.~Kakimura and M.~Takamatsu.
+Matching problems with delta-matroid constraints.
+\emph{SIAM Journal on Discrete Mathematics} 28 (2014), 942--961.
+\href{https://doi.org/10.1137/110860070}{doi:10.1137/110860070}.
+
+\bibitem{KW}
+T.~Koana and M.~Wahlstr\"om.
+Faster algorithms on linear delta-matroids.
+In \emph{42nd International Symposium on Theoretical Aspects of
+Computer Science (STACS 2025)}, LIPIcs 327 (2025), 62:1--62:19.
+\href{https://doi.org/10.4230/LIPIcs.STACS.2025.62}{doi:10.4230/LIPIcs.STACS.2025.62}.
+\end{thebibliography}
+\end{document}
