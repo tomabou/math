@@ -1,0 +1,154 @@
+\section{Removing restrictions on the aspect ratio}\label{sec:aspect}
+When $n$ is very large compared with $r$, the number of distinct
+weights alone could make a full sort too expensive. We give a trial
+using only local sorting. It uses the deterministic certificates of
+Section~\ref{sec:fallback} and square products. It has no need for
+the auxiliary scalars of Section~\ref{sec:field}.
+
+\subsection{A universal set of witnesses}
+
+Order the labels by increasing lexicographic priority $(w_e,e)$ and set
+$T_e=A_e B_e^{\mathsf T}\in\K^{r\times r}$. Regard $T_e$ as a vector
+in dimension $r^2$. Call $e$ a member of the core if some linear form
+$\varphi$ is nonzero at $T_e$ and zero on all higher-priority tensors.
+The core is used only in the proof.
+
+\begin{lemma}\label{lem:core}
+There are at most $r^2$ core labels. In any pair of row transforms
+$U,V$, if $(UA)_{ie}(VB)_{je}\ne0$, then the same holds for some
+core label $f$ with $w_f\ge w_e$.
+\end{lemma}
+\begin{proof}
+In a nontrivial dependence among core tensors apply a separating form
+at the least priority with nonzero coefficient. This kills all other
+terms, a contradiction. For the second assertion maximize priority
+among labels on which $T\mapsto(UTV^{\mathsf T})_{ij}$ is nonzero.
+This form separates the maximizer. These facts are \code{core_size}
+and \code{core_covers}.
+\end{proof}
+
+Take any list of $s\ge r$ original labels, allowing repetitions.
+Restrict the matrices to the list and add $2r$ pairs of columns
+$(\mathbf e_i,0)$ and $(0,\mathbf e_i)$. These labels cannot belong
+to a common independent set. Run the certifying algorithm of
+Proposition~\ref{prop:det} on these $s+2r$ columns. Each retained
+dictionary contains, at the added columns, the matrices $U,V$ of
+its two row transformations. Indeed, a relation expressing a column
+in terms of the added identity columns remains valid after every
+pivot and the identity columns on each side remain independent.
+Thus $U,V$ are invertible and the full dictionaries can be recovered
+by forming $UA,VB$. Relabeling a selected position by its original
+label keeps the unit property. Two positions bearing the same label
+cannot both be selected.
+
+Test \eqref{eq:dual}'s arc inequalities on the entire input with
+the final prices, the unit-weight cut, and both prices at the saved
+dictionary, using the first price twice when the second is absent.
+All other certificate conditions concern selected labels or row prices
+and hence are inherited. Acceptance is therefore sound for every list.
+If the list contains the core, every check passes by Lemma~\ref{lem:core}
+applied to the actual row changes. This also works for the unit weights,
+which are constant on the original labels. Four wide products in strips
+of width $r$ and four linear scans of the transformed matrices suffice.
+Including restriction and generation of the certificates the cost is
+at most
+\[
+       210000\,s r^3+C_1nr(\floor{\sqrt r}+1)
+\]
+for a fixed square-product constant $C_1$ (\code{Reduce.certifyCode}).
+
+\subsection{Keeping a short list}
+
+Suppose $n>r^6$ and $r>0$. Put
+\[
+ z=\floor{\sqrt r}+1,\quad g=rz,\quad M=gr,\quad h=r^3z,\quad
+ W=hM,\quad b=\floor{n/W}+1,\quad l=2L_r .
+\]
+Take $b$ blocks of width $W$, extending the sequence of all original
+labels with copies of a fixed label. Sort each block by increasing
+priority, then divide it into $h$ consecutive groups of size $M$.
+For $l$ independent masks $\epsilon\in\{0,1\}^M$, use the same mask
+in every group of every block on that pass. Replace the group
+$(e_1,\dots,e_M)$ by the vector
+\begin{equation}\label{eq:aggregate}
+                   v=\sum_{\nu=1}^M\epsilon_\nu T_{e_\nu}.
+\end{equation}
+
+Process the groups of each block in reverse order. Start a square
+matrix $P$ of side $r^2$ at the identity. For each aggregate form
+$u=Pv$. If $u=0$, skip the group. Otherwise take an $i$ with
+$u_i\ne0$, record the group in slot $i$ and update
+\[
+                   P\gets P-uP_{i,*}/u_i .
+\]
+This zeroes row $i$ permanently. Include every label of every recorded
+group, filling unused slots with a default group. The resulting list
+has exactly $s=bl r^2 M$ entries.
+
+\begin{proposition}\label{prop:wide}
+The list contains the core with probability at least $1/2$. One complete
+trial including verification costs $O(nrzL_r)$ on every tape.
+\end{proposition}
+\begin{proof}
+Any linear form $\varphi$ vanishing on the already processed aggregates
+satisfies $\varphi(Px)=\varphi(x)$ for every $x$. Initially this is
+trivial, and at an update $\varphi(u)=\varphi(v)=0$ if the form also
+vanishes on the new group. Thus a group separated from all earlier
+processed groups is recorded (\code{Elim.history}).
+
+Fix a core label and choose its last occurrence in a sorted block
+containing it. Its separating form vanishes on every group strictly
+to the right. On its own group, flipping the bit at the chosen position
+changes the evaluation of \eqref{eq:aggregate} by a nonzero amount.
+The probability of missing that label on one pass is at most $1/2$,
+even if it occurs more than once. Independence across passes and
+Lemma~\ref{lem:core} bound the total miss probability by
+$r^2 2^{-l}\le1/4$. No independence across groups is needed.
+
+We have $W=r^5z^2\le4r^6$ and $bW\le n+W\le5n$.
+A binary merge sort of depth $6L_r$ suffices since
+$W\le(2r)^6$. Splitting copies each entry once at a level. A merge
+advances one of two cursors per output cell after a constant number of
+scalar comparisons and reads. Thus sorting costs $O(bWL_r)$.
+Computing \eqref{eq:aggregate} term by term as a dense tensor would
+be too costly. Instead, split the group into $g$ tiles of $r$ columns
+and multiply each left tile, with the masked columns set to zero,
+by the transpose of the right tile. Sum the $g$ products entrywise.
+Copying, masking and summation use $O(gr^2)$ operations and
+Lemma~\ref{p:fixed} gives $O(gr^2 z)=O(Mrz)$ for the products.
+The multiplication by $P$ and the update each visit $O(r^4)$ cells
+per group, within $O(Mrz)$ since $z^2\ge r$.
+The cost of all passes, including writing the list and drawing $lM$
+bits, is $O(blWrz)$. Finally
+\[
+           sr^3=blW\,\frac{r^5}{h}
+                =blW\,\frac{r^2}{z}\le blWrz .
+\]
+The certificate computation therefore fits the same bound
+(\code{aggregateCode}, \code{wide_time}, \code{trial_ok}).
+\end{proof}
+
+\subsection{Tall matrices and empty inputs}
+
+For $0<n<r$ handle each matrix in $\floor{r/n}+1$ consecutive blocks
+of $n$ rows, padding the last with zeros. Start with an $n\times n$
+zero summary. Stack the current summary with the next block to form
+$X$ and replace the summary by $GX$, where $G$ is the generalized
+inverse from Lemma~\ref{p:elim}. A combination killed by $X$ is killed
+by $GX$, and the converse follows from $XGX=X$. By induction each
+summary has exactly the column relations of the rows processed so far.
+The square problem preserves both independent-set objectives. Extend
+its output lists with empty slots and return infeasibility for the
+original basis question since $n<r$ (\code{Tall.liftAnswer}).
+
+Each block uses one elimination and one product of side at most $2n$,
+besides $O(n^2)$ copies and tests. By the $2.251$ square exponent
+in Lemma~\ref{p:fixed}, even the logarithmic factor of elimination
+fits within $O(n^{5/2})$. The total reduction costs
+$O(rn^{3/2})\subseteq O(nr^{3/2})$. The square solver's expected
+and worst bounds are dominated by the corresponding bounds for the
+original dimensions by monotonicity in the row count.
+
+If either dimension is zero, the only common independent set is the
+empty set. It is a basis exactly when $r=0$. The internal lists are
+formed in $O(r+1)$ time, with input and output accounted for separately.

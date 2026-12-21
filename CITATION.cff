@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying manuscript when using this formalization."
+title: "WMI_strong_nr32: Weighted Linear Matroid Intersection in Lean"
+authors:
+  - family-names: "Matoya"
+    given-names: "Kazuki"
+type: software
+keywords:
+  - "weighted matroid intersection"
+  - "linear matroids"
+  - "strongly polynomial algorithms"
+  - "Las Vegas algorithms"
+  - "Lean"
+  - "formal verification"
+preferred-citation:
+  type: unpublished
+  title: "A Strongly Polynomial Las Vegas Algorithm for Weighted Linear Matroid Intersection over Arbitrary Fields"
+  authors:
+    - family-names: "Matoya"
+      given-names: "Kazuki"

@@ -1,0 +1,87 @@
+重み付き線形マトロイド交差　Lean 検証記録
+===================================================
+
+対象  WLMI.lean の WLMI.uniform
+環境  Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+設定  LEAN_NUM_THREADS=2
+収録  WLMI 333 モジュール、OAI 189 モジュール、追加検査 Audit.lean
+
+1. ビルドと仕様の検査
+--------------------
+$ bash verify.sh
+Build completed successfully (3933 jobs).
+WLMI.uniform.{u} :
+  ∃ C d D p,
+    ∀ (r n : ℕ) (K : Type u) [inst : Field K] [inst_1 : DecidableEq K] (x : Input K r n),
+      (∀ (w : Tape p r n), Optimal x (run p x w).1 ∧ (run p x w).2 ≤ D * max 1 n * max 1 r ^ 3) ∧
+        expectation p x ≤ ↑C * ↑(max 1 n) * ↑(max 1 r) * √↑(max 1 r) * ↑(Nat.clog 2 (2 * max 1 r)) ^ d
+'WLMI.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WLMI.Setup.prepared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WLMI.Setup.setup_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WLMI.Twin.exact_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WLMI.tape_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WLMI.Ingest.load_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WLMI.Readout.emit_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WLMI.run_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WLMI.report_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WLMI.deterministic_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WLMI.Model.Cmd.schedule_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WLMI.Twin.Program.erased' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WLMI.Model.Log.eval_watch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WLMI.Design.generated_products' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked 20853 reachable WLMI/OAI declarations for partial or unsafe definitions.
+
+終了コード 0
+
+上はキャッシュ取得や個々のビルド行を省いた出力です。verify.sh は
+ハッシュを確認し、mathlib のキャッシュを取得した後で次を実行します。
+
+    lake build WLMI
+    lake env lean Audit.lean
+
+Audit.lean は、行列と重みを直接指定する例で主定理を検査します。
+共通基底の可否と重み、最大サイズでの重み、サイズ自由の最大重み、
+全乱数列に対する時間上界、全乱数列での費用の平均を使う期待時間上界が
+同じ実行から得られることを確認します。
+
+任意のプログラムに対しても、準備、入力、乱数、本体、出力の費用の和と
+run の第2成分が等しいこと、有限予算で解を得られる条件とこの合計の
+大小判定が一致することを検査します。基本操作の費用と型消去前後の
+実行の一致も検査します。主定理の公理依存を Lean.collectAxioms で調べ、
+propext、Classical.choice、Quot.sound 以外があればエラーとします。
+さらに、主定理の型と証明項から WLMI と OAI の宣言を再帰的にたどり、
+partial や unsafe の指定がある定義に依存していないことを検査します。
+
+2. 依存先を含むカーネル再検査
+--------------------------------
+$ lake env leanchecker -v --fresh WLMI
+replaying WLMI with --fresh
+
+終了コード 0
+
+対象は WLMI とそのインポート先です。Audit.lean は項目 1 で別に検査します。
+
+3. 検査したファイルの照合
+-------------------------
+各ファイルの SHA-256 は同梱の SHA256SUMS に記載しています。
+この記録を作成する前後で検査対象を照合しました。次でこの記録自身の
+行を除いた一覧のダイジェストを再現できます。
+
+$ LC_ALL=C grep -v '  verification[.]txt$' SHA256SUMS | sha256sum
+319c089015c1f85eb79ac756074d0afa196bd9196a40d1ac36c73179cd1fd70c  -
+
+4. 固定した外部依存関係
+-----------------------
+lake-manifest.json のコミットと検査時の各リポジトリの HEAD が一致しました。
+  mathlib            d13f23b723b8a846827a245b89c10fc7d3f11612
+  plausible          118aa17ee84656b8bd727fef7c458ee8c833385c
+  LeanSearchClient   ddf04cf3949fa556442341e87d47f9f6e6074707
+  importGraph        e928b72544873815af278d38681b31c0293588e3
+  proofwidgets       106ff4fafc74ef4ac99d81dbf3ab399118f497a5
+  aesop              355695d523e41d0554926416cba2a2b3544fbbc9
+  Qq                 6a489d9af5d0c47e5b259e2e8bcdfc1811b5a259
+  batteries          f2effa3d803fda822b1f97b806c47cf2adfbcbc2
+  Cli                e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204
+
+OAI は同梱の Lean ソースをビルドします。出所とライセンスは GUIDE.md の
+末尾および LICENSES/ に記載しています。

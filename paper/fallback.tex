@@ -1,0 +1,154 @@
+\section{Row prices and deterministic augmentation}\label{sec:fallback}
+The same inequality will justify a pivot, certify optimality and permit
+a reduction to fewer columns. We give the details because the final
+verification must remain sound when every random choice was unfavorable.
+
+\subsection{Certificates for cardinalities}
+A dictionary consists of column representations $D,F$ obtained from
+$A,B$ by invertible row operations, with a common selected set $I$.
+Each selected label is a unit column on each side. Its two unit positions
+are called mates. Each row contains at most one selected label in this
+description. Rows without mates are free. A triple $(i,j,e)$ is an arc
+if $D_{ie}F_{je}\ne0$. Let $p_i,q_j$ be real row prices satisfying
+\begin{equation}\label{eq:dual}
+ w_e\le p_i+q_j\quad\text{on every arc},\qquad
+ w_e=p_i+q_j\quad\text{for matched triples}.
+\end{equation}
+Suppose also that $p_i\ge l,\ q_j\ge h$, with equality on the respective
+free rows. The representation invariant in Lean is equality of spaces
+of column relations. This formulation also applies when the original
+rows are linearly dependent.
+
+\begin{lemma}[Supporting line]\label{lem:dual}
+For any common independent set $S$ and $k=|I|$,
+\[
+ w(S)\ \le\ \sum_i(p_i-l)+\sum_j(q_j-h)+|S|(l+h)
+       \ =\ w(I)+(|S|-k)(l+h).
+\]
+\end{lemma}
+\begin{proof}
+In either matrix, any subset $U$ of the columns of $S$ has at least
+$|U|$ rows in its combined support. Otherwise the rank of those columns
+would be smaller than $|U|$. Hall's theorem supplies injections from $S$
+into the rows on either side along nonzero entries. Sum
+\eqref{eq:dual} along the injections after subtracting $l+h$, and
+extend each sum of nonnegative excess prices to all rows. For $I$,
+the matched rows give equality and all omitted rows have zero excess.
+This is the argument of \code{Indep.support}, \code{Dual.upper} and
+\code{Dual.attained}.
+\end{proof}
+
+Thus $I$ is optimal among sets of size $k$. A second dual for unit
+weights with $l=h=0$ proves maximal cardinality. Two supporting lines
+at the same set with slopes of opposite weak signs certify unrestricted
+optimality, by using the nonnegative slope to the left of $k$ and the
+nonpositive slope to its right. At maximum cardinality the second
+line is unnecessary. For verification one can test all arcs for a
+fixed label in $O(r)$ time. If either support is empty there is no arc.
+Otherwise take the minimum supported price separately on each side
+and compare the sum to the weight.
+\subsection{A shortest augmenting path}
+Start with no labels, $p_i=\max(\{0\}\cup\{w_e:e\in E\})$ and $q_j=0$.
+During a search work in $\R\times\mathbb Z$ in lexicographic order.
+Replace a weight by $\widehat w_e=(w_e,-1)$ and a price $v$ by
+$\bar v=(v,0)$. The forward length
+\[
+ c(i,j,e)=\bar p_i+\bar q_j-\widehat w_e
+\]
+is strictly positive, even for a tight real arc. A matched right row
+can return to its left mate at zero length. Give all free left rows
+distance zero. Repeatedly choose a least offer $d_i+c(i,j,e)$ from a
+reached left row to an unreached right row. Record its predecessor and
+settle the right row at this distance. Stop on a free right row.
+Otherwise settle its left mate at the same distance.
+
+Until termination, mates are reached together. Every newly settled
+left row has distance equal to the last chosen offer, so it can produce
+only larger offers. Old offers that remain available have not decreased.
+Consequently the settled distances are nondecreasing. If no offer exists,
+put price one on unreached left and reached right rows and zero elsewhere.
+There is no arc from a reached left to an unreached right row. Each matched
+pair has total price one and every free row has price zero. This certifies
+maximum cardinality by Lemma~\ref{lem:dual} applied to unit weights.
+
+Otherwise let $z$ be the terminating offer. Complete all missing distances
+by $z$, writing $d_i$ on the left and $d'_j$ on the right. Set
+\begin{equation}\label{eq:cap}
+  P_i=\bar p_i+d_i-z,\qquad Q_j=\bar q_j+z-d'_j .
+\end{equation}
+On every arc $d'_j\le d_i+c(i,j,e)$. Indeed, an earlier reached tail
+made an offer when the head was settled, and a later or missing tail has
+distance at least the head's. The same comparison at termination covers
+an unreached head. Thus $P_i+Q_j\ge\widehat w_e$, with equality on
+predecessor arcs. Matched triples retain equality of the real parts.
+The new real floors are $l-\Re z$ and $h$, attained on free rows, since
+all distances lie between zero and $z$. Here $\Re$ denotes first
+projection. Along a predecessor path the second component of distance
+increases by one on each forward arc. The path is therefore finite.
+
+\begin{lemma}[Backward pivots]\label{lem:pivots}
+The predecessor path can be applied from its free right end. The
+result is a dictionary with one more label satisfying \eqref{eq:dual}
+for the real parts of \eqref{eq:cap} and the new floors.
+\end{lemma}
+\begin{proof}
+Let $j$ be the current free right row and $(i,j,e)$ its predecessor arc.
+Pivot on $D_{ie}$ and $F_{je}$, making $e$ a unit column at both rows.
+The label $e$ is new since no selected unit column has support at $j$.
+If $i$ has an old mate $v$, remove their old label and leave $v$ free.
+Otherwise finish. Other selected columns remain unit columns since their
+pivot row entries vanish.
+
+Here are the two reasons why later pivots remain legal. First, a new
+nonzero entry at $(u,f)$ on the left requires $D_{ue}D_{if}\ne0$,
+by the row subtraction formula. Tightness at $(i,j,e)$ implies
+$P_i\le P_u$. Thus the new support entry is witnessed by an old one
+at no larger price. The right argument is identical. Combining the
+two witnesses preserves the lexicographic bound on all arcs
+(\code{Bounded.change}).
+
+Second, consider an earlier tight predecessor $(u,v,f)$. The second
+component of $Q_v$ is strictly larger than that of $Q_j$, by the hop
+counts in \eqref{eq:cap}. Loss of its left entry would again require
+$D_{ue}D_{if}\ne0$. Tightness at the two predecessors would give
+$P_i=P_u$ and hence equal second components of $Q_j,Q_v$, since all
+lifted weights have second component $-1$. Loss of the right entry
+would directly imply $Q_j=Q_v$. These contradictions prove
+\code{Tight.survives}. The same strict order keeps earlier path rows
+distinct from the rows already filled. Induction down the path now
+proves the claim. Only the moving free row is temporarily exempt from
+the free-row price condition, and the last insertion fills it
+(\code{Trail.run}).
+\end{proof}
+\begin{proposition}\label{prop:det}
+For $n,r>0$ deterministic augmentation gives all three answers in at
+most $96000nr^3$ operations. The variant that also retains dual
+certificates costs at most $6000(n+1)(r+1)^3$.
+\end{proposition}
+\begin{proof}
+There are at most $r$ successful searches and one terminal search.
+Lemma~\ref{lem:dual} certifies the optimum for each successive size and
+the final cut certifies maximum cardinality. Test whether this size equals
+$r$ and retain a largest weight seen during the run.
+
+For the variant, the new real prices support both the old and the new
+dictionary by \eqref{eq:cap} and Lemma~\ref{lem:pivots}. Subtracting the
+two equalities in Lemma~\ref{lem:dual} shows that the gain equals the
+new slope. The initial slope is nonnegative. Keep the dictionary just
+before the first strict drop in weight, together with its prices and
+the new prices, or the final dictionary if there was no drop. This gives
+the two supporting lines described above whenever both are needed.
+
+For each label, minimize $d_i+\bar p_i$ over its reached left support,
+then scan its unreached right support, adding $\bar q_j-\widehat w_e$.
+A least offer and predecessor thus cost $O(nr)$ per iteration, including
+an $O(r)$ scan for a mate and rebuilding the row arrays. There are at
+most $r+1$ iterations. Each of at most $r$ pivots divides the pivot
+row and subtracts a multiple at every other row, using a bounded number
+of scalar operations per cell. The certificate variant allows
+$4500(n+1)(r+1)^2$ per search with pivots, and
+$5000(n+1)(r+1)^2$ per round including tracking. Initialization and
+readout of the internal slots fit the remaining allowance. The exact
+instruction bounds are \code{deterministic_bound} and
+\code{Cert.generateCode}.
+\end{proof}

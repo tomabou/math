@@ -1,0 +1,292 @@
+\thispagestyle{plain}
+\begin{center}
+{\fontsize{18.5}{24}\selectfont\bfseries\color{ink}
+A Strongly Polynomial Las Vegas Algorithm for\\
+Weighted Linear Matroid Intersection\\
+over Arbitrary Fields\par}
+\vspace{11pt}
+{\large\PaperAuthor\par}
+\end{center}
+\vspace{0.5em}
+\begin{abstract}
+Given two $r\times n$ matrices over an arbitrary common field and signed
+real weights on their columns, we find a maximum-weight common basis or
+certify infeasibility. The same algorithm also returns a heaviest common
+independent set of maximum size and a heaviest one of unrestricted size.
+For positive dimensions the expected number of unit-cost arithmetic,
+comparison and indexing operations is
+$O(nr^{3/2}\log^{O(1)}(2r))$. Every random tape gives correct answers
+within $O(nr^3)$ operations. Neither the characteristic nor a field sampler
+is supplied. The construction combines recursive refinement of weight
+classes, batched searches in changing linear representations and a
+certificate checked over the input field. A separate reduction for very
+wide matrices removes logarithmic dependence on the column count from
+the per-column bound. We formalize the result in Lean~4. A single finite
+program generates the dimension-dependent code, and the answers and both
+time bounds refer to the same execution. These bounds give a strongly polynomial
+operation count in an exact arithmetic model.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+How much work beyond reading two $r\times n$ matrices is needed to find
+a maximum-weight common basis? Reading the entries takes $\Theta(nr)$
+operations. With fast matrix multiplication, Frank's algorithm takes
+$O(nr^\omega)$ operations \cite{Frank,Furue}, where $\omega$ is an admissible
+exponent for square matrix multiplication. Per input entry, this gives a
+bound of $O(r^{\omega-1})$. Theorem~\ref{thm:main} brings this down to
+\emph{$\softO(\sqrt r)$ expected operations per entry} for arbitrary
+signed real weights over any common field.
+
+\begin{table}[!ht]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.23}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}
+\toprule
+\textbf{Algorithm} & \textbf{Type} & \textbf{Field} & \textbf{Weights} & \textbf{Time bound}\\
+\midrule
+Frank, standard \cite{Frank,Furue} & Deterministic & Arbitrary & Real & $O(nr^3)$\\
+Frank, fast products \cite{Furue} & Deterministic & Arbitrary & Real & $O(nr^\omega)$\\
+\textbf{This work} (Thm.~\ref{thm:main}) & Las Vegas & Arbitrary & Real &
+  {\boldmath$\softO(nr^{3/2})$} expected\\
+\midrule
+Gabow and Xu \cite{GabowXu,Terao} & Deterministic & Arbitrary & Integers & $\softO(nr^\alpha\log(nW))$\\
+Harvey \cite{Harvey} & Randomized & Arbitrary & $\{0,\ldots,W\}$ & $\softO(nr^{\omega-1}W^{1+\varepsilon})$\\
+Matoya \cite{Matoya}, word RAM & Deterministic & Fixed finite & $\lvert w_e\rvert\le(n+2)^b$ & $O_{\K,b,\varepsilon}(nr^{3/2+\varepsilon})$\\
+\bottomrule
+\end{tabular*}
+\caption{Selected bounds for exact weighted linear matroid intersection.
+The field is that of the input matrices. The bottom three rows require
+integer weights. Here $W\ge2$ bounds $|w_e|$, $\alpha=(7-\omega)/(5-\omega)$
+and $\varepsilon>0$ is fixed. The last row counts word instructions for
+fixed $b$. Our expected bound hides only powers of $\log(2r)$. Our
+algorithm returns correct answers in $O(nr^3)$ operations on every tape.}
+\label{tab:comparison}
+\end{table}
+
+For $n=2r$, the first two bounds in Table~\ref{tab:comparison} become
+$O(n^4)$ and $O(n^{1+\omega})$. Our expected bound is
+$\softO(n^{5/2})$. Since $\omega\ge2$, the exponent drops by at least
+$1/2$ even against the faster implementation.
+
+\subsection{Problem and theorem}
+Bipartite matching illustrates the problem. Give each edge a column in each of
+two matrices, with a single one at the row of its endpoint on the
+corresponding side. The common independent sets are exactly the matchings.
+For general matrices the feasible exchanges depend on the current bases.
+
+
+Let $A,B\in\K^{r\times n}$, where $\K$ is a field, and put
+$E=\{0,\ldots,n-1\}$. For $w\in\R^E$, write $w(I)=\sum_{e\in I}w_e$ and
+\[
+ \mathcal I=\{I\subseteq E:\rank A_I=\rank B_I=|I|\},
+ \qquad \mathcal B=\{I\in\mathcal I:|I|=r\}.
+\]
+Here $A_I$ is the restriction to columns in $I$. The primary problem is
+\begin{equation}\label{eq:primary}
+  \max_{I\subseteq E}\{w(I): |I|=r,\ \det A_I\det B_I\ne0\}.
+\end{equation}
+A common permutation of the selected columns does not affect this test.
+The empty determinant is one. We use the term \emph{basis} in
+\eqref{eq:primary} for a set of size $r$, even when one representation
+has deficient row rank. We impose no promise of feasibility.
+
+\begin{theorem}[Uniform arithmetic bound]\label{thm:main}
+There exist natural numbers $C,d,D$ and one finite randomized program such
+that the following holds for every $r,n\in\N$, every common field $\K$
+with exact zero testing, and every input $(A,B,w)$. Write $N=\max(1,n)$,
+$R=\max(1,r)$ and $L_R=\ceil{\log_2(2R)}$. For every possible tape of
+fair bits, the program terminates and returns the three answers
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item a maximizer of \eqref{eq:primary}, or an infeasibility indication
+exactly when $\mathcal B=\varnothing$,
+\item a lexicographic maximizer of $(|I|,w(I))$ over $\mathcal I$,
+\item a maximizer of $w(I)$ over $\mathcal I$.
+\end{enumerate}
+The cost $T$ in the model of Section~\ref{sec:cost} satisfies
+\begin{equation}\label{eq:time}
+              T\le DNR^3\quad\text{on every tape},
+       \qquad \E T\le CNR\sqrt R\,L_R^d .
+\end{equation}
+The program and constants are fixed before the dimensions and field.
+\end{theorem}
+The expectation is over independent fair bits. The expected cost is
+linear in $n$ at fixed $r$. As $r$ grows, the bound is $o(nr^2)$
+uniformly in $n$, since for positive dimensions
+\[
+ \frac{\E T}{nr^2}\le C\,\frac{\ceil{\log_2(2r)}^d}{\sqrt r}
+ \longrightarrow 0\qquad (r\to\infty).
+\]
+Throughout the paper, $\softO$ for our result suppresses
+powers of $\log(2r)$ only. This is a strongly polynomial
+\emph{operation count}. We use exact real arithmetic on a separate weight
+type, including multiplication and inversion. We make no assertion about
+the bit lengths of intermediate rationals or a logarithmic-word machine.
+
+\paragraph{Why the three answers differ.}
+Take $A=(e_1,e_1,e_2)$, $B=(e_1,e_2,e_1)$ and $w=(7,4,2)$ over any
+field. The only two-element common independent set consists of the last
+two labels, of weight six. The first label alone has weight seven.
+Deleting the last column leaves no common basis and changes the answer
+to (ii). This example also shows why a certificate for one cardinality
+needs an additional argument to settle (iii).
+
+\subsection{Comparison with prior work}
+The matroid intersection min--max theorem and its algorithmic development
+are due to Edmonds and others \cite{Edmonds,Lawler,Schrijver}.
+Frank's weight splitting \cite{Frank} provides the dual viewpoint for
+weighted augmentation. Furue and Hirai \cite[pp.~2--3]{Furue} report the
+first two bounds in Table~\ref{tab:comparison} and relate weight
+splitting to determinant degrees. Our deterministic fallback keeps two
+pivoted matrices with row prices. Proposition~\ref{prop:det} proves its
+$O(nr^3)$ bound for all three objectives in the same cost model as
+Theorem~\ref{thm:main}.
+
+\paragraph{Where the improvement comes from.}
+A pivot can change many exchange tests at once. We keep pending changes
+in factored form and search for exchanges in batches. To make the number
+of batches independent of weight precision, we measure progress by how
+often a class of exchanges can split. Random choices help produce a
+candidate and supporting prices. Checking them on the original matrices
+allows us to charge failed trials to the running time while preserving
+correctness on every tape.
+
+\paragraph{The role of weight magnitude.}
+Gabow and Xu \cite{GabowXu} use scaling and fast algebra to group work
+across exchanges. In the analysis quoted by Terao \cite{Terao}, their
+rank exponent is $\alpha=1+2/(5-\omega)\ge5/3$ for $2\le\omega<3$.
+Our expected bound lowers this exponent by at least $1/6$ and removes
+the dependence on $W$.
+For small integers, other methods can be faster. With $W$ constant
+and $\omega<5/2$, Harvey's bound \cite{Harvey} has rank exponent
+$\omega-1<3/2$. Huang, Kakimura and Kamiyama \cite{HKK} reduce the
+positive integer case of~(iii) to $W$ unweighted instances.
+The objective matters here. Adding $2rW+1$ to each weight makes a gain
+of one column outweigh any possible change in original weight. This
+reduces~(ii), and hence~(i), to~(iii), but can increase the weight
+bound by a factor of order $r$.
+
+\paragraph{Determinism and the machine model.}
+Matoya's word-RAM algorithm~\cite{Matoya} assumes
+full row rank, a fixed finite field and polynomially bounded signed
+integer weights. It counts instructions on logarithmic words. We build
+on its scaling, ordered exchange searches and representatives of tensor
+columns. With random bits and exact arithmetic, the overhead above
+$nr^{3/2}$ is polylogarithmic in $r$ and the constants are independent
+of the field. We use the thin-product ideas of Tunc \cite{Tunc}.
+Section~\ref{sec:products} accounts for construction, indexing and
+coefficient handling.
+
+\paragraph{Approximation and oracle access.}
+Terao \cite{Terao} obtains a $(1-\varepsilon)$-approximation for
+nonnegative weights in time $\softO_\varepsilon(\operatorname{nnz}(A)+
+\operatorname{nnz}(B)+r_*^\omega)$, where $r_*=\max_{I\in\mathcal I}|I|$.
+Here the logarithms may depend on the input dimensions.
+Ene and Nguyen \cite{Ene} and Terao \cite{TeraoQuery} give randomized
+bounds on independence queries for integer weights with logarithmic
+dependence on the weight bound. For matrices, implementing these queries
+can dominate the running time. Eliminating numerical parameters is also
+central to strongly polynomial linear programming \cite{Tardos}.
+
+\subsection{Organization of the proof}
+For ordinary aspect ratios, a fast paired problem produces a candidate and
+its supporting prices. For very wide inputs, it is affordable to run a
+slower certified solver on a short list of columns. Both paths use tests on
+\emph{all} original columns. Even a low probability of missing a single
+valuable column would otherwise invalidate a Las Vegas guarantee.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth,
+ every node/.style={align=center},box/.style={draw=ink!65,rounded corners=2pt,inner sep=5pt},
+ route/.style={->,draw=ink,semithick}]
+\node[box,fill=pale] (start) at (0,0) {Positive dimensions $r\le n$};
+\node[box,minimum height=1.48cm,text width=5.55cm] (a) at (-3.4,-1.75)
+ {Ordinary width\\Paired recursion and search\\Sections~\ref{sec:bridge}--\ref{sec:field}};
+\node[box,minimum height=1.48cm,text width=5.55cm] (b) at (3.4,-1.75)
+ {Very wide input\\Restriction by tensor columns\\Section~\ref{sec:aspect}};
+\node[box,fill=pale] (c) at (0,-3.45) {Check labels and prices over $\K$};
+\node[box,draw=accent,minimum height=1.15cm,text width=5.55cm] (yes) at (-3.4,-5.32) {Return certified answers};
+\node[box,draw=rust,minimum height=1.15cm,text width=5.55cm] (no) at (3.4,-5.32) {Deterministic augmentation\\Section~\ref{sec:fallback}};
+\draw[route] (start.west) -| (a.north);
+\draw[route] (start.east) -| (b.north);
+\node[left] at (-3.4,-.46) {$n\le r^6$};
+\node[right] at (3.4,-.46) {$n>r^6$};
+\draw[route] (a.south) |- (c.west);
+\draw[route] (b.south) |- (c.east);
+\draw[route] (c.south) -- ++(0,-.48) -| (yes.north);
+\draw[route] (c.south) -- ++(0,-.48) -| (no.north);
+\node[text=accent,fill=white,inner sep=2pt] at (-1.70,-4.28) {accepted};
+\node[text=rust,fill=white,inner sep=2pt] at (1.70,-4.28) {trials exhausted};
+\end{tikzpicture}
+\caption{The two randomized branches. The program goes directly to
+augmentation when the deterministic cost is within the ordinary budget.
+Zero and tall dimensions are handled separately.}
+\label{fig:plan}
+\end{figure}
+
+Figure~\ref{fig:solve} gives the complete solver. Names in
+\code{typewriter} refer to declarations in the companion proof,
+whose main theorem is \code{WLMI.uniform}.
+\subsection{How the rank enters the running time}
+
+A useful way to read the proof is to follow one ordinary trial from
+the desired certificate back to the operations needed for producing it.
+Let $m$ denote the number of pairs at a recursive call. Each pair
+offers two columns, one blue and one red. We need one column from each
+pair, and the selected columns must form a basis. At the top the
+red columns have rank at most $r$ even though adding a partner for
+each input label raises the basis size to $m=\Theta(n)$. We retain
+a factorization through $a=O(r)$ coordinates. This distinction is
+important when $r$ is much smaller than $n$.
+
+\paragraph{How many weight scales?}
+A certificate bounds the price of any column that can enter a basis by
+the price of the column it replaces. At equality an exchange is still
+possible after we restrict to the best bases for these prices. On the
+restricted family a common change to all prices in any one equality
+class has no effect on which transversal is better. We use this freedom
+to fit the current weights. A few large residuals can be handled by a
+smaller recursive call. If many residuals resist the fit, the next
+restriction must split many classes. Section~\ref{w:round} makes this
+alternative quantitative. Each endpoint can pay for only logarithmically
+many halvings of the size of its class. This bounds the total size of the
+bounded-precision problems even for weights with arbitrarily small gaps.
+
+\paragraph{How much work per scale?}
+For a single signed digit, Proposition~\ref{s:bound} bounds the number
+of price adjustments by $O(\sqrt a)$ and the total number of pivots by
+$O(a\log(2a))$. This leaves about $ma$ operations per adjustment and
+$m\sqrt a$ per pivot, up to logarithms. The first budget allows a
+scan of the two factors. The second is too small for that scan.
+We keep pending pivots as rank-one changes and batch the work of
+searching the resulting supports. The subtle case is a search stopped
+by the first successful path. Lemma~\ref{s:pull} pays for the additional
+rows computed in partially used batches.
+
+\paragraph{Which steps require random bits?}
+The choices of coefficient values for projecting subproblems, the
+sampling of residuals, and the tests for nonzero entries can all fail.
+The estimates of Section~\ref{sec:field} apply to one entire recursive
+execution. Once a candidate returns, the verifier needs only the
+original arithmetic. This is why the chance of a faulty internal
+computation affects the time bound alone.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{.99\linewidth}{@{}lXr@{}}
+\toprule
+\textbf{Proof component} & \textbf{Result used in the composition} & \textbf{Page}\\
+\midrule
+Execution & Proposition~\ref{prop:run}, both projections of a run & \pageref{prop:run}\\
+Certificates & Propositions~\ref{prop:det} and~\ref{prop:inspect}, acceptance and fallback & \pageref{prop:det}\\
+Weight recursion & Section~\ref{w:time}, total work and tape & \pageref{w:time}\\
+Search & Proposition~\ref{s:total}, cost of a digit & \pageref{s:total}\\
+Algebra & Theorem~\ref{p:thin}, both thin products & \pageref{p:thin}\\
+Arbitrary fields & Proposition~\ref{f:trial}, one bounded trial & \pageref{f:trial}\\
+Very wide inputs & Proposition~\ref{prop:wide}, a short restriction & \pageref{prop:wide}\\
+Composition & Section~\ref{sec:assembly}, generation and the two time bounds & \pageref{sec:assembly}\\
+\bottomrule
+\end{tabularx}
+\end{center}

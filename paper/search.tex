@@ -1,0 +1,771 @@
+\section{Priced search on pairs}\label{sec:search}
+
+The search used by the weight reduction of Section~\ref{sec:weights} has
+two resources, the number of times the prices change and the number of
+pivots between price changes.  Both must be bounded in terms of the red
+rank.  Charging even one full dense dictionary scan to every price change
+would lose this distinction.
+
+Write $m$ for the number of groups and $a$ for the red rank bound,
+$1\le a\le m$.  A label $e$ is a choice of color in group $g(e)$.
+In blue, red order, the two representations have the form
+\[
+ D=[\,I-X Y\operatorname{diag}(s)\mid XY\,],
+ \qquad F=[\,I\mid I\,],
+ \qquad X\in\K^{m\times a},\quad Y\in\K^{a\times m}.
+\]
+Here $s$ denotes the vector $x$ of~\eqref{w:pack}, reserving $x$
+below for row prices.  A transversal is a common basis.  We assume one
+exists.  Write
+$u(S)=\sum_{e\in S}u_e$, and lift a group price $\pi$ to labels by
+$\bar\pi_e=\pi_{g(e)}$.  Orders used to select an extremum break ties by
+index.  Suppressed factors are polynomial in the logarithmic scale $J$
+of the enclosing construction.
+
+\subsection{A digit and its initial dictionary}\label{s:digit}
+
+The digit invariant consists of a transversal $S$ and integral group
+prices $\pi$ such that, for every basis $T$ of $D$,
+\begin{equation}\label{s:mild}
+ (u-\bar\pi)(T)-(u-\bar\pi)(S)\le |T\setminus S|.
+\end{equation}
+Initially $u=\pi=0$ and any transversal witnesses the inequality.  Its
+identity need not be supplied to the algorithm.  To obtain an explicit
+initial solution, the algorithm first runs the refinement below at zero
+weights, with zero perturbation.  Its proof uses only $|\eta_e|\le1$.
+For real weights $w$
+with $|w_e|\le W=2^j\rho$, start at $(u,t)=(0,w)$ and repeat $j$ times
+\[
+ \eta_e=\begin{cases}1&t_e>0,\\-1&t_e\le0,\end{cases}
+ \qquad (u,t)\longleftarrow (2u+\eta,\,2t-W\eta).
+\]
+After $i$ steps $2^iw=Wu+t$ and $|t_e|\le W$, by substitution on either
+side of zero.  Thus $|w_e-\rho u_e|\le\rho$ at the end.  This takes a
+constant number of scalar operations per label per step, including when
+$W=0$.  We now show how to restore~\eqref{s:mild} for $z=2u+\eta$.
+
+\begin{lemma}\label{s:warm}
+Let $v=z-2\bar\pi$.  If $T$ maximizes $v$ among the left bases, then
+\[
+ V_0:=v(T)+2\sum_g\pi_g\le z(S)+8a .
+\]
+There is an initial pair of dictionaries with at most $a$ unfilled slots
+on either side and total row price $V_0$.
+\end{lemma}
+\begin{proof}
+An independent set has at most $a$ red labels, by factorization through
+$Y$.  The union of two independent sets contains at most $m$ blue and
+$2a$ red labels.  Consequently $|S\setminus M|\le 2a+f$ for any left
+independent $M$ of size $m-f$.  In particular each of $T\setminus S$ and
+$S\setminus T$ has size at most $2a$.  Twice~\eqref{s:mild} costs at most
+$4a$ and the digit perturbation costs at most another $4a$.  On $S$ the
+group prices sum to $\sum_g\pi_g$, proving the bound.
+
+Here is a way to construct $T$ using only narrow matrices.  Add a common
+constant $c$ making all original scores $v_e+c$ positive.  Select a
+decreasing-score greedy basis $G$ of $[\,Y\mid I_a\,]$, using shifted red
+scores on $Y$ and zero on the auxiliary columns.  Let $\tau$ be its vector
+of selected scores.  In $B=G^{-1}Y$, a nonzero $B_{ig}$ implies
+$\tau_i\ge v_{\mathrm{red},g}+c$, since replacing the $i$th basis
+column by $Y_g$ is then possible.  Put $Z=XG$ and
+$H=B\operatorname{diag}(s)$.  Consider
+\[
+ P=[\,I-ZH\mid Z\,],\qquad
+ P^*=[\,Z^{\mathsf T}\mid (HZ-I)^{\mathsf T}\,].
+\]
+Their row spaces are orthogonal and have dimensions $m,a$ respectively.
+Indeed the columns of $P$ span the identity, and $Zb=0$ and
+$(HZ-I)b=0$ force $b=0$.  Give the columns shifted blue scores followed
+by $\tau$.  Select a minimum-score greedy basis of $P^*$.  Its complement
+is a basis of $P$, as is seen by ordering columns so that the normalized
+dual reads $[\,N\mid I\,]$.  The normalized primal then reads
+$[\,I\mid -N^{\mathsf T}\,]$.  Each nonzero primal entry has row score at
+least its column score, by the minimum-basis exchange inequality in the
+dual.  This property persists on substituting $ZB$ for the red block
+$Z$, by the inequality for $B$.  Every row meets an original column since
+$D$ has full rank.  Thus every selected row score is positive and no
+auxiliary column was selected in the primal.  We have obtained an actual
+basis $T$ of $D$.  Subtracting $c$ preserves domination, which proves
+optimality by matching each column of any competing basis to a distinct
+nonzero row in its determinant expansion.
+
+Keep all selected blues as common labels.  Their columns are unit vectors
+in the normalized left dictionary and occupy distinct groups on the right.
+Leave the other slots unlabeled, including the left slots of selected
+reds.  Give left rows their selected $v$-scores $x_i$, and right rows
+$y_j=2\pi_j$.  There are at most $a$ unlabeled rows on each side.
+\end{proof}
+
+The two greedy passes use sorting and ordered elimination with only $a$
+rows.  One can keep the blue identity contribution separate from the
+product in the normalized dictionary.  The narrow products, basis
+inversions and ordered profiles cost $\softO(m a^{1.251})$ by the
+bounds of Section~\ref{sec:products}.  The formal steps are
+\code{Copanel.difference}, \code{Mild.energy} and \code{Fit.real_basis}
+in the warm initialization, and \code{Rounded.more} for signed digits.
+
+\subsection{Repricing and blocking}\label{s:phase}
+
+Let $C$ and $R$ be the current row-equivalent versions of $D$ and $F$.
+The common labels $M$ are distinct unit columns on both sides.  Join the
+two slots of each matched label by a link from right to left.  The
+deficiency $f=m-|M|$ counts free slots on either side.  We maintain the
+following conditions for split prices $p_e+q_e=z_e-1$ and integer heights
+$A_i,B_j,c_e$.
+\begin{align*}
+ C_{ie}\ne0 &\ \Longrightarrow\ x_i\ge p_e,
+       && x_i=p_e\ \Longrightarrow\ A_i>c_e
+          \quad\text{on this support},\\
+ R_{je}\ne0 &\ \Longrightarrow\ y_j\ge q_e,
+       && y_j=q_e\ \Longrightarrow\ c_e>B_j
+          \quad\text{on this support}.
+\end{align*}
+For a match $(i,e,j)$, we require $x_i=p_e$, $y_j=q_e+1$,
+$A_i=B_j$ and $c_e=0$.  Initially take $p=v$, $q=z-v-1$,
+all row heights one and all label heights zero.  Give the arcs $i\to e$
+and $e\to j$ the corresponding nonnegative slacks, and links length zero.
+A tight path uses only zero lengths.  Call the state closed if no tight
+path runs from a free left row to a free right row.  The initial state is
+closed since all right slacks are one.
+
+\begin{lemma}\label{s:adjust}
+In a closed state of positive deficiency a shortest-path adjustment of
+positive integral size $\delta$ makes a tight path available.  It reduces
+$V=\sum_i x_i+\sum_j y_j$ by $f\delta$.
+\end{lemma}
+\begin{proof}
+Ignore lengths for the moment.  If no free right row were reachable, the
+reachable left and right sets $U,V'$ would satisfy $|U|=f+|V'|$, since
+every reached right row is linked and all other reached left rows are
+sources.  A transversal has nonzero permutation terms in both dictionaries.
+Composing the two permutations injects $U$ into $V'$, a contradiction.
+
+Let $d$ be the distances from all free left rows and $\delta$ the least
+distance of a free right row.  Then $\delta\ge1$ by integrality and
+closure.  Put $\lambda_h=(\delta-d_h)_+$, zero for unreachable vertices.
+Linked rows have identical distances because the link is the only way
+to enter the matched left row.  Set
+\[
+ x'_i=x_i-\lambda_i,\qquad y'_j=y_j+\lambda_j,\qquad
+ p'_e=\min\bigl(\{p_e\}\cup\{x'_i:C_{ie}\ne0\}\bigr),\qquad
+ q'_e=z_e-1-p'_e .
+\]
+For an arc pair $i\to e\to j$ the triangle inequality gives
+$\lambda_i-\lambda_j\le x_i+y_j+1-z_e$, with equality on a shortest
+source-to-sink path.  This proves both dominations and tightness on that
+path, using also $y'_j\ge y_j$.  Unit support gives the match equalities.
+The changes on linked rows cancel, leaving $f$ decreases of $\delta$.
+
+To restart the height order use lexicographic keys
+$(x_i-x'_i,A_i)$, $(p_e-p'_e,c_e)$ and $(y'_j-y_j,B_j)$.
+A tight half-arc after the change weakly decreases the first coordinate,
+and equality implies old tightness, hence strict decrease in the second.
+Linked keys coincide.  Only right row keys need to be counted to compress
+the order.  For a key $h$ write $n(h)$ for the number of right keys
+strictly below it.  Use $L+2n(h)+1$ on rows and $L+2n(h)$ on unmatched
+labels, where $L=3m+2$.  On a tight right arc its endpoint itself
+contributes to the difference of the counts.  Matched labels retain zero.
+This proves the required inequalities with room above for a height
+$T_*=L+2m+2$.
+\end{proof}
+
+A blocking search begins with these heights.  Call heights at least $L$
+active.  Start at the highest active free left row.  At a left row take
+the highest active tight label and at that label the highest active tight
+right row.  Follow a link if present, keeping the chosen triples on a
+stack.  If a choice fails, retire its source at the next unused low
+height, in increasing order starting at one.  Retiring a matched left row
+also lowers its right mate.  Backtrack to the preceding choice.  The
+outgoing tight neighbors of the retired vertex are already lower, and
+decreasing a target preserves its incoming inequalities.  Each failure
+uses up a row or a label, so the low heights suffice.
+
+\begin{lemma}\label{s:pivot}
+When a free right row is reached, the chosen triples can be pivoted in
+reverse order.  A path of $b$ triples increases $V$ by $b$ and reduces
+$f$ by one.  The blocking search terminates closed, with strictly smaller
+deficiency than at its start.
+\end{lemma}
+\begin{proof}
+For $(i,e,j)$ pivot both dictionaries on the indicated entries, matching
+the new unit columns, displacing any previous match in the slot and
+raising $y_j$ by one.  Assign $A_i=B_j=T_*$ and $c_e=0$.  A new nonzero
+in a different left row comes from the correction in
+\[
+ C'_{uh}=C_{uh}-C_{ue}C_{ih}/C_{ie}\qquad(u\ne i).
+\]
+Thus $x_u\ge p_e=x_i\ge p_h$.  If it is tight, both inequalities
+are equalities and maximality gives $c_h\le c_e<A_u$ in the old order.
+The corresponding right calculation gives
+$y_v\ge q_e=y_j\ge q_h$ and, in case of equality, $B_v\le B_j<c_h$.
+There is no tight incoming arc to the boosted row.  The pivot column
+has unit support, so the new match satisfies all conditions.
+
+For an earlier stacked triple $(u,h,v)$, we have
+$c_h>B_v\ge A_i>c_e>B_j$.  Losing its left pivot would require
+$C_{ue}C_{ih}\ne0$.  Domination and tightness of the two chosen entries
+would force $x_i=p_h$, hence $A_i>c_h$, impossible.  The right
+cancellation would likewise require $c_e>B_v$.  Any newly tight choice
+at the earlier row or label has height bounded by the corresponding
+later choice, by the fill calculation above.  Thus the earlier triple
+remains maximal.  Induction unwinds the entire stack.  Every internal
+displacement is filled by the next pivot and the two free ends are
+consumed.  Only the $b$ unit boosts change the price sum.
+
+For termination, twice the number of active left rows and active labels
+combined, less the stack depth, decreases strictly on advancing or
+retiring and also pays for unwinding, since each pivot retires its label.
+There are at most $6m+1$ search steps up to the final test.  At termination
+free roots are low and free sinks still high, excluding a tight path.  If
+no augmentation had occurred, only heights would have changed, preserving
+the tight path of Lemma~\ref{s:adjust}.
+\end{proof}
+
+These are the local invariants \code{Layer.Good} and
+\code{Layer.BestArc}.  The formal pivot argument separates fill
+(\code{Good.afterL}, \code{Good.afterR}) from cancellation
+(\code{BestArc.preserve}) and from stack progress
+(\code{Running.progress}).
+
+\subsection{Bounding the entire digit}\label{s:account}
+
+\begin{proposition}\label{s:bound}
+Write $f_t$ for the deficiency entering phase $t$, $\delta_t$ for its
+adjustment and $b_t$ for its total number of pivot pairs.  The number
+$P$ of phases is $O(\sqrt a)$, and
+$\sum_t(f_t+b_t)=O(a\log(2a))$.  The final prices and transversal
+satisfy~\eqref{s:mild} with $z$ in place of $u$.
+\end{proposition}
+\begin{proof}
+Let $\Delta_t=\sum_{i=1}^t\delta_i$.  Immediately after repricing, before
+the first pivot of phase $t$, we claim
+\begin{equation}\label{s:envelope}
+ z(S)-3a\ \le V\ \le V_0-f_t\Delta_t .
+\end{equation}
+For the lower bound match the columns of $S$ to nonzero rows on each
+side by determinant terms.  Matches in $S\cap M$ are forced and contribute
+exactly $z_e$.  Each remaining pair contributes at least $z_e-1$, and
+$|S\setminus M|\le 2a+f_t\le3a$.
+
+For the upper bound regard each free slot of the initial dictionary as
+a private unit column.  At the end of an augmentation, the remaining free
+slots are a subset of the previous free slots.  Their private columns
+remain units since pivoting in another row preserves those columns.
+Consequently $M$, completed by the surviving private columns, is a
+basis in each initial dictionary.  This follows also by undoing the
+invertible row operations in the current completed dictionary.
+In a nonzero permutation term for the left completion the initial
+row prices outside the surviving free slots therefore sum to at least
+$v(M)$.  On the right the corresponding sum is $(z-v)(M)$.
+The current matched rows contribute exactly $z(M)$.  The surviving free
+right prices are unchanged and every surviving free left price has
+fallen by $\Delta_t$.  Adding proves the upper bound, which holds also
+after the last augmentation with deficiency zero.
+
+Put $U=11a$.  By Lemma~\ref{s:warm}, $f_t\Delta_t\le U$.
+The $f_t$ strictly decrease and $\Delta_t\ge t$.  At most
+$\lceil\sqrt U\rceil$ phases have index at most $\sqrt U$, and all later
+deficiencies are at most $\sqrt U$.  Also
+$\sum_t f_t\le U H_P$ where $H_n=\sum_{i=1}^n1/i$.  Since the final
+price sum is at most $V_0$, Lemmas~\ref{s:adjust} and~\ref{s:pivot} give,
+with $f_{P+1}=0$,
+\[
+ \sum_{t=1}^P b_t
+ \le\sum_{t=1}^P f_t\delta_t
+ =\sum_{t=1}^P(f_t-f_{t+1})\Delta_t
+ \le U\sum_{t=1}^P\frac{f_t-f_{t+1}}{f_t}
+ \le U H_{f_1}.
+\]
+The last inequality charges the integers $f_{t+1}+1,\ldots,f_t$ once
+each.  Empty sums cover an initially complete dictionary.
+
+At termination take group prices $y$.  The right matrix remains the
+partition matrix because the right pivots are on unit columns.  In a
+nonzero permutation term of a competing left basis, each common label
+uses its matched row at equality.  Every other label satisfies
+$z_e-y_{g(e)}\le p_e+1\le x_i+1$.  Summing gives~\eqref{s:mild}.
+\end{proof}
+
+The bound on the price sum is \code{Layer.Anchor.main}.  The formal
+accounting uses \code{At.debit}, \code{Joint.balance} and
+\code{Layer.digit}.  In particular, no per-phase bound on the number
+of pivots is substituted for the sum over the digit.
+
+\subsection{Implementing the price adjustment}\label{s:oracle}
+
+Suppose that, on unmatched columns, $C_{ie}=\langle u_i,v_e\rangle$
+in dimension $d$.  The partition matrix allows a direct shortest-path
+implementation.  A matched label leads only back to its own row with
+cost one.  Discard these loops.  A settled left row offers the key
+$d_i+x_i$, where $d_i$ is its distance, and an unmatched label offers
+$y_{g(e)}+1-z_e$.  The sum is the length of the tentative path through
+that label, provided the dot product is nonzero.  The destination is the
+group, which either is free or routes to a unique left mate.  Use a hop
+count as a secondary coordinate, incremented once per row-to-group
+step.  This order is compatible with adding a common suffix.
+
+Settle the cheapest available crossing from a settled source to an
+unsettled destination, starting with all free left rows.  The first
+crossing of a shortest path proves the correctness of this rule by
+induction, since the remaining arcs have nonnegative length.  A group
+settlement can remove its incident targets or pass through an
+intermediate label event.  Each event is processed once, and each
+routed row becomes a source once.  After the first minimum free group is
+found, distances at least $\delta$ give zero adjustment.  The
+implementation in \code{Portal.run_ok} reconstructs the row prices and
+then recomputes the split prices and compressed heights.  For a column,
+the minimum incident row price is obtained by the same ordered support
+query described below, with a matched column handled directly.
+Sorting and binary searches implement all counts of smaller keys.
+
+\paragraph{An ordered support query.}
+Sort targets by key, keeping only the currently enabled ones in a
+balanced tree.  For each of $\ell$ independent bit masks store at each
+node the sum of the enabled vectors in that node selected by the mask.
+Test a node against $u$ by taking $\ell$ dot products and accepting if
+one is nonzero.  For a fixed nonempty support, condition on all bits in
+one mask except the bit at a fixed nonzero dot product.  The two sums
+differ by a nonzero element of $\K$, so at most one vanishes.  This works
+in characteristic two as well.  Thus the probability of missing the
+support is at most $2^{-\ell}$, and an empty support always tests empty.
+Descent to the first supported target and changing a leaf each cost
+$O((d+1)\ell\log(2m))$ scalar operations.  The construction at $b$
+leaves costs $O(b(d+1)\ell+b\log(2b))$ by summing children and sorting.
+The tests sharing masks can be dependent.  For fixed inputs consider the
+queries on the ideal execution with exact support tests.  Any first
+error occurs at one of these fixed queries.  A union bound on this
+trace suffices, as in \code{Sketch.detection}.
+
+\paragraph{Maintaining the minimum crossing.}
+Use the incremental closest-pair idea of Eppstein~\cite{Eppstein}.
+Sources are inserted and targets deleted.  A binary counter stores
+blocks of source registrations.  To rebuild a block, process its sources
+in a fixed order.  A source $u$ claims the best supported target $v$
+still unclaimed in this block, if one exists.  Store at $v$ both its
+claimant and a minimum incoming edge to $v$ from the \emph{entire}
+block.  The latter is found with a second ordered tree on the sources.
+Temporary deletions for the claims are local to the rebuild.
+
+For any supported pair $(u,v)$ at build time, either $v$ was already
+claimed when $u$ acted, or $u$ claimed a target of cost at most that of
+$v$.  In the first case the stored incoming minimum at $v$ suffices.
+In the second case the incoming minimum at the target claimed by $u$
+suffices.  Thus deletion of a target can destroy coverage of a surviving
+pair only for its claimant, at most one source per block.  Reinsert all
+such claimants with the next batch.  Old registrations are harmless
+because sources persist.  A merge rebuilds coverage for all registrations
+in its blocks.  This proves that the least stored incoming edge is an
+actual minimum crossing.
+
+There are $O(m)$ events, each inserting a padded batch of logarithmic
+size, including displaced claimants.  At each binary level each
+registration participates in at most one rebuild.  The work of a
+rebuild is proportional, up to logarithms, to its block size times
+$d+1$, since each claim and incoming minimum uses one tree descent.
+The minimum of occupied cells is maintained by tree updates.  This proves
+a cost $\softO(m(d+1))$ per price adjustment, including construction and
+price readout.  The coverage condition is \code{Conga.Covers}, the
+counter is developed in \code{Conga.amortized}, and the bound including the
+restart is \code{Portal.time_le}.
+
+\subsection{Two levels of delayed pivots near full rank}\label{s:near}
+
+For $m^{10}\le a^{11}$ we use a representation that relies only on
+$m^9\le a^{10}$.  Let $K_0=\Theta(m^{6/10})$ and
+$K_1=\Theta(m^{3/10})$ be powers six and three of a rounded tenth
+root.  In particular $K_0K_1=O(a)$.  We describe the two levels because
+a representation permitting fast entry queries alone would not provide
+the ordered support queries needed for blocking.
+
+Let $A$ be the last fully materialized dictionary.  Store a list of at
+most $K_0$ pivot records, defining $U$ with $K_0$ columns and $V$ with
+$K_0$ rows by references to columns and rows of $A$.  Blank records give
+zero vectors.  Using matrices $L_0$ of size $K_0\times K_1$ and
+$W_0$ of size $K_1\times K_0$, maintain
+\begin{equation}\label{s:delay}
+ C=A+PV=A+UQ,\qquad
+ P=P_0+U(L_0W_0),\qquad Q=Q_0+(L_0W_0)V .
+\end{equation}
+Unused coordinates of the saved and pending corrections are zero.
+Initially all corrections vanish.  For a pivot $(i,e)$ of value
+$\gamma=C_{ie}\ne0$, put $h=-1/\gamma$ and $b=1/\gamma$.
+Gauss--Jordan elimination, including normalization of the pivot row, is
+\[
+ C\longleftarrow C+(hC_{:e}+b\mathbf e_i)C_{i:}.
+\]
+Use a fresh outer slot $t$ to record
+$U_{:t}=hA_{:e}+b\mathbf e_i$ and $V_{t:}=A_{i:}$.  Append to
+$L_0$ and $W_0$ a column and a row respectively,
+\[
+ \alpha=hQ_{:e}+\mathbf e_t,\qquad
+ \beta=P_{i:}+\mathbf e_t^{\mathsf T}.
+\]
+Before appending, $U\alpha=hC_{:e}+b\mathbf e_i$ and
+$\beta V=C_{i:}$.  The extra term $U\alpha\beta V$ in either formula
+for $C$ proves~\eqref{s:delay} for the new table.  This works also
+when the same physical row occurs in several records
+(\code{Delay.attach_ok}).  By parenthesizing $U_{i:}L_0W_0$ and
+$L_0W_0V_{:e}$ from the narrow end, a row of $P$, a column of $Q$ and
+the pivot value cost $O(K_0K_1)$.
+
+When $K_1$ corrections have accumulated, save $P,Q$ as $P_0,Q_0$ and
+clear the inner corrections.  The small product $L_0W_0$ takes
+$O(K_0^2 K_1)$ by scalar loops.  The other shapes, up to constant
+factors, are $m\times K_0$ by $K_0\times K_0$ and its transpose.
+After $K_0$ pivots form $A+PV$ and clear all records.  For
+$u=\Theta(m^{1/20})$ rounded up so that $u^{20}\ge 2m$ and
+$u^{12}\ge K_0$, the three shapes of \code{Spine.supply} in
+Section~\ref{sec:products} bound these respective costs by
+$O(u^{35}),O(u^{35}),O(u^{41})$.  Zero padding and reading the results
+fit these bounds by the matrix dimensions.  The amortized cost per pivot
+is therefore
+\[
+ O(m^{35/20}/K_1 + m^{41/20}/K_0)
+   = O(m^{29/20})=O(m\sqrt a).
+\]
+The counters persist between phases.  Initialization of the dense
+dictionary once per digit fits the bound since even an $O(m^{2.251})$
+square computation costs $O(ma^{3/2})$ here.
+
+For support queries, choose at most $a$ actual red columns spanning all
+red columns and keep their coefficients.  The relations persist under
+every row operation.  At a phase boundary the number of unmatched blues
+is at most $f+a\le2a$.  Use their individual coordinates in addition to
+the red coordinates.  For a queried row take these at most $3a$ entries
+of $A$ and append $P_{i:}$.  For a target take its fixed coefficients
+and append $V_{:e}$.  Their dot product is $C_{ie}$ by~\eqref{s:delay}.
+The same construction applies to the currently active targets when the
+outer records are cleared.  Within a phase, targets becoming matched
+leave the active order and displaced labels stay retired.  The fixed red and blue coordinates remain valid between
+outer resets.  New coordinates of $V$ are installed separately.
+
+More explicitly, an ordered tree over active targets can store the masked
+sums for the $3a$ fixed coordinates and one further coordinate per
+installed row of $V$.  A new row is read from $A$ and its entire tree
+built by summing children in $\softO(m)$ time.  A deletion changes a
+logarithmic path, and a query uses the row vector just described.
+The ordering is by price and then descending height and index.  One
+restricts to the equal-price interval or tests the first supported price
+using domination.  The partition side requires only the group and its
+mate.  Thus queries and removals cost $\softO(a+K_0K_1)=\softO(a)$
+each.  Even rebuilding all coordinates at every outer reset costs
+$\softO(ma/K_0)$ per pivot, within $\softO(m\sqrt a)$.
+These representations are related by \code{Spine.Covers.recover} and
+\code{Spine.Kept.after}.  By Proposition~\ref{s:bound}, the phase work
+$\softO(ma)$ and the amortized pivot work $\softO(m\sqrt a)$ give
+$\softO(ma^{3/2})$ per digit.
+
+\subsection{Wide instances and intervals of pivot heights}\label{s:wide}
+
+Consider now $m^{10}>a^{11}$ above the fixed small-rank cutoff.  Take
+$k$ to be the next power of two at least $\lfloor\sqrt a\rfloor+1$.
+The parameter inequalities used below are
+\begin{equation}\label{s:widepar}
+ a\le k^2\le 16a,\qquad k^2\le m,\qquad (2k)^{200}\le m^{93}.
+\end{equation}
+Indeed the last left side is at most $8^{200}a^{100}$ while
+$m^{93}>a^{102.3}$, so a fixed cutoff suffices.
+Take $d=100(h+2)k^2$ with $h$ a logarithmic bound on the index sizes.
+The room in $d$ pays for both a growing factorization and padding.
+We use the thin products of Section~\ref{sec:products} over the field
+and alphabet provided to this search.
+
+\paragraph{Recording a pivot.}
+The current table has the form
+\begin{equation}\label{s:journal}
+ C_{ie}=[\,\sigma(i)=e\,]+\langle X_i,Y_e\rangle+
+ \sum_{t<k} U_{it}V_{et}.
+\end{equation}
+Here $\sigma$ is a partial assignment of unit columns, initially
+supplied by the selected blue columns.  The first two terms are the
+saved representation.  The last sum is a buffer of pending pivots, with
+unused terms zero.  If $i_t$ is the row of record $t$, let
+\[
+ l_i=(X_i,([\,i_t=i\,])_t),\qquad
+ r_e=(Y_e,([\,\sigma(i_t)=e\,])_t).
+\]
+Undefined indices contribute zero.  Two arrays of $k$ rows $P_t,Q_t$
+of length $d+k$ represent
+$U_{it}=\langle l_i,P_t\rangle$ and $V_{et}=\langle r_e,Q_t\rangle$.
+The entries in coordinates reserved for future records are zero.
+
+When pivoting at $(i,e)$, $e$ is active and hence absent from $\sigma$.
+Write $\gamma=C_{ie}$.  In fresh slot $t$, record row $i$, the current
+height $c_e$ and the two vectors
+\[
+ P_t=\gamma^{-1}\left((-Y_e,\mathbf e_t)
+                  -\sum_{s<t}V_{es}P_s\right),\qquad
+ Q_t=(X_i,\mathbf e_t)+\sum_{s<t}U_{is}Q_s .
+\]
+For any row $u$ and label $g$, these give
+$U_{ut}=([\,u=i\,]-C_{ue})/\gamma$ and $V_{gt}=C_{ig}$ in the
+pre-pivot dictionary.  Thus their product is precisely the elementary
+correction, including the pivot row.  This proves~\eqref{s:journal}
+inductively at a cost $O(k(d+k))$ per pivot for the dot products and
+linear combinations, plus $\softO(m)$ for the search state.
+
+To clear the buffer, compute all of $U,V$ by two thin products and
+append their $k$ coordinates to $X,Y$.  Remove the entries of $\sigma$
+at recorded rows and restore their unit contributions by appending
+another $k$ coordinates, one per record.  A row occurring repeatedly
+uses a single selected record for this last contribution.  This is the
+identity \code{Panel.spike_split}.  Unremoved entries of $\sigma$
+still belong to matched labels, so the next adjustment can use the
+product alone on unmatched columns.  A full buffer or the end of a
+phase triggers a save.  With $P$ phases and $B$ total pivots the space
+increment is at most $2B+2kP$, within the stated dimension by the
+harmonic bound in Proposition~\ref{s:bound} (the explicit allocation is
+\code{Menu.space}).  The products at a save have long side $m$ or $2m$,
+short side $k$, and other side $d+k$, so~\eqref{s:widepar} gives
+$\softO(mk^2)$ work per save.  Over the digit the saves cost
+$\softO(mk^2(P+B/k))=\softO(mk^3)$.
+
+\paragraph{Freezing a search.}
+An epoch begins at an empty search stack.  Until the next success the
+dictionary and prices are fixed, and all unsuccessful actions are
+retirements.  Make a directed graph on root rows and labels.  A root
+uses its own left row.  A label with an active tight right arc to a
+matched group uses that group's left mate as its row.  A label reaching
+a free group by an active tight right arc is a goal.  A label with no
+such continuation and no goal has no outgoing edges.  From an assigned
+row use its active tight labels in decreasing priority.  The graph is
+acyclic by strict descent of heights.  Each matched group has at most
+one other label, so a matched row can be reached through at most one
+active label.
+
+Traverse the free roots in priority order by depth first search, ignoring
+repeated visits.  On a first visit emit an entry and after all children
+emit an exit.  Stop at the first goal entry, or at exhaustion.  To see
+that this gives the required prefix, maintain the current recursion
+stack of entries without exits.  Entering a viable label adds precisely
+its triple to the search stack.  An exit of a failed such label retires
+its mate and then the label, in that order.  A failed label without a
+mate retires alone, and a root exit retires the root.  Earlier exits
+therefore account for exactly the skipped neighbors, since a repeated
+visit cannot be to a strict ancestor.  The first goal supplies the
+stack to pivot.  This is the replay used in \code{Chase.replay}.
+Rebuild the traversal after the pivots.  There are at most $1+f-f'$
+epochs if the phase reduces deficiency from $f$ to $f'$.  The sum of
+their visible prefix lengths is $O(m)$ since each completed visit
+retires a vertex and the pending labels at a success are pivoted and
+retired.
+
+\begin{lemma}\label{s:interval}
+Sort the $k$ recorded heights $h_t$ in increasing order, with fixed tie
+breaking.  Give a root level $k$ and a label $e$ level
+$\nu(e)=|\{t:h_t<c_e\}|$, using its phase-start height if retired.
+Edges weakly decrease level.  For a vertex of level $v$ with assigned row
+$i$ and an active label $e$ satisfying $x_i=p_e$, all nonzero pending
+terms of~\eqref{s:journal} have sorted positions in $[\nu(e),v)$,
+numbered from zero.
+\end{lemma}
+\begin{proof}
+Surviving active labels keep their original height.  For the pivot
+creating term $t$, let its row and label be $u,g$.  A nonzero factor
+$V_{et}$ implies $C_{ue}\ne0$ at that pivot.  A nonzero $U_{it}$
+requires $i=u$ or $C_{ig}\ne0$.  Hence $x_i\ge p_g=x_u\ge p_e$,
+with equality throughout.  The maximal choice at $u$ gives
+$c_e\le c_g=h_t$.  For $i\ne u$ the tight arc gives $h_t<A_i$ at that
+time.  If $i=u$, its new height is $T_*>h_t$.  A row still active at
+the query can only have kept its height or been raised to the top.
+Thus $h_t<A_i$.  For a nonroot vertex $z$ with assigned row $i$ one has
+$A_i<c_z$, proving the upper endpoint.  The same strict descent along
+actual edges proves monotonicity of levels.  The stored invariant is
+\code{Panel.Tracks.between}, and the interval equality is
+\code{Bands.Scene.piece_ok}.
+\end{proof}
+
+In an interval $I$ containing both endpoints it therefore suffices to
+construct the query vector
+\begin{equation}\label{s:transform}
+ (X_i,0)+(l_iP_I^{\mathsf T})Q_I
+\end{equation}
+and test it against $(Y_e,0)$ in the equal-price range.  Active labels
+have no unit contribution.  The target tree can be reused because only
+the query vector depends on the interval.  An entire batch of these
+vectors uses two matrix products.  The remaining issue is obtaining
+batches large enough without computing the unused suffix of every
+epoch.
+
+\subsection{Bounding work beyond the consumed prefix}\label{s:prefix}
+
+Set parameters once for a phase entering at deficiency $f>0$.  Let $M_0$
+be the smallest power of two at least $\max(1,f/k)$, and put
+\[
+ 2^j=2k/M_0,\qquad b=\left\lfloor m2^j/k^2\right\rfloor+1 .
+\]
+These integers are size parameters, independent of field elements and
+real input weights.  Since $f\le k^2$ and $m\ge k^2$,
+\begin{equation}\label{s:menu}
+ f\le kM_0\le k+2f,\qquad m2^j\le bk^2,\qquad bM_0^2 2^j\le8m .
+\end{equation}
+For the last inequality use $b\le2m2^j/k^2$.
+Start with levels $[0,2k)$ and recursively bisect down to intervals of
+width $M_0$.  At height $t$ above the leaves put $x=2^t$.  An interval
+has width $M_0x$, and the batch capacity is $B=bx$.  Split the interval
+of pivot positions in~\eqref{s:transform} into $M_0$ tiles of width $x$.
+For each tile the two products have shapes
+\[
+ (bx,d+k,x),\qquad (bx,x,d+k),
+\]
+where the middle entry is the contracted dimension.  Indeed $x^2\le d+k$
+and
+\[
+ x^{14} k^{186}\le (2k)^{200}\le m^{93},\qquad
+ mx\le bk^2\quad\Longrightarrow\quad x^{107}\le b^{93}.
+\]
+Thus $x^{200}\le(bx)^{93}$, as required for the thin product in both
+orders.  A full batch costs $\softO(BM_0 k^2)$, including assembly,
+zero padding, and the summation of the tile results.  At a leaf a single
+row can be transformed directly for $\softO(M_0 k^2)$.
+The size calculations are \code{Menu.Choice.thin} and
+\code{Menu.Supply.products}.
+
+\paragraph{Producing visits in order.}
+View a depth first traversal as a stream.  A request for an unvisited
+vertex marks it, emits its entry, requests its neighbors in order,
+and emits its exit.  A request for a visited vertex has empty visible
+output.  Subintervals pass through data that belong elsewhere.  In a
+split into high and low levels, high vertices have their high neighbors
+before all low ones, by the priority order.  Low vertices cannot return
+to the high interval.  Hence one can traverse high levels first,
+replacing each high exit by requests for its low neighbors followed by
+that exit, and then process the low interval.  This preserves the
+visible stream by induction on the requests.  In the replacement step,
+delete a low target locally when first requested.  Any later identical
+request would be ignored by the low traversal, even if the first request
+itself was redundant.  A separate visited set in the low traversal
+handles overlaps with its other requests.  This is the splitting
+argument underlying \code{Flow.Run} and \code{Bands.assemble}.
+
+A reader at a split obtains the transformed vectors for high exits in
+batches.  It uses them to enumerate available low targets in priority
+order, removing each by a point update.  A batch may be only partly
+consumed at the time a goal is reached.  The following bound accounts for
+all of its work, including operations done by its upstream readers.
+
+\begin{lemma}\label{s:pull}
+For an epoch with $Q$ visible events consumed, including a possible final
+goal entry, the cost of the traversal is
+\[
+ \softO\bigl(mk+k^2 M_0(Q+b2^j)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Count entries, exits, local requests and skipped requests as local
+events of their vertex.  Inert markers do not count.  A reader collecting
+a batch stops at the first applicable barrier or its capacity.  At a
+split a gate after the crossing enumeration passes external barriers,
+deactivates old internal barriers, and inserts a new barrier after every
+$B$ local events.  All of these markers are invisible.  For every prefix
+at the gate let $F$ count external barriers and $y$ count barriers
+including those just inserted.  If $v$ is the local volume, the gate
+counter gives
+\[
+ By\le BF+v\le By+B .
+\]
+This follows by adding one to the counter on each local event and
+resetting at $B$.  If one prefix has, before its last event, at most
+as many applicable barriers as a second prefix, it can be ahead by at
+most $B+1$ local events.  Indeed apply the inequalities to the first
+prefix without its last event and to the second, using monotonicity of
+external barrier counts when the first is longer.  The same bound holds
+on any subset of the interval by taking the difference of the nested
+prefixes.  This is \code{Flow.Regulated.gap}.
+
+In units of $\softO(M_0 k^2)$ per charged event, an upper bound on the
+local work at height $t$, including both children, is
+\[
+ W(t,B,v,F)=8(t+1)^2v+2(t+1)BF+64(t+1)^3B .
+\]
+Here $v,F$ refer to the output prefix demanded at this interval.  The
+leaf case follows from single-row evaluation.  For a split let the
+two child volumes be $s,c$ and their barrier counts $x',y$.  Let $u$
+be the volume charged in packing, $z$ the number of barriers encountered
+there, and $w'$ the crossing volume.  The prefix comparisons give
+\begin{align*}
+ s+c&\le v+2B+3, & x'&\le F+1, & By&\le BF+v,\\
+ u&\le v+B+3, & z&\le F+1, & w'&\le v+B+2.
+\end{align*}
+For clarity, follow the pulls backwards from the low reader through the
+gate and crossing reader.  The gate bound permits one extra group of
+$B$ events and the last event.  A pending crossing or packed record
+contributes at most one further event at each of these two interfaces.
+The high child may have been read through one additional batch.
+The two child regions are disjoint, so their volumes on the demanded
+prefix sum to $v$.  The two extra groups give the first inequality.
+No reader passes an external barrier except as its last pull.  This gives
+the two bounds by $F+1$.  The gate counter gives the bound for $y$,
+since processing the low part retains earlier high events and accounts
+for each low request by an entry or skip.  These prefix comparisons are
+formalized together in \code{Flow.bill_branch}.
+
+Charge a full batch for each partial group ending at a barrier and for
+the possible unfinished group.  The induction now requires
+\begin{align*}
+ &W(t-1,B/2,s,x')+W(t-1,B/2,c,y)\\
+ &\hspace{20mm}{}+u+B(z+1)+w'\ \le\ W(t,B,v,F).
+\end{align*}
+To check it, use $(B/2)(x'+y)\le BF+v+B/2$ and the displayed volume
+bounds.  The coefficient of $v$ on the left is at most $8t^2+2t+2$,
+that of $BF$ at most $2t+1$.  The remaining terms are bounded by
+$64t^3B+8t^2(2B+3)+tB+4B+5\le64(t+1)^3B$.
+This proves the recurrence of \code{Flow.rate}.
+
+At the root the distinct list of free roots ends with one external
+barrier.  Each local event in the consumed prefix belongs to a vertex
+whose entry is already visible.  Each vertex contributes at most one
+initial request, two visits counting entry and exit, and one additional
+request per level by the local deletions.  Hence $v\le(j+3)Q$ and
+$F\le1$, giving $W\le100(j+1)^3(Q+b2^j)$
+(\code{Flow.Shape.bound}).  For the inexpensive work of forwarding
+tokens, the number of reader stages satisfies $S_0=1$,
+$S_t=2S_{t-1}+3$, hence $S_j=4\cdot2^j-3$.  Even the full stream has
+$\softO(m)$ tokens per stage, since each level adds at most one request
+per target and the gates add at most one marker per local event.
+This costs $\softO(mk)$ in all and proves the claim.
+\end{proof}
+
+\subsection{Total cost and return to real weights}\label{s:finish}
+
+\begin{proposition}\label{s:total}
+A digit on $m$ pairs of red rank at most $a$ has cost
+$\softO(ma^{3/2})$ on the ideal trace.  The support tests agree with
+that trace except with probability at most the sum of their individual
+error bounds.
+\end{proposition}
+\begin{proof}
+The near case was proved in Section~\ref{s:near}.  In the wide case
+the visible work in Lemma~\ref{s:pull} sums over a phase to
+$\softO(mk^2M_0)=\softO(m(k^2+kf))$ by~\eqref{s:menu}.
+The remaining work per epoch is
+\[
+ \softO(mk+k^2 M_0 b2^j)=\softO(mk^2/M_0).
+\]
+For $1+f-f'$ epochs this is at most
+$\softO(mk^2+mk^3(f-f')/f)$ since $f\le kM_0$.
+The adjustment, initial target trees and all target removals cost
+$\softO(mk^2)$ per phase.  The pivot records cost
+$\softO((m+k^3)\sum_t b_t)$ over the digit, within $\softO(mk^3)$
+since $k^2\le m$.  The same bound holds for their saves.
+By Proposition~\ref{s:bound}, the number of phases is $O(k)$,
+$\sum_t f_t=\softO(k^2)$ and
+$\sum_t(f_t-f_{t+1})/f_t\le H_{f_1}$.  Summing proves the assertion.
+The split by deficiency is implemented in \code{Menu.program_ok}.
+The probability statement follows from the first erroneous support test
+argument of Section~\ref{s:oracle}, including tests inside batches that
+are only partially consumed.
+\end{proof}
+
+Finally extend the pair weights to labels by zero on blue and $w_g$ on red in group $g$.  After the initial pass and $j$ digits let $b$ and $\pi$ be the returned transversal and
+group prices.  Set $z_e=w_e-\rho\pi_{g(e)}$ for these extended weights.
+Then $\partial z=w$.  For every left basis $T$,~\eqref{s:mild} and the
+two rounding errors give
+\[
+ z[T]-z[b]\le \rho|T\setminus b|+2m\rho\le3m\rho .
+\]
+This is the interface of Section~\ref{sec:weights}, with $\tau=\rho$.
+The formal composition \code{Copanel.publish_ok} also carries the
+reference gap through the subsequent price-class construction.  The
+number of signed digits contributes a factor $j+1$ to work and to the
+error budget.

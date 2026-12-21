@@ -1,0 +1,26 @@
+# Lake and Lean
+.lake/
+*.olean
+*.ilean
+*.olean.*
+*.trace
+*.prof
+
+# Local tooling
+__pycache__/
+*.py[cod]
+.DS_Store
+*.swp
+
+# LaTeX intermediates
+paper/*.aux
+paper/*.out
+paper/*.log
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/*.blg
+
+# Local manuscript submission archives
+WMI_strong_nr32-*.zip
