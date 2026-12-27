@@ -1,0 +1,45 @@
+name = "symbolic-rank-bounded"
+version = "0.1.0"
+defaultTargets = ["BoundedRank"]
+
+[leanOptions]
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.28.0"
+
+[[lean_lib]]
+name = "BoundedRank"
+roots = [
+  # Entry points
+  "Main", "Examples",
+  # Rank programs
+  "Algorithm", "AlgorithmCost", "AlgorithmCounters", "AlgorithmData",
+  "AlgorithmField", "AlgorithmGrid", "AlgorithmPlan", "AlgorithmRational", "AlgorithmWork",
+  # Arithmetic model
+  "Model", "ModelBackend", "ModelBasic", "ModelCarrier", "ModelEnum", "ModelErase",
+  "ModelGauge", "ModelIndex", "ModelIndexBits", "ModelLoop", "ModelMachine",
+  "ModelMatrix", "ModelPoly", "ModelProbe", "ModelWork",
+  # Numerical linear algebra
+  "LACost", "LAElimination", "LASize", "LASolve",
+  # Finite searches
+  "WSCertGrid", "WSCertJourney", "WSCertScore", "WSErase", "WSEraseGrid",
+  "WSEraseScore", "WSFormula", "WSGrid", "WSJourney", "WSScore", "WSTuples",
+  # Scalar representations
+  "SCArithmetic", "SCBackend", "SCBinary", "SCBinaryBackend", "SCBinaryCost",
+  "SCBits", "SCDivision", "SCFraction", "SCGCD", "SCGates", "SCHeight",
+  "SCInstances", "SCNat", "SCNatCost", "SCPoly", "SCRational", "SCSim", "SCWord",
+  "SCWordCost",
+  # Binary input and output
+  "BinaryInput", "BinaryPad", "BinaryRank",
+  # Algebra and finite witnesses
+  "BDArray", "BDAux", "BDBounds", "BDCancel", "BDCoeff", "BDCollection",
+  "BDDescent", "BDDivide", "BDEmbed", "BDExtension", "BDFactor", "BDFits",
+  "BDLead", "BDLines", "BDMatrixProfile", "BDMinors", "BDOperator", "BDPivot",
+  "BDProbe", "BDProfile", "BDRaise", "BDReduction", "BDResp", "BDSearch",
+  "BDShift", "BDStage", "BDWatch",
+  # Ordered injections
+  "OI", "OICoordinate", "OIRamsey", "OIRanks",
+]

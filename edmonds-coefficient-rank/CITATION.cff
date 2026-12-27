@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite this Lean formalization if you use it."
+type: software
+title: "A Deterministic Polynomial-Time Algorithm for Edmonds’ Problem with Bounded Coefficient Rank"
+url: "https://github.com/tomabou/math/tree/HEAD/edmonds-coefficient-rank"
+repository-code: "https://github.com/tomabou/math"
+authors:
+  - family-names: Matoya
+    given-names: Kazuki
+version: "0.1.0"
+keywords:
+  - Edmonds’ problem
+  - deterministic polynomial time
+  - bounded coefficient rank
+  - commutative rank
+  - affine matrix pencils
+  - polynomial identity testing
+  - formal verification
+  - Lean 4
