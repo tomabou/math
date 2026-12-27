@@ -213,8 +213,18 @@ theorem roll_mass [Fact p.Prime] (hd : d.Prime) (hp : p < 2^d) :
   simp only [Equiv.apply_symm_apply]
   exact enough_tickets hd hp
 
+def adjustCode : Build K (@adjust K _) 90 := by
+  apply Build.limit
+  · let two : Build K (fun _ : K => (1:K)+1) 7 := kadd (atom .kone) (atom .kone)
+    apply (Build.cond (p := fun _ : K => (1:K)+1 = 0) (isZero two) (atom .copy)
+      (kadd (kmul (kadd two two) (atom .copy)) two)).equal
+    intro x
+    simp only [adjust, one_add_one_eq_two]
+    split_ifs <;> ring
+  · norm_num
+
 def matrix (v : Raw K d) : Sq K d :=
-  Matrix.of fun i j => if j.val+1=d then v i else if i.val=j.val+1 then 1 else 0
+  Matrix.of fun i j => if j.val+1=d then adjust (v i) else if i.val=j.val+1 then 1 else 0
 
 def matrixCode (d : ℕ) :
     Build K (@matrix K _ d) (500*(d+1)^2) := by
@@ -224,7 +234,7 @@ def matrixCode (d : ℕ) :
     simp only [Matrix.of_apply]
     apply Build.cond
     · exact nEq (nadd ((atom .snd).seq (atom .val)) (atom .oneNat)) (natural d)
-    · exact Build.read (atom .fst).proj₁ (atom .fst).proj₂
+    · exact (Build.read (atom .fst).proj₁ (atom .fst).proj₂).seq adjustCode
     · exact Build.cond (nEq ((atom .fst).proj₂.seq (atom .val))
         (nadd ((atom .snd).seq (atom .val)) (atom .oneNat))) (atom .kone) (atom .kzero)
   · norm_num; ring_nf; omega
@@ -239,6 +249,7 @@ def equationCode (d : ℕ) :
     rfl
   · ring_nf; omega
 
+mirror_code WLMI.Uniform.adjustCode
 mirror_code WLMI.Uniform.matrixCode
 mirror_code WLMI.Uniform.equationCode
 

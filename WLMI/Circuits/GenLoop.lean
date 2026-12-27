@@ -1,3 +1,4 @@
+import WLMI.NumberHeight.Collect
 import WLMI.Circuits.Slots
 
 /-!
@@ -8,6 +9,7 @@ large allocation N, for every field and every distinct input alphabet.
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace WLMI.Design
+open ColorHeight
 open Weave Filter Function Finset
 open scoped Classical
 
@@ -64,7 +66,7 @@ def Expr.on (e : Expr X Y) (p : Stage) :
     X.atStage p → Y.atStage p := e.atHeight p.pos p.seed p.t
 
 def Gen (C : Scope) (Y : Ty) (f : ∀ p, C.D p → Y.atStage p) :=
-  ∃ e : Expr C.A Y, ∀ᶠ p in stages, ∀ x, e.on p (C.val p x) = f p x
+  ∃ e : Expr C.A Y, Controlled e ∧ ∀ᶠ p in stages, ∀ x, e.on p (C.val p x) = f p x
 
 abbrev NatG (C : Scope) (f : ∀ p, C.D p → ℕ) := Gen C .nat f
 abbrev RlG (C : Scope) (f : ∀ p, C.D p → ℝ) := Gen C .real f
@@ -78,30 +80,30 @@ def Scope.id (A : Ty) : Scope := ⟨A,A.atStage,fun _ x => x⟩
 variable {C D : Scope} {f g : ∀ p, C.D p → Y.atStage p}
 
 theorem Gen.here (C : Scope) : Gen C C.A C.val :=
-  ⟨.atom .copy,Eventually.of_forall fun _ _ => rfl⟩
+  ⟨.atom .copy,.atom trivial,Eventually.of_forall fun _ _ => rfl⟩
 
 theorem Gen.congr (hf : Gen C Y f)
     (e : ∀ᶠ p in stages, ∀ x, f p x = g p x) : Gen C Y g := by
-  obtain ⟨w,h⟩ := hf
-  refine ⟨w,?_⟩
+  obtain ⟨w,cw,h⟩ := hf
+  refine ⟨w,cw,?_⟩
   filter_upwards [h,e] with p h e
   exact fun x => (h x).trans (e x)
 
 theorem Gen.change (hf : Gen C Y f) (e : ∀ p x, f p x = g p x) : Gen C Y g :=
   hf.congr (Eventually.of_forall e)
 
-theorem Gen.bind (hf : Gen C Y f) (a : Expr Y Z) :
+theorem Gen.bind (hf : Gen C Y f) (a : Expr Y Z) (ca : Controlled a) :
     Gen C Z (fun p x => a.on p (f p x)) := by
-  obtain ⟨b,h⟩ := hf
-  refine ⟨b.seq a,?_⟩
+  obtain ⟨b,cb,h⟩ := hf
+  refine ⟨b.seq a,cb.seq ca,?_⟩
   filter_upwards [h] with p h
   intro x; rw [← h]; rfl
 
 theorem Gen.pull (hf : Gen C Y f) (g : ∀ p, D.D p → C.D p)
     (hg : Gen D C.A (fun p x => C.val p (g p x))) :
     Gen D Y (fun p x => f p (g p x)) := by
-  obtain ⟨a,ha⟩ := hf
-  exact (hg.bind a).congr (ha.mono fun _ h _ => h _)
+  obtain ⟨a,ca,ha⟩ := hf
+  exact (hg.bind a ca).congr (ha.mono fun _ h _ => h _)
 
 end WLMI.Design
 end
@@ -110,6 +112,7 @@ end
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace WLMI.Design
+open ColorHeight
 open Weave Filter Function Finset
 open scoped Classical
 variable {X Y Z : Ty} {C D : Scope}
@@ -119,25 +122,25 @@ variable {f : ∀ p, C.D p → X.atStage p} {g : ∀ p, C.D p → Y.atStage p}
 
 theorem Gen.pair (hf : Gen C X f) (hg : Gen C Y g) :
     Gen C (X ⊗ₜ Y) (fun p i => (f p i,g p i)) := by
-  obtain ⟨a,ha⟩ := hf
-  obtain ⟨b,hb⟩ := hg
-  refine ⟨.pair a b,?_⟩
+  obtain ⟨a,ca,ha⟩ := hf
+  obtain ⟨b,cb,hb⟩ := hg
+  refine ⟨.pair a b,ca.pair cb,?_⟩
   filter_upwards [ha,hb] with p ha hb
   intro i; rw [← ha,← hb]; rfl
 
 theorem Gen.fst {u : ∀ p, C.D p → (Ty.pair X Y).atStage p} (h : Gen C (X ⊗ₜ Y) u) :
-    Gen C X (fun p i => (u p i).1) := h.bind (.atom .fst)
+    Gen C X (fun p i => (u p i).1) := h.bind (.atom .fst) (.atom trivial)
 
 theorem Gen.snd {u : ∀ p, C.D p → (Ty.pair X Y).atStage p} (h : Gen C (X ⊗ₜ Y) u) :
-    Gen C Y (fun p i => (u p i).2) := h.bind (.atom .snd)
+    Gen C Y (fun p i => (u p i).2) := h.bind (.atom .snd) (.atom trivial)
 
 theorem Gen.cond {b : ∀ p, C.D p → Bool} {j : ∀ p, C.D p → X.atStage p}
     (hb : BitG C b) (hf : Gen C X f) (hj : Gen C X j) :
     Gen C X (fun p i => if b p i then f p i else j p i) := by
-  obtain ⟨u,hu⟩ := hb
-  obtain ⟨a,ha⟩ := hf
-  obtain ⟨v,hv⟩ := hj
-  refine ⟨.ite u a v,?_⟩
+  obtain ⟨u,cu,hu⟩ := hb
+  obtain ⟨a,ca,ha⟩ := hf
+  obtain ⟨v,cv,hv⟩ := hj
+  refine ⟨.ite u a v,cu.ite ca cv,?_⟩
   filter_upwards [hu,ha,hv] with p hu ha hv
   intro i; rw [← ha,← hv,← hu]; rfl
 
@@ -150,7 +153,7 @@ end
 
 theorem NatG.slot {a : ℕ → ℕ} (ha : Expo a) :
     NatG C (fun p _ => a p.t) := by
-  refine ⟨.slot a,?_⟩
+  refine ⟨.slot a,.slot a,?_⟩
   filter_upwards [space ha] with p h
   intro x
   exact min_eq_left (by omega : a p.t ≤ p.N-1)
@@ -158,73 +161,69 @@ theorem NatG.slot {a : ℕ → ℕ} (ha : Expo a) :
 theorem NatG.const (n : ℕ) : NatG C (fun _ _ => n) := slot (Expo.const n)
 theorem NatG.height : NatG C (fun p _ => p.t) := slot Poly.nat.expo
 theorem NatG.size : NatG C (fun p _ => p.N) :=
-  ⟨.size,Eventually.of_forall fun _ _ => rfl⟩
+  ⟨.size,.size,Eventually.of_forall fun _ _ => rfl⟩
 
 theorem Gen.alphabet : Gen C (.tab .field) (fun p _ => p.seed) :=
-  ⟨.alphabet,Eventually.of_forall fun _ _ => rfl⟩
+  ⟨.alphabet,.alphabet,Eventually.of_forall fun _ _ => rfl⟩
 
 theorem Gen.cell {a : ∀ p, C.D p → (.tab X : Ty).atStage p} {i : ∀ p, C.D p → ℕ}
     (ha : Gen C (.tab X) a) (hi : NatG C i) :
     Gen C X (fun p x => a p x (addr p.pos (i p x))) := by
-  obtain ⟨a,ha⟩ := ha
-  obtain ⟨b,hb⟩ := hi
-  refine ⟨.read a b,?_⟩
+  obtain ⟨a,ca,ha⟩ := ha
+  obtain ⟨b,cb,hb⟩ := hi
+  refine ⟨.read a b,ca.read cb,?_⟩
   filter_upwards [ha,hb] with p ha hb
   intro i; rw [← ha,← hb]; rfl
 
 section
 variable {f g : ∀ p, C.D p → ℕ}
 theorem NatG.add (h : NatG C f) (k : NatG C g) :
-    NatG C (fun p i => f p i + g p i) := (h.pair k).bind (.atom .add)
+    NatG C (fun p i => f p i + g p i) := (h.pair k).bind (.atom .add) (.atom trivial)
 theorem NatG.sub (h : NatG C f) (k : NatG C g) :
-    NatG C (fun p i => f p i - g p i) := (h.pair k).bind (.atom .sub)
+    NatG C (fun p i => f p i - g p i) := (h.pair k).bind (.atom .sub) (.atom trivial)
 theorem NatG.mul (h : NatG C f) (k : NatG C g) :
-    NatG C (fun p i => f p i * g p i) := (h.pair k).bind (.atom .mul)
+    NatG C (fun p i => f p i * g p i) := (h.pair k).bind (.atom .mul) (.atom trivial)
 theorem NatG.mod (h : NatG C f) (k : NatG C g) :
-    NatG C (fun p i => f p i % g p i) := (h.pair k).bind (.atom .mod)
+    NatG C (fun p i => f p i % g p i) := (h.pair k).bind (.atom .mod) (.atom trivial)
 theorem NatG.div (h : NatG C f) (k : NatG C g) :
-    NatG C (fun p i => f p i / g p i) := (h.pair k).bind (.atom .div)
+    NatG C (fun p i => f p i / g p i) := (h.pair k).bind (.atom .div) (.atom trivial)
 
 theorem NatG.eq (h : NatG C f) (k : NatG C g) :
     Test C (fun p i => f p i = g p i) :=
-  ((h.pair k).bind (.atom .eq)).change fun _ _ => by
+  ((h.pair k).bind (.atom .eq) (.atom trivial)).change fun _ _ => by
     dsimp [Expr.on,Expr.atHeight,Expr.eval,Op.eval]; congr
 
 theorem NatG.le (h : NatG C f) (k : NatG C g) :
     Test C (fun p i => f p i ≤ g p i) :=
-  ((h.pair k).bind (.atom .le)).change fun _ _ => by
+  ((h.pair k).bind (.atom .le) (.atom trivial)).change fun _ _ => by
     dsimp [Expr.on,Expr.atHeight,Expr.eval,Op.eval]; congr
 end
 
 section
 variable {f g : ∀ p, C.D p → ℝ}
-theorem RlG.zero : RlG C (fun _ _ => 0) := ⟨.atom .origin,Eventually.of_forall fun _ _ => rfl⟩
-theorem RlG.one : RlG C (fun _ _ => 1) := ⟨.atom .unit,Eventually.of_forall fun _ _ => rfl⟩
-theorem RlG.inv (h : RlG C f) : RlG C (fun p i => (f p i)⁻¹) := h.bind (.atom .recip)
+theorem RlG.zero : RlG C (fun _ _ => 0) := ⟨.atom .origin,.atom trivial,Eventually.of_forall fun _ _ => rfl⟩
+theorem RlG.one : RlG C (fun _ _ => 1) := ⟨.atom .unit,.atom trivial,Eventually.of_forall fun _ _ => rfl⟩
 theorem RlG.add (h : RlG C f) (k : RlG C g) :
-    RlG C (fun p i => f p i + g p i) := (h.pair k).bind (.atom .plus)
+    RlG C (fun p i => f p i + g p i) := (h.pair k).bind (.atom .plus) (.atom trivial)
 theorem RlG.sub (h : RlG C f) (k : RlG C g) :
-    RlG C (fun p i => f p i - g p i) := (h.pair k).bind (.atom .minus)
-theorem RlG.mul (h : RlG C f) (k : RlG C g) :
-    RlG C (fun p i => f p i * g p i) := (h.pair k).bind (.atom .times)
-
+    RlG C (fun p i => f p i - g p i) := (h.pair k).bind (.atom .minus) (.atom trivial)
 theorem RlG.le (h : RlG C f) (k : RlG C g) :
     Test C (fun p i => f p i ≤ g p i) :=
-  ((h.pair k).bind (.atom .compare)).change fun _ _ => by
+  ((h.pair k).bind (.atom .compare) (.atom trivial)).change fun _ _ => by
     dsimp [Expr.on,Expr.atHeight,Expr.eval,Op.eval]
 end
 
 section
 variable {f g : ∀ p, C.D p → p.K}
-theorem KG.zero : KG C (fun _ _ => 0) := ⟨.atom .kzero,Eventually.of_forall fun _ _ => rfl⟩
-theorem KG.one : KG C (fun _ _ => 1) := ⟨.atom .kone,Eventually.of_forall fun _ _ => rfl⟩
-theorem KG.inv (h : KG C f) : KG C (fun p i => (f p i)⁻¹) := h.bind (.atom .kinv)
+theorem KG.zero : KG C (fun _ _ => 0) := ⟨.atom .kzero,.atom trivial,Eventually.of_forall fun _ _ => rfl⟩
+theorem KG.one : KG C (fun _ _ => 1) := ⟨.atom .kone,.atom trivial,Eventually.of_forall fun _ _ => rfl⟩
+theorem KG.inv (h : KG C f) : KG C (fun p i => (f p i)⁻¹) := h.bind (.atom .kinv) (.atom trivial)
 theorem KG.add (h : KG C f) (k : KG C g) :
-    KG C (fun p i => f p i + g p i) := (h.pair k).bind (.atom .kadd)
+    KG C (fun p i => f p i + g p i) := (h.pair k).bind (.atom .kadd) (.atom trivial)
 theorem KG.sub (h : KG C f) (k : KG C g) :
-    KG C (fun p i => f p i - g p i) := (h.pair k).bind (.atom .ksub)
+    KG C (fun p i => f p i - g p i) := (h.pair k).bind (.atom .ksub) (.atom trivial)
 theorem KG.mul (h : KG C f) (k : KG C g) :
-    KG C (fun p i => f p i * g p i) := (h.pair k).bind (.atom .kmul)
+    KG C (fun p i => f p i * g p i) := (h.pair k).bind (.atom .kmul) (.atom trivial)
 
 end
 
@@ -235,6 +234,7 @@ end
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace WLMI.Design
+open ColorHeight
 open Weave Filter Function Finset
 open scoped Classical
 variable {X Y Z : Ty} {C D : Scope}
@@ -266,8 +266,8 @@ theorem Test.dec {u : ∀ p, C.D p → Bool}
   rw [Bool.eq_iff_iff,decide_eq_true_iff]
   exact e _ _
 
-theorem BitG.yes : BitG C (fun _ _ => true) := ⟨.atom .yes,Eventually.of_forall fun _ _ => rfl⟩
-theorem BitG.no : BitG C (fun _ _ => false) := ⟨.atom .no,Eventually.of_forall fun _ _ => rfl⟩
+theorem BitG.yes : BitG C (fun _ _ => true) := ⟨.atom .yes,.atom trivial,Eventually.of_forall fun _ _ => rfl⟩
+theorem BitG.no : BitG C (fun _ _ => false) := ⟨.atom .no,.atom trivial,Eventually.of_forall fun _ _ => rfl⟩
 
 theorem Test.not (h : Test C P) : Test C (fun p i => ¬ P p i) :=
   Test.dec (Gen.cond h BitG.no BitG.yes) fun _ _ => by simp
@@ -294,10 +294,10 @@ theorem Gen.split (h : Test C P)
     (l : Gen (C.sub P) X (fun p i => f p i.val))
     (r : Gen (C.sub (fun p i => ¬ P p i)) X (fun p i => f p i.val)) :
     Gen C X f := by
-  obtain ⟨a,ha⟩ := h
-  obtain ⟨b,hb⟩ := l
-  obtain ⟨c,hc⟩ := r
-  refine ⟨.ite a b c,?_⟩
+  obtain ⟨a,ca,ha⟩ := h
+  obtain ⟨b,cb,hb⟩ := l
+  obtain ⟨c,cc,hc⟩ := r
+  refine ⟨.ite a b c,ca.ite cb cc,?_⟩
   filter_upwards [ha,hb,hc] with p ha hb hc
   intro i
   change (if (a.on p (C.val p i) : Bool) then b.on p (C.val p i) else c.on p (C.val p i)) = _
@@ -313,6 +313,7 @@ end
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace WLMI.Design
+open ColorHeight
 open Weave Filter Function Finset
 open scoped Classical
 variable {X Y Z : Ty} {C D : Scope}
@@ -367,8 +368,8 @@ theorem Fits.each (h : Fits C n) (k : C.Aux) :
 theorem Gen.table {a : C.Data (.tab X)}
     (h : Gen (C.each (fun p _ => p.N)) X (fun p x => a p x.1 x.2)) :
     Gen C (.tab X) a := by
-  obtain ⟨q,hq⟩ := h
-  refine ⟨.table q,?_⟩
+  obtain ⟨q,cq,hq⟩ := h
+  refine ⟨.table q,cq.table,?_⟩
   filter_upwards [hq] with p hq
   intro x; exact funext fun i => hq ⟨x,i⟩
 
@@ -379,6 +380,7 @@ end
 noncomputable section
 set_option linter.unusedSectionVars false
 namespace WLMI.Design
+open ColorHeight
 open Weave Filter Function Finset
 open scoped Classical
 variable {X Y Z : Ty} {C D : Scope}
@@ -410,19 +412,66 @@ theorem Expr.bounded_on (a : Expr X .nat) (z : Expr X Y)
 
 variable {n : C.Aux}
 
-theorem Gen.loop (f : C.Trace Y) (ha : NatG C n) (hfit : Fits C n)
+theorem _root_.WLMI.ColorHeight.Certified.bounded {p : Expr X Y} {a : Expr X .nat} {q : Expr (X ⊗ₜ .nat ⊗ₜ Y) Y}
+    (ha : Certified a) (hp : Certified p) (hq : Certified q) :
+    Certified (a.bounded p q) := by
+  apply hp.loop
+  refine Certified.ite ?_ ?_ hq
+  · exact Certified.seq (Certified.pair (Certified.seq (.atom trivial) ha)
+      (Certified.seq (.atom trivial) (.atom trivial))) (.atom trivial)
+  · exact Certified.seq (.atom trivial) (.atom trivial)
+
+
+theorem _root_.WLMI.ColorHeight.Controlled.bounded
+    {p : Expr X Y} {a : Expr X .nat} {q : NumberHeight.Step X Y}
+    (ha : Controlled a) (hp : Controlled p) (hq : Controlled q)
+    (e : NumberHeight.Linear q) : Controlled (a.bounded p q) := by
+  refine hp.loop (Controlled.ite ?_ ?_ hq) (NumberHeight.Linear.ite _ .previous e)
+  · exact Controlled.seq (Controlled.pair (Controlled.seq (.atom trivial) ha)
+      (Controlled.seq (.atom trivial) (.atom trivial))) (.atom trivial)
+  · exact Controlled.seq (.atom trivial) (.atom trivial)
+
+def Advances (n : C.Aux) (f : C.Trace Y) :=
+  ∃ e : NumberHeight.Step C.A Y, Controlled e ∧ NumberHeight.Linear e ∧
+    ∀ᶠ p in stages, ∀ i : (C.walk n Y f).D p,
+      e.on p ((C.walk n Y f).val p i) = f p i.1 (i.2.val+1)
+
+theorem Advances.gather (f : C.Trace Y)
+    {o : Op (Y ⊗ₜ Y) Y} (ho : NumberHeight.Combiner o)
+    {v : (C.each n).Data Y} (hv : Gen (C.each n) Y v)
+    (he : ∀ p (i : (C.each n).D p),
+      o.eval (K:=p.K) (N:=p.N) (f p i.1 i.2.val,v p i) = f p i.1 (i.2.val+1)) :
+    Advances n f := by
+  obtain ⟨a,ca,ha⟩ := hv
+  refine ⟨NumberHeight.gather o a, NumberHeight.gather_control ho ca,
+    NumberHeight.gather_linear ho ca.tame,?_⟩
+  filter_upwards [ha] with p ha
+  intro i
+  change o.eval (K:=p.K) (N:=p.N) (f p i.1 i.2.val,
+    a.on p ((C.each n).val p i)) = _
+  rw [ha]
+  exact he p i
+
+theorem Gen.linear (f : C.Trace Y) (ha : NatG C n) (hfit : Fits C n)
     (hz : Gen C Y (fun p x => f p x 0))
-    (hstep : Gen (C.walk n Y f) Y (fun p i => f p i.1 (i.2.val+1))) :
+    (hstep : Advances n f) :
     Gen C Y (fun p x => f p x (n p x)) := by
-  obtain ⟨a,ha⟩ := ha
-  obtain ⟨z,hz⟩ := hz
-  obtain ⟨b,hb⟩ := hstep
-  refine ⟨.bounded a z b,?_⟩
+  obtain ⟨a,ca,ha⟩ := ha
+  obtain ⟨z,cz,hz⟩ := hz
+  obtain ⟨b,cb,eb,hb⟩ := hstep
+  refine ⟨.bounded a z b,ca.bounded cz cb eb,?_⟩
   filter_upwards [ha,hz,hb,hfit] with p ha hz hb hfit
   intro x
   rw [Expr.bounded_on, ha, hz, iterate_min (n p x) p.N (f p x)
     (fun i y => b.on p (C.val p x,i,y)) (fun i hi => hb ⟨x,⟨i,hi⟩⟩),
     min_eq_right (hfit x)]
+
+theorem Gen.loop (f : C.Trace .real) (ha : NatG C n) (hfit : Fits C n)
+    (hz : Gen C .real (fun p x => f p x 0))
+    (hstep : Gen (C.walk n .real f) .real (fun p i => f p i.1 (i.2.val+1))) :
+    Gen C .real (fun p x => f p x (n p x)) := by
+  obtain ⟨b,cb,hb⟩ := hstep
+  exact Gen.linear f ha hfit hz ⟨b,cb,NumberHeight.Linear.real _,hb⟩
 
 theorem Fits.succIndex (h : Fits C n) :
     Fits (C.each n) (fun _ i => i.2.val+1) :=
@@ -430,7 +479,7 @@ theorem Fits.succIndex (h : Fits C n) :
 
 theorem NatG.asReal (ha : NatG C n) (hfit : Fits C n) :
     RlG C (fun p x => n p x) := by
-  apply Gen.loop (Y:=.real) (fun _ _ i => (i:ℝ)) ha hfit
+  apply Gen.loop (fun _ _ i => (i:ℝ)) ha hfit
   · simpa using (RlG.zero (C:=C))
   · simpa using (RlG.add (Gen.state n (Y:=.real) (fun _ _ i => (i:ℝ))) RlG.one)
 

@@ -26,6 +26,7 @@ stage_code WLMI.Tall.outputsCode
 stage_record WLMI.Model.Param
 stage_code WLMI.Scalar.basisCode
 stage_code WLMI.Uniform.packCode
+stage_code WLMI.Uniform.nudgeCode
 stage_code WLMI.Uniform.mixCode
 stage_code WLMI.Uniform.randomCode
 stage_code WLMI.Uniform.unitCode
@@ -36,6 +37,7 @@ stage_code WLMI.Uniform.nullCode
 stage_code WLMI.Uniform.symbolsCode
 stage_code WLMI.Uniform.mapTableCode
 stage_code WLMI.Uniform.recordCode
+stage_code WLMI.Uniform.adjustCode
 stage_code WLMI.Uniform.matrixCode
 stage_code WLMI.Uniform.equationCode
 stage_code WLMI.Uniform.actCode

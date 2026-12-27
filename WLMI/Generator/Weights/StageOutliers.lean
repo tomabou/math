@@ -1,3 +1,4 @@
+import WLMI.Height.Staged
 import WLMI.Generator.Weights.StageFlagOps
 import WLMI.Generator.Search.StageThree
 import WLMI.Recursion.SkinTools
@@ -96,7 +97,7 @@ theorem Proofs.WLMI.Flag.CallBound.liftAt (C : Zone) (n l t b c q s a : C → �
       (fun i => (hp i).liftAt (T i) (hT i) (hn i) (hl i) (h i) (m i) (dims i)) := by
   have he : (fun i => s i + m i) = n := funext dims
   subst n
-  have w := Proofs.WLMI.Flag.downUp C (fun _ => reference.El) (fun _ => reference.scalar)
+  have w := Proofs.WLMI.Height.Local.denseCall C (fun _ => reference.El) (fun _ => reference.scalar)
     (fun _ => reference.zeroTest) l s m a (fun i => T i reference)
     (fun i => (hp i).program reference) q (fun i => (Q i).error)
     gen_1 gen_6 gen_17 (gen_12 (fun _ => reference)) gen_11 gen_5 short_5
@@ -451,8 +452,8 @@ theorem Proofs.WLMI.Skin.Split.CallBound.liftAt (C : Zone) (n l t b c q r s a u 
       (fun i => (hp i).liftAt (T i) (eT i) (U i) (eU i) (hn i) (hl i) (h i) (m i) (dims i)) := by
   have he : (fun i => s i + m i) = n := funext dims
   subst n
-  have w := Proofs.WLMI.Skin.downUp C (fun _ => reference.El) (fun _ => reference.scalar)
-    (fun _ => reference.zeroTest) s m r a u l (fun i => T i reference)
+  have w := Proofs.WLMI.Height.Local.wideCall C (fun _ => reference.El) (fun _ => reference.scalar)
+    (fun _ => reference.zeroTest) s m r l a u (fun i => T i reference)
     (fun i => ⟨0,hn i⟩) (fun i => U i reference (dims i))
     (fun i => (hp i).program reference) q (fun i => (Q i).error)
     gen_7 gen_21 gen_6 gen_1 (gen_14 (fun _ => reference)) (.const 0)

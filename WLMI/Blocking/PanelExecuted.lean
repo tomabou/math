@@ -44,7 +44,7 @@ def tipCode (hk : 0 < k) : Build K (tip hk) 10 :=
   (getD (atom (.inside k)) (atom (.index _))).limit (by decide)
 
 def entryCode (hk : 0 < k) :
-    Build K (fun z : Post K n d k => entry hk z.1 z.2.1 z.2.2.1 z.2.2.2) (200+pushFee d k) := by
+    Build K (fun z : Post K n d k => entry hk z.1 z.2.1 z.2.2.1 z.2.2.2) (200+writeFee d k) := by
   apply Build.limit
   · unfold entry Journal.B Journal.count Journal.s
     apply pair
@@ -81,7 +81,7 @@ def rollCode (H : Press K l n d k τ) : Meter K (fun z : Roll K n d k l => roll 
 def putCode (H : Press K l n d k τ) (hk : 0 < k) :
     Meter K (fun z : Alphabet K l × Post K n d k =>
       put H hk z.1 z.2.1 z.2.2.1 z.2.2.2.1 z.2.2.2.2)
-    (fun z => 500+pushFee d k+extra n d k τ (z.2.1.count+1)) := by
+    (fun z => 500+writeFee d k+extra n d k τ (z.2.1.count+1)) := by
   apply (((pair (atom .fst) ((atom .snd).seq (entryCode hk))).meter).seq (rollCode H)).weaken
   intro z; dsimp only [entry,Journal.count]; omega
 
@@ -103,7 +103,7 @@ open WLMI.Flag (Alphabet)
 variable [DecidableEq K] {X Y : Type} {A₁ A₂ A₃ h l : ℕ}
 variable {τ : ℕ} {F : Frame K n (n+n)} {st : Stack n (n+n)}
   {α : Weave.Good K l} {H : Press K l n d k τ}
-variable {z z' z'' : Journal K n d k} {hk : 0 < k} {s s' f₀ f₁ : ℕ}
+variable {z z' z'' : Journal K n d k} {s s' f₀ f₁ : ℕ}
 
 structure Writes (z z' : Journal K n d k) (s f : ℕ) : Prop where
   span : Panel.span z' = Panel.span z + 2*s
@@ -152,8 +152,8 @@ def per (n d k : ℕ) := 4000*(n+1)+pushFee d k
 
 def popTime (n d k τ m : ℕ) := 3000*(n+1)+pushFee d k+extra n d k τ (m+1)
 
-def popCode : Meter K (perform H hk T)
-    (fun z => popTime n d k τ z.2.2.2.2.count) := by
+def corePop : Meter K (perform H hk T)
+    (fun z => 2850*(n+1)+writeFee d k+extra n d k τ (z.2.2.2.2.count+1)) := by
   have u : Build K (changes (K:=K) (n:=n) (d:=d) (k:=k) (l:=l)) 100 := by
     apply Build.limit
     · unfold changes
@@ -170,14 +170,70 @@ def popCode : Meter K (perform H hk T)
     · unfold payload Portal.Header.c; scalar
     · decide
   apply (((u.seq (reviseCode T)).meter).pair (v.meter.seq (putCode H hk))).weaken
-  intro z; dsimp only [payload,popTime]; omega
+  intro z; dsimp only [payload]; omega
+
+def popCode : Meter K (perform H hk T)
+    (fun z => popTime n d k τ z.2.2.2.2.count) := by
+  apply (corePop H hk T).weaken
+  intro z
+  unfold popTime pushFee writeFee
+  ring_nf
+  omega
+
+/-- The actual pivot test uses the entire buffer, independently of
+the interval selected by the preceding search. -/
+def permitted (z : Journal K n d k) (i : Fin n) (e : Fin (n+n)) : Bool :=
+  decide (z.s + (z.count+z.count) + 2 ≤ d) &&
+    decide (locate z.B.1.1 e = none) && !decide (value z.B i e = 0)
+
+def permittedCode (hk : 0 < k) :
+    Build K (fun z : PopIn K n d k l => permitted z.2.2.2.2 z.2.1.1 z.2.1.2.2)
+      (1000*(n+1)+1180*(k+1)*(d+k+1)) := by
+  apply Build.limit
+  · unfold permitted Journal.B Journal.s Journal.count
+    apply bandB
+    · apply bandB
+      · apply natLE
+        · apply nadd
+          · apply nadd
+            · scalar
+            · apply nadd <;> scalar
+          · exact natural 2
+        · exact natural d
+      · apply Build.empty
+        apply locateCode <;> scalar
+    · apply bn; apply isZero
+      apply Build.seq (q:=Panel.valueCode)
+        (f:=fun z : PopIn K n d k l =>
+          (z.2.2.2.2.1,(⟨0,hk⟩ : Fin k),z.2.1.1,z.2.1.2.2,0))
+      apply pair
+      · scalar
+      · apply pair (atom (.index _))
+        apply pair
+        · scalar
+        · apply pair
+          · scalar
+          · exact atom .nzero
+  · omega
+
+def checked (u : PopIn K n d k l) : Walk K n d k :=
+  if permitted u.2.2.2.2 u.2.1.1 u.2.1.2.2 then perform H hk T u else u.2.2.2
+
+/-- A rejected update leaves the previous header and journal in place.
+It cannot corrupt a later operation in the unwind. -/
+def checkedCode : Meter K (checked H hk T)
+    (fun z => 3900*(n+1)+pushFee d k+extra n d k τ (z.2.2.2.2.count+1)) := by
+  apply (Meter.branch (permittedCode hk) (corePop H hk T) (atom .snd).proj₂.proj₂.meter).weaken
+  intro z
+  unfold pushFee writeFee
+  split <;> ring_nf <;> omega
 
 def popRun (x : RunIn K n d k l) (g : Triple n (n+n)) (s : Stack n (n+n)) (v : Walk K n d k) :=
-  (popCode H hk T).program.run (x,g,s,v)
+  (checkedCode H hk T).program.run (x,g,s,v)
 
 def undo : Cmd K (RunIn K n d k l) (Walk K n d k) :=
   .unwind (.seq (.atom .snd) (.atom .fst)) (.seq (.atom .snd) (.atom .snd))
-    (popCode H hk T).program
+    (checkedCode H hk T).program
 
 end WLMI.Panel
 end
@@ -221,21 +277,30 @@ theorem unwind_ok (hl : 0 < L) (hv : Within z F p L T) (g : Path p q L T F st)
       rw [List.length_cons] at hd
       have e : span w = span z + 2 * 1 := hf.span; omega
     obtain ⟨z',f',hw',hf',ev,et⟩ := ih hw dh
-    have hp := (popCode H hk T).spec (x₀,(i,j,e),st,small p (S,(x,y),a,b,c),z)
+    have hp := (checkedCode H hk T).spec (x₀,(i,j,e),st,small p (S,(x,y),a,b,c),z)
     have eg : (popRun H hk T x₀ (i,j,e) st (small p (S,(x,y),a,b,c),z)).1 =
         (small p F,w) := by
       refine hp.1.trans ?_
-      simp only [perform,changes,hx,revise_ok]
+      have hs : permitted z i e = true := by
+        have hroom : z.s + (z.count+z.count) + 2 ≤ d := by
+          rw [List.length_cons] at hd
+          unfold span at hd; omega
+        have hoff : locate z.B.1.1 e = none := by
+          cases hj : locate z.B.1.1 e with
+          | none => rfl
+          | some u => exact ((hv.ready.off (Layer.locate_mem hj)).not_ge he).elim
+        have hnz : value z.B i e ≠ 0 := by rw [hv.ready.exact]; exact ha.left.1
+        simp [permitted,hroom,hoff,hnz]
+      simp only [checked,hs,ite_true,perform,changes,hx,revise_ok]
       rfl
     rw [List.length_cons,rewind,unwindRun,eg]
     refine ⟨z',f+f',hw',by rw [add_comm st.length 1]; exact hf.trans hf',ev,?_⟩
     have hpt : (popRun H hk T x₀ (i,j,e) st (small p (S,(x,y),a,b,c),z)).2 ≤
-        popTime n d k τ z.count := hp.2
-    unfold popTime at hpt
+        3900*(n+1)+pushFee d k+extra n d k τ (z.count+1) := hp.2
     rw [ef] at hpt
     dsimp only [addCost]
     rw [add_mul,one_mul,add_mul]
-    have hd' : 3000*(n+1)+pushFee d k+3 ≤ per n d k := by unfold per; omega
+    have hd' : 3900*(n+1)+pushFee d k+3 ≤ per n d k := by unfold per; omega
     change (popRun H hk T x₀ (i,j,e) st (small p (S,(x,y),a,b,c),z)).2 + 3 +
       (unwindRun (popRun H hk T x₀) st (small p F,w)).2 ≤ _
     change (unwindRun (popRun H hk T x₀) st (small p F,w)).2 ≤ _ at et

@@ -1,3 +1,5 @@
+import WLMI.Extension.Seal
+import WLMI.Extension.Separation
 import WLMI.Trials.OuterCandidate
 
 /-! # Generating an alphabet without testing the characteristic
@@ -19,7 +21,7 @@ def pack (A : Tab K r n) : Fin (r*n) → K :=
 def readAll (x : Input K r n) := Half.join (pack x.1) (pack x.2.1)
 def mix (f : Fin m → K) (v : Reduce.Mask m) := ∑ i, if v i then f i else 0
 def randomWord (l : ℕ) (x : Input K r n) (v : Coins r n) :=
-  Scalar.basis (mix (readAll x) v) l
+  Scalar.basis (nudge (mix (readAll x) v)) l
 
 theorem crossing {S : Subfield K} {f : Fin m → K} (i : Fin m) (hi : f i ∉ S) (v : Reduce.Mask m)
     (h : mix f v ∈ S) : mix f (Reduce.flipAt i v) ∉ S := by
@@ -52,8 +54,9 @@ theorem leaves {x : Input K r n} {S : Subfield K} (h : ¬ Inside S x) :
 theorem word_rich [Fact p.Prime] [CharP K p] {x : Input K r n}
     (h : ¬ Inside (Scalar.ground K p l) x) :
     Fintype.card (Coins r n) ≤ 2*mass (fun v => Distinct (randomWord l x v)) :=
-  (leaves h).trans (Nat.mul_le_mul_left _ (mass_mono fun _ hv =>
-    Scalar.rich.distinct (of_not_not fun hh => hv (Scalar.short hh))))
+  (leaves h).trans (Nat.mul_le_mul_left _ (mass_mono fun v hv => by
+    rw [randomWord,nudge_outside hv]
+    exact Scalar.rich.distinct (of_not_not fun hh => hv (Scalar.short hh))))
 
 open Model.Build
 variable [DecidableEq K]
@@ -85,7 +88,7 @@ def randomCode (l : ℕ) :
       (1000*(r*n+1)+20*l) := by
   apply limit
   · exact (pair (Half.combine ((atom .fst).proj₁.seq packCode) ((atom .fst).proj₂.proj₁.seq packCode))
-      (atom .snd)).seq (mixCode.seq (Scalar.basisCode l))
+      (atom .snd)).seq (mixCode.seq (nudgeCode.seq (Scalar.basisCode l)))
   · ring_nf; omega
 
 end WLMI.Uniform
@@ -263,7 +266,7 @@ theorem reduction_mass (P : WordP p d → Prop) (t : ℕ) :
 
 abbrev Ticket (d : ℕ) := Dice d (2^(3*d))
 
-def Good (p : ℕ) [Fact p.Prime] (c : Ticket d) := Guide (reduce p c)
+def Good (p : ℕ) [Fact p.Prime] (c : Ticket d) := Guide (sealEquiv p d (reduce p c))
 
 theorem enough_tickets (hd : d.Prime) (hp : p < 2^d) :
     Fintype.card (Ticket d) ≤ 4*d*mass (Good p (d:=d)) := by
@@ -278,7 +281,9 @@ theorem enough_tickets (hd : d.Prime) (hp : p < 2^d) :
     _ ≤ 2*(p*(t/p))^d := hh
     _ ≤ 2*(2*d*mass (Guide (p:=p) (d:=d))*(t/p)^d) := by rw [mul_pow]; gcongr; exact many_guides hd
     _ = 4*d*(mass (Guide (p:=p) (d:=d))*(t/p)^d) := by ring
-    _ ≤ _ := Nat.mul_le_mul_left _ (reduction_mass _ _)
+    _ ≤ _ := by
+      rw [mass_equiv (sealEquiv p d).symm (Guide (p:=p) (d:=d))]
+      exact Nat.mul_le_mul_left _ (reduction_mass (fun v => Guide (sealEquiv p d v)) _)
 
 end WLMI.Uniform
 end
@@ -296,7 +301,7 @@ structure Generator (T E : Type) [Field T] [Field E] [Algebra T E] (c : Ticket d
   x : E
   b : Module.Basis (Fin d) T E
   powers : ∀ i, b i = x^i.val
-  reduction : x^d = ∑ i, ((c i).val:T) • b i
+  reduction : x^d = ∑ i, adjust ((c i).val:T) • b i
 
 variable [Fact p.Prime] [NeZero d] {c : Ticket d}
 open FiniteField
@@ -330,7 +335,8 @@ theorem extendGuide {T : Type} [Field T] [Finite T] [CharP T p] [Algebra (ZMod p
   apply sum_congr rfl
   intro i _
   rw [hb,map_mul,map_pow,Algebra.smul_def]
-  simp only [reduce,map_natCast]
+  rw [g.commutes]
+  simp only [sealEquiv_apply,reduce,adjust_map,map_natCast]
 
 variable [CharP K p]
 theorem generator (hd : d.Prime) (hl : l < d) (hg : Good p c) :
@@ -353,7 +359,7 @@ open Scalar
 variable {T E : Type} [Field T] [Field E] [Algebra T E] {c : Ticket d}
 
 def companion (T : Type) [Field T] (c : Ticket d) : Gauss.Sq T d :=
-  Matrix.of fun i j => if j.val+1=d then ((c i).val:T) else
+  Matrix.of fun i j => if j.val+1=d then adjust ((c i).val:T) else
     if i.val=j.val+1 then 1 else 0
 
 def advance (c : Ticket d) (z : Raw T d) : Raw T d × Raw T d :=
@@ -374,7 +380,7 @@ theorem companion_eq : companion T c = action g.root := by
   rw [companion,action,Matrix.of_apply,Matrix.of_apply]
   by_cases hj : j.val+1 = d
   · rw [ite_eq_left hj,load_def,map_mul,root,RingEquiv.apply_symm_apply,restore_single,g.powers,
-      ← pow_succ',hj,g.reduction,← g.b.equivFun_symm_apply (fun i => ((c i).val:T)),
+      ← pow_succ',hj,g.reduction,← g.b.equivFun_symm_apply (fun i => adjust ((c i).val:T)),
       LinearEquiv.apply_symm_apply]
   · let k : Fin d := ⟨j.val+1,by omega⟩
     have h : g.root * single g.b j = single g.b k := by

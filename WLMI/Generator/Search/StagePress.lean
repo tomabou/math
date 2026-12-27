@@ -19,7 +19,10 @@ stage_code WLMI.Panel.tipCode
 stage_code WLMI.Panel.entryCode
 stage_code WLMI.Panel.putCode
 stage_code WLMI.Panel.reviseCode
+stage_code WLMI.Panel.corePop
 stage_code WLMI.Panel.popCode
+stage_code WLMI.Panel.permittedCode
+stage_code WLMI.Panel.checkedCode
 stage_code WLMI.Panel.undo
 stage_code WLMI.Ribbon.capC
 stage_code WLMI.Ribbon.prefCode
@@ -83,6 +86,7 @@ stage_code WLMI.Epoch.followCode
 stage_code WLMI.Epoch.step
 stage_code WLMI.Epoch.firstCode
 stage_code WLMI.Epoch.startCode
+stage_code WLMI.Epoch.savePhaseCode
 stage_code WLMI.Epoch.closeCode
 stage_code WLMI.Epoch.rep
 stage_code WLMI.Epoch.readBack

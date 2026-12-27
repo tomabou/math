@@ -1,3 +1,4 @@
+import WLMI.Height.DropDense
 import WLMI.Uniformity.TwinFlag
 
 /-! # A certified numerical call in a chosen block of residuals -/
@@ -75,7 +76,7 @@ theorem Lift.compatible {A : Family K (n+m)} {w : Wt (n+m)} {x y : Colors (n+m)}
 
 theorem lift_ok (T : Glass K (n+m) a) (hn : 0 < n+m) (hs : n+m+(n+m) < 2^l)
     (h : FitsPolicy P Q (n+m) q) {p : Call K n l} (hp : Computes p Q g t b) :
-    Reduces (sorted hn (downUp T p q Q.error)) P g n
+    Reduces (sorted hn (Height.Local.denseCall T p q Q.error)) P g n
       (liftFee (n+m) l a q Q.error + t) (liftRisk (n+m) + b) := by
   constructor
   intro z A w x y ρ hz hr hx hw ho
@@ -90,13 +91,13 @@ theorem lift_ok (T : Glass K (n+m) a) (hn : 0 < n+m) (hs : n+m+(n+m) < 2^l)
     rw [← add_mul]
     apply mul_le_mul_of_nonneg_right _ hr
     exact le_trans (by gcongr; omega) h.loss
-  have he := downUp_ok (p:=p) (e:=Q.error) (h:=y ∘ f) (L:=amp Q.span*ρ)
+  have he := Height.Local.denseCall_ok (p:=p) (e:=Q.error) (h:=y ∘ f) (L:=amp Q.span*ρ)
     (r:=t) (b:=b) T q hz (by omega) (Aim.label hx f) hr ht hm
     (fun D hD => hp.run z D _ _ _ ρ hz hr (hD.relax hh)
       (hw.map (f ∘ lo m)))
   have ha := sorted_ok hn (a:=x) (A:=A) (w:=w) (h:=y) he
   exact ha.weaken (fun _ hu => Lift.compatible h hr hu)
-    (by unfold downWork liftFee; ring_nf; omega) le_rfl
+    (by unfold Height.Local.denseWork liftFee; ring_nf; omega) le_rfl
 
 def CallBound.liftAt (hp : CallBound s l Q g t b c)
     (T : ∀ o : Twin.World, Glass o.El n a) (hT : coherent% T)
@@ -107,10 +108,10 @@ def CallBound.liftAt (hp : CallBound s l Q g t b c)
   let p := packet.program
   have ep : coherent% p := packet.joint
   have hh := packet.cert
-  refine ⟨fun o => sorted hn (downUp (T o) (p o) q Q.error),?_,fun o => ?_⟩
+  refine ⟨fun o => sorted hn (Height.Local.denseCall (T o) (p o) q Q.error),?_,fun o => ?_⟩
   · together [hT,ep]
   obtain ⟨hu,he⟩ := hh o
-  exact ⟨lift_ok (T o) hn hl h hu,(downUp_cost (T o) (p o) q Q.error).trans (Nat.add_le_add he le_rfl)⟩
+  exact ⟨lift_ok (T o) hn hl h hu,(Height.Local.denseCall_cost (T o) (p o) q Q.error).trans (Nat.add_le_add he le_rfl)⟩
 
 def CallBound.lift (hp : CallBound s l Q g t b c)
     (T : ∀ o : Twin.World, Glass o.El n a) (hT : coherent% T)

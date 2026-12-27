@@ -54,6 +54,6 @@ theorem prepared :
   rw [hi]
   refine ⟨Nat.add_le_add (Start.setup_ok r n).2 (bk (r,n)),?_⟩
   erw [hq (r,n)]
-  exact hs (r,n)
+  exact (hs (r,n)).1
 
 end WLMI.Setup

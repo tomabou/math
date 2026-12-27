@@ -1,3 +1,4 @@
+import WLMI.NumberHeight.Stacks
 import WLMI.Circuits.AuditMatrix
 
 /-! # Reconstructing the dense certificate of a layered matrix -/
@@ -51,6 +52,41 @@ theorem Seen.unfill (pos : Full C H) (s : Fits C H)
 
 variable {P : C.Data (.tab tableTy)}
 
+open NumberHeight.Square in
+theorem universal :
+    ∃ e : Expr NumberHeight.Square.Input tableTy,
+      ColorHeight.Controlled e ∧ Implements e := by
+  let D := Scope.id NumberHeight.Square.Input
+  let f : D.Aux := fun p x => dim p.N x.1
+  have hv := Gen.here D
+  have g : NatG D f :=
+    Gen.ite ((NatG.const 1).le hv.fst)
+      (Gen.ite (NatG.le hv.fst NatG.size) hv.fst NatG.size) (NatG.const 1)
+  have pg : Full D f := fun p _ => dim_pos p.pos _
+  have sg : Fits D f := Eventually.of_forall fun p _ => dim_le p.pos _
+  obtain ⟨e,ce,he⟩ :=
+    (((Seen.square hv.snd.fst f).mul (Seen.square hv.snd.snd f) g sg).fill pg g)
+  refine ⟨e,ce,?_⟩
+  intro K _ _ N h s w d A B
+  exact all he ⟨⟨Twin.world K,N,h⟩,s,w⟩ (d,A,B)
+
+open NumberHeight.Square in
+theorem recovered {K : Type} [Field K] [DecidableEq K] {N n : ℕ}
+    (hn : 0 < n) (u : n ≤ N) (h : 0 < N) (A : Sq K n) (B : Tab K N N) :
+    result h n (fun i j => A (addr hn i.val) (addr hn j.val)) B =
+      fun i j => (A * Design.square n h B) (addr hn i.val) (addr hn j.val) := by
+  have e : Design.square n h (fun i j => A (addr hn i.val) (addr hn j.val)) = A := by
+    ext i j
+    simp only [Design.square,of_apply,addr_in hn u h]
+  suffices t : ∀ d (p : 0 < d), d = n →
+      (fun i j : Fin N => (Design.square d h
+        (fun i j => A (addr hn i.val) (addr hn j.val)) * Design.square d h B)
+          (addr p i.val) (addr p j.val)) =
+        fun i j => (A * Design.square n h B) (addr hn i.val) (addr hn j.val) from
+    t _ (dim_pos h n) (dim_eq hn u)
+  rintro _ p rfl
+  rw [e]
+
 theorem Seen.compose (h : NatG C H) (s : Fits C H) (pos : Full C H)
     (hl : NatG C L) (sl : Fits C L) (a : Gen C (.tab tableTy) P) :
     Seen C H (fun p x => Design.compose (plates (H p x) p.pos (P p x)) (L p x)) := by
@@ -58,17 +94,22 @@ theorem Seen.compose (h : NatG C H) (s : Fits C H) (pos : Full C H)
     fun p x => Design.compose (plates (H p x) p.pos (P p x))
   let F : C.Trace tableTy := fun p x i u v =>
     W p x i (addr (pos p x) u.val) (addr (pos p x) v.val)
-  let D := C.walk L tableTy F
-  let g : D.Aux := fun p x => H p x.1
-  have hg := Gen.walk h L F
-  have sg : Fits D g := s.mono fun _ h _ => h _
-  have pg : Full D g := fun p x => pos p x.1
   apply Seen.unfill pos s
-  refine Gen.loop F hl sl ((Seen.one C H).fill pos h) ?_
-  have cur : Seen D g (fun p x => W p x.1 x.2.val) :=
-    Seen.unfill pg sg (Gen.state L F)
-  have u := Gen.cell (Gen.walk a L F) (Gen.here D).snd.fst
-  exact (cur.mul (Seen.square u g) hg sg).fill pg hg
+  refine Gen.linear F hl sl ((Seen.one C H).fill pos h) ?_
+  obtain ⟨d,cd,hd⟩ := h
+  obtain ⟨r,cr,hr⟩ := a
+  obtain ⟨e,ce,he⟩ := universal
+  refine ⟨NumberHeight.Square.step e d r,NumberHeight.Square.control ce cd cr,
+    NumberHeight.Square.linear he d cr.tame,?_⟩
+  filter_upwards [hd,hr,s] with p hd hr hs
+  intro i
+  change (NumberHeight.Square.step e d r).eval p.pos p.seed p.slots
+    (C.val p i.1,i.2.val,F p i.1 i.2.val) = _
+  rw [NumberHeight.Square.step_eval he]
+  change NumberHeight.Square.result p.pos (d.atRun p (C.val p i.1)) (F p i.1 i.2.val)
+    (r.atRun p (C.val p i.1) (addr p.pos i.2.val)) = _
+  rw [hd,hr]
+  exact recovered (pos p i.1) (hs _) p.pos (W p i.1 i.2.val) _
 
 theorem sparse (h : NatG C H) (s : Fits C H) (hl : NatG C L) (sl : Fits C L)
     (a : Gen C (.tab tableTy) P) :
@@ -261,10 +302,10 @@ theorem verify (hl : Gen C settings l) (hq : Gen C recipe q) :
     (fun _ i => i.property.2.2.2.2.2.2.2.1)
 
 theorem code :
-    ∃ test : Expr (settings ⊗ₜ recipe) .bit, Certifies test (fun p => Design.Valid (K:=p.K) p.pos) := by
+    ∃ test : Expr (settings ⊗ₜ recipe) .bit, ColorHeight.Controlled test ∧ Certifies test (fun p => Design.Valid (K:=p.K) p.pos) := by
   have h := Gen.here (.id (settings ⊗ₜ recipe))
-  obtain ⟨test,f⟩ := verify h.fst h.snd
-  refine ⟨test,fun p s w x y => ?_⟩
+  obtain ⟨test,ct,f⟩ := verify h.fst h.snd
+  refine ⟨test,ct,fun p s w x y => ?_⟩
   have e := all f ⟨p,s,w⟩ (x,y)
   exact (iff_of_eq (congrArg (fun b : Bool => b = true) e)).trans decide_eq_true_iff
 

@@ -361,10 +361,10 @@ variable {X Y Z U V A B : SortTag}
 variable {C D E : Zone} {f g h : C → ℕ} {m n a b k : ℕ}
 
 theorem Makes.thenDo {u : C → X.El} {v : C → Y.El} {g : C → ℕ}
-    (a : Makes C X u) (p : Gen X Y) (t : Allows C g)
+    (a : Makes C X u) (p : Gen X Y) (t : Allows C g) (safe : Under C p u)
     (h : ∀ i, (p.run (u i)).1 = v i ∧ (p.run (u i)).2 ≤ g i) : Makes C Y v := by
-  obtain ⟨q,hq,eq⟩ := a
-  apply Makes.intro (q.seq p) (eq.add t)
+  obtain ⟨q,hq,eq,sq⟩ := a
+  apply Makes.intro (q.seq p) (eq.add t) (sq.seq safe hq)
   intro i
   simp only [Gen.run,Model.addCost,hq]
   exact ⟨(h i).1,Nat.add_le_add_left (h i).2 _⟩
@@ -385,13 +385,23 @@ theorem Makes.repeatWith {n : C → ℕ} {v : C → ℕ → Y.El} {u : C → X.E
   let D : Zone := ⟨I,(.num ⊠ₛ A) ⊠ₛ .num ⊠ₛ Y,st,fun i => C.S (j i),
     fun _ => 1,fun i => C.large _,fun _ => le_rfl⟩
   have state := Makes.params D
-  obtain ⟨q,hq,eq⟩ := b (D:=D) j idx state.fst.snd.fst state.snd.snd
+  obtain ⟨q,hq,eq,sq⟩ := b (D:=D) j idx state.fst.snd.fst state.snd.snd
   obtain ⟨e,he⟩ := eq.bound
   let body := (Gen.frame A (.num ⊠ₛ Y)).seq q
   let t : Gen (.num ⊠ₛ A) .num := .seq (.atom .snd) (.seq (.atom .snd) (.atom .fst))
   let z : Gen (.num ⊠ₛ A) Y := .seq (.atom .snd) (.seq (.atom .snd) (.atom .snd))
   apply dat.thenDo (.fold t z body) ((Allows.const 8).add
     (hs.mul (((Short.const 4).add (Short.scale.pow e)).add (Short.const 4))))
+  · obtain ⟨l,hl⟩ := sq.bound
+    refine ⟨_,Short.scale.pow l,fun i => ?_⟩
+    apply SafeGen.fold (u:=v i) (n:=n i)
+    · simp [t,WeightBits.SetupBits.charge]
+    · simp [z,WeightBits.SetupBits.charge]
+    · rfl
+    · rfl
+    · intro k hk
+      let x : I := ⟨i,k,hk⟩
+      exact ⟨hq x,SafeGen.seq.mpr ⟨Gen.frame_safe _ _ _,hl x⟩⟩
   intro i
   have r := Gen.iterations_ok (v:=(v i 0,3)) (f:=v i)
     (g:=fun k y => body.run (data i,k,y)) (n:=n i) (a:=4+C.S i^e) rfl

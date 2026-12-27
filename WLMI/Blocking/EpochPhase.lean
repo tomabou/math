@@ -236,16 +236,30 @@ def startCode (J : Bands.Rack K n h) (hn : 0 < n) (hh : n+n ≤ 2^h) :
         (pair (atom .fst).proj₂.proj₂.proj₂.proj₁ (atom .snd))).seq (freshCode J (bound n)))))
   · unfold setup; omega
 
-def close (H : Press K l n d k τ) (u : Alphabet K l × Walk K n d k) : Station K n d :=
+def savePhase (H : Press K l n d k τ) (u : Alphabet K l × Walk K n d k) : Station K n d :=
   (u.2.1,flush H u.1 u.2.2.B u.2.2.s,u.2.2.s+(k+k))
-def closeCode (H : Press K l n d k τ) : Build K (close H) (100+flushFee n d k τ) := by
+def savePhaseCode (H : Press K l n d k τ) : Build K (savePhase H) (65+flushFee n d k τ) := by
   apply Build.limit
-  · unfold close
+  · unfold savePhase
     exact pair (atom .snd).proj₁ (pair
       ((pair (atom .fst) (pair (atom .snd).proj₂.proj₁
         (atom .snd).proj₂.proj₂.proj₁)).seq (flushCode H))
       (nadd (atom .snd).proj₂.proj₂.proj₁ (natural _)))
   · omega
+
+/-- Do not write past the allocated coordinates. If the guard fails, keep
+the previous base and drop the pending records. -/
+def close (H : Press K l n d k τ) (u : Alphabet K l × Walk K n d k) : Station K n d :=
+  if decide (u.2.2.s+(k+k) ≤ d) then savePhase H u else (u.2.1,u.2.2.B.1,u.2.2.s)
+
+def closeCode (H : Press K l n d k τ) : Build K (close H) (100+flushFee n d k τ) := by
+  apply Build.limit
+  · unfold close Journal.B Journal.s
+    apply Build.branch
+    · exact natLE (nadd (atom .snd).proj₂.proj₂.proj₁ (natural _)) (natural _)
+    · exact savePhaseCode H
+    · scalar
+  · rw [max_eq_left (by omega)]; omega
 
 end WLMI.Epoch
 end
@@ -368,7 +382,9 @@ theorem phase_ok (α : Weave.Good K l) (hs : Start D (partition K n) p q T F)
     obtain ⟨hu,ht⟩ := phase_run E (T:=T) (u:=u) (v:=(small p V,z')) hw.1
     refine ⟨hu.trans ?_,ht.trans (Nat.add_le_add_left (hw.2.trans ?_) _)⟩
     · change close E.press (α.val,small p V,z') = _
-      rw [close,flush_ok E.press α]; rfl
+      unfold close
+      simp only [hl,decide_true,ite_true,savePhase,flush_ok E.press α]
+      rfl
     · unfold PhaseTime cycles
       rw [hp]
       have hg : alive (bound n) F.2.2.2.2 ≤ n+n := by

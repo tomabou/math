@@ -1,3 +1,4 @@
+import WLMI.NumberHeight.Basis
 import WLMI.Circuits.Subband
 import WLMI.Circuits.LocalChange
 import Mathlib.LinearAlgebra.Lagrange
@@ -496,12 +497,26 @@ theorem provide (hn : Expo n) (hi : NatG C i) :
     Gen C (.tab .field) (fun p w => row p (i p w) (n p.t)) := by
   let f : C.Trace (.tab .field) := fun p w m => row p (i p w) m
   let r : C.Aux := fun p _ => n p.t
-  refine Gen.loop f (NatG.slot hn) (Fits.cap hn) ?_ ?_
+  refine Gen.linear f (NatG.slot hn) (Fits.cap hn) ?_ ?_
   · apply Gen.table
     refine (Gen.ite ((NatG.index (C:=C) (fun p _ => p.N)).eq (NatG.const 0))
       KG.one KG.zero).change fun p w => ?_
     exact (start ..).symm
-  · exact advance (Gen.walk hi r f) (Gen.next (NatG.index r) f) (Gen.state r f)
+  · have z := NatG.index r
+    have w := Gen.each hi r
+    obtain ⟨a,ca,ha⟩ := Gen.pair (z.eq w) (Gen.pair (generate w) (generate z))
+    refine ⟨NumberHeight.Basis.update a,NumberHeight.Basis.control ca,
+      NumberHeight.Basis.linear ca.tame,?_⟩
+    filter_upwards [ha] with p h
+    intro x
+    change (NumberHeight.Basis.update a).eval p.pos p.seed (Expr.assign p.N p.t)
+      (C.val p x.1,x.2.val,f p x.1 x.2.val) = _
+    rw [NumberHeight.Basis.formula]
+    change NumberHeight.Basis.next (a.on p ((C.each r).val p x)) _ = _
+    rw [h]
+    funext k
+    simp only [NumberHeight.Basis.next,decide_eq_true_eq]
+    exact (update (tone p) (i p x.1) x.2.val k.val).symm
 
 theorem get (hn : Expo n) (hk : NatG C k) (hi : NatG C i)
     (he : ∀ᶠ p in stages, ∀ w, k p w < n p.t) :

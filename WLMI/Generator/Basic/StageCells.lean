@@ -1,3 +1,4 @@
+import WLMI.SetupHeight.Transport
 import WLMI.Generator.SetupStart
 import WLMI.Generator.Basic.StageNode
 import WLMI.Generator.Basic.StageWarp
@@ -168,80 +169,163 @@ def Sim (φ : C → Twin.Tree → Twin.Tree) (p : Gen X Y) (q : Gen (C.input ⊠
     (H : C → ℕ) : Prop :=
   ∀ i x, Rel (H i) (act (φ i) Y) (p.run x) (q.run (C.data i,act (φ i) X x))
 
+/-- The translation inherits the bound on source products. Additional
+products, chiefly those introduced for alarm budgets, can use the
+polylogarithmic overhead as their operand bound. -/
+def Preserves (φ : C → Twin.Tree → Twin.Tree) (p : Gen X Y)
+    (q : Gen (C.input ⊠ₛ X) Y) (H : C → ℕ) : Prop :=
+  ∀ i x k, H i ≤ k → SafeGen k p x → SafeGen k q (C.data i,act (φ i) X x)
+
 def Lift (φ : C → Twin.Tree → Twin.Tree) (p : Gen X Y) : Prop :=
-  ∃ (q : Gen (C.input ⊠ₛ X) Y) (H : C → ℕ), Short C H ∧ Sim φ p q H
+  ∃ (q : Gen (C.input ⊠ₛ X) Y) (H : C → ℕ), Short C H ∧ Sim φ p q H ∧ Preserves φ p q H
 
 def route (q : Gen (B ⊠ₛ X ⊠ₛ Y) Z) : Gen ((B ⊠ₛ X) ⊠ₛ Y) Z :=
   .seq (.pair (.seq (.atom .fst) (.atom .fst))
     (.pair (.seq (.atom .fst) (.atom .snd)) (.atom .snd))) q
 
+theorem route_safe {q : Gen (B ⊠ₛ X ⊠ₛ Y) Z} {b : B.El} {x : X.El} {y : Y.El}
+    (h : SafeGen k q (b,x,y)) : SafeGen k (route q) ((b,x),y) :=
+  SafeGen.seq.mpr ⟨by simp [WeightBits.SetupBits.charge],h⟩
+
+open WeightBits.SetupBits (history Allowed)
+
 theorem Lift.seq {p : Gen X Y} {q : Gen Y Z} (h : Lift φ p) (e : Lift φ q) :
     Lift φ (p.seq q) := by
-  obtain ⟨p',H,s,h⟩ := h
-  obtain ⟨q',T,t,e⟩ := e
-  refine ⟨.seq (.pair (.atom .fst) p') q',_,s.add t,fun i x => ?_⟩
-  exact Rel.thenRun (q:=fun a => q'.run (C.data i,a)) (p:=q.run)
-    ((h i x).weaken (Nat.le_add_right _ (T i)))
-    (fun a => (e i a).weaken (Nat.le_add_left _ (H i)))
+  obtain ⟨p',H,s,h,safeh⟩ := h
+  obtain ⟨q',T,t,e,safee⟩ := e
+  refine ⟨.seq (.pair (.atom .fst) p') q',_,s.add t,?_,?_⟩
+  · intro i x
+    exact Rel.thenRun (q:=fun a => q'.run (C.data i,a)) (p:=q.run)
+      ((h i x).weaken (Nat.le_add_right _ (T i)))
+      (fun a => (e i a).weaken (Nat.le_add_left _ (H i)))
+  · intro i x k hk hs
+    dsimp only at hk
+    obtain ⟨hx,hy⟩ := SafeGen.seq.mp hs
+    refine SafeGen.seq.mpr ⟨SafeGen.pair.mpr
+      ⟨by simp [WeightBits.SetupBits.charge], safeh i x k (by omega) hx⟩,?_⟩
+    change SafeGen k q' (C.data i,(p'.run (C.data i,act (φ i) X x)).1)
+    rw [(h i x).1]
+    exact safee i _ k (by omega) hy
 
 theorem Lift.pair {p : Gen X Y} {q : Gen X Z} (h : Lift φ p) (e : Lift φ q) :
     Lift φ (p.pair q) := by
-  obtain ⟨p',H,s,h⟩ := h
-  obtain ⟨q',T,t,e⟩ := e
-  refine ⟨.pair p' q',_,s.add t,fun i x => ?_⟩
-  exact Rel.both ((h i x).weaken (Nat.le_add_right _ (T i)))
-    ((e i x).weaken (Nat.le_add_left _ (H i)))
+  obtain ⟨p',H,s,h,safeh⟩ := h
+  obtain ⟨q',T,t,e,safee⟩ := e
+  refine ⟨.pair p' q',_,s.add t,?_,?_⟩
+  · intro i x
+    exact Rel.both ((h i x).weaken (Nat.le_add_right _ (T i)))
+      ((e i x).weaken (Nat.le_add_left _ (H i)))
+  · intro i x k hk hs
+    dsimp only at hk
+    obtain ⟨hx,hy⟩ := SafeGen.pair.mp hs
+    exact SafeGen.pair.mpr ⟨safeh i x k (by omega) hx,safee i x k (by omega) hy⟩
 
 theorem Lift.branch {c : Gen X .bit} {p q : Gen X Y}
     (b : Lift φ c) (h : Lift φ p) (e : Lift φ q) :
     Lift φ (c.branch p q) := by
-  obtain ⟨c',R,r,b⟩ := b
-  obtain ⟨p',H,s,h⟩ := h
-  obtain ⟨q',T,t,e⟩ := e
-  refine ⟨.branch c' p' q',_,(r.add s).add t,fun i x => ?_⟩
-  exact Rel.select (H:=R i+H i+T i) ((b i x).weaken (by omega))
-    ((h i x).weaken (by omega)) ((e i x).weaken (by omega))
+  obtain ⟨c',R,r,b,safeb⟩ := b
+  obtain ⟨p',H,s,h,safeh⟩ := h
+  obtain ⟨q',T,t,e,safee⟩ := e
+  refine ⟨.branch c' p' q',_,(r.add s).add t,?_,?_⟩
+  · intro i x
+    exact Rel.select (H:=R i+H i+T i) ((b i x).weaken (by omega))
+      ((h i x).weaken (by omega)) ((e i x).weaken (by omega))
+  · intro i x k hk hs
+    dsimp only at hk
+    obtain ⟨hx,hy⟩ := SafeGen.branch.mp hs
+    refine SafeGen.branch.mpr ⟨safeb i x k (by omega) hx,?_⟩
+    have he : (c'.run (C.data i,act (φ i) X x)).1 = (c.run x).1 := (b i x).1
+    rw [he]
+    by_cases hv : (c.run x).1 = true
+    · rw [ite_eq_left hv] at hy ⊢
+      exact safeh i x k (by omega) hy
+    rw [ite_eq_right hv] at hy ⊢
+
+    exact safee i x k (by omega) hy
 
 theorem Lift.fold {d : Gen X .num} {z : Gen X Y} {p : Gen (X ⊠ₛ .num ⊠ₛ Y) Y}
     (b : Lift φ d) (h : Lift φ z) (e : Lift φ p) :
     Lift φ (d.fold z p) := by
-  obtain ⟨d',R,r,b⟩ := b
-  obtain ⟨z',H,s,h⟩ := h
-  obtain ⟨p',T,t,e⟩ := e
-  refine ⟨.fold d' z' (route p'),_,((r.add s).add t).add (Short.const 10),fun i x => ?_⟩
-  let B := R i+H i+T i+10
-  have v := (b i x).weaken (T:=B) (by unfold B; omega)
-  have w := (h i x).weaken (T:=B) (by unfold B; omega)
-  simp only [Gen.run,v.1]
-  exact v.fold (Rel.loop (p:=fun k a => p.run (x,k,a))
-    (q:=fun k a => p'.run (C.data i,act (φ i) X x,k,a)) (by unfold B; omega) w
-    (fun k a => (e i (x,k,a)).weaken (by unfold B; omega)) _)
+  obtain ⟨d',R,r,b,safeb⟩ := b
+  obtain ⟨z',H,s,h,safeh⟩ := h
+  obtain ⟨p',T,t,e,safee⟩ := e
+  refine ⟨.fold d' z' (route p'),_,((r.add s).add t).add (Short.const 10),?_,?_⟩
+  · intro i x
+    let B := R i+H i+T i+10
+    have v := (b i x).weaken (T:=B) (by unfold B; omega)
+    have w := (h i x).weaken (T:=B) (by unfold B; omega)
+    simp only [Gen.run,v.1]
+    exact v.fold (Rel.loop (p:=fun k a => p.run (x,k,a))
+      (q:=fun k a => p'.run (C.data i,act (φ i) X x,k,a)) (by unfold B; omega) w
+      (fun k a => (e i (x,k,a)).weaken (by unfold B; omega)) _)
+  · intro i x k hk hs
+    dsimp only at hk
+    rw [SafeGen,history,Allowed.append] at hs ⊢
+    refine ⟨safeb i x k (by omega) hs.1,?_⟩
+    let y := act (φ i) X x
+    have he : (d'.run (C.data i,y)).1 = (d.run x).1 := (b i x).1
+    rw [he]
+    exact (SafeGen.iter_transport
+      (φ:=act (φ i) Y) (f:=fun j a => p.run (x,j,a))
+      (g:=fun j a => (route p').run ((C.data i,y),j,a))
+      (lf:=fun j a => history p (x,j,a))
+      (lg:=fun j a => history (route p') ((C.data i,y),j,a))
+      (v:=z.run x) (w:=z'.run (C.data i,y)) (r:=history z' (C.data i,y))
+      (h i x).1 (fun j a => (e i (x,j,a)).1) (safeh i x k (by omega))
+      (fun j a ha => route_safe (safee i (x,j,a) k (by omega) ha))
+      hs.2).2
 
 theorem Lift.walk {d : Gen X .num} {z : Gen X Y} {g : Gen (X ⊠ₛ .num ⊠ₛ Y) Y}
     {p : Gen (X ⊠ₛ .num ⊠ₛ .num ⊠ₛ Y) Y}
     {f : Gen (X ⊠ₛ .num ⊠ₛ .num ⊠ₛ Y ⊠ₛ Y) Y}
     (hd : Lift φ d) (hz : Lift φ z) (hg : Lift φ g) (hp : Lift φ p) (hf : Lift φ f) :
     Lift φ (d.walk z g p f) := by
-  obtain ⟨d',D,sd,hd⟩ := hd
-  obtain ⟨z',Z,sz,hz⟩ := hz
-  obtain ⟨g',G,sg,hg⟩ := hg
-  obtain ⟨p',P,sp,hp⟩ := hp
-  obtain ⟨f',F,sf,hf⟩ := hf
+  obtain ⟨d',D,sd,hd,safehd⟩ := hd
+  obtain ⟨z',Z,sz,hz,safehz⟩ := hz
+  obtain ⟨g',G,sg,hg,safehg⟩ := hg
+  obtain ⟨p',P,sp,hp,safehp⟩ := hp
+  obtain ⟨f',F,sf,hf,safehf⟩ := hf
   refine ⟨.walk d' z' (route g') (route p') (route f'),_,
-    ((((sd.add sz).add sg).add sp).add sf).add (Short.const 10),fun i x => ?_⟩
-  let B := D i+Z i+G i+P i+F i+10
-  have v := (hd i x).weaken (T:=B) (by unfold B; omega)
-  have w := (hz i x).weaken (T:=B) (by unfold B; omega)
-  let y := act (φ i) X x
-  simp only [Gen.run,v.1,w.1]
-  refine v.walk w (Rel.tree (φ:=act (φ i) Y)
-    (g:=fun j a => g.run (x,j,a)) (h:=fun j a => g'.run (C.data i,y,j,a))
-    (p:=fun k j a => p.run (x,k,j,a)) (q:=fun k j a => p'.run (C.data i,y,k,j,a))
-    (f:=fun k j a b => f.run (x,k,j,a,b)) (w:=fun k j a b => f'.run (C.data i,y,k,j,a,b))
-    (by unfold B; omega) ?_ ?_ ?_ _ _ _)
-  · exact fun j a => (hg i (x,j,a)).weaken (by unfold B; omega)
-  · exact fun k j a => (hp i (x,k,j,a)).weaken (by unfold B; omega)
-  · exact fun k j a b => (hf i (x,k,j,a,b)).weaken (by unfold B; omega)
+    ((((sd.add sz).add sg).add sp).add sf).add (Short.const 10),?_,?_⟩
+  · intro i x
+    let B := D i+Z i+G i+P i+F i+10
+    have v := (hd i x).weaken (T:=B) (by unfold B; omega)
+    have w := (hz i x).weaken (T:=B) (by unfold B; omega)
+    let y := act (φ i) X x
+    simp only [Gen.run,v.1,w.1]
+    refine v.walk w (Rel.tree (φ:=act (φ i) Y)
+      (g:=fun j a => g.run (x,j,a)) (h:=fun j a => g'.run (C.data i,y,j,a))
+      (p:=fun k j a => p.run (x,k,j,a)) (q:=fun k j a => p'.run (C.data i,y,k,j,a))
+      (f:=fun k j a b => f.run (x,k,j,a,b)) (w:=fun k j a b => f'.run (C.data i,y,k,j,a,b))
+      (by unfold B; omega) ?_ ?_ ?_ _ _ _)
+    · exact fun j a => (hg i (x,j,a)).weaken (by unfold B; omega)
+    · exact fun k j a => (hp i (x,k,j,a)).weaken (by unfold B; omega)
+    · exact fun k j a b => (hf i (x,k,j,a,b)).weaken (by unfold B; omega)
+  · intro i x k hk hs
+    dsimp only at hk
+    rw [SafeGen,history,Allowed.append,Allowed.append] at hs ⊢
+    refine ⟨⟨safehd i x k (by omega) hs.1.1,safehz i x k (by omega) hs.1.2⟩,?_⟩
+    let y := act (φ i) X x
+    have he : (d'.run (C.data i,y)).1 = (d.run x).1 := (hd i x).1
+    rw [he,(hz i x).1]
+    exact (SafeGen.walk_transport
+      (φ:=act (φ i) Y)
+      (f:=fun j a => g.run (x,j,a)) (g:=fun j a => (route g').run ((C.data i,y),j,a))
+      (p:=fun l j a => p.run (x,l,j,a)) (q:=fun l j a => (route p').run ((C.data i,y),l,j,a))
+      (a:=fun l j a b => f.run (x,l,j,a,b))
+      (b:=fun l j a b => (route f').run ((C.data i,y),l,j,a,b))
+      (lf:=fun j a => history g (x,j,a))
+      (lg:=fun j a => history (route g') ((C.data i,y),j,a))
+      (lp:=fun l j a => history p (x,l,j,a))
+      (lq:=fun l j a => history (route p') ((C.data i,y),l,j,a))
+      (la:=fun l j a b => history f (x,l,j,a,b))
+      (lb:=fun l j a b => history (route f') ((C.data i,y),l,j,a,b))
+      (fun j a => ⟨(hg i (x,j,a)).1,fun ha => route_safe
+        (safehg i (x,j,a) k (by omega) ha)⟩)
+      (fun l j a => ⟨(hp i (x,l,j,a)).1,fun ha => route_safe
+        (safehp i (x,l,j,a) k (by omega) ha)⟩)
+      (fun l j a b => ⟨(hf i (x,l,j,a,b)).1,fun ha => route_safe
+        (safehf i (x,l,j,a,b) k (by omega) ha)⟩) hs.2).2
 
 theorem all (h : ∀ {X Y}, ∀ p : Prim X Y, Lift φ (.atom p)) (q : Gen X Y) :
     Lift φ q := by
@@ -280,22 +364,40 @@ open Model (addCost)
 
 variable {φ : C → Twin.Tree → Twin.Tree}
 
+/-- Multiplication passes through verbatim with its source bound. -/
+def Plain : {A B : SortTag} → Prim A B → Prop
+  | _,_,.mul => False
+  | _,_,_ => True
+
 def Local (φ : C → Twin.Tree → Twin.Tree) (p : Prim X Y) : Prop :=
-  ∀ {D : Zone} {j : D → C}, Pull C D j → ∀ x : D → X.El,
+  Plain p → ∀ {D : Zone} {j : D → C}, Pull C D j → ∀ x : D → X.El,
     Makes D X (fun i => act (φ (j i)) X (x i)) →
     Makes D Y (fun i => act (φ (j i)) Y (p.eval (x i)))
 
 theorem Local.lift {p : Prim X Y} (h : Local φ p) (hC : ∀ i, C.W i = 1) :
     Lift φ (.atom p) := by
+  by_cases ht : Plain p
+  case neg =>
+    cases p <;> simp only [Plain,not_true_eq_false] at ht
+    refine ⟨.seq (.atom .snd) (.atom .mul),_,Short.const 4,?_,?_⟩
+    · intro i x; exact ⟨rfl,le_refl _⟩
+    · intro i x k _ hx
+      exact SafeGen.seq.mpr ⟨by simp [WeightBits.SetupBits.charge],hx⟩
   let j := fun i : C × X.El => i.1
   let v := fun i : C × X.El => act (φ (j i)) X i.2
   let D := C.more X j v
-  obtain ⟨q,hq,bq⟩ := h (Pull.more X j v) Prod.snd (Makes.extra X j v)
+  obtain ⟨q,hq,bq,sq⟩ := h ht (Pull.more X j v) Prod.snd (Makes.extra X j v)
   obtain ⟨k,hk⟩ := bq.bound
-  refine ⟨.seq (Gen.frame C.dom X) q,_,(Short.const 6).add (Short.scale.pow k),?_⟩
+  obtain ⟨l,hl⟩ := sq.bound
+  refine ⟨.seq (Gen.frame C.dom X) q,_,((Short.const 6).add (Short.scale.pow k)).add
+    (Short.scale.pow l),?_,?_⟩
+  case refine_2 =>
+    intro i x m hm _
+    exact SafeGen.seq.mpr ⟨Gen.frame_safe _ _ _,(hl (i,x)).mono
+      (show C.S i^l ≤ m from (Nat.le_add_left ..).trans hm)⟩
   intro i x
   refine ⟨hq (i,x),?_⟩
-  change 4+(q.run (D.data (i,x))).2+2 ≤ (6+C.S i^k)*Gen.ticks p
+  change 4+(q.run (D.data (i,x))).2+2 ≤ (6+C.S i^k+C.S i^l)*Gen.ticks p
   have b : (q.run (D.data (i,x))).2 ≤ C.W i*C.S i^k := hk (i,x)
   rw [hC,one_mul] at b
   exact le_trans (by omega) (Nat.le_mul_of_pos_right _ (Gen.ticks_pos p))
@@ -306,13 +408,20 @@ theorem transform {u : C → X.El} {φ : C → Twin.Tree → Twin.Tree} {t : C �
              ∀ {A B}, ∀ p : Prim A B, Local (C:=D) φ p)
     (e : Emits C t) : Emits C (fun i => φ i (t i)) := by
   let D := C.save X u (fun _ => 1) (fun _ => le_rfl)
-  obtain ⟨p,hp,bp⟩ := e
-  obtain ⟨q,F,s,h⟩ := Translate.all (φ:=φ) (C:=D)
+  obtain ⟨p,hp,bp,sp⟩ := e
+  obtain ⟨q,F,s,h,safe⟩ := Translate.all (φ:=φ) (C:=D)
     (fun p => Local.lift (cells p) (fun _ => rfl)) p
   have ss : Short C F := s
   have hv : Makes C D.input D.data := (Ix.scale.run.pair args)
-  obtain ⟨j,hj,bj⟩ := hv.pair (Makes.input C)
+  obtain ⟨j,hj,bj,sj⟩ := hv.pair (Makes.input C)
   apply Makes.intro (.seq j q) (bj.add (bp.mul ss))
+  · refine sj.seq ?_ hj
+    obtain ⟨l,sl,hl⟩ := sp
+    refine ⟨_,ss.add sl,fun i => ?_⟩
+    have hx := safe i (C.data i) (F i+l i) (Nat.le_add_right ..)
+      ((hl i).mono (Nat.le_add_left ..))
+    rw [base] at hx
+    exact hx
   intro i
   simp only [Gen.run,addCost,hj]
   have hh := h i (C.data i)
@@ -347,7 +456,7 @@ theorem Brief.add (x : Brief C f) (y : Brief C g) : Brief C (fun i => f i+g i) :
 theorem Brief.sub (x : Brief C f) (y : Brief C g) : Brief C (fun i => f i-g i) :=
   ⟨x.run.sub y.run,x.short.sub _⟩
 theorem Brief.mul (x : Brief C f) (y : Brief C g) : Brief C (fun i => f i*g i) :=
-  ⟨x.run.mul y.run,x.short.mul y.short⟩
+  ⟨x.run.mul y.run y.short.bits,x.short.mul y.short⟩
 theorem Brief.pull {j : D → C} (x : Brief C f) (p : Pull C D j) : Brief D (fun i => f (j i)) :=
   ⟨x.run.pull p,x.short.pull p⟩
 theorem Brief.pace (x : Brief C f) : Brief C (fun i => Model.pace (f i)) :=
@@ -363,7 +472,7 @@ theorem Brief.padded (x : Brief C f) : Brief C (fun i => Model.padded (f i) (f i
       x.run x.short
     · exact (Makes.num 0).change fun _ => by simp
     intro D j a k hk _ lt s
-    apply (s.add ((Makes.num 8).add ((Makes.num 3).mul hk.run))).change
+    apply (s.add ((Makes.num 8).add ((Makes.num 3).mul hk.run hk.bits))).change
     intro i
     have hi := lt i
     rw [Finset.sum_range_succ]
@@ -454,7 +563,7 @@ set_option maxHeartbeats 1600000 in
 theorem nodes {A B : SortTag} (h : Loaded C f w) (s : Short C f)
     (a : Prim A B) :
     Translate.Local (C:=C) (fun i => transform (w i) (f i)) a := by
-  intro D j g t p
+  intro ht D j g t p
   have b : Loaded D (fun i => f (j i)) (fun i => w (j i)) := Makes.pull h g
   have x : Brief D (fun i => f (j i)) := ⟨Makes.fst b,s.pull g⟩
   cases a with
@@ -465,7 +574,7 @@ theorem nodes {A B : SortTag} (h : Loaded C f w) (s : Short C f)
   | bit b => exact .bit b
   | add => exact p.prim .add
   | sub => exact p.prim .sub
-  | mul => exact p.prim .mul
+  | mul => exact False.elim ht
   | div => exact p.prim .div
   | mod => exact p.prim .mod
   | eq => exact p.prim .eq
@@ -503,7 +612,7 @@ theorem nodes {A B : SortTag} (h : Loaded C f w) (s : Short C f)
     exact delay_gen ((p.fst.pair (Makes.pair (wrap_gen p.snd.fst)
       (feed_gen p.snd.snd x))).prim .repeatUntil) (x.toll 2 2)
   | alarm =>
-    exact delay_gen (((x.pace.run.mul p.fst).pair (wrap_gen p.snd)).prim .alarm) (x.toll 5 2)
+    exact delay_gen (((x.pace.run.mulLeft p.fst x.pace.short.bits).pair (wrap_gen p.snd)).prim .alarm) (x.toll 5 2)
 
 theorem generate (base : Clean C) (h : Loaded C f w) (s : Short C f)
     (p : Emits C t) : Emits C (fun i => transform (w i) (f i) (t i)) := by

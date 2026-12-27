@@ -520,6 +520,13 @@ Lift and restore $\hat u$. Continue on the new face, and repair the
 two saved certificates in reverse order on return.
 \end{enumerate}
 
+These steps describe a round on a successful history. The checks in
+Section~\ref{sec:heights} also specify the behavior on other histories.
+A singular dense projection passes the zero matrix to the child.
+A rejected factored projection skips the child call and returns the
+saved parent dictionary with three zero price arrays. A failed lift
+in either representation gives the same return value.
+
 There are at most $j$ failed tests since $2^j\ge m$. The candidate
 residual norm is at most $(4m+1)F\rho$ by the magnitude bound in
 Lemma~\ref{w:quantile}. As $\sigma\ge\rho/2^{D_0'(j+1)}$, this is
@@ -669,4 +676,3 @@ on good executions and on the unconditional tape allocation
 (\code{Skin.Long.Rates.solve}). Since $u^{30}\le 2^{45}a^{3/2}$,
 the dependence on rank is as claimed. The independent check and the
 time limit in Section~\ref{sec:field} handle unsuccessful executions.
-

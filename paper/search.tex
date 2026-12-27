@@ -8,14 +8,15 @@ would lose this distinction.
 
 Write $m$ for the number of groups and $a$ for the red rank bound,
 $1\le a\le m$.  A label $e$ is a choice of color in group $g(e)$.
-In blue, red order, the two representations have the form
+In blue, red order, the factored search uses
 \[
  D=[\,I-X Y\operatorname{diag}(s)\mid XY\,],
  \qquad F=[\,I\mid I\,],
  \qquad X\in\K^{m\times a},\quad Y\in\K^{a\times m}.
 \]
 Here $s$ denotes the vector $x$ of~\eqref{w:pack}, reserving $x$
-below for row prices.  A transversal is a common basis.  We assume one
+below for row prices.  The dense search allows any $m\times 2m$
+matrix $D$ and takes $a=m$.  A transversal is a common basis.  We assume one
 exists.  Write
 $u(S)=\sum_{e\in S}u_e$, and lift a group price $\pi$ to labels by
 $\bar\pi_e=\pi_{g(e)}$.  Orders used to select an extremum break ties by
@@ -45,7 +46,8 @@ constant number of scalar operations per label per step, including when
 $W=0$.  We now show how to restore~\eqref{s:mild} for $z=2u+\eta$.
 
 \begin{lemma}\label{s:warm}
-Let $v=z-2\bar\pi$.  If $T$ maximizes $v$ among the left bases, then
+In the factored search let $v=z-2\bar\pi$.  If $T$ maximizes $v$
+among the left bases, then
 \[
  V_0:=v(T)+2\sum_g\pi_g\le z(S)+8a .
 \]
@@ -121,12 +123,35 @@ $A_i,B_j,c_e$.
           \quad\text{on this support}.
 \end{align*}
 For a match $(i,e,j)$, we require $x_i=p_e$, $y_j=q_e+1$,
-$A_i=B_j$ and $c_e=0$.  Initially take $p=v$, $q=z-v-1$,
-all row heights one and all label heights zero.  Give the arcs $i\to e$
+$A_i=B_j$ and $c_e=0$.  In the factored search start each digit
+from Lemma~\ref{s:warm} with $p=v$, $q=z-v-1$, all row heights
+one and all label heights zero.
+
+The dense search starts the zero-weight pass with the supplied
+matrices and $x=y=p=0$.  At each subsequent digit keep the left
+dictionary and take $x=2x^{\rm old}$ and $v=p=2p^{\rm old}$.
+Normalize the right dictionary at a maximum-score basis for $z-v$,
+giving each row its selected score $y_j$.  This only permutes the
+rows of the partition matrix.  In every dense pass clear the matching,
+set $q=z-p-1$ and give rows and labels heights $3m+3$ and $3m+2$,
+respectively.  The left domination follows by doubling, and the right
+one holds with slack at least one by basis exchange.
+For the new initial total row price $V_0$ we have
+\[
+ V_0\le 2u(S)+3m\le z(S)+4m .
+\]
+Indeed $z_e-2p_e^{\rm old}\le 2y_j^{\rm old}+3$ on each old right
+support.  The chosen basis uses each old right row once, and the old
+full matching gives $\sum_i x_i^{\rm old}+\sum_j y_j^{\rm old}=u(S)$.
+The zero-weight pass satisfies the bound directly with $v=0$.
+These initializations are \code{Layer.origin_budget} and
+\code{Layer.begin_budget}.
+
+Give the arcs $i\to e$
 and $e\to j$ the corresponding nonnegative slacks, and links length zero.
 A tight path uses only zero lengths.  Call the state closed if no tight
 path runs from a free left row to a free right row.  The initial state is
-closed since all right slacks are one.
+closed since all right slacks are positive.
 
 \begin{lemma}\label{s:adjust}
 In a closed state of positive deficiency a shortest-path adjustment of
@@ -245,7 +270,8 @@ the first pivot of phase $t$, we claim
 For the lower bound match the columns of $S$ to nonzero rows on each
 side by determinant terms.  Matches in $S\cap M$ are forced and contribute
 exactly $z_e$.  Each remaining pair contributes at least $z_e-1$, and
-$|S\setminus M|\le 2a+f_t\le3a$.
+$|S\setminus M|\le 2a+f_t\le3a$.  In the dense search use the
+sharper lower bound $z(S)-m$, since $|S|=m$.
 
 For the upper bound regard each free slot of the initial dictionary as
 a private unit column.  At the end of an augmentation, the remaining free
@@ -256,13 +282,15 @@ basis in each initial dictionary.  This follows also by undoing the
 invertible row operations in the current completed dictionary.
 In a nonzero permutation term for the left completion the initial
 row prices outside the surviving free slots therefore sum to at least
-$v(M)$.  On the right the corresponding sum is $(z-v)(M)$.
+$v(M)$.  On the right the corresponding sum is at least $(z-v)(M)$
+by the initial right domination with slack at least one.
 The current matched rows contribute exactly $z(M)$.  The surviving free
 right prices are unchanged and every surviving free left price has
 fallen by $\Delta_t$.  Adding proves the upper bound, which holds also
 after the last augmentation with deficiency zero.
 
-Put $U=11a$.  By Lemma~\ref{s:warm}, $f_t\Delta_t\le U$.
+Thus $f_t\Delta_t\le U$, with $U=11a$ by Lemma~\ref{s:warm}
+in the factored search and $U=5m$ by the two dense bounds above.
 The $f_t$ strictly decrease and $\Delta_t\ge t$.  At most
 $\lceil\sqrt U\rceil$ phases have index at most $\sqrt U$, and all later
 deficiencies are at most $\sqrt U$.  Also
@@ -279,11 +307,12 @@ with $f_{P+1}=0$,
 The last inequality charges the integers $f_{t+1}+1,\ldots,f_t$ once
 each.  Empty sums cover an initially complete dictionary.
 
-At termination take group prices $y$.  The right matrix remains the
+At termination take $\pi_g$ to be $y_j$ for the row matched to
+group $g$.  The right matrix remains a row permutation of the
 partition matrix because the right pivots are on unit columns.  In a
 nonzero permutation term of a competing left basis, each common label
 uses its matched row at equality.  Every other label satisfies
-$z_e-y_{g(e)}\le p_e+1\le x_i+1$.  Summing gives~\eqref{s:mild}.
+$z_e-\pi_{g(e)}\le p_e+1\le x_i+1$.  Summing gives~\eqref{s:mild}.
 \end{proof}
 
 The bound on the price sum is \code{Layer.Anchor.main}.  The formal
@@ -293,7 +322,8 @@ of pivots is substituted for the sum over the digit.
 
 \subsection{Implementing the price adjustment}\label{s:oracle}
 
-Suppose that, on unmatched columns, $C_{ie}=\langle u_i,v_e\rangle$
+In the factored search suppose that, on unmatched columns,
+$C_{ie}=\langle u_i,v_e\rangle$
 in dimension $d$.  The partition matrix allows a direct shortest-path
 implementation.  A matched label leads only back to its own row with
 cost one.  Discard these loops.  A settled left row offers the key
@@ -412,7 +442,8 @@ When $K_1$ corrections have accumulated, save $P,Q$ as $P_0,Q_0$ and
 clear the inner corrections.  The small product $L_0W_0$ takes
 $O(K_0^2 K_1)$ by scalar loops.  The other shapes, up to constant
 factors, are $m\times K_0$ by $K_0\times K_0$ and its transpose.
-After $K_0$ pivots form $A+PV$ and clear all records.  For
+After $K_0$ pivots form $A+PV$ and clear all records.  In the
+factored search, for
 $u=\Theta(m^{1/20})$ rounded up so that $u^{20}\ge 2m$ and
 $u^{12}\ge K_0$, the three shapes of \code{Spine.supply} in
 Section~\ref{sec:products} bound these respective costs by
@@ -427,9 +458,23 @@ The counters persist between phases.  Initialization of the dense
 dictionary once per digit fits the bound since even an $O(m^{2.251})$
 square computation costs $O(ma^{3/2})$ here.
 
-For support queries, choose at most $a$ actual red columns spanning all
-red columns and keep their coefficients.  The relations persist under
-every row operation.  At a phase boundary the number of unmatched blues
+In the dense search use delayed storage on both sides.  The three
+shapes of \code{MM.shapes} in Lemma~\ref{p:fixed} give checkpoint
+cost $O(m^{9/5})$ and materialization cost $O(m^{21/10})$, hence
+$O(m^{3/2})$ amortized work per pivot pair.  For each dictionary
+$A+UQ$, concatenate the rows of $I,U$ and the columns of $A,Q$
+to obtain a dot product in dimension $m+K_0$.  Use disjoint
+coordinates for the two sets of half-arcs in the minimum crossing
+structure.  A label settled on the left becomes a source on the
+right.  The ordered trees thus give $\softO(m^2)$ work per phase.
+Including normalization and final materialization once per digit
+gives $\softO(m^{5/2})$ by Proposition~\ref{s:bound}
+(\code{Rapid.work_time}, \code{Rapid.bill_time}).
+
+For support queries in the factored search, choose at most $a$ actual
+red columns spanning all red columns and keep their coefficients.
+The relations persist under every row operation.  At a phase
+boundary the number of unmatched blues
 is at most $f+a\le2a$.  Use their individual coordinates in addition to
 the red coordinates.  For a queried row take these at most $3a$ entries
 of $A$ and append $P_{i:}$.  For a target take its fixed coefficients
@@ -489,7 +534,8 @@ of length $d+k$ represent
 $U_{it}=\langle l_i,P_t\rangle$ and $V_{et}=\langle r_e,Q_t\rangle$.
 The entries in coordinates reserved for future records are zero.
 
-When pivoting at $(i,e)$, $e$ is active and hence absent from $\sigma$.
+On the ideal trace, when pivoting at $(i,e)$, $e$ is active and hence
+absent from $\sigma$.
 Write $\gamma=C_{ie}$.  In fresh slot $t$, record row $i$, the current
 height $c_e$ and the two vectors
 \[
@@ -519,6 +565,16 @@ harmonic bound in Proposition~\ref{s:bound} (the explicit allocation is
 short side $k$, and other side $d+k$, so~\eqref{s:widepar} gives
 $\softO(mk^2)$ work per save.  Over the digit the saves cost
 $\softO(mk^2(P+B/k))=\softO(mk^3)$.
+
+The program checks each proposed pivot during the unwind.  With $s$
+coordinates allocated and $u$ records pending, it requires
+$s+2u+2\le d$, absence of $e$ from $\sigma$ and $C_{ie}\ne0$ using
+the entire buffer.  On rejection the unwind continues with the
+incoming header and journal unchanged.  At phase end a save requires
+$s+2k\le d$.  Otherwise the current header is retained with the last
+saved base and allocation, discarding the pending records.
+The preceding bounds ensure that these checks pass on the ideal trace.
+Section~\ref{sec:pivotbits} treats arbitrary search outcomes.
 
 \paragraph{Freezing a search.}
 An epoch begins at an empty search stack.  Until the next success the
@@ -594,8 +650,12 @@ be the smallest power of two at least $\max(1,f/k)$, and put
 \[
  2^j=2k/M_0,\qquad b=\left\lfloor m2^j/k^2\right\rfloor+1 .
 \]
-These integers are size parameters, independent of field elements and
-real input weights.  Since $f\le k^2$ and $m\ge k^2$,
+The dimension generator prepares the choices in advance.  At run time
+the program counts vacant left slots and uses the count capped at $k^2$
+as the deficiency parameter, allowing zero (\code{Menu.index},
+\code{Menu.tableOf}).  On the ideal trace this gives $f$.  The
+following bounds hold for every table entry with $0\le f\le k^2$
+since $m\ge k^2$.
 \begin{equation}\label{s:menu}
  f\le kM_0\le k+2f,\qquad m2^j\le bk^2,\qquad bM_0^2 2^j\le8m .
 \end{equation}

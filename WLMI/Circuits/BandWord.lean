@@ -1,3 +1,4 @@
+import WLMI.NumberHeight.Labels
 import WLMI.Circuits.GenAggregate
 import WLMI.Tensors.ColorSweep
 
@@ -124,19 +125,34 @@ abbrev Scope.VTrace (C : Scope) (m : ℕ → ℕ) (Y : Ty) :=
 def Scope.padded (f : C.VTrace m Y) (b : C.Data Y) : C.Trace (.tab Y) :=
   fun p x k => pad (C:=C) (m:=m) (Y:=Y) (fun p x => f p x k) b p x
 
-theorem VecG.loop (f : C.VTrace m Y) (hm : Expo m)
-    {b : C.Data Y} (hb : Gen C Y b) (hn : NatG C n) (hfit : Fits C n)
-    (hz : VecG C m Y (fun p x => f p x 0))
-    (hstep : let D := C.walk n (.tab Y) (Scope.padded f b)
-             VecG D m Y (fun p i => f p i.1 i.2.val) →
-             VecG D m Y (fun p i => f p i.1 (i.2.val+1))) :
-    VecG C m Y (fun p x => f p x (n p x)) := by
+theorem VecG.loop (f : C.VTrace m .nat) (hm : Expo m)
+    (hf : ∀ᶠ p in stages, ∀ x j k, f p x j k ≤ p.N)
+    {b : C.Data .nat} (hb : Gen C .nat b) (hs : Fits C b) (hn : NatG C n) (hfit : Fits C n)
+    (hz : VecG C m .nat (fun p x => f p x 0))
+    (hstep : let D := C.walk n (.tab .nat) (Scope.padded f b)
+             VecG D m .nat (fun p i => f p i.1 i.2.val) →
+             VecG D m .nat (fun p i => f p i.1 (i.2.val+1))) :
+    VecG C m .nat (fun p x => f p x (n p x)) := by
   let g := Scope.padded f b
-  let D := C.walk n (.tab Y) g
-  have ha : VecG D m Y (fun p i => f p i.1 i.2.val) :=
+  let D := C.walk n (.tab .nat) g
+  have ha : VecG D m .nat (fun p i => f p i.1 i.2.val) :=
     Gen.unpack (b:=fun p i => b p i.1) (Gen.state n g) hm
-  have hr := Gen.loop g hn hfit (VecG.pack hz hm hb)
-    (VecG.pack (hstep ha) hm (hb.walk n g))
+  have he : Advances n g := by
+    obtain ⟨a,ca,ua⟩ := VecG.pack (hstep ha) hm (hb.walk n g)
+    refine ⟨.seq a NumberHeight.clamp,ca.seq NumberHeight.clamp_control,
+      NumberHeight.clamp_linear a,?_⟩
+    filter_upwards [ua,hf,hs] with p u v w
+    intro x
+    change NumberHeight.clamp.eval p.pos p.seed (Expr.assign p.N p.t)
+      (a.on p (D.val p x)) = _
+    rw [NumberHeight.clamp_eval,u]
+    funext z
+    apply min_eq_left
+    dsimp [pad]
+    split
+    · exact v _ _ _
+    · exact w _
+  have hr := Gen.linear g hn hfit (VecG.pack hz hm hb) he
   exact Gen.unpack (b:=b) hr hm
 
 end WLMI.Design
@@ -166,16 +182,12 @@ theorem VecG.place (ha : VecG C m .nat a) (hi : NatG C i) (hj : NatG C j) :
     VecG C m .nat (fun p w => Spectrum.place (a p w) (i p w) (j p w)) :=
   Gen.ite (NatG.eq (NatG.index _) (Gen.each hi _)) (Gen.each hj _) ha
 
-theorem RlG.miss (hc : Expo c) : RlG C (fun p _ => Spectrum.miss (c p.t)) := by
-  have h := NatG.asReal (C:=C) (NatG.slot hc) (Fits.cap hc)
-  exact ((RlG.sub h RlG.one).mul (RlG.inv h)).change fun _ _ => by rw [Spectrum.miss,div_eq_mul_inv]
-
-theorem RlG.factor (hc : Expo c) (hi : NatG C i) (hk : NatG C k)
+theorem Small.factor (hc : Expo c) (hi : NatG C i) (hk : NatG C k)
     (ha : VecG C m .nat a) {x : ∀ p, C.D p → Fin (m p.t)}
     (hx : NatG C (fun p w => (x p w).val)) :
-    RlG C (fun p w => Spectrum.factor (c p.t) (i p w) (k p w) (a p w) (x p w)) :=
-  Gen.ite (hx.lt hi) (Gen.ite (NatG.eq (VecG.cell (i:=x) ha hx) hk) RlG.zero RlG.one)
-    (RlG.miss hc)
+    Small C (fun p w => Spectrum.factor (c p.t) (i p w) (k p w) (a p w) (x p w)) :=
+  Small.ite (hx.lt hi) (Small.ite (NatG.eq (VecG.cell (i:=x) ha hx) hk) Small.zero Small.one)
+    (Small.miss hc)
 
 variable (s : Survey m n)
 
@@ -188,10 +200,10 @@ theorem RlG.chance (hc : Expo c) (hi : NatG C i) (hk : NatG C k)
     Spectrum.factor (c p.t) (i p w) (k p w) (a p w) x else 1
   have t := s.member (C:=C.each r) (fun p v => z p v.1) (fun _ v => v.2)
     (Gen.each hz r) (NatG.index r)
-  have g := RlG.factor (C:=C.each r) hc (Gen.each hi r) (Gen.each hk r) (VecG.each ha r)
+  have g := Small.factor (C:=C.each r) hc (Gen.each hi r) (Gen.each hk r) (VecG.each ha r)
     (x:=fun _ v => v.2) (NatG.index r)
   refine (RlG.prodFin (f:=f) (NatG.slot s.width) (Fits.cap s.width)
-    (Gen.ite t g RlG.one)).change fun p w => ?_
+    (Small.ite t g Small.one)).change fun p w => ?_
   simp only [f,←prod_filter,filter_mem_eq_inter,univ_inter,Spectrum.chance]
 
 theorem RlG.risk (hc : Expo c) (hi : NatG C i) (ha : VecG C m .nat a) :
@@ -237,7 +249,22 @@ theorem Survey.compile (hc : Expo c) :
     VecG C m .nat (fun p _ => s.labels c p.t) := by
   let r : C.Aux := fun p _ => m p.t
   let f : C.VTrace m .nat := fun p _ j => Spectrum.sweep (s.set p.t) (c p.t) j
-  refine VecG.loop f s.width (NatG.const 0) (NatG.slot s.width) (Fits.cap s.width)
+  have bound : ∀ᶠ p in stages, ∀ x j k, f p x j k ≤ p.N := by
+    filter_upwards [space hc] with p u
+    intro x j k
+    dsimp only [f]
+    induction j with
+    | zero => exact Nat.zero_le _
+    | succ j ih =>
+      rw [Spectrum.sweep,Spectrum.next,Spectrum.place]
+      split
+      · by_cases z : 0 < c p.t
+        · exact (Spectrum.best_spec z _).1.le.trans u.le
+        · rw [Nat.eq_zero_of_not_pos z]
+          simp [Spectrum.best,Spectrum.first]
+      · exact ih
+  refine VecG.loop f s.width bound (NatG.const 0)
+    (Eventually.of_forall fun _ _ => Nat.zero_le _) (NatG.slot s.width) (Fits.cap s.width)
     (NatG.const 0) ?_
   intro D ha
   have hi : NatG D (fun _ x => x.2.val) := (Gen.here D).snd.fst
@@ -397,26 +424,21 @@ theorem NatG.min (h : NatG C x) (g : NatG C y) :
   (Gen.ite (h.le g) h g).change fun _ _ => by exact (min_def _ _).symm
 
 theorem NatG.pow (h : NatG C x) (g : NatG C y) (s : Fits C y)
-    (a : Fits C (fun p i => x p i ^ y p i)) :
+    (_a : Fits C (fun p i => x p i ^ y p i)) :
     NatG C (fun p i => x p i ^ y p i) := by
   let f : C.Trace .nat := fun p i j => x p i ^ j
-  refine Gen.loop f g s ((NatG.const 1).change fun _ _ => by simp [f]) ?_
-  have b := NatG.mul (Gen.state y f) (Gen.walk h y f)
-  refine (NatG.min b NatG.size).congr ?_
-  filter_upwards [a] with p a
-  intro i
-  dsimp [f]
-  rw [←pow_succ]
-  apply min_eq_left
-  by_cases e : x p i.1 = 0
-  · simp [e]
-  exact (Nat.pow_le_pow_right (Nat.pos_of_ne_zero e) i.2.isLt).trans (a _)
+  refine Gen.linear f g s ((NatG.const 1).change fun _ _ => by simp [f]) ?_
+  refine Advances.gather f .mul (Gen.each h y) ?_
+  intro p i
+  simp [Op.eval,f,pow_succ]
 
 theorem KG.pow {x : C.Data .field} (h : KG C x) (g : NatG C y) (s : Fits C y) :
     KG C (fun p i => (x p i:p.K) ^ y p i) := by
   let f : C.Trace .field := fun p i j => (x p i:p.K) ^ j
-  refine Gen.loop f g s (KG.one.change fun _ _ => by simp [f]) ?_
-  exact (KG.mul (Gen.state y f) (Gen.walk h y f)).change fun _ _ => by simp [f,pow_succ]
+  refine Gen.linear f g s (KG.one.change fun _ _ => by simp [f]) ?_
+  refine Advances.gather f .kmul (Gen.each h y) ?_
+  intro p i
+  simp [Op.eval,f,pow_succ]
 
 end WLMI.Design
 end

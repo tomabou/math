@@ -29,10 +29,11 @@ structure Inner (n : C → ℕ) where
 abbrev dom (C : Zone) (Y : SortTag) := C.input ⊠ₛ .num ⊠ₛ Y
 
 theorem leafCode (hs : Short C n) (z : s.leaf) :
-    ∃ (p : Gen (dom C Y ⊠ₛ .num ⊠ₛ Y) Y) (e : ℕ), ∀ i : C, ∀ x : (.num ⊠ₛ Y).El,
+    ∃ (p : Gen (dom C Y ⊠ₛ .num ⊠ₛ Y) Y) (e b : ℕ), ∀ i : C, ∀ x : (.num ⊠ₛ Y).El,
       ∀ t, Below (n i) 0 t →
         let r := p.run ((C.data i,x),t,s.incoming i 0 t)
-        r.1 = s.value i 0 (Nat.zero_le _) t ∧ r.2 ≤ 8+C.W i*C.S i^e := by
+        r.1 = s.value i 0 (Nat.zero_le _) t ∧ r.2 ≤ 8+C.W i*C.S i^e ∧
+          SafeGen (C.S i^b) p ((C.data i,x),t,s.incoming i 0 t) := by
   let j := fun a : Tip n => a.j
   let t := fun a : Tip n => a.t
   let u := fun a : Tip n => (t a,s.incoming (j a) 0 (t a))
@@ -42,14 +43,15 @@ theorem leafCode (hs : Short C n) (z : s.leaf) :
   have b : Bits D t := ⟨_,hs.pull p,fun a => a.small.bits⟩
   have v : Makes D Y (fun a => s.value (j a) 0 (Nat.zero_le _) (t a)) :=
     z p t ⟨h.fst,b⟩ (fun a => s.point (j a) 0 (t a)) h.snd
-  obtain ⟨q,e,hq⟩ := Gen.localCode C (X:=.num ⊠ₛ Y) j u v (.num ⊠ₛ Y)
-  exact ⟨q,e,fun i x t ht => hq ⟨i,t,ht⟩ x⟩
+  obtain ⟨q,e,l,hq⟩ := Gen.localCode C (X:=.num ⊠ₛ Y) j u v (.num ⊠ₛ Y)
+  exact ⟨q,e,l,fun i x t ht => hq ⟨i,t,ht⟩ x⟩
 
 theorem pivotCode (hs : Short C n) (z : s.pivot) :
-    ∃ (p : Gen (dom C Y ⊠ₛ .num ⊠ₛ .num ⊠ₛ Y) Y) (e : ℕ), ∀ i : C, ∀ x : (.num ⊠ₛ Y).El,
+    ∃ (p : Gen (dom C Y ⊠ₛ .num ⊠ₛ .num ⊠ₛ Y) Y) (e b : ℕ), ∀ i : C, ∀ x : (.num ⊠ₛ Y).El,
       ∀ k (hk : k < n i) t, Below (n i) (k+1) t →
         let r := p.run ((C.data i,x),k,t,s.value i k hk.le (2*t+1))
-        r.1 = s.incoming i k (2*t) ∧ r.2 ≤ 8+C.W i*C.S i^e := by
+        r.1 = s.incoming i k (2*t) ∧ r.2 ≤ 8+C.W i*C.S i^e ∧
+          SafeGen (C.S i^b) p ((C.data i,x),k,t,s.value i k hk.le (2*t+1)) := by
   let j := fun a : Inner n => a.j
   let k := fun a : Inner n => a.k
   let t := fun a : Inner n => a.t
@@ -65,14 +67,15 @@ theorem pivotCode (hs : Short C n) (z : s.pivot) :
       (h.snd.snd.change ?_)).change ?_
     · intro x; dsimp only [u,value,a]; rw [s.left _ _ x.lt]
     · intro x; dsimp only [incoming,a]; rw [s.right _ _ x.lt]
-  obtain ⟨q,e,hq⟩ := Gen.localCode C (X:=.num ⊠ₛ .num ⊠ₛ Y) j u v (.num ⊠ₛ Y)
-  exact ⟨q,e,fun i x k hk t ht => hq ⟨i,k,t,hk,ht⟩ x⟩
+  obtain ⟨q,e,l,hq⟩ := Gen.localCode C (X:=.num ⊠ₛ .num ⊠ₛ Y) j u v (.num ⊠ₛ Y)
+  exact ⟨q,e,l,fun i x k hk t ht => hq ⟨i,k,t,hk,ht⟩ x⟩
 
 theorem mergeCode (hs : Short C n) (z : s.merge) :
-    ∃ (p : Gen (dom C Y ⊠ₛ .num ⊠ₛ .num ⊠ₛ Y ⊠ₛ Y) Y) (e : ℕ),
+    ∃ (p : Gen (dom C Y ⊠ₛ .num ⊠ₛ .num ⊠ₛ Y ⊠ₛ Y) Y) (e b : ℕ),
       ∀ i : C, ∀ x : (.num ⊠ₛ Y).El, ∀ k (hk : k < n i) t, Below (n i) (k+1) t →
         let r := p.run ((C.data i,x),k,t,s.value i k hk.le (2*t+1),s.value i k hk.le (2*t))
-        r.1 = s.value i (k+1) hk t ∧ r.2 ≤ 8+C.W i*C.S i^e := by
+        r.1 = s.value i (k+1) hk t ∧ r.2 ≤ 8+C.W i*C.S i^e ∧
+          SafeGen (C.S i^b) p ((C.data i,x),k,t,s.value i k hk.le (2*t+1),s.value i k hk.le (2*t)) := by
   let j := fun a : Inner n => a.j
   let k := fun a : Inner n => a.k
   let t := fun a : Inner n => a.t
@@ -89,8 +92,8 @@ theorem mergeCode (hs : Short C n) (z : s.merge) :
       (h.snd.snd.fst.change ?_) (h.snd.snd.snd.change ?_)
     · intro x; dsimp only [u,value,a]; rw [s.left _ _ x.lt]
     · intro x; dsimp only [u,value,a]; rw [s.right _ _ x.lt]
-  obtain ⟨q,e,hq⟩ := Gen.localCode C (X:=.num ⊠ₛ .num ⊠ₛ Y ⊠ₛ Y) j u v (.num ⊠ₛ Y)
-  exact ⟨q,e,fun i x k hk t ht => hq ⟨i,k,t,hk,ht⟩ x⟩
+  obtain ⟨q,e,l,hq⟩ := Gen.localCode C (X:=.num ⊠ₛ .num ⊠ₛ Y ⊠ₛ Y) j u v (.num ⊠ₛ Y)
+  exact ⟨q,e,l,fun i x k hk t ht => hq ⟨i,k,t,hk,ht⟩ x⟩
 
 end Walk
 
@@ -113,28 +116,43 @@ variable {n : C → ℕ} (s : Walk C Y n)
 def seedData (i : C) : (dom C Y).El := (C.data i,n i,s.seed i (s.initial i))
 
 theorem generator (hs : Short C n) (a : s.leaf) (b : s.pivot) (c : s.merge) :
-    ∃ (p : Gen (dom C Y) Y) (v : C → ℕ), Allows C v ∧ ∀ i,
+    ∃ (p : Gen (dom C Y) Y) (v d : C → ℕ), Allows C v ∧ Short C d ∧ ∀ i,
       let r := p.run (s.seedData i)
-      r.1 = s.result i ∧ r.2 ≤ 5+v i*2^n i := by
-  obtain ⟨f,e,hf⟩ := s.leafCode hs a
-  obtain ⟨p,g,hp⟩ := s.pivotCode hs b
-  obtain ⟨q,r,hq⟩ := s.mergeCode hs c
+      r.1 = s.result i ∧ r.2 ≤ 5+v i*2^n i ∧ SafeGen (d i) p (s.seedData i) := by
+  obtain ⟨f,e,u,hf⟩ := s.leafCode hs a
+  obtain ⟨p,g,v,hp⟩ := s.pivotCode hs b
+  obtain ⟨q,r,w,hq⟩ := s.mergeCode hs c
   let tick := fun d => (Allows.const 8).add ((Allows.weight C).mul (Short.scale.pow d))
   let depth : Gen (dom C Y) .num := .seq (.atom .snd) (.atom .fst)
   let z : Gen (dom C Y) Y := .seq (.atom .snd) (.atom .snd)
-  refine ⟨.walk depth z f p q,_,((tick e).add (Allows.const 2)).add
-    (((tick g).add (tick r)).add (Allows.const 15)),?_⟩
+  refine ⟨.walk depth z f p q,_,_,((tick e).add (Allows.const 2)).add
+    (((tick g).add (tick r)).add (Allows.const 15)),
+    ((Short.scale.pow u).add (Short.scale.pow v)).add (Short.scale.pow w),?_⟩
   intro i
   let x := (n i,s.seed i (s.initial i))
-  have v := Gen.traverse_ok (n:=n i)
+  let H := C.S i^u+C.S i^v+C.S i^w
+  have res := Gen.traverse_ok (n:=n i) (b:=H)
+    (lg:=fun t y => WeightBits.SetupBits.history f ((C.data i,x),t,y))
+    (lp:=fun k t y => WeightBits.SetupBits.history p ((C.data i,x),k,t,y))
+    (lm:=fun k t y y' => WeightBits.SetupBits.history q ((C.data i,x),k,t,y,y'))
     (leaf:=fun t y => f.run ((C.data i,x),t,y))
     (pivot:=fun k t y => p.run ((C.data i,x),k,t,y))
     (merge:=fun k t y y' => q.run ((C.data i,x),k,t,y,y'))
     (u:=fun k _ => s.incoming i k) (v:=s.value i)
-    (hf i x) (by intro k hk t _; unfold incoming; rw [s.left i _ hk]) (hp i x) (hq i x)
+    (fun t ht => let h := hf i x t ht
+        ⟨h.1,h.2.1,h.2.2.mono (show C.S i^u ≤ H by unfold H; omega)⟩)
+    (by intro k hk t _; unfold incoming; rw [s.left i _ hk])
+    (fun k hk t ht => let h := hp i x k hk t ht
+        ⟨h.1,h.2.1,h.2.2.mono (show C.S i^v ≤ H by unfold H; omega)⟩)
+    (fun k hk t ht => let h := hq i x k hk t ht
+        ⟨h.1,h.2.1,h.2.2.mono (show C.S i^w ≤ H by unfold H; omega)⟩)
     (n i) le_rfl 0 (by simp [Below])
-  rw [s.root_in,s.root_out] at v
-  exact ⟨v.1,Nat.add_le_add_left ((Nat.le_add_right ..).trans v.2) 5⟩
+  rw [s.root_in,s.root_out] at res
+  refine ⟨res.1,Nat.add_le_add_left ((Nat.le_add_right ..).trans res.2.1) 5,?_⟩
+  rw [SafeGen,WeightBits.SetupBits.history,WeightBits.SetupBits.Allowed.append,WeightBits.SetupBits.Allowed.append]
+  have hd : SafeGen H depth (s.seedData i) := by simp [depth,WeightBits.SetupBits.charge]
+  have hz : SafeGen H z (s.seedData i) := by simp [z,WeightBits.SetupBits.charge]
+  exact ⟨⟨hd,hz⟩,res.2.2⟩
 
 end Walk
 
@@ -144,7 +162,7 @@ theorem Walk.build {n w : C → ℕ} {u : C → X.El} (hu : Makes C X u)
     (a : s.leaf) (b : s.pivot) (c : s.merge) :
     Makes C Y s.result := by
   have hs' : Short (C.save X u w hw) n := hs
-  obtain ⟨p,v,hv,hp⟩ := s.generator hs' a b c
+  obtain ⟨p,v,d,hv,hd,hp⟩ := s.generator hs' a b c
   obtain ⟨e,he⟩ := hv.bound
   have hv' : Allows C (fun i => v i * 2^n i) := by
     apply (ht.mul (Short.scale.pow e)).down
@@ -153,7 +171,8 @@ theorem Walk.build {n w : C → ℕ} {u : C → X.El} (hu : Makes C X u)
     exact Nat.mul_le_mul_right _ (he i)
   have data : Makes C (Walk.dom (C.save X u w hw) Y) s.seedData :=
     (Ix.scale.run.pair hu).pair (hn.run.pair z)
-  exact data.thenDo p ((Allows.const 5).add hv') hp
+  exact data.thenDo p ((Allows.const 5).add hv')
+    ⟨d,hd,fun i => (hp i).2.2⟩ (fun i => ⟨(hp i).1,(hp i).2.1⟩)
 
 end WLMI.Setup
 end

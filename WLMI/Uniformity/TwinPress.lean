@@ -217,7 +217,10 @@ mirror_code WLMI.Panel.tipCode
 mirror_code WLMI.Panel.entryCode
 mirror_code WLMI.Panel.putCode
 mirror_code WLMI.Panel.reviseCode
+mirror_code WLMI.Panel.corePop
 mirror_code WLMI.Panel.popCode
+mirror_code WLMI.Panel.permittedCode
+mirror_code WLMI.Panel.checkedCode
 mirror_code WLMI.Panel.undo
 mirror_code WLMI.Ribbon.capC
 mirror_code WLMI.Ribbon.prefCode
@@ -282,6 +285,7 @@ mirror_code WLMI.Epoch.followCode
 mirror_code WLMI.Epoch.step
 mirror_code WLMI.Epoch.firstCode
 mirror_code WLMI.Epoch.startCode
+mirror_code WLMI.Epoch.savePhaseCode
 mirror_code WLMI.Epoch.closeCode
 mirror_code WLMI.Epoch.rep
 mirror_code WLMI.Epoch.readBack

@@ -22,6 +22,7 @@ if [[ "${1:-}" == --check ]]; then exit 0; fi
 bash verify.sh
 python3 -B scripts/check.py --dependencies
 lake env lean tests/EdgeCases.lean
+lake env lean tests/RationalCases.lean
 printf '%s\n' 'Expanded statement, audit and edge cases passed.'
 if [[ "${1:-}" == --release ]]; then
   lake env leanchecker -v --fresh WLMI

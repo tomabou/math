@@ -1,15 +1,67 @@
 # 証明の読み方
 
+## 第2版で追加した有理数入力の評価
+
+[WLMI.lean](WLMI.lean) の **`WLMI.uniform_rational`** は、任意体上の演算回数と有理数入力でのビット長を一つの定理にまとめています。証明の順序は `uniform_trace` → `uniform_rational` → `uniform` です。最後の `uniform` は算術計算量と正当性を取り出した定理です。
+
+### 量化の順序
+
+1. 定数 `C, d, D, M, e` と一つの有限なコンパイラ `p` を選びます。`p` は寸法 `(r,n)` から乱数の配置と命令木を生成します。この準備の演算回数も全体の費用に入ります。
+2. 任意の寸法、任意の体、二つの入力行列と任意の実重みを与えます。`N = max 1 n`、`R = max 1 r` とすると、どの乱数列でも正解を返し、費用は `D N R³` 以下です。公平ビットに関する期待費用は `C N R √R ⌈log₂(2R)⌉ᵈ` 以下です。これらの上界に数値の桁数は現れません。
+3. 有理数行列 `A, B` と有理数重み `w` に対しても、同じ `p` が生成した命令木を使います。[`x = WeightBits.input A B w`](WLMI/WeightBits/Policy.lean) では `w` を実数に埋め込みます。算術計算量と正当性に加えて、すべての乱数列 `ξ` で **`History.BinaryRun p x ξ (M · ℓ^e)`** が成り立ちます。試行が途中で打ち切られたり、検算で棄却されたりする場合も含みます。
+
+ここで `ℓ = 1 + r + n + matrixBits A B + weightBits w` は[明示的に書いた入力の長さ](WLMI/History/Inputs.lean)です。二つの行列の全成分と全重みについて、[既約分子の絶対値と正の分母の二進桁数](WLMI/WeightBits/Policy.lean)を足します。0 は 1 桁とします。行と列の区切りも含むため、片方の寸法が 0 の場合にもこの式を使えます。入力の符号や区切りの符号化による差は定数倍の範囲です。
+
+### どの値のビット長を測るか
+
+[`History.BinaryRun`](WLMI/History/BinaryRun.lean) の各項を、実行の順に読むと次のようになります。
+
+| 対象 | 上界の意味 |
+|---|---|
+| `setupDigits` | [準備中の各記録](WLMI/WeightBits/SetupBits.lean)について、記録した数値のうち絶対値が最大のものの桁数を抑えます。 |
+| `sourceDigits`, `literalDigits` | [乱数配列の寸法と生成した命令木に埋め込まれた数値](WLMI/WeightBits/SetupValues.lean)を抑えます。反復回数や時間制限も含みます。 |
+| `argument`, `result`, `finalValue` | 記録された各基本命令の引数と結果、および本体の返り値の中の各スカラーを抑えます。配列、対、リストなどの内部も対象です。 |
+| `totalDigits` | 準備の各記録の最大値の桁数と、本体の各記録について引数か結果から一つずつ選んだ値の桁数を合計します。どの選び方にも同じ上界が使えます。共有配列全体を参照のたびに複製する費用は加えません。 |
+
+[`BinaryRun.at_event` と `BinaryRun.returned`](WLMI/History/Numerals.lean) を適用すると、体の値については符号付きの既約分子と正の分母の桁数の和が `M · ℓ^e` 以下と読めます。実数型の値についても、それが有理数の埋め込みであることと同じ桁数評価を得ます。整数には符号を含め、自然数には通常の二進桁数を用います。
+
+[命令の記録](WLMI/History/Journal.lean)は最後の 1 刻みで確定します。例えば、逆元計算の予算が 1 刻みだけなら結果は使われず、記録も残りません。2 刻みあれば完了し、続く命令が時間切れになっても逆元計算の記録は残ります。[入れ子の時間制限の例](tests/RationalCases.lean)も参照してください。[記録を付けた実行](WLMI/History/Interpreter.lean)から記録を消すと元の実行に戻ります。`uniform_trace` では、準備と本体を合わせた記録数がその乱数列での実際の費用以下であることも示します。
+
+### 局所的な評価を主定理までつなぐ
+
+演算回数だけからビット長の上界は出ません。例えば、2 から始めて `t` 回二乗すると、結果は `2^t + 1` 桁になります。[この命令列の例](tests/RationalCases.lean)と対比しながら、次の順で実際のプログラムに対する証明を追えます。
+
+1. [`Setup.prepared_sourced`](WLMI/ThreadBits/PreparedSource.lean) で、算術計算量の仕様を満たすコンパイラを選びます。[準備中の上界と寸法による分岐](WLMI/SetupHeight/Prepared.lean)に加え、どの細長い行列積を生成するかを示す `Sourced` も同時に得ます。
+2. [三つの標本生成法](WLMI/Extension/AllTapes.lean)は、有理数上ではどの乱数列でも異なるビット列を区別します。第2の方法は混合した値が 0, 1, −1 のときに底を 2 に直します。第3の方法は標数 2 以外で係数を `4a+2` に変え、有理数上ではアイゼンシュタインの判定法で既約性を得ます。選ばれた公式に至るまでの[係数の検査](WLMI/FormulaBits/Validation.lean)も評価します。
+3. [再帰中の小行列式](WLMI/Height/Lineage.lean)、[消去](WLMI/PivotBits/Actual.lean)、[遅延更新](WLMI/PivotBits/Delayed.lean)、[行列積](WLMI/ProductBits/Products.lean)、[重みの演算](WLMI/WeightBits/Execution.lean)を調べます。[FieldHeight.Retained](WLMI/FieldHeight/Retained.lean) の入力長の6次式による評価は、主たる再帰で保持する行列や因子の有理数座標に使います。消去中などの一時的な値には別の評価を使います。
+4. [`Indexing.supply`](WLMI/NumberHeight/Supply.lean) は、呼び出し時の値の大きさに多項式上界を与えると、コンパイラが実際に選ぶ両方向の行列積の内部にも多項式上界を与えます。次項の [`Digits.uniform`](WLMI/ColorHeight/AllTerms.lean) とここで得た評価を [`Sourced.closed`](WLMI/NumberHeight/Whole.lean) が組み合わせます。
+5. [第1・第2の方法](WLMI/ThreadBits/RuntimeDirect.lean)と[拡大体の元を座標で表す第3の方法](WLMI/ThreadBits/RuntimeField.lean)に適用します。[`ClosedBound.candidates`](WLMI/ThreadBits/RuntimeCandidates.lean) が時間制限付きの3候補について `Setup.CandidateBound` を証明します。これは主定理の証明内で得られる中間結果です。
+6. [各分岐の合成](WLMI/SetupHeight/Composition.lean)で、[横長入力](WLMI/WideBits/Trial.lean)、[縦長入力の縮約](WLMI/SetupHeight/TallFinish.lean)、検証、再試行、[決定的解法](WLMI/SetupHeight/Simple.lean)を接続します。[`Sourced.polynomial`](WLMI/NumberHeight/Whole.lean) で実行全体の [`PolynomialBits`](WLMI/History/Polynomial.lean) を得て、最悪演算回数と合わせて[桁数の合計](WLMI/History/Total.lean)も抑えます。
+
+### 各桁の反復と行列積の選択
+
+重みの尺度を変えながら桁ごとに価格を更新する部分には、問題の寸法に応じて三つの実装があります。実数の二進展開を直接読み出す命令は使いません。どれも探索が失敗した乱数列を含めて評価します。
+
+* **密行列の場合**は、[同じ乱数列を使う反復](WLMI/ColorHeight/GuardShared.lean)を通して、第1の表のピボット操作を一つの履歴として追います。第2の表の各列は零ベクトルか標準基底ベクトルです。[正規化](WLMI/ColorHeight/GuardNormal.lean)では各非零列と同じ列が選択列に現れます。選択した小行列 `M` が特異でも、一般化逆行列 `B` の性質 `MBM = M` と `BM` のピボット条件を使って、第2の表の列に関する性質を保ちます。
+* **因子表示を使う小規模な場合**は、[実際の命令列](WLMI/ColorHeight/GuardWarm.lean)を使って反復の費用を評価します。積の構成に使う寸法の上界を緩めても命令列が変わらないことを示し、実行の評価には実際の寸法を使います。
+* **組数が階数に比べて大きい場合**は、[`Menu.program` が選ぶ各処理](WLMI/ThreadBits/EpochMenu.lean)と[それを反復する外側のループ](WLMI/ColorHeight/GuardRound.lean)の両方を扱います。価格更新の回数には直接の評価もあります。探索の一歩で記録できるのは高々一つの記号で、[記録の再生](WLMI/ColorHeight/TimeStack.lean)で記号一つにつきスタックに追加する要素は高々一つです。[スタックから要素を一つ取り出す処理](WLMI/ColorHeight/TimeUndo.lean)では、第2の価格配列の各成分が増える量は 0 か 1 です。したがって、この呼び出しでの組数を `n`、幅を `k` とすると、[`Menu.program` の一回の呼び出し](WLMI/ColorHeight/TimeEpoch.lean)で増える量は各成分につき `(6n+1)(2k+4)²(3n+1)` 以下です。第1の価格配列と費用ベクトルは変わりません。
+
+[三つの実装の上界](WLMI/ColorHeight/ClockAll.lean)を再帰中の全寸法で共通に使える形にします。[`stockFee_poly` と `totalFee_poly`](WLMI/ColorHeight/EnvelopeMenu.lean) が、それぞれ細長い行列積に渡す入力の大きさと、その積の内部の上界も組み込んだ全体の評価を与えます。前者を先に示すので、積の内部の評価を求めるのに全体の上界を仮定する必要はありません。
+
+### 算術時間とビット時間
+
+Lean が扱う時間は算術モデルでの費用です。例えば、有理数の乗算は基本演算一回として数え、同時にオペランドと結果の桁数を抑えます。[論文第11節の結び](paper/binary.tex)では、整数演算、約分、比較、記憶領域へのアクセスまで含めて多テープ・チューリング機械で模擬する議論を加え、すべての乱数列で最悪ビット時間も `ℓ` の多項式になると結論します。このシミュレーション自体は Lean で形式化していません。
+
 ## 主定理から実行まで
 
-[WLMI.lean](WLMI.lean) の `uniform` が主定理です。証明は次の四段階です。
+[WLMI.lean](WLMI.lean) で任意体上の正当性と算術計算量を導く部分は、次の四段階です。
 
-1. [Setup.prepared](WLMI/Prepared.lean) が入力寸法を受け取る有限プログラム `p` を構成し、実行費用と、生成した命令木が満たす仕様 `Implements` を得ます。
+1. [`Setup.prepared_sourced`](WLMI/ThreadBits/PreparedSource.lean) が入力寸法を受け取る有限プログラム `p` を構成し、準備の費用と、生成した命令木が満たす仕様 `Implements` を得ます。ここで選んだ `p` をビット長の証明でも使います。
 2. [solution](WLMI/FullRun.lean) が、体と行列を与えたときの命令木の実行にこの仕様を適用します。大きな宇宙の体に対しては、有限個の入力成分が生成する部分体を使って証明を移します。[FiniteScalars](WLMI/Transfer/FiniteScalars.lean) と [MoveRun](WLMI/Transfer/MoveRun.lean) のこの議論は証明内だけで行います。体の埋め込みで出力のラベル、乱数列、実行費用が変わらないことを使います。
 3. [report_run](WLMI/ReportRun.lean) が実際の入出力を含め、各乱数列での最適性、最悪費用、平均費用を得ます。
 4. [setup_bound](WLMI/PreparationBound.lean)、`ioTime_le` と [total_bound](WLMI.lean) が準備、実行、入出力の費用をまとめます。途中の整数上界には `root r = ⌊√r⌋+1` を使い、正の `r` で `root r ≤ 2√r` により定理の実数の式に直します。
 
-[Audit.lean](Audit.lean) では、所属配列から選んだ添字を `Finset` として読み、二つの `LinearIndependent`、小行列式の積、重みの和、集合の大きさだけで三つの目標を書き直しています。期待時間は各乱数列での費用の総和を `2^bits` で割った形です。この仕様を [Spec](WLMI/Spec.lean) の定義と照合し、主定理と `tape_size` から導きます。
+[Audit.lean](Audit.lean) では、所属配列から選んだ添字を `Finset` として読み、二つの `LinearIndependent`、小行列式の積、重みの和、集合の大きさだけで三つの目標を書き直しています。期待時間は各乱数列での費用の総和を `2^bits` で割った形です。この仕様を [Spec](WLMI/Spec.lean) の定義と照合し、`WLMI.uniform` と `tape_size` から導きます。
 
 ## 実行の疑似コード
 
@@ -88,7 +140,7 @@ single(y, u)
 ループの方向と分岐は [batch と retry](WLMI/Random/Runtime.lean)、[merge](WLMI/Random/EitherTrial.lean)、[duo と shared](WLMI/Random/Shared.lean) に合わせています。横長の分岐では、同じ `cutoff` の一試行を [Wide](WLMI/Reduction/Wide.lean) の `trial` に置き換えます。`deterministic` は目的のどれかが解けなかったことを示す値を受け取らず、元の入力からすべての解を求め直します。
 
 1. [DummyCount](WLMI/Trials/DummyCount.lean) と [SharedGoals](WLMI/Trials/SharedGoals.lean) で補助列を用意し、サイズ優先の重みと元の重みの二通りの目的を扱います。前者の解のサイズでサイズ `r` の基底の存在も判定します。両目的で補助列を共有し、その後の乱数は独立に用意します。
-2. [Single](WLMI/Trials/Single.lean) の `single` は、1 からの倍加、入力成分のランダムな混合、素数次数のランダムな関係式、という三通りの標本生成法を組み合わせます。アルゴリズムは体の標数を調べません。成功確率の証明でのみ体の場合分けを使います。[RollTrial](WLMI/Extension/RollTrial.lean) は補助的な元を入力体上の配列で表現します。関係式が望ましい性質を持たない試行にも時間制限をかけます。
+2. [Single](WLMI/Trials/Single.lean) の `single` は、1 からの倍加、入力成分のランダムな混合、素数次数のランダムな関係式、という三通りの標本生成法を組み合わせます。体の標数を入力として受け取る必要はありません。第3の方法の係数を決める際に、体の中で 1+1=0 かを判定します。[RollTrial](WLMI/Extension/RollTrial.lean) は補助的な元を入力体上の配列で表現します。関係式が望ましい性質を持たない試行にも時間制限をかけます。
 3. [StageEntry](WLMI/Generator/StageEntry.lean) と [OuterCandidate](WLMI/Trials/OuterCandidate.lean) が候補生成を組み立てます。[Screen](WLMI/Trials/Screen.lean) は候補を元の体で検算し、通過したものだけを採用します。片方でも解が得られなければその試行は失敗です。一試行の失敗を表す `none` と、最終出力で共通基底の不存在を表す `none` は異なります。
 4. [Runtime](WLMI/Random/Runtime.lean) の `Success p x m` は一試行の成功確率が少なくとも `1/m` であることを標本数の不等式で表したものです。横長の分岐では `m = 2`、通常の試行では補助次数を `q` として `m = 2(8q)²` を使います。[RetryBound](WLMI/Trials/RetryBound.lean) で後者を `log²(2r)` の定数倍で抑えます。
 5. `rounds m r = 2m ⌈log₂(2r)⌉` 回分の独立試行を用意します。`amplify` により全試行が失敗する確率は `1/(2r)²` 以下です。その場合の決定的な増加路法の費用は [deterministic_bound](WLMI/Fallback/SolverCost.lean) により `96000 n r³` 以下で、期待時間への寄与は `24000 n r` 以下です。`cutoff_exact` は失敗した試行も含めた費用で両方の上界を示します。
@@ -135,4 +187,4 @@ single(y, u)
 
 * 草稿の文献 [8] は K. Matoya, [Deterministic Weighted Linear Matroid Intersection on a Word RAM](https://hexagonmath.org/2612.04348v1) です。そこで扱う固定有限体と整数重み向けの主定理は、ここでの主定理の仮定に含めていません。
 * 草稿の文献 [9] は B. Tunc, [Optimal bilinear rank and fast circuits for thin matrix products](https://hexagonmath.org/pdf/2612.03138v1) です。
-* 同梱した [OAI](OAI/) は [公開リポジトリのこの版](https://github.com/tomabou/weighted-linear-matroid-intersection/tree/8cd450e01a02f2328b3f5060ef1c69c02cdb700a/OAI) のテンソル指数に関する Lean ソースです。[出所](LICENSES/OAI-ORIGIN) と [Apache-2.0 ライセンス](LICENSES/OAI-Apache-2.0.txt) を同梱しています。`Integral.witness` を含むこれらの証明も一緒にビルドします。
+* 同梱した [OAI](OAI/) はテンソル指数に関する Lean ソースです。[出所](LICENSES/OAI-ORIGIN) と [Apache-2.0 ライセンス](LICENSES/OAI-Apache-2.0.txt) を同梱しています。`Integral.witness` を含むこれらの証明も一緒にビルドします。

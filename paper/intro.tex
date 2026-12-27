@@ -6,6 +6,8 @@ Weighted Linear Matroid Intersection\\
 over Arbitrary Fields\par}
 \vspace{11pt}
 {\large\PaperAuthor\par}
+\vspace{4pt}
+{\small Version 2\par}
 \end{center}
 \vspace{0.5em}
 \begin{abstract}
@@ -21,10 +23,11 @@ is supplied. The construction combines recursive refinement of weight
 classes, batched searches in changing linear representations and a
 certificate checked over the input field. A separate reduction for very
 wide matrices removes logarithmic dependence on the column count from
-the per-column bound. We formalize the result in Lean~4. A single finite
-program generates the dimension-dependent code, and the answers and both
-time bounds refer to the same execution. These bounds give a strongly polynomial
-operation count in an exact arithmetic model.
+the per-column bound. We prove that the program can be chosen so that
+for rational entries and rational weights, every intermediate numerator
+and denominator has polynomial bit length on every tape, including in
+aborted trials. One theorem in Lean~4 establishes the
+arithmetic guarantees and the rational bit bound for the same program.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -119,10 +122,30 @@ uniformly in $n$, since for positive dimensions
  \longrightarrow 0\qquad (r\to\infty).
 \]
 Throughout the paper, $\softO$ for our result suppresses
-powers of $\log(2r)$ only. This is a strongly polynomial
-\emph{operation count}. We use exact real arithmetic on a separate weight
-type, including multiplication and inversion. We make no assertion about
-the bit lengths of intermediate rationals or a logarithmic-word machine.
+powers of $\log(2r)$ only. Theorem~\ref{thm:main} counts operations
+with exact field and real arithmetic. For rational data a second issue
+is the amount of space needed to write the numbers that occur during
+these operations.
+
+\begin{theorem}[Strong polynomiality on rational data]\label{thm:strong}
+One can choose the program and the constants of Theorem~\ref{thm:main}
+together with a polynomial $p$ so that the same program also has the
+following property. If $\K=\mathbb Q$ and $w\in\mathbb Q^E$, let $\ell_{\rm in}$
+be the length of the explicit binary input. On every tape all
+intermediate rational numbers have a signed reduced numerator and
+positive denominator of combined length at most $p(\ell_{\rm in})$ bits.
+The same bound holds for integer registers, indices and time limits. It includes code
+generation, unsuccessful trials, verification and the deterministic
+fallback. With binary arithmetic the worst-case running time is
+polynomial in $\ell_{\rm in}$.
+\end{theorem}
+
+There is no test for rational input. The extra checks in
+Section~\ref{sec:bits} are field operations, comparisons and index
+tests used over every field. In particular the two bounds
+in~\eqref{eq:time} still hold for this choice of program. The bit
+bound depends on the input length. No logarithmic word-size
+assumption is made.
 
 \paragraph{Why the three answers differ.}
 Take $A=(e_1,e_1,e_2)$, $B=(e_1,e_2,e_1)$ and $w=(7,4,2)$ over any
@@ -227,7 +250,9 @@ Zero and tall dimensions are handled separately.}
 
 Figure~\ref{fig:solve} gives the complete solver. Names in
 \code{typewriter} refer to declarations in the companion proof,
-whose main theorem is \code{WLMI.uniform}.
+whose joint theorem is \code{WLMI.uniform_rational}. The arithmetic
+part alone is \code{WLMI.uniform}.
+
 \subsection{How the rank enters the running time}
 
 A useful way to read the proof is to follow one ordinary trial from
@@ -287,6 +312,7 @@ Algebra & Theorem~\ref{p:thin}, both thin products & \pageref{p:thin}\\
 Arbitrary fields & Proposition~\ref{f:trial}, one bounded trial & \pageref{f:trial}\\
 Very wide inputs & Proposition~\ref{prop:wide}, a short restriction & \pageref{prop:wide}\\
 Composition & Section~\ref{sec:assembly}, generation and the two time bounds & \pageref{sec:assembly}\\
+Rational data & Theorem~\ref{thm:strong}, heights on every tape & \pageref{sec:bits}\\
 \bottomrule
 \end{tabularx}
 \end{center}

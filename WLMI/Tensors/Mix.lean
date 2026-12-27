@@ -1,3 +1,4 @@
+import WLMI.ColorHeight.Local
 import WLMI.Tensors.WireGrowth
 import Mathlib.LinearAlgebra.Vandermonde
 
@@ -271,10 +272,12 @@ theorem invert_entry (hn : 0 < n) (a : Fin n → R K l)
       (fun u v => (f u v).val A) (fun u v => (f u v).val B)
       (fun u v => (f u v).impl A) (fun u v => (f u v).impl B)
       (fun u v => (f u v).twins A B R) }
-  refine ⟨p,fun s => ?_⟩
+  refine ⟨p,?_,fun s => ?_⟩
+  · exact ScalarExpr.inverse (A:=fun s => vandermonde (fun u => a u s))
+      (fun u v => (he u v).1) i j
   have hu : z s.w s.val = vandermonde (fun u => a u s) := by
     ext u v
-    exact he u v s
+    exact (he u v).2 s
   change (e s.w).inv (z s.w s.val) i j = _
   rw [hu,((e s.w).spec _).inverse (det_vandermonde_ne_zero_iff.mpr (hi s))]
 

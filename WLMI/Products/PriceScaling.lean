@@ -1,3 +1,5 @@
+import WLMI.ColorHeight.Plain
+import WLMI.ColorHeight.Products
 import WLMI.Products.RowsOf
 import WLMI.Products.ProductNodes
 import WLMI.Tensors.ProductInterface
@@ -20,6 +22,7 @@ structure Factory where
   E : ℕ
   rate : Rates a b c
   f : Expr settings recipe
+  certified : ColorHeight.Controlled f
   size : ℕ
   threshold : ∀ p : Stage, p.large size → ∀ w,
     Valid p.pos (limits a b c E p.t) (f.eval p.pos p.seed w (limits a b c E p.t))
@@ -27,9 +30,9 @@ structure Factory where
 theorem factory : Nonempty Factory := by
   obtain ⟨a,b,c,f,⟨g⟩⟩ := tradeoff
   obtain ⟨s⟩ := g.capsule
-  obtain ⟨E,e,h⟩ := s.builder
+  obtain ⟨E,e,ce,h⟩ := s.builder
   obtain ⟨d,m⟩ := at_stages.mp h
-  exact ⟨a,b,c,E,f,e,d,m⟩
+  exact ⟨a,b,c,E,f,e,ce,d,m⟩
 
 namespace Factory
 variable (F : Factory)
@@ -226,12 +229,121 @@ def productRight (hp : 0 < P) (hl : 0 < l) (e : F.Qualified t d P m n w q hl) :
   code := rightProgram (F.Npos t) hp (F.target t) d (F.depth t) q (F.generator t hl)
   ok s X Y := calcRight_eq (F.Npos t) hp (e K s) X Y
 
+theorem generator_safe (t : ℕ) (hl : 0 < l) :
+    ColorHeight.Safe (ColorHeight.budget (F.N t)) (Twin.tree (F.generator (K:=ℚ) t hl).program) := by
+  change ColorHeight.Safe _ (.seq (Twin.tree (headsCode (K:=ℚ) t (F.N t) hl (F.bounds t)).program)
+    (ColorHeight.raw (F.Npos t) (k:=1) (fun _ => 0) F.f))
+  exact ColorHeight.Safe.seq (.simple rfl) (F.certified.real _ _)
+
+theorem generator_run (t : ℕ) (hl : 0 < l) (s : Alphabet ℚ l) :
+    BodyHeight.RealRun (History.observe (Twin.tree (F.generator (K:=ℚ) t hl).program)
+      (.array fun i => .field (s i)))
+      (ColorHeight.budget (F.N t) + F.setup t * (ColorHeight.budget (F.N t)+2)) := by
+  have g := smallPaired F.f t (F.Npos t) hl (F.bounds t) (Twin.base (@Eq ℚ))
+  have hs : (Twin.vec (Fin l) (Twin.base (@Eq ℚ))).repr (K:=ℚ) s =
+      .array (fun i => .field (s i)) := by
+    change (Twin.Value.array (fun i => Twin.includeScalar ℚ ℚ (s i))) = _
+    simp only [Twin.includeScalar_self]
+  rw [← hs]
+  apply ColorHeight.Safe.no_weight_inputs (p:=F.generator (K:=ℚ) t hl) (F.generator_safe _ _) g
+  rw [hs]
+  exact .array fun _ => .field
+
+theorem generator_cap (t d P m n w : ℕ) :
+    ColorHeight.budget (F.N t) ≤ 2 * F.price t d P m n w + 1 := by
+  unfold ColorHeight.budget price bill setup smallTime
+  omega
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+theorem left_safe (hp : 0 < P) (hl : 0 < l) (e : F.Qualified t d P m n w q hl) :
+    ColorHeight.Safe (ColorHeight.budget (F.N t))
+      (Twin.tree (F.productLeft (K:=ℚ) hp hl e).code.program) := by
+  change ColorHeight.Safe _ (.seq (.pair (.seq (.seq (.atom .fst)
+    (Twin.tree (F.generator (K:=ℚ) t hl).program))
+    (Twin.tree (arrangeCode (K:=ℚ) (N:=F.N t) d q m n).program)) (.atom .snd))
+    (Twin.tree (leftCode (K:=ℚ) (m:=m) (n:=n) (w:=w) (F.Npos t) hp (F.target t) d (F.depth t)).program))
+  exact ColorHeight.Safe.seq
+    (.pair (.seq (.seq (.simple rfl) (F.generator_safe t hl)) (.simple rfl)) (.simple rfl))
+    (.simple rfl)
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+theorem right_safe (hp : 0 < P) (hl : 0 < l) (e : F.Qualified t d P m n w q hl) :
+    ColorHeight.Safe (ColorHeight.budget (F.N t))
+      (Twin.tree (F.productRight (K:=ℚ) hp hl e).code.program) := by
+  change ColorHeight.Safe _ (.seq (.pair (.seq (.seq (.atom .fst)
+    (Twin.tree (F.generator (K:=ℚ) t hl).program))
+    (Twin.tree (arrangeCode (K:=ℚ) (N:=F.N t) d q m n).program)) (.atom .snd))
+    (Twin.tree (rightCode (K:=ℚ) (m:=m) (n:=n) (w:=w) (F.Npos t) hp (F.target t) d (F.depth t)).program))
+  exact ColorHeight.Safe.seq
+    (.pair (.seq (.seq (.simple rfl) (F.generator_safe t hl)) (.simple rfl)) (.simple rfl))
+    (.simple rfl)
+
+/-- Before the generator starts, its seed table has already paid at
+least one observed instruction per allocated cell. -/
+theorem heads_paid (t : ℕ) (hl : 0 < l) (x : History.V) :
+    F.N t ≤ (BodyHeight.ev (Twin.tree (headsCode (K:=ℚ) t (F.N t) hl (F.bounds t)).program) x).length := by
+  change F.N t ≤ (BodyHeight.ev (.pair (.pair _
+    (Twin.tree (seedCode (K:=ℚ) t (F.N t) hl).program)) _) x).length
+  rw [BodyHeight.ev_pair,BodyHeight.ev_pair,List.length_append,List.length_append]
+  apply le_trans _ (Nat.le_add_right ..)
+  apply le_trans _ (Nat.le_add_left ..)
+  apply ColorHeight.table_length
+  intro y
+  change 1 ≤ (BodyHeight.ev (.branch _ _ _) y).length
+  unfold BodyHeight.ev
+  rw [History.observe,BodyHeight.events_bind,List.length_append]
+  apply le_trans _ (Nat.le_add_right ..)
+  change 1 ≤ (BodyHeight.ev (.seq (.pair (.seq (.atom _) _) _) _) y).length
+  rw [BodyHeight.ev_seq,BodyHeight.ev_pair,BodyHeight.ev_seq,BodyHeight.ev_atom]
+  simp only [List.length_append,List.length_singleton]
+  omega
+
+theorem generator_clocked (t : ℕ) (hl : 0 < l) :
+    ColorHeight.Clocked (Twin.tree (F.generator (K:=ℚ) t hl).program) := by
+  change ColorHeight.Clocked (.seq (Twin.tree (headsCode (K:=ℚ) t (F.N t) hl (F.bounds t)).program)
+    (ColorHeight.raw (F.Npos t) (k:=1) (fun _ => 0) F.f))
+  exact ColorHeight.Clocked.paid (.simple rfl) (F.heads_paid t hl) (F.certified.real _ _)
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+theorem left_clocked (hp : 0 < P) (hl : 0 < l) (e : F.Qualified t d P m n w q hl) :
+    ColorHeight.Clocked
+      (Twin.tree (F.productLeft (K:=ℚ) hp hl e).code.program) := by
+  change ColorHeight.Clocked (.seq (.pair (.seq (.seq (.atom .fst)
+    (Twin.tree (F.generator (K:=ℚ) t hl).program))
+    (Twin.tree (arrangeCode (K:=ℚ) (N:=F.N t) d q m n).program)) (.atom .snd))
+    (Twin.tree (leftCode (K:=ℚ) (m:=m) (n:=n) (w:=w) (F.Npos t) hp (F.target t) d (F.depth t)).program))
+  exact ColorHeight.Clocked.seq
+    (.pair (.seq (.seq (.simple rfl) (F.generator_clocked t hl)) (.simple rfl)) (.simple rfl))
+    (.simple rfl)
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+theorem right_clocked (hp : 0 < P) (hl : 0 < l) (e : F.Qualified t d P m n w q hl) :
+    ColorHeight.Clocked
+      (Twin.tree (F.productRight (K:=ℚ) hp hl e).code.program) := by
+  change ColorHeight.Clocked (.seq (.pair (.seq (.seq (.atom .fst)
+    (Twin.tree (F.generator (K:=ℚ) t hl).program))
+    (Twin.tree (arrangeCode (K:=ℚ) (N:=F.N t) d q m n).program)) (.atom .snd))
+    (Twin.tree (rightCode (K:=ℚ) (m:=m) (n:=n) (w:=w) (F.Npos t) hp (F.target t) d (F.depth t)).program))
+  exact ColorHeight.Clocked.seq
+    (.pair (.seq (.seq (.simple rfl) (F.generator_clocked t hl)) (.simple rfl)) (.simple rfl))
+    (.simple rfl)
+
 def commonLeft (hp : 0 < P) (hl : 0 < l) (e : F.Qualified t d P m n w q hl) :
     CommonProduct l m n w (F.price t d P m n w) where
   get _ := F.productLeft hp hl e
   paired _ _ S := ⟨Twin.Proofs.WLMI.Design.Power.leftProgram S (F.Npos t)
     hp (F.target t) d (F.depth t) q (F.generator t hl) (F.generator t hl)
     (smallPaired F.f t (F.Npos t) hl (F.bounds t) S),trivial⟩
+  real_control := ⟨_,F.generator_cap _ _ _ _ _ _,F.left_safe hp hl e⟩
+  real_prefix := by
+    intro x L ev R h
+    have g := F.left_clocked hp hl e x L ev R h
+    rw [Nat.zero_add] at g
+    exact g
 
 def commonRight (hp : 0 < P) (hl : 0 < l) (e : F.Qualified t d P m n w q hl) :
     CommonProduct l m w n (F.price t d P m n w) where
@@ -239,6 +351,12 @@ def commonRight (hp : 0 < P) (hl : 0 < l) (e : F.Qualified t d P m n w q hl) :
   paired _ _ S := ⟨Twin.Proofs.WLMI.Design.Power.rightProgram S (F.Npos t)
     hp (F.target t) d (F.depth t) q (F.generator t hl) (F.generator t hl)
     (smallPaired F.f t (F.Npos t) hl (F.bounds t) S),trivial⟩
+  real_control := ⟨_,F.generator_cap _ _ _ _ _ _,F.right_safe hp hl e⟩
+  real_prefix := by
+    intro x L ev R h
+    have g := F.right_clocked hp hl e x L ev R h
+    rw [Nat.zero_add] at g
+    exact g
 
 end Factory
 end WLMI.Design

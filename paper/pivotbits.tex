@@ -1,0 +1,440 @@
+\subsection{Pivots, delayed updates and ordered elimination}\label{sec:pivotbits}
+
+Use the table heights and multiplication loss $L$ of
+Section~\ref{sec:heights}, and write $H_r(b)=r(b+L+r)$.
+A family of scalars has joint height at most $b$ if one nonzero
+$d\in S_b$ sends every scalar into $S_b$ by multiplication.
+We can pass to a common denominator at polynomial cost in height for
+any polynomial number of entries. Indeed each numerator is multiplied
+by all the other denominators, adding at most the sum of their heights
+and one loss $L$ per factor. These common denominators are witnesses in
+the analysis. No such product has to be computed by the algorithm.
+
+\paragraph{Affine computations and products.}
+Consider any execution of at most $P$ assignments, each a sum of at
+most $s$ previous entries multiplied by coefficients of polynomial
+height. Include a permanent entry $1$ to allow constants. The choices
+can be adaptive. If the old history has height $b$ and the current
+coefficients have joint height $a$, the extended history has height
+at most $b+a+L+s$. Multiply the two denominators, scale the old entries
+by the coefficient denominator and sum the scaled products. The same
+bound holds for any partial sum. This proves polynomial growth in
+$\ell_{\rm in}$ whenever the initial height, $P$, $s$, $a$ and $L$ are
+polynomial. A matrix product of inner dimension $s$ with input table
+heights $a,b$ obeys the same bound by this argument.
+
+More generally, a circuit of depth $t$ with addition, negation and
+multiplication by a coefficient in one pool of joint height $a$
+takes a table of height $b$ to height at most $b+t(a+L+1)$.
+At each level use one further copy of the pool denominator, including
+on wires simply passed through that level.
+Section~\ref{sec:weightbits} gives the required coefficient bounds
+for both product implementations. Apply the circuit estimate to each
+operand separately, multiply the results once and apply it again to
+the output maps. This also covers partial evaluations in the tiled
+and transposed circuits. For each completed validated product the
+ordinary dot product estimate bounds the mathematical output. See
+\code{PivotBits.Joint.advance}, \code{PivotBits.bilinear} and
+\code{PivotBits.product_entry}.
+
+\paragraph{Applying the two fast products.}
+In the fixed formula let $a,b,c$ count the row, column and inner
+blocks, and let $D$ be the number of child products. The literal
+builder and each partial lookup are bounded by the sum of the absolute
+integer coefficients plus one. Each encoding uses one scalar
+multiplication and two nested sums, so over $h$ levels a depth of
+$(h+1)(1+a+b+c)$ suffices, including partial sums.
+At any decoder, replace each completed child by its exact dot
+product on the encoded operands, of length at most the padded inner
+dimension $k'$. The remaining depth after the bilinear multiplication
+is then at most $k'+1+D$. This applies at every level of the actual
+recursion. A partial inner sum is covered by taking a singleton
+outer index. In \code{WLMI.ProductBits}, see
+\code{Fixed.lookup}, \code{Fixed.decode_suffix} and
+\code{Fixed.family} for the literal pool, decoder accumulators
+with compiled child calls and the joint bound on the padded recursion.
+
+For a thin product let $N$ be the side of the coefficient arrays.
+Each filtered row contains at most $N$ terms, so one layer costs at
+most $N+1$ levels, including every prefix of the accumulator.
+A book of $R$ layers acting on $d$ digits thus costs at most
+$dR(N+1)$ levels. Dense maps take $R=1$. Reversal and transposition
+preserve the estimate. The contraction on one orientation uses a
+row of ones of length at most the allocated vector length. The
+other orientation copies the pointwise products directly to the
+next map. These sizes are polynomial. The estimates include both
+an interrupted row and the default vector returned on overflow.
+See \code{signal_height}, \code{during_height},
+\code{generated_left} and \code{generated_right} in the same
+namespace. These bounds require only a height bound for the recipe.
+At the selected sizes, \code{valid_prepared} and \code{validated}
+show that the formula test alone implies exactness of both products,
+even with repeated alphabet letters. In particular
+\code{panel_flush} gives the exact save needed below.
+
+\begin{lemma}[One bound for a pivot history]\label{lem:pivotbudget}
+Start from any $r$-row table $D$ of height $b$. In any order allow
+Gauss--Jordan pivots and residual steps
+\[
+  D_{uf}\gets D_{uf}-D_{ue}D_{if}/D_{ie}\qquad\text{for all }u,f,
+\]
+where division by zero means zero in both operations. Every resulting
+table has height at most $H_r(b)$.
+\end{lemma}
+\begin{proof}
+Adjoin the identity to the original table. Keep a basis whose columns
+in the current coordinates are the identity, initially the adjoined
+columns. At a nonzero pivot replace the basis column in slot $i$ by
+column $e$. The row operation makes this column the $i$th unit vector
+and preserves the other unit columns. For a nonzero residual step
+perform the same operation and hide row $i$ permanently. A hidden row
+is read as zero and cannot supply a nonzero pivot. On every unhidden
+row the update agrees with the full pivot. A zero residual step changes
+nothing. A Gauss--Jordan pivot at a zero entry hides just the pivot
+row under the stated convention. The visible entries throughout are therefore entries of a
+basis chart of one fixed augmented table or zeros. Clearing the original
+denominator gives integral minors of height at most $H_r(b)$ by
+determinant expansion, since $r!\le 2^{r^2}$. Cramer's rule gives one
+denominator for each chart. Single divisions, products and differences
+inside each pivot have polynomial height by Lemma~\ref{lem:height-ring}.
+The corresponding formal statements are \code{PivotBits.Trace.frame}
+and \code{PivotBits.Trace.bound}. The conversion to reduced rational
+sizes uses \code{PivotBits.Joint.reduced} over $\mathbb Q$ and
+\code{PivotBits.Joint.coefficients} in a power basis.
+\end{proof}
+
+\paragraph{Quadrant elimination.}
+In Lemma~\ref{p:elim}, zero padding costs no height. Let $A$ be a
+local input of side $s$ selected by rows $I$ and columns $J$ of an
+ambient matrix $Z$. The effect of any partial inverse $B$ built by
+the quadrant routine, including the result after each quadrant, is
+\[
+             Z\longmapsto Z-Z_{:J}B Z_{I:}.
+\]
+This is a sequence of scalar residual steps on $Z$. At side one this
+is the definition. The new local input is $A-ABA$. If the next
+quadrant contributes $E$, embedded in the transposed position with
+zeros elsewhere, the combined update has coefficient
+\[
+                 B+(1-BA)E(1-AB)
+\]
+by multiplying out the two ambient updates. Here and below $1$ in
+a matrix formula denotes an identity of the appropriate size.
+Restriction to the child indices selects exactly the corresponding
+rows and columns of the updated ambient matrix. This proves the
+assertion by induction, including partial work in deeper calls.
+
+Consequently each fresh local input anywhere in the recursion is a
+restriction of a single residual history on the original padded matrix.
+If its side at the root is $r$ and its initial height is $b$, every
+local input has height at most $H_r(b)$. To bound a local $B$, apply
+the ambient assertion once more with
+\[
+                       Z=\begin{pmatrix}A&1\\1&0\end{pmatrix}.
+\]
+The lower right block becomes $-B$. Thus $H_{2s}(H_r(b))$ suffices
+uniformly, including singular inputs. In particular one does not
+iterate a determinant bound along the recursion depth. Between these
+bounded tables the residual and append formulas use a fixed number
+of matrix operations, covered above. This proves the internal bound
+even when computation stops during a product. See
+\code{PivotBits.Sequential.four}, \code{PivotBits.Local.update},
+\code{PivotBits.Local.part} and \code{PivotBits.Sequential.bound}.
+For the actual padded rectangular elimination with both dimensions
+at most $r>0$, the output has height at most $H_{4r}(b)$, since
+the padded side is at most $2r$
+(\code{PivotBits.power_sweeps}, \code{PivotBits.eliminate_bound}).
+
+\paragraph{Initialization and guards.}
+Each digit of the factored search starts from the same factors,
+of polynomial height by Section~\ref{sec:heights}. The two ordered
+selections, normalizations
+and substitutions in Section~\ref{s:digit} use a fixed number of
+elimination and product stages. In particular $G^{-1}Y$, $XG$,
+the normalized dual and the factors of the normalized primal have
+polynomial height. The selection in \code{Copanel.prepare_ok}
+supplies the required basis by construction for every input pack.
+It needs no separate rank test. Apply Lemma~\ref{lem:pivotbudget}
+within each digit, including across all phase boundaries.
+
+In the dense search the left dictionary passes from one digit to the
+next. Concatenate its pivot histories across \emph{all} digits and
+apply Lemma~\ref{lem:pivotbudget} once to the original left table.
+If a refinement returns its input on exhaustion, the retained history
+is unchanged. The discarded prefix satisfies the same bound.
+
+Every right column in the dense search is zero or a unit vector,
+initially by the partition representation. A nonzero pivot then
+changes nothing and a zero pivot clears one row. The normalization
+between digits preserves this property even on a singular table.
+Indeed the ordered selection meets every nonzero row, by testing
+the corresponding coordinate functional. Let $M$ be the selected
+square matrix and $B$ its partial inverse from Lemma~\ref{p:elim}.
+For every unit column $e_i$ present in the table, $M$ contains $e_i$,
+so $MB e_i=e_i$ by $MBM=M$. Hence some $k$ has $M_{ik}\ne0$ and
+$B_{ki}\ne0$. Column $k$ of $M$ is $e_i$, and the nonzero row $k$
+of $B$ makes column $k$ of $BM$ a unit vector. Thus $B e_i=e_k$.
+The work inside each normalization starts with entries in $\{0,1\}$
+and is covered by the elimination and product estimates above.
+See \code{UnitColumns.method} and \code{Normal.shared} in
+\code{WLMI.ThreadBits.Digits}. Neither dictionary bound requires
+correct matching, prices or support decisions.
+
+For dense and two-level delayed tables no extra pivot guard is
+needed. A pivot at zero is covered by Lemma~\ref{lem:pivotbudget}.
+The delayed update uses the full probes in~\eqref{s:delay} and
+maintains fresh slots by its own resets, for every sequence of indices.
+In the growing representation~\eqref{s:journal}, test the pivot
+using the entire buffer, independently of the interval used by the
+search. Skip the update if the entry vanishes or if its label occurs
+in the image of $\sigma$. A scan of the $m$ positions suffices.
+With $s$ coordinates allocated and $u$ records pending, also require
+$s+2u+2\le d$ before insertion. A rejected pivot leaves both
+the header and journal unchanged for the next step of the unwind.
+At a phase end save only if $s+2k\le d$. Otherwise discard the
+pending records and keep the current header together with the
+previous base and allocation. The checks pass on the histories used
+in the probability estimate. Indeed successful pivots have nonzero entries, active
+labels are absent from $\sigma$ and both capacity tests follow from
+the allocation in Section~\ref{s:wide}. A skip or discard can only
+affect other histories, on which the final certificate is still
+checked. The full probe and scan cost $O(k(d+k)+m)$, within the
+pivot charge in Section~\ref{s:wide}. No check inspects the binary
+representation of a field element.
+
+\paragraph{The pending factors near full rank.}
+In~\eqref{s:delay} the two logical correction matrices $P,Q$ need
+separate bounds, since a bound on $PV$ alone would not control $P$.
+Use a superscript $+$ for a new record in slot $t$. Put
+$u=hC_{:e}+b\mathbf e_i$, $v=C_{i:}$, with $h=-1/\gamma$,
+$b=1/\gamma$ as in Section~\ref{s:near} for $\gamma\ne 0$.
+At $\gamma=0$ the executed formulas take $h=0$ and $b=-1$,
+so the pivot row becomes zero. Both vectors have polynomial height
+by the pivot lemma. Installing the outer record leaves the old $P,Q$
+unchanged because the slot was empty. Since $U\alpha=u$ and
+$\beta V=v$, the logical updates are exactly
+\[
+  P^+=P+u(P_{i:}+\mathbf e_t^{\mathsf T}),\qquad
+  Q^+=Q+(hQ_{:e}+\mathbf e_t)v .
+\]
+These are affine in the previous corrections, with coefficients bounded
+independently of their heights. A checkpoint copies the logical
+corrections, and a full materialization resets them to zero. Hence the
+affine estimate bounds every logical entry, every checkpoint and every
+stored $\alpha,\beta$. The outer records are formed from the last
+materialized chart and the pivot reciprocal. The actual probes and
+saves, including partial evaluations of $L_0W_0$, now use bounded
+products of bounded tables. The same argument covers repeated use of
+one physical row. It is immaterial that a full array of logical entries
+is only used in the proof. The number of such entries per instruction
+is polynomial in the dimensions. Explicitly, from initial table
+height $b_0$ with $m$ rows put $a_0=H_m(b_0)$. The chart entries
+and a pivot reciprocal together have height at most $2a_0+L$.
+Each of the displayed updates has depth at most five in the
+affine circuit estimate, counting the formation of the coefficients
+from this pool. The joint height of the stored entries and logical
+corrections after $j$ pivots is at most
+$b_0+5j(2a_0+2L+1)$
+(\code{PivotBits.Near.logical}, \code{PivotBits.Near.run}).
+The on-demand rows and columns use at most two further layers
+to form $U,V$, then the indicated dot products. Their partial
+sums and reduced rational bounds are covered by
+\code{PivotBits.Near.probe} and \code{PivotBits.Near.rational}.
+
+This applies equally to the pair of delayed dictionaries used
+for a general representation and to the one dictionary used with
+the partition matrix. Each stack entry selects a row and a column
+of each stored dictionary. No validity condition is needed on the
+sequence of choices. At the level of the actual stack programs,
+\code{PivotBits.Near.paired} and \code{PivotBits.Near.single}
+give such a history of length at most the elapsed time.
+The phase programs preserve the same statement, even if the loop
+exhausts its iteration allowance and returns its input. See
+\code{PivotBits.Near.sparse_phase} and
+\code{PivotBits.Near.spine_phase}. Histories concatenate across
+calls, with height bounded by \code{PivotBits.Near.Advance.height}.
+
+\paragraph{The growing representation.}
+In~\eqref{s:journal} each installed record has the exact meanings
+\[
+       U_{ut}=([u=i]-C_{ue})/\gamma,\qquad V_{gt}=C_{ig}
+\]
+in the dictionary immediately before that pivot. Indeed, take the
+two inner products in Section~\ref{s:wide}, using the zero coordinates
+in all older records at the fresh slot. The guard on $\sigma$ removes
+the only possible extra unit term in the pivot column. The second
+inner product includes the old unit term in the pivot row. This
+argument uses the full dictionary and is independent of the success
+of the preceding search. The contribution $U_{:t}V_{:t}^{\mathsf T}$
+is therefore the actual pivot correction. At a save, each removed
+unit term is restored just once, using the first occurrence of the
+row in the saved records. The updated factors consist only of previous
+coordinates, zeros, ones and entries of $U,V$ already bounded by
+Lemma~\ref{lem:pivotbudget}. In particular saves never repeatedly
+multiply the height of a factor.
+
+To check the stored records themselves, fix one coordinate of each
+$P_t,Q_t$. Within a buffer the two recurrences in Section~\ref{s:wide}
+are affine in earlier records, with coefficients from the saved
+factors, the exact $U,V$ above and the pivot reciprocal. Thus the
+affine estimate applies. In particular the inner products generating
+the next record and the tiled products~\eqref{s:transform} have
+polynomial height, even for an interval giving an incorrect support
+answer. This also bounds the full probe used in the pivot test.
+
+During an epoch the readers use a fixed base and buffer. Each
+interval has width at most $2k$, including for the capped choice in
+Section~\ref{s:prefix}. A direct query forms dot products of length
+$d+k$ and combines at most $2k$ terms with the original row.
+For a batch the two products per tile and the sum across tiles
+obey the product and affine bounds, including partial evaluations.
+With a distinct alphabet they give exactly these same query vectors
+by \code{Bands.group_ok}, for every list of requested rows.
+The readers can queue, copy or discard a vector. They use it for
+support tests and never feed it back as a factor of a subsequent
+batch. The same height bound thus holds by induction over the
+requests, including unused parts of a batch and interrupted searches.
+
+For the masked trees in both search regimes take the union of the
+coordinate pools over all insertions and initializations in the run.
+Its joint height $a$ is polynomial by the common denominator argument.
+A leaf is always zero or one of these coordinates, since planting a
+row installs its masked values and erasing a column only writes zeros.
+Write $b_{\rm tree}$ for the number of leaves, which is $2m$ in
+the two-color tree. A node and a prefix sum therefore have the bound
+for a sum of at most $b_{\rm tree}$ such terms. For a query of
+length $d$ and joint coefficient
+height $b$, the digest and each partial accumulator have joint height
+at most $a+(b_{\rm tree}+1+d)(b+L+1)$ by the circuit estimate. In
+\code{WLMI.PivotBits.Trees} see \code{union}, \code{load},
+\code{Leaves.plant}, \code{Leaves.erase} and \code{partial_height}.
+
+For an explicit estimate, suppose $X,Y$ initially have joint height
+$b_0$ and put $a_0=H_m(2b_0+L+d+1)$,
+$c_0=2a_0+L$, $\rho=3(c_0+L+1)$.
+Over at most $j$ insertions and saves the joint height of $X,Y,U,V$
+is bounded by $b_0+j\rho$. Each insertion uses a depth-three circuit
+over the current dictionary and reciprocal pool, and a save takes
+at most one layer of additions with no fresh coefficient. The record
+arrays then have joint height at most
+\[
+      j(k+3)(b_0+j\rho+c_0+2L+1)
+\]
+by their affine update of depth at most $k+3$.
+In Lean, \code{PivotBits.Wide.run} proves these estimates, and
+\code{PivotBits.Wide.Accepted.height} applies them to accepted
+commands, counting a full insertion with its immediate save as two
+steps. The flush must agree with a save using the two mathematical
+products. This follows from the validity predicate for the maps
+returned on a distinct alphabet. The joint
+bound for all these values gives reduced numerator and denominator
+bounds in \code{PivotBits.Wide.rational}.
+The auxiliary programs in \code{WLMI.PivotBits.Guard} and
+\code{WLMI.PivotBits.GuardCode} implement an alternative immediate
+failure convention. In the main program \code{Panel.permittedCode}
+costs at most $1000(m+1)+1180(k+1)(d+k+1)$ instructions.
+The guarded \code{Panel.checkedCode} fits the original per-pivot
+charge including this check. The successful-path theorems
+\code{Panel.unwind_ok} and \code{Epoch.phase_ok} include the
+checks in \code{Panel.undo} and \code{Epoch.closeCode}.
+
+For arbitrary search outcomes retain two histories from the initial
+base of the digit, one for the current journal and one for the last
+saved base. Both consist of insertions and saves. Charge at most
+$s+2u$ steps to the first and at most $s$ to the second. Initially
+both are empty. An accepted insertion adds one step and its optional
+save adds one more, while $s+2u$ increases by two. At the end of a
+phase $u<k$, so a successful save has a new allowance
+$s+2k\ge s+2u+1$. A discarded buffer returns to the saved history.
+Both lengths are bounded by $d$, independently of all search
+decisions. Use $j=d$ above. In \code{WLMI.PivotBits.Wide},
+\code{Safe.height}, \code{undo_safe}, \code{phase_safe} and
+\code{menu_safe} cover the journal, the actual unwind, the loop,
+and the adaptively selected engine. With an alphabet of distinct
+letters, \code{rounds_all} and \code{heights} give uniform
+bounds across any number of price adjustments for every support
+tape. For the retained journal alone, exact flushes suffice for
+a single engine. For the internal computations we also use the
+bounds on the products in every tile. In \code{WLMI.ThreadBits},
+\code{EpochChecks.pipe} propagates the query bounds through the
+readers and \code{EpochChecks.MenuReady.run} covers the selected
+engine with a distinct alphabet and the stated product bounds.
+
+\paragraph{Fallback, verification and very wide inputs.}
+Start both dictionaries of Section~\ref{sec:fallback} at height $b$.
+In the inner walk a predecessor lookup either ends the walk with
+unchanged tables or performs one pivot on each table, possibly
+ending the walk immediately afterwards. Thus each walk prefix
+extends the two histories of Lemma~\ref{lem:pivotbudget}. A timeout
+discards the partial result. A new outer iteration takes the returned
+pair, and a best-so-far record either keeps its tables or copies the
+new pair. Induction over both loops bounds all of these states by
+$B=H_r(b)$, independently of predecessor choices, weights and labels.
+The reciprocal of a pivot has height $B$ by exchanging numerator
+and denominator, with zero handled separately. The pool consisting
+of the table and this reciprocal has joint height $2B+L$. At depth
+three it gives every quotient, product and subtraction of that
+pivot joint height at most $B+3(2B+2L+1)$. See \code{Visited},
+\code{terms} and \code{deterministic_all} in
+\code{WLMI.PivotBits.Solver}.
+
+In the restriction of Section~\ref{sec:aspect}, repetitions, dummy
+columns and identities do not increase $b$. Each of the two stored
+pairs is expanded by selecting $r$ columns of each dictionary
+and multiplying by the corresponding original table. Its height
+is at most $B+b+L+r$. The four subsequent scans test field entries
+against zero and compute with prices. This proves the same bound
+even when the list misses an optimum
+(\code{Solver.certify}).
+
+For an arbitrary proposed pair of label arrays, the original-field
+verifier forms each square basis candidate by selecting columns
+and using unit columns for missing labels. Its height is at most
+$b$ even with repeated labels. Quadrant elimination, including
+padding, bounds its computed partial inverse by $H_{4r}(b)$
+even if singular. Multiplying by the original table gives height
+at most $H_{4r}(b)+b+L+r$. The remaining field operations test
+entries against zero or subtract a unit-column entry and test the
+difference against zero. The subtraction costs at most one further
+bit at the same denominator (\code{Solver.tests}). Thus the
+height estimate also holds on rejection. See \code{Solver.audit},
+\code{Solver.review} and \code{Solver.verdict} for the typed
+commands, including decoding and the two padded objectives.
+For $K=\mathbb Q$ take $b$ to be the input matrices' total
+numerator and denominator bit count and $L=0$. The bounds just
+obtained for a pivot expression, an expanded entry and a verification
+difference are all at most $20(1+r+b)^2$ by expansion. This bounds
+the reduced numerator and denominator exponents directly in
+\code{Solver.pivot_bits}, \code{Solver.scan_bits} and
+\code{Solver.test_bits}. Intermediate arithmetic within the fast
+products and quadrant elimination uses the separate polynomial
+estimates above. Price computations are covered by
+Section~\ref{sec:weightbits}.
+
+Each masked aggregate~\eqref{eq:aggregate} has polynomial height by
+the product estimate. For one pass over a block let $V$ contain
+all its aggregate vectors, including any never read. The streaming
+state $P$ is precisely the right block in $[PV\mid P]$, initially
+$[V\mid 1]$. For an accepted column $v$, the operation
+$P\gets P-(Pv)P_{i,*}/(Pv)_i$ is a residual step on this entire
+table. A skipped column changes nothing. Apply
+Lemma~\ref{lem:pivotbudget} with $r^2$ rows for every choice of the
+masks (\code{PivotBits.Stream.bound}, \code{PivotBits.masked}).
+
+\paragraph{Tall inputs.}
+Let $A$ consist of the raw rows processed to date. The square
+summary $P=GX$ has the same kernel as $A$, is upper triangular and
+has column $i$ equal to the $i$th unit vector whenever its row $i$ is
+nonzero. In particular $P^2=P$. These data determine $P$ uniquely.
+Indeed, for two such summaries $P,Q$ the kernel equality gives
+$PQ=P$ and $QP=Q$. Comparing diagonals by triangularity gives the
+same diagonal in both, hence the same nonzero rows. The unit columns
+then give $PQ=Q$, proving equality. An ordered elimination on the
+raw prefix followed by multiplication by that prefix gives another
+such summary. It therefore agrees with $P$. Padding to the next
+square power-of-two side and trimming the partial inverse gives
+polynomial height by the quadrant argument and one product
+(\code{PivotBits.tall_single}, \code{PivotBits.tall_prefix}). This bound is independent of the number
+of previously compressed blocks. Each actual stack and elimination
+thus starts with bounded entries. No additional work on raw prefixes
+is part of the program.

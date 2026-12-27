@@ -1,3 +1,5 @@
+import WLMI.History.Interpreter
+import WLMI.WeightBits.Bridge
 import WLMI.Uniformity.TwinStatic
 
 /-! # The coefficient ring of a circuit parameterized by the alphabet
@@ -26,50 +28,62 @@ abbrev R (K : Type) (l : ℕ) := (s : Sample K l) → s.w.El
 abbrev ScalarFamily (l t : ℕ) :=
   Twin.Common (X:=Twin.arr l) (Y:=Twin.scalar) (arrRel l) scalarRel t
 
+/-- Finite scalar expressions in the fixed local alphabet. The final table
+generator may expand this witness once, before the uniform slot search.
+Its size is independent of the search allocation. -/
+inductive ScalarExpr : R K l → Prop
+  | zero : ScalarExpr 0
+  | one : ScalarExpr 1
+  | read (i : Fin l) : ScalarExpr (fun s => s.val i)
+  | mul {x y : R K l} : ScalarExpr x → ScalarExpr y → ScalarExpr (x*y)
+  | add {x y : R K l} : ScalarExpr x → ScalarExpr y → ScalarExpr (x+y)
+  | sub {x y : R K l} : ScalarExpr x → ScalarExpr y → ScalarExpr (x-y)
+  | inv {x : R K l} : ScalarExpr x → ScalarExpr (fun s => (x s)⁻¹)
+
 def Ready (x : R K l) (b : ℕ) : Prop :=
-  ∃ p : ScalarFamily l b, ∀ s : Sample K l, p.val s.w s.val = x s
+  ∃ p : ScalarFamily l b, ScalarExpr x ∧ ∀ s : Sample K l, p.val s.w s.val = x s
 
 variable {x y : R K l}
 
 theorem Ready.mono (p : Ready x t) (h : t ≤ u) : Ready x u := by
-  obtain ⟨a,hf⟩ := p
-  exact ⟨a.limit h,hf⟩
+  obtain ⟨a,ca,hf⟩ := p
+  exact ⟨a.limit h,ca,hf⟩
 
 theorem Ready.zero : Ready (0:R K l) 2 :=
-  ⟨⟨fun _ _ => 0,fun _ => atom .kzero,fun _ _ _ => .atom .kzero⟩,fun _ => rfl⟩
+  ⟨⟨fun _ _ => 0,fun _ => atom .kzero,fun _ _ _ => .atom .kzero⟩,.zero,fun _ => rfl⟩
 theorem Ready.one : Ready (1:R K l) 2 :=
-  ⟨⟨fun _ _ => 1,fun _ => atom .kone,fun _ _ _ => .atom .kone⟩,fun _ => rfl⟩
+  ⟨⟨fun _ _ => 1,fun _ => atom .kone,fun _ _ _ => .atom .kone⟩,.one,fun _ => rfl⟩
 
 theorem Ready.mul (p : Ready x t) (q : Ready y u) : Ready (x*y) (t+u+3) := by
-  obtain ⟨a,hf⟩ := p
-  obtain ⟨b,hg⟩ := q
+  obtain ⟨a,ca,hf⟩ := p
+  obtain ⟨b,cb,hg⟩ := q
   exact ⟨⟨fun w v => a.val w v * b.val w v,fun w => kmul (a.impl w) (b.impl w),
-    fun i j r => .seq (.pair (a.twins i j r) (b.twins i j r)) (.atom .kmul)⟩,
+    fun i j r => .seq (.pair (a.twins i j r) (b.twins i j r)) (.atom .kmul)⟩,ca.mul cb,
     fun s => congrArg₂ (· * ·) (hf s) (hg s)⟩
 
 theorem Ready.add (p : Ready x t) (q : Ready y u) : Ready (x+y) (t+u+3) := by
-  obtain ⟨a,hf⟩ := p
-  obtain ⟨b,hg⟩ := q
+  obtain ⟨a,ca,hf⟩ := p
+  obtain ⟨b,cb,hg⟩ := q
   exact ⟨⟨fun w v => a.val w v + b.val w v,fun w => kadd (a.impl w) (b.impl w),
-    fun i j r => .seq (.pair (a.twins i j r) (b.twins i j r)) (.atom .kadd)⟩,
+    fun i j r => .seq (.pair (a.twins i j r) (b.twins i j r)) (.atom .kadd)⟩,ca.add cb,
     fun s => congrArg₂ (· + ·) (hf s) (hg s)⟩
 
 theorem Ready.sub (p : Ready x t) (q : Ready y u) : Ready (x-y) (t+u+3) := by
-  obtain ⟨a,hf⟩ := p
-  obtain ⟨b,hg⟩ := q
+  obtain ⟨a,ca,hf⟩ := p
+  obtain ⟨b,cb,hg⟩ := q
   exact ⟨⟨fun w v => a.val w v - b.val w v,fun w => ksub (a.impl w) (b.impl w),
-    fun i j r => .seq (.pair (a.twins i j r) (b.twins i j r)) (.atom .ksub)⟩,
+    fun i j r => .seq (.pair (a.twins i j r) (b.twins i j r)) (.atom .ksub)⟩,ca.sub cb,
     fun s => congrArg₂ (· - ·) (hf s) (hg s)⟩
 
 theorem Ready.inv (p : Ready x t) : Ready (fun s => (x s)⁻¹) (t+2) := by
-  obtain ⟨a,hf⟩ := p
+  obtain ⟨a,ca,hf⟩ := p
   exact ⟨⟨fun w v => (a.val w v)⁻¹,fun w => (a.impl w).seq (atom .kinv),
-    fun i j r => .seq (a.twins i j r) (.atom .kinv)⟩,fun s => congrArg Inv.inv (hf s)⟩
+    fun i j r => .seq (a.twins i j r) (.atom .kinv)⟩,ca.inv,fun s => congrArg Inv.inv (hf s)⟩
 
 theorem Ready.read (i : Fin l) :
     Ready (fun s : Sample K l => s.val i) 7 :=
   ⟨⟨fun _ x => x i,fun _ => Build.read (atom .copy) (atom (.index i)),
-    fun _ _ _ => .seq (.pair (.atom .copy) (.atom (.index i))) (.atom .read)⟩,
+    fun _ _ _ => .seq (.pair (.atom .copy) (.atom (.index i))) (.atom .read)⟩,.read i,
     fun _ => rfl⟩
 
 theorem Ready.pow (p : Ready x t) (n : ℕ) : Ready (x^n) (2+n*(t+3)) := by
@@ -142,11 +156,27 @@ structure CommonProduct (l m n w t : ℕ) where
   get : ∀ a : World, Product a.El l m n w t
   paired : ∀ (a b : World) (R : Link a.El b.El),
     Twin.Records.WLMI.Weave.Product R (get a) (get b)
+  /-- Preserved by product selection and every limit. At every real product
+  one operand has bounded height. The same holds for the argument of an
+  inverse. This applies to every erased input, including failed trials. -/
+  real_control : ∃ b ≤ 2*t+1, ∀ x,
+    ∀ e ∈ (History.observe (Twin.tree (get (Twin.world ℚ)).code.program) x).events,
+      e.1 ≠ .nmul → WeightBits.Guard b e.1 e.2
+
+  /-- Prefix form, independent of the product's published time. For each
+  occurrence, the exponent only charges preceding observed instructions. -/
+  real_prefix : ∀ x L e R,
+    (History.observe (Twin.tree (get (Twin.world ℚ)).code.program) x).events = L ++ e :: R →
+      e.1 ≠ .nmul → WeightBits.Guard (2*L.length+1) e.1 e.2
 
 def CommonProduct.limit (p : CommonProduct l m n w t) (h : t ≤ u) :
     CommonProduct l m n w u :=
   ⟨fun a => (p.get a).limit h,
-    fun a b R => Twin.Proofs.WLMI.Weave.Product.limit R _ _ (p.paired a b R) h⟩
+    fun a b R => Twin.Proofs.WLMI.Weave.Product.limit R _ _ (p.paired a b R) h,
+    by
+      obtain ⟨b,hb,he⟩ := p.real_control
+      exact ⟨b,by omega,he⟩,
+    p.real_prefix⟩
 
 def JointFast (l J D : ℕ) : Prop :=
   ∀ {m n w : ℕ}, 1 ≤ m → 1 ≤ n → 1 ≤ w → m ≤ 2^J → n ≤ 2^J →

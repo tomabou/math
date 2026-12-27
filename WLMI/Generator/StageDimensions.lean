@@ -22,15 +22,16 @@ variable (g : Request C r n) {R : Resources} (e : Equipped R)
 include g
 
 theorem empty (R : Resources) (h : ∀ i, r i = 0 ∨ n i = 0) :
-    Built C r n (fun i => budget (meanCost R) (R.exponent+1) (max 1 (n i)) (max 1 (r i)))
+    Built R C r n (fun i => budget (meanCost R) (R.exponent+1) (max 1 (n i)) (max 1 (r i)))
       (fun i => worstCost R * max 1 (n i) * (max 1 (r i))^3) := by
   refine Built.typed (fun i => Tall.emptyRun ℚ (r i) (n i))
     ?_ (fun i => Tall.liftZero (h i) (Nat.le_add_left ..) (Nat.le_add_left ..))
+    (fun i => .empty (h i))
   generate_from [g.rows,g.cols]
 
 include e
 theorem nonempty (hr : ∀ i, 1 ≤ r i) (hn : ∀ i, 1 ≤ n i) :
-    Built C r n (fun i => budget (meanCost R) (R.exponent+1) (max 1 (n i)) (max 1 (r i)))
+    Built R C r n (fun i => budget (meanCost R) (R.exponent+1) (max 1 (n i)) (max 1 (r i)))
       (fun i => worstCost R * max 1 (n i) * (max 1 (r i))^3) := by
   simp only [max_eq_right (hr _),max_eq_right (hn _)]
   let p := fun i => r i ≤ n i
@@ -44,7 +45,7 @@ theorem nonempty (hr : ∀ i, 1 ≤ r i) (hn : ∀ i, 1 ≤ n i) :
       (fun i => Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.le_add_right ..)))
 
 theorem all :
-    Built C r n (fun i => budget (meanCost R) (R.exponent+1) (max 1 (n i)) (max 1 (r i)))
+    Built R C r n (fun i => budget (meanCost R) (R.exponent+1) (max 1 (n i)) (max 1 (r i)))
       (fun i => worstCost R * max 1 (n i) * (max 1 (r i))^3) := by
   let p := fun i => r i = 0 ∨ n i = 0
   apply Built.split ((g.rows.eq (.const 0)).or (g.cols.eq (.const 0)))

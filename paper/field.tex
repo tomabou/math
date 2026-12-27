@@ -146,10 +146,12 @@ pairs to $t$ pairs the loss, apart from the child, is bounded by
 The three $m$ terms allow full mixed basis tests in obtaining the
 quotient and normalizing the factors after return.  The middle term
 protects the reference.  The last term covers the reference and returned tuples,
-both fixed before the fresh lift.  These are
-union bounds even when the tests use the same letters.  The extra tape
-cost is at most $20(m+1)(\ell+1)$ (\code{Skin.downUp_ok} and
-\code{Skin.downUp_cost}).
+both fixed before the fresh lift.  These are union bounds even when
+the tests use the same letters.  The guarded factored call has this
+loss bound and uses at most $20(m+1)(\ell+1)$ extra tape units
+(\code{Height.Local.wideCall_ok}, \code{Height.Local.wideCall_cost}).
+The dense call fits the same allowances
+(\code{Height.Local.denseCall_ok}, \code{Height.Local.denseCall_cost}).
 
 Set $x=2^{L+4}$.  Two sequences of loss bounds suffice,
 \[
@@ -246,10 +248,19 @@ returning on the first acceptance.
 \item Form $1,2,4,\ldots,2^{\ell-1}$ by doubling in $\K$.
 \item Read the $2rm_0$ entries of the two padded matrices.  Sum a random
 subset, using one independent bit per entry, and call its sum $y$.
-Use $1,y,\ldots,y^{\ell-1}$.
+Put $z=2$ if $y(y-1)(y+1)=0$ and $z=y$ otherwise.
+Use $1,z,\ldots,z^{\ell-1}$. This costs just one extra zero test
+and a constant number of field operations (\code{Uniform.nudgeCode}).
 \item Generate $q$ independent strings of $3q$ fair bits.  Interpret
-them in $\K$ by doubling and adding, giving coefficients $c_i$ for the
-relation
+them in $\K$ by doubling and adding to obtain $a_i$. Use the
+coefficients
+\[
+       c_i=\begin{cases}
+            a_i,&1+1=0\text{ in }\K,\\
+            4a_i+2,&1+1\ne0\text{ in }\K
+           \end{cases}
+\]
+in the relation
 \begin{equation}\label{f:relation}
   X^q=\sum_{i=0}^{q-1}c_iX^i .
 \end{equation}
@@ -259,8 +270,11 @@ $\ell$ coordinate vectors as the alphabet.
 The first two preparations cost $O(\ell+1)$ and $O(rm_0+\ell+1)$,
 respectively.  The third uses $3q^2$ bits.  It builds the powers of
 two once by $3q$ doublings and then forms the $q$ coefficients by
-scanning the words.  All size and
-characteristic distinctions in the following proof are for the analysis.
+scanning the words. The additional test and affine map take constant
+work per coefficient (\code{Uniform.adjustCode}). The program never
+needs the value of the characteristic. The purpose of the map is to
+make every relation irreducible over $\mathbb Q$, even when this
+method is reached only after two unsuccessful attempts.
 
 \begin{lemma}\label{f:alphabet}
 For every padded input, one of the methods produces a distinct alphabet
@@ -281,8 +295,9 @@ a set of roots of a nonzero polynomial.  Its degree $h$ over
 $\mathbb F_p$ divides $\ell!$, since Frobenius has order $h$ on $S$.
 No computation with $\ell!$ is performed.  If any matrix entry lies
 outside $S$, pair the possible subsets in method 2 by toggling this
-entry.  At most one sum in each pair belongs to $S$.  For $y\notin S$,
-the elements $y^{p^i}$ for $0\le i<\ell$ are distinct.  Otherwise
+entry.  At most one sum in each pair belongs to $S$. For $y\notin S$
+we have $z=y$, since $0,1,-1$ belong to every subfield.
+The elements $y^{p^i}$ for $0\le i<\ell$ are then distinct. Otherwise
 injectivity of Frobenius would give a period between $1$ and $\ell$,
 hence a period dividing $\ell!$.  Apply these $\ell$ Frobenius powers
 to a putative collision of binary sums of $1,y,\ldots,y^{\ell-1}$.
@@ -294,7 +309,10 @@ $\mathbb F_{p^q}\setminus\mathbb F_p$ has degree $q$ over $\mathbb F_p$,
 since $q$ is prime.  Its monic minimal polynomial specifies a coefficient
 vector in \eqref{f:relation}, and a vector accounts for at most $q$
 such elements.  There are at least $(p^q-p)/q\ge p^q/(2q)$ good vectors
-over $\mathbb F_p$.  For $H=2^{3q}$, each residue has at least
+over $\mathbb F_p$. On the prime field the map $a_i\mapsto c_i$ is
+a permutation. It is the identity for $p=2$, and its slope is a unit
+otherwise. Hence the same number of raw residue vectors lead to a good
+relation (\code{Uniform.sealEquiv}). For $H=2^{3q}$, each residue has at least
 $\lfloor H/p\rfloor$ representatives in $[0,H)$.  Consequently the
 probability of a good relation is at least
 \[
@@ -460,4 +478,3 @@ $\tfrac12(1/(8q))^2$.  Finally $q\le2\ell\le2\beta\lambda(r)$.
 The joint estimates are \code{both_safe}, \code{both_success} and
 \code{Resources.oneBound}.
 \end{proof}
-

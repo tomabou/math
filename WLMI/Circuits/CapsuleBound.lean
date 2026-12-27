@@ -1,3 +1,4 @@
+import WLMI.ColorHeight.Lock
 import WLMI.Circuits.UniformStep
 import WLMI.Tensors.Tradeoff
 import WLMI.Circuits.RibbonColor
@@ -471,14 +472,14 @@ theorem Capsule.room (h : Poly e) :
 
 include T in
 theorem Capsule.candidates :
-    ∃ (E : ℕ) (f : Expr settings recipe), ∀ᶠ p in stages,
+    ∃ (E : ℕ) (f : Expr settings recipe), ColorHeight.Controlled f ∧ ∀ᶠ p in stages,
       Valid p.pos (limits a b c E p.t) (f.on p (limits a b c E p.t)) := by
   obtain ⟨_,A,B,Z,⟨s,e,hs,hp,hq⟩,hb,hz,h⟩ := T.step
   obtain ⟨he,E,hE⟩ := T.room hp
-  obtain ⟨f,hf⟩ := generate (C:=Scope.id settings) (V:=T.r.band)
+  obtain ⟨f,cf,hf⟩ := generate (C:=Scope.id settings) (V:=T.r.band)
     (W:=T.y.band ⊠ᵦ (Extent.thin c).band) (T:=T.x.band ⊠ᵦ (Extent.thin c).band)
     (B:=B) (E:=Z) T.x.size T.y.size he hs hb hz
-  refine ⟨E,f,?_⟩
+  refine ⟨E,f,cf,?_⟩
   filter_upwards [hf,hE,hq,h] with p w g r h
   have v : f.on p (limits a b c E p.t) =
       compile (T.x.len p.t) (T.y.len p.t) (T.width e p.t) (s p) (panel B p) (panel Z p) p.N :=
@@ -492,13 +493,13 @@ def Stage.site (p : Stage) : Site := ⟨p.letters.w,p.N,p.pos⟩
 
 include T in
 theorem Capsule.builder :
-    ∃ (E : ℕ) (f : Expr settings recipe), ∀ᶠ p in stages, ∀ w,
+    ∃ (E : ℕ) (f : Expr settings recipe), ColorHeight.Controlled f ∧ ∀ᶠ p in stages, ∀ w,
       Valid p.pos (limits a b c E p.t)
         (f.eval p.pos p.seed w (limits a b c E p.t)) := by
-  obtain ⟨E,g,hg⟩ := T.candidates
-  obtain ⟨checker,hc⟩ := Auditor.code
-  obtain ⟨f,hf⟩ := Expr.lock g hc
-  exact ⟨E,f,hg.mono fun p h w => hf p.site p.seed w (limits a b c E p.t) p.t h⟩
+  obtain ⟨E,g,cg,hg⟩ := T.candidates
+  obtain ⟨checker,cc,hc⟩ := Auditor.code
+  obtain ⟨f,cf,hf⟩ := cg.lock cc hc
+  exact ⟨E,f,cf,hg.mono fun p h w => hf p.site p.seed w (limits a b c E p.t) p.t h⟩
 
 end WLMI.Design
 end

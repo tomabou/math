@@ -16,7 +16,7 @@ variable [DecidableEq K] {X Y : Type} {A₁ A₂ A₃ h l : ℕ}
 abbrev Step (K : Type) (n d k : ℕ) := Pack K n d k × Fin k × Fin n × Fin (n+n) × ℕ
 
 def valueCode : Build K (fun z : Step K n d k =>
-    value z.1 z.2.2.1 z.2.2.2.1) (2000*(k+1)*(d+k+1)) := by
+    value z.1 z.2.2.1 z.2.2.2.1) (1180*(k+1)*(d+k+1)) := by
   apply Build.limit
   · unfold value Far.spike Base.X Base.Y
     apply kadd
@@ -56,9 +56,10 @@ def rowCode : Build K (fun z : Step K n d k =>
   · ring_nf; omega
 
 def pushFee (d k : ℕ) := 5000*(k+1)*(d+k+1)
+def writeFee (d k : ℕ) := 3800*(k+1)*(d+k+1)
 
 def pushCode : Build K (fun z : Step K n d k =>
-    Panel.push z.1 z.2.1 z.2.2.1 z.2.2.2.1 z.2.2.2.2) (pushFee d k) := by
+    Panel.push z.1 z.2.1 z.2.2.1 z.2.2.2.1 z.2.2.2.2) (writeFee d k) := by
   apply Build.limit
   · unfold Panel.push Box.P Box.Q Box.height Box.rows
     apply pair (atom .fst).proj₁
@@ -75,7 +76,7 @@ def pushCode : Build K (fun z : Step K n d k =>
           · scalar
           · scalar
           · exact rowCode
-  · unfold pushFee; ring_nf; omega
+  · unfold writeFee; ring_nf; omega
 
 def emptyCode : Build K (@Panel.empty K _ n d k) (100*(k+1)*(d+k+1)) := by
   apply Build.limit

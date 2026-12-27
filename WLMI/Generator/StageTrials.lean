@@ -83,20 +83,37 @@ open Twin (draw world World)
 open LV WLMI.Uniform Epilogue Skin.Final Border Flag.Tiers
 variable {C E : Zone} {r n t d a b l m : C → ℕ}
 
-def Built (C : Zone) (r n t d : C → ℕ) : Prop :=
-  ∃ shape : C → Shape, Makes C (.draw ⊠ₛ .tree) shape ∧
-    ∀ i, Implements (shape i) (r i) (n i) (t i) (d i)
+/-- A certificate for the exact emitted program in each dimension regime.
+In the tall case the inner program is certified at its own square shape. -/
+inductive Route (R : Resources) : ℕ → ℕ → Shape → Prop
+  | empty {r n : ℕ} (h : r = 0 ∨ n = 0) :
+      Route R r n (Twin.code (Tall.emptyRun ℚ r n))
+  | easy {r n : ℕ} (h : Domain r n) (hs : n*r^3 ≤ R.threshold r n) :
+      Route R r n (Twin.code (certain ℚ r n))
+  | trials {r n : ℕ} (h : Domain r n) (hs : ¬ n*r^3 ≤ R.threshold r n) :
+      Route R r n (Twin.code (R.attemptProgram ℚ h (book R h (R.enough h hs))
+        (prime_degree (Epilogue.width R.N n)).1))
+  | wide {r n : ℕ} (hr : 0 < r) (hn : r ≤ n) (hw : r^6 < n) :
+      Route R r n (Twin.code (Reduce.program ℚ R.q hr hn))
+  | tall {r n : ℕ} {s : Shape} (hn : 0 < n) (hr : n < r)
+      (inner : Route R n n s) : Route R r n (Tall.surround r R.q hn s)
 
-theorem Built.enlarge (h : Built C r n t d) (ht : ∀ i, t i ≤ a i) (hd : ∀ i, d i ≤ b i) :
-    Built C r n a b := by
+variable {R : Resources}
+
+def Built (R : Resources) (C : Zone) (r n t d : C → ℕ) : Prop :=
+  ∃ shape : C → Shape, Makes C (.draw ⊠ₛ .tree) shape ∧
+    ∀ i, Implements (shape i) (r i) (n i) (t i) (d i) ∧ Route R (r i) (n i) (shape i)
+
+theorem Built.enlarge (h : Built R C r n t d) (ht : ∀ i, t i ≤ a i) (hd : ∀ i, d i ≤ b i) :
+    Built R C r n a b := by
   obtain ⟨s,hs,w⟩ := h
-  exact ⟨s,hs,fun i => (w i).enlarge (ht i) (hd i)⟩
+  exact ⟨s,hs,fun i => ⟨(w i).1.enlarge (ht i) (hd i),(w i).2⟩⟩
 
 theorem Built.split {p : C → Prop} [DecidablePred p] (hp : Test C p)
-    (u : Built (C.pick p) (fun i => r i.val) (fun i => n i.val)
+    (u : Built R (C.pick p) (fun i => r i.val) (fun i => n i.val)
       (fun i => t i.val) (fun i => d i.val))
-    (v : Built (C.pick (fun i => ¬p i)) (fun i => r i.val) (fun i => n i.val)
-      (fun i => t i.val) (fun i => d i.val)) : Built C r n t d := by
+    (v : Built R (C.pick (fun i => ¬p i)) (fun i => r i.val) (fun i => n i.val)
+      (fun i => t i.val) (fun i => d i.val)) : Built R C r n t d := by
   obtain ⟨a,ea,ha⟩ := u
   obtain ⟨b,eb,hb⟩ := v
   let s := fun i => if h : p i then a ⟨i,h⟩ else b ⟨i,h⟩
@@ -111,9 +128,10 @@ theorem Built.split {p : C → Prop} [DecidablePred p] (hp : Test C p)
 
 theorem Built.typed {Ω : C → Type} (p : ∀ i, Solver ℚ (r i) (n i) (Ω i))
     (g : Launch C (fun i => draw (p i).coins) (fun i => tree (p i).code))
-    (h : ∀ i, Implements (Twin.code (p i)) (r i) (n i) (t i) (d i)) :
-    Built C r n t d :=
-  ⟨_,g.1.pair g.2,h⟩
+    (h : ∀ i, Implements (Twin.code (p i)) (r i) (n i) (t i) (d i))
+    (e : ∀ i, Route R (r i) (n i) (Twin.code (p i))) :
+    Built R C r n t d :=
+  ⟨_,g.1.pair g.2,fun i => ⟨h i,e i⟩⟩
 
 end WLMI.Setup
 end
@@ -145,15 +163,16 @@ include g
 
 theorem easy (R : Resources) (h : ∀ i, Domain (r i) (n i))
     (hs : ∀ i, n i * r i^3 ≤ R.threshold (r i) (n i)) :
-    Built C r n (fun i => budget R.commonCost R.exponent (n i) (r i))
+    Built R C r n (fun i => budget R.commonCost R.exponent (n i) (r i))
       (fun i => 96010*n i*r i^3) := by
   refine Built.typed (fun i => certain ℚ (r i) (n i)) ?_ (fun i => R.easy (h i) (hs i))
+    (fun i => .easy (h i) (hs i))
   generate_from [g.rows,g.cols]
 
 include e
 theorem trials (h : ∀ i, Domain (r i) (n i))
     (hs : ∀ i, ¬ n i * r i^3 ≤ R.threshold (r i) (n i)) :
-    Built C r n (fun i => budget R.commonCost R.exponent (n i) (r i))
+    Built R C r n (fun i => budget R.commonCost R.exponent (n i) (r i))
       (fun i => 96010*n i*r i^3) := by
   have hg := fun i => R.enough (h i) (hs i)
   let l := fun i => Epilogue.width R.N (n i)
@@ -165,12 +184,12 @@ theorem trials (h : ∀ i, Domain (r i) (n i))
   have gen := g.candidate e h hg
   refine Built.typed (fun i => R.attemptProgram ℚ (h i) (B i) (prime_degree (l i)).1)
     ?_ (fun i => R.hard (h i) (hs i) (B i) (prime_degree (l i)).1
-      (prime_degree (l i)).2 (degree_le (hl i)))
+      (prime_degree (l i)).2 (degree_le (hl i))) (fun i => .trials (h i) (hs i))
   unfold B
   generate_from [g.rows,g.cols,ed,el,sl,gen]
 
 theorem ordinary (h : ∀ i, Domain (r i) (n i)) :
-    Built C r n (fun i => budget R.commonCost R.exponent (n i) (r i))
+    Built R C r n (fun i => budget R.commonCost R.exponent (n i) (r i))
       (fun i => 96010*n i*r i^3) := by
   have et : Ix C (fun i => R.threshold (r i) (n i)) := by generate_from [g.cols,g.rows]
   let p := fun i => n i * r i^3 ≤ R.threshold (r i) (n i)

@@ -22,37 +22,43 @@ theorem Below.children {i : ℕ} (hi : Below n (k+1) i) (hk : k < n) :
   rw [show n-k=n-(k+1)+1 by omega, pow_succ]
   omega
 
+open WeightBits.SetupBits (Tick Allowed walkTrace)
+
 theorem Gen.traverse_ok {α : Type} {leaf : ℕ → α → α × ℕ}
     {pivot : ℕ → ℕ → α → α × ℕ} {merge : ℕ → ℕ → α → α → α × ℕ}
-    {u v : ∀ k, k ≤ n → ℕ → α} {l p r : ℕ}
+    {u v : ∀ k, k ≤ n → ℕ → α} {l p r b : ℕ}
+    {lg : ℕ → α → List Tick} {lp : ℕ → ℕ → α → List Tick}
+    {lm : ℕ → ℕ → α → α → List Tick}
     (ha : ∀ i, Below n 0 i →
       let q := leaf i (u 0 (Nat.zero_le _) i)
-      q.1 = v 0 (Nat.zero_le _) i ∧ q.2 ≤ l)
+      q.1 = v 0 (Nat.zero_le _) i ∧ q.2 ≤ l ∧ Allowed b (lg i (u 0 (Nat.zero_le _) i)))
     (hd : ∀ k (hk : k < n) i, Below n (k+1) i →
       u k hk.le (2*i+1) = u (k+1) hk i)
     (hb : ∀ k (hk : k < n) i, Below n (k+1) i →
       let q := pivot k i (v k hk.le (2*i+1))
-      q.1 = u k hk.le (2*i) ∧ q.2 ≤ p)
+      q.1 = u k hk.le (2*i) ∧ q.2 ≤ p ∧ Allowed b (lp k i (v k hk.le (2*i+1))))
     (hc : ∀ k (hk : k < n) i, Below n (k+1) i →
       let q := merge k i (v k hk.le (2*i+1)) (v k hk.le (2*i))
-      q.1 = v (k+1) hk i ∧ q.2 ≤ r)
+      q.1 = v (k+1) hk i ∧ q.2 ≤ r ∧
+        Allowed b (lm k i (v k hk.le (2*i+1)) (v k hk.le (2*i))))
     (k : ℕ) (hk : k ≤ n) (i : ℕ) (hi : Below n k i) :
     let q := traverse leaf pivot merge k i (u k hk i)
-    q.1 = v k hk i ∧ q.2 + (p+r+15) ≤ (l+2+(p+r+15))*2^k := by
+    q.1 = v k hk i ∧ q.2 + (p+r+15) ≤ (l+2+(p+r+15))*2^k ∧
+      Allowed b (walkTrace leaf pivot merge lg lp lm k i (u k hk i)) := by
   induction k generalizing i with
   | zero =>
     simp only [traverse,Model.addCost,pow_zero,mul_one]
-    exact ⟨(ha i hi).1,by have := (ha i hi).2; omega⟩
+    exact ⟨(ha i hi).1,by have := (ha i hi).2.1; omega,(ha i hi).2.2⟩
   | succ k ih =>
     obtain ⟨h₁,h₂⟩ := hi.children hk
-    obtain ⟨x,y⟩ := ih (Nat.le_of_lt hk) _ h₁
-    obtain ⟨x',y'⟩ := ih (Nat.le_of_lt hk) _ h₂
-    obtain ⟨e,f⟩ := hb k hk i hi
-    obtain ⟨g,h⟩ := hc k hk i hi
+    obtain ⟨x,y,sx⟩ := ih (Nat.le_of_lt hk) _ h₁
+    obtain ⟨x',y',sx'⟩ := ih (Nat.le_of_lt hk) _ h₂
+    obtain ⟨e,f,se⟩ := hb k hk i hi
+    obtain ⟨g,h,sg⟩ := hc k hk i hi
     dsimp only at *
-    rw [traverse,←hd k hk i hi]
-    simp only [Model.addCost,x,e,x',pow_succ,←mul_assoc]
-    exact ⟨g,by omega⟩
+    rw [traverse,walkTrace,←hd k hk i hi]
+    simp only [Model.addCost,x,e,x',pow_succ,←mul_assoc,Allowed.append]
+    exact ⟨g,by omega,⟨⟨⟨by simp [Allowed],sx⟩,se⟩,sx'⟩,sg⟩
 
 /-- The value at an address is specified top down. This specification may
 use typed auxiliary data. Only its erased handle is ever given to the generator. -/
@@ -101,17 +107,22 @@ def Zone.save (C : Zone) (X : SortTag) (u : C → X.El) (w : C → ℕ)
 
 theorem Gen.localCode (C : Zone) {I : Type} (j : I → C) (t : I → X.El)
     {v : I → Y.El} (z : Makes (C.more X j t) Y v) (Z : SortTag) :
-    ∃ (p : Gen ((C.input ⊠ₛ Z) ⊠ₛ X) Y) (e : ℕ), ∀ i : I, ∀ a : Z.El,
+    ∃ (p : Gen ((C.input ⊠ₛ Z) ⊠ₛ X) Y) (e b : ℕ), ∀ i : I, ∀ a : Z.El,
       let r := p.run ((C.data (j i),a),t i)
-      r.1 = v i ∧ r.2 ≤ 8+C.W (j i)*C.S (j i)^e := by
-  obtain ⟨q,hq,h⟩ := z
+      r.1 = v i ∧ r.2 ≤ 8+C.W (j i)*C.S (j i)^e ∧
+        SafeGen (C.S (j i)^b) p ((C.data (j i),a),t i) := by
+  obtain ⟨q,hq,h,safe⟩ := z
+  obtain ⟨b,hb⟩ := safe.bound
   obtain ⟨e,he⟩ := h.bound
   let arg : Gen ((C.input ⊠ₛ Z) ⊠ₛ X) (C.input ⊠ₛ X) :=
     .pair (.seq (.atom .fst) (.atom .fst)) (.atom .snd)
-  refine ⟨arg.seq ((Gen.frame C.dom X).seq q),e,?_⟩
+  refine ⟨arg.seq ((Gen.frame C.dom X).seq q),e,b,?_⟩
   intro i a
-  change (q.run ((C.more X j t).data i)).1 = _ ∧ 4+(4+(q.run ((C.more X j t).data i)).2) ≤ _
-  exact ⟨hq i,by rw [←add_assoc]; exact Nat.add_le_add_left (he i) _⟩
+  refine ⟨hq i,?_,SafeGen.seq.mpr ⟨by simp [arg,WeightBits.SetupBits.charge],
+    SafeGen.seq.mpr ⟨Gen.frame_safe _ _ _,hb i⟩⟩⟩
+  change 4+(4+(q.run ((C.more X j t).data i)).2) ≤ _
+  rw [←add_assoc]
+  exact Nat.add_le_add_left (he i) _
 
 structure Walk (C : Zone) (Y : SortTag) (n : C → ℕ) where
   Token : C → Type 1

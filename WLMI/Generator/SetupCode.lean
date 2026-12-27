@@ -27,7 +27,7 @@ theorem sub (a : Ix C f) (b : Ix C g) : Ix C (fun i => f i-g i) :=
   ⟨a.run.sub b.run,a.bits.down (fun _ => Nat.sub_le ..)⟩
 
 theorem mul (a : Ix C f) (b : Ix C g) : Ix C (fun i => f i*g i) :=
-  ⟨a.run.mul b.run,a.bits.mul b.bits⟩
+  ⟨a.run.mul b.run b.bits,a.bits.mul b.bits⟩
 
 theorem div (a : Ix C f) (b : Ix C g) : Ix C (fun i => f i/g i) :=
   ⟨(a.run.pair b.run).prim .div,a.bits.down (fun _ => Nat.div_le_self ..)⟩
@@ -55,7 +55,7 @@ theorem pow (a : Ix C f) (b : Ix C g) (hs : Short C g) :
   refine ⟨Makes.iterate (Y:=.num) (v:=fun i k => f i^k) b.run hs ?_ ?_,a.bits.pow hs⟩
   · exact (Makes.num 1).change fun _ => (pow_zero _).symm
   · intro D j p k _ _ _ u
-    exact (u.mul (a.pull p).run).change fun _ => (pow_succ ..).symm
+    exact (u.mul (a.pull p).run (a.pull p).bits).change fun _ => (pow_succ ..).symm
 
 theorem power (a : Ix C f) (k : ℕ) : Ix C (fun i => f i^k) :=
   a.pow (const k) (Short.const k)
@@ -209,7 +209,7 @@ namespace Emits
 variable {p q r : C → Twin.Tree}
 
 theorem leaf (op : Instruction) : Emits C (fun _ => Tree.atom op) :=
-  ⟨.atom (.leaf op),fun _ => rfl,Allows.const 4⟩
+  ⟨.atom (.leaf op),fun _ => rfl,Allows.const 4,Under.atom (Bits.const (WeightBits.opPeak op))⟩
 
 theorem unary (op : Unary) (h : Ix C f) : Emits C (fun i => Tree.atom (op.make (f i))) :=
   h.run.prim (.unary op)
@@ -294,8 +294,8 @@ end Emits
 namespace Coins
 variable {p q : C → Draw}
 
-theorem empty : Coins C (fun _ => Draw.empty) := ⟨.atom .empty,fun _ => rfl,Allows.const 1⟩
-theorem fair : Coins C (fun _ => Draw.fair) := ⟨.atom .fair,fun _ => rfl,Allows.const 1⟩
+theorem empty : Coins C (fun _ => Draw.empty) := ⟨.atom .empty,fun _ => rfl,Allows.const 1,Under.atom (Bits.const 0)⟩
+theorem fair : Coins C (fun _ => Draw.fair) := ⟨.atom .fair,fun _ => rfl,Allows.const 1,Under.atom (Bits.const 0)⟩
 theorem both (a : Coins C p) (b : Coins C q) :
     Coins C (fun i => Draw.pair (p i) (q i)) := (Makes.pair a b).prim .both
 

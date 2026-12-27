@@ -1,0 +1,95 @@
+\subsection{Combining the bounds}\label{sec:bitfinish}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strong}]
+We first justify the operation bound for the chosen implementation.
+The dense lift shares the transformed chart between the identity
+check and the update. In factored form the checks scan the original
+and transformed panels, the two thin factors, a diagonal and an
+exceptional panel as in Section~\ref{sec:heights}. The scans cost
+$O(m^2)$ in dense form and $O(ma)$ in factored form. A successful
+factored check can be followed by recomputation of the local
+transformation, including its products and elimination.
+The resulting local work before sorting is at most three times
+the original allowance in factored form. The dense allowance
+is unchanged. In either case the child is charged once and the
+tape allowance is unchanged (\code{Height.Local.wideCall_ok},
+\code{Height.Local.denseCall_ok}).
+
+The wide pivot check uses a full probe and an $O(m)$ scan per
+pivot, already allowed by the search-state bound.
+Capacity tests read counters, and the selection of a validated
+formula uses the existing validation loops. None of these checks
+requires enumerating maximal minors.
+
+On a failed recursive check return the saved parent and zero price
+arrays. A failed wide pivot or save follows the rules in
+Section~\ref{sec:pivotbits}. A singular specialization in a routine
+with a totalized inverse is handled by its zero case.
+The checks occur at the indicated transitions, outside the loops
+constructing individual entries. Each scan is a Boolean reduction.
+The program uses the cases, arrays and bounded loops of
+Section~\ref{sec:cost} and a fixed number of copies of the local
+generators. The closure rules of
+Proposition~\ref{prop:gen} apply with possibly increased constants
+and logarithmic exponent. The same holds for the construction of
+the companion matrix, which still uses the same $3q^2$ random bits.
+
+On each successful history counted in Sections~\ref{sec:search}
+and~\ref{sec:field}, all required pivots, basis changes and
+filtrations are valid. The buffer bounds and the absence condition
+on active columns hold by the search invariants. The intended
+formula passes the validation. In particular these histories pass
+the added checks. The temporary calculation at an arbitrary hint
+has no extra basis precondition. Take the body budget $T_0$ large
+enough for the resulting successful-history bound, still of the
+form in Lemma~\ref{f:budget}, and use the corresponding cap $F$
+for each method. When simulating a candidate with the third method
+apply Lemma~\ref{f:clocks} to the checked candidate. This construction
+only needs an upper bound on the work on the successful histories.
+On every other tape the cap itself bounds the work. A verified
+answer from an earlier method is always sufficient. Thus the
+conditional success bound for each objective, the shared-mask
+estimate and the cutoff calculation remain valid. In the very
+wide branch the same argument applies to the restricted instance.
+This proves~\eqref{eq:time} after increasing the absolute constants
+and exponent if necessary. The verifier and fallback give correctness
+on every tape.
+
+Now let both matrices and all weights be rational. The initial
+tables, every alphabet and the auxiliary field of each attempted
+method satisfy Lemma~\ref{lem:height-ring} and the input estimates
+in Proposition~\ref{prop:recheight}. Across arbitrary recursive
+depth the projective estimates of Lemma~\ref{lem:minorheight}
+are additive. In the factored search each digit starts with its
+supplied factors. In the dense search a single application of
+Lemma~\ref{lem:pivotbudget} bounds the left dictionary across all
+digits, and the right columns remain zero or unit vectors.
+The delayed representations, ordered eliminations and the
+rectangular reductions have the local bounds of
+Section~\ref{sec:pivotbits}. A new trial starts from the original
+or restricted input. A new recursive chart is formed from a saved
+parent and labels. These bounds avoid iterating determinant
+estimates over the length of the computation.
+The local bounds also cover a singular intermediate query, the
+tests themselves and interrupted computations. The weight,
+coefficient and counter estimates of Section~\ref{sec:weightbits}
+do not depend on successful random choices. This proves one
+polynomial bound on the bit lengths throughout the computation.
+
+Finally, a rational addition, product, inversion or comparison on
+numbers of at most $b$ bits can be performed with integers of
+$O(b+1)$ bits before reduction. Euclid's algorithm and exact
+integer division take polynomial time in this bound. The input
+and the charged steps create at most polynomially many stored
+cells and records. Store generated syntax by handles to previously
+constructed nodes. Each path has length at most the number of
+constructors used in setup. Sequential composition can descend
+such a path without a tick, but each completed subtree consumes
+at least one tick. A stack of continuations thus incurs polynomial
+overhead. Store a suspended loop by its counter and body handle,
+without enumerating its future iterations. On a multitape Turing
+machine even a linear scan for each addressed cell costs polynomial
+time. The time limits count simulated arithmetic steps. The number of fair bits is bounded by the charged
+cost of loading the tape. This gives a worst-case polynomial bit
+bound on every tape and proves the theorem.
+\end{proof}

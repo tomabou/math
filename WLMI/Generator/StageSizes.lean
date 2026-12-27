@@ -21,17 +21,17 @@ namespace Request
 variable (g : Request C r n) {R : Resources} (e : Equipped R)
 include g
 
-theorem wide (Q : MM.Square) (hr : ∀ i, 0 < r i) (hn : ∀ i, r i ≤ n i)
-    (hw : ∀ i, r i^6 ≤ n i) :
-    Built C r n (fun i => budget (Reduce.C Q) 2 (n i) (r i))
-      (fun i => Reduce.D Q * n i * r i^3) := by
-  refine Built.typed (fun i => Reduce.program ℚ Q (hr i) (hn i))
-    ?_ (fun i => Uniform.wide Q (hr i) (hn i) (hw i))
+theorem wide (R : Resources) (hr : ∀ i, 0 < r i) (hn : ∀ i, r i ≤ n i)
+    (hw : ∀ i, r i^6 < n i) :
+    Built R C r n (fun i => budget (Reduce.C R.q) 2 (n i) (r i))
+      (fun i => Reduce.D R.q * n i * r i^3) := by
+  refine Built.typed (fun i => Reduce.program ℚ R.q (hr i) (hn i))
+    ?_ (fun i => Uniform.wide R.q (hr i) (hn i) (hw i).le) (fun i => .wide (hr i) (hn i) (hw i))
   generate_from [g.rows,g.cols]
 
 include e
 theorem positive (hr : ∀ i, 0 < r i) (hn : ∀ i, r i ≤ n i) :
-    Built C r n (fun i => budget (meanFactor R) R.exponent (n i) (r i))
+    Built R C r n (fun i => budget (meanFactor R) R.exponent (n i) (r i))
       (fun i => worstFactor R * n i * r i^3) := by
   let p := fun i => n i ≤ r i^6
   apply Built.split (g.cols.le (g.rows.power 6))
@@ -39,13 +39,13 @@ theorem positive (hr : ∀ i, 0 < r i) (hn : ∀ i, r i ≤ n i) :
     exact ((g.pick p).ordinary e h).enlarge (fun i => more (hr i.val) (Nat.le_add_right ..) le_rfl)
       (fun i => Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.le_add_right ..)))
   · let E := C.pick fun i => ¬p i
-    have hw (i : E) : r i.val^6 ≤ n i.val := le_of_not_ge i.property
-    exact ((g.pick fun i => ¬p i).wide R.q (fun i => hr i.val) (fun i => hn i.val) hw).enlarge
+    have hw (i : E) : r i.val^6 < n i.val := lt_of_not_ge i.property
+    exact ((g.pick fun i => ¬p i).wide R (fun i => hr i.val) (fun i => hn i.val) hw).enlarge
       (fun i => more (hr i.val) (Nat.le_add_left ..) (by unfold Resources.exponent; omega))
       (fun i => Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.le_add_left ..)))
 
 theorem tall (hn : ∀ i, 0 < n i) (hr : ∀ i, n i < r i) :
-    Built C r n (fun i => budget (meanFactor R+Tall.amount R.q) (R.exponent+1) (n i) (r i))
+    Built R C r n (fun i => budget (meanFactor R+Tall.amount R.q) (R.exponent+1) (n i) (r i))
       (fun i => (worstFactor R+8*Tall.amount R.q) * n i * r i^3) := by
   obtain ⟨s,hs,w⟩ := (g.square (fun i => (hr i).le)).positive e hn (fun _ => le_rfl)
   have a : Emits C (fun i => tree (Tall.reduceCode (K:=ℚ) (r:=r i) R.q (hn i)).program) := by
@@ -55,7 +55,7 @@ theorem tall (hn : ∀ i, 0 < n i) (hr : ∀ i, n i < r i) :
   exact ⟨fun i => Tall.surround (r i) R.q (hn i) (s i),
     Makes.pair hs.fst (Emits.seq (Emits.pair (Emits.seq (.leaf .fst) a) (.leaf .snd))
       (Emits.seq hs.snd b)),
-    fun i => Tall.liftTime (hn i) (hr i) R.q (w i)⟩
+    fun i => ⟨Tall.liftTime (hn i) (hr i) R.q (w i).1,.tall (hn i) (hr i) (w i).2⟩⟩
 
 end Request
 

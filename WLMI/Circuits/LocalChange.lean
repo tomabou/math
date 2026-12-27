@@ -37,20 +37,48 @@ def Stage.take (p : Stage) (h : l ≤ p.t) : Sample ℚ l :=
 def evalLocal (l : ℕ) (p : Stage) (x : Weave.R ℚ l) : p.K :=
   if e : l ≤ p.t then x (p.take e) else 0
 
+/-- Expand a fixed coefficient expression using only field operations.
+Its finite size contributes to the constant depending on the fixed scheme. -/
+theorem expand_local {x : Weave.R ℚ l} (hx : ScalarExpr x) :
+    KG C (fun p _ => evalLocal l p x) := by
+  have hh := eventually_height (eventually_ge_atTop l)
+  induction hx with
+  | zero =>
+    refine KG.zero.congr ?_
+    filter_upwards [hh] with p h
+    intro; simp [evalLocal,h]; rfl
+  | one =>
+    refine KG.one.congr ?_
+    filter_upwards [hh] with p h
+    intro; simp [evalLocal,h]; rfl
+  | read i =>
+    refine (Gen.cell Gen.alphabet (NatG.const i.val)).congr ?_
+    filter_upwards [hh,space Expo.nat] with p h e
+    intro
+    have ht := i.isLt.trans_le h
+    simp [evalLocal,h,Stage.seed,addr,ht,ht.trans e,Stage.take,trim]
+    rfl
+  | mul _ _ a b =>
+    refine (KG.mul a b).congr ?_
+    filter_upwards [hh] with p h
+    intro; simp [evalLocal,h]; rfl
+  | add _ _ a b =>
+    refine (KG.add a b).congr ?_
+    filter_upwards [hh] with p h
+    intro; simp [evalLocal,h]; rfl
+  | sub _ _ a b =>
+    refine (KG.sub a b).congr ?_
+    filter_upwards [hh] with p h
+    intro; simp [evalLocal,h]; rfl
+  | inv _ a =>
+    refine (KG.inv a).congr ?_
+    filter_upwards [hh] with p h
+    intro; simp [evalLocal,h]; rfl
+
 theorem constant {x : Weave.R ℚ l} (hx : Ready x t) :
     KG C (fun p _ => evalLocal l p x) := by
-  obtain ⟨b,hb⟩ := hx
-  refine ⟨.localGate b,?_⟩
-  filter_upwards [eventually_height (eventually_ge_atTop l),space Expo.nat] with p h e
-  intro w
-  have he : (fun i : Fin l => p.seed (addr p.pos i.val)) = (p.take h).val := by
-    funext i
-    have ht := i.isLt.trans_le h
-    simp [Stage.seed,addr,ht,ht.trans e,Stage.take,trim]; rfl
-  change b.val p.letters.w (fun i : Fin l => p.seed (addr p.pos i.val)) = _
-  rw [he]
-  apply (hb (p.take h)).trans
-  simp [evalLocal,h]
+  obtain ⟨_,e,_⟩ := hx
+  exact expand_local e
 
 theorem any_entry {M : Matrix A B (Weave.R ℚ l)} (h : Wire M t)
     (i : A) (j : B) : ∃ s, Ready (M i j) s := by

@@ -12,6 +12,66 @@ ORIGINAL = "321b18446e2799ac819471abb7b856725adcde010242ad5ed735ec35219334b3"
 LOCAL = re.compile(r"^(?:public )?import ((?:OAI|WLMI)(?:\.\w+)+)\s*$", re.M)
 
 
+# Files of the original 532-file release deliberately modified in v2.
+# All other original files are compared directly with the archived hashes.
+REVISED = {
+    "Audit.lean", "GUIDE.md", "WLMI.lean", "lakefile.toml",
+    "WLMI/Blocking/EpochPhase.lean",
+    "WLMI/Blocking/PanelExecuted.lean",
+    "WLMI/Blocking/PanelSpace.lean",
+    "WLMI/Circuits/AuditMatrix.lean",
+    "WLMI/Circuits/AuditValid.lean",
+    "WLMI/Circuits/BandWord.lean",
+    "WLMI/Circuits/CapsuleBound.lean",
+    "WLMI/Circuits/Coefficients.lean",
+    "WLMI/Circuits/GenAggregate.lean",
+    "WLMI/Circuits/GenLoop.lean",
+    "WLMI/Circuits/LocalChange.lean",
+    "WLMI/Products/PriceScaling.lean",
+    "WLMI/Tensors/Mix.lean",
+    "WLMI/Tensors/ProductInterface.lean",
+    "WLMI/Extension/GuideGates.lean",
+    "WLMI/Extension/RollTrial.lean",
+    "WLMI/Generator/Basic/StageCells.lean",
+    "WLMI/Generator/Basic/StageNode.lean",
+    "WLMI/Generator/Linear/StageAssembly.lean",
+    "WLMI/Generator/Linear/StageHalves.lean",
+    "WLMI/Generator/Search/StagePress.lean",
+    "WLMI/Generator/SetupCode.lean",
+    "WLMI/Generator/SetupStart.lean",
+    "WLMI/Generator/StageDimensions.lean",
+    "WLMI/Generator/StageOuter.lean",
+    "WLMI/Generator/StageSizes.lean",
+    "WLMI/Generator/StageTrials.lean",
+    "WLMI/Generator/Weights/StageOutliers.lean",
+    "WLMI/Prepared.lean",
+    "WLMI/Recursion/SkinTools.lean",
+    "WLMI/Weights/LiftCall.lean",
+    "WLMI/Uniformity/TwinGuides.lean",
+    "WLMI/Uniformity/TwinPress.lean",
+}
+ADDED = {
+    "README.ja.md", "docs/verified.sha256", "replay.sh", "scripts/check.py",
+    "tests/EdgeCases.lean", "tests/RationalCases.lean",
+    "WLMI/Extension/AllTapes.lean", "WLMI/Extension/BinaryWords.lean",
+    "WLMI/Extension/Coordinates.lean", "WLMI/Extension/Eisenstein.lean",
+    "WLMI/Extension/Products.lean", "WLMI/Extension/Rational.lean",
+    "WLMI/Extension/Seal.lean", "WLMI/Extension/Separation.lean",
+}
+NEW_DIRECTORIES = {
+    "BodyHeight", "ColorHeight", "FieldHeight", "FormulaBits", "Height", "History", "NumberHeight", "PivotBits", "ProductBits",
+    "SetupHeight", "ThreadBits", "WeightBits", "WideBits",
+}
+
+
+def additions():
+    return ADDED | {
+        p.relative_to(ROOT).as_posix()
+        for folder in NEW_DIRECTORIES
+        for p in (ROOT / "WLMI" / folder).rglob("*.lean")
+    }
+
+
 def require(condition, message):
     if not condition:
         raise SystemExit(message)
@@ -39,13 +99,19 @@ def check_sources():
     original = inventory(previous)
     original.pop("README.md")  # Both public READMEs are edited for this repository.
     files = inventory(ROOT / "SHA256SUMS")
-    extra = {"README.ja.md", "docs/verified.sha256", "replay.sh", "scripts/check.py", "tests/EdgeCases.lean"}
-    require(set(files) == set(original) | extra, "Unexpected release inventory")
+    extra = additions()
+    require(REVISED <= set(original) and not extra.intersection(original),
+            "Bad list of version 2 revisions")
+    expected = set(original) | extra
+    require(set(files) == expected,
+            f"Unexpected release inventory: {sorted(set(files) ^ expected)}")
+    changed = {name for name, h in original.items() if files[name] != h}
+    require(changed == REVISED, f"Unexpected revisions: {sorted(changed ^ REVISED)}")
     for name, h in files.items():
         path = ROOT / name
         require(path.is_file() and path.resolve() == path and digest(path) == h,
                 f"Missing, linked or changed file: {name}")
-        require(h == original.get(name, h), f"Differs from verified distribution: {name}")
+
 
     entry = ROOT / "WLMI.lean"
     sources = {entry}
@@ -62,6 +128,7 @@ def check_sources():
         for module in LOCAL.findall(path.read_text(encoding="utf-8")):
             pending.append((ROOT / module.replace(".", "/")).with_suffix(".lean"))
     require(seen == sources, f"Unreachable Lean sources: {sorted(sources - seen)}")
+    print(f"Compared with version 1. Revised {len(changed)} files and added {len(extra)}.")
     print(f"Checked {len(files)} files and {len(seen)} local modules reachable from WLMI.")
 
 

@@ -1,3 +1,4 @@
+import WLMI.SetupHeight.Rules
 import WLMI.Language.SetupRun
 
 /-!
@@ -124,9 +125,64 @@ variable {X Y Z U V A B : SortTag}
 
 variable {C D E : Zone} {f g h : C → ℕ} {m n a b k : ℕ}
 
+/-- Uniform bound on literal magnitudes and the smaller operands of
+executed products. A context extension may supply arbitrary handles. -/
+def Under (C : Zone) (p : Gen X Y) (u : C → X.El) : Prop :=
+  ∃ g, Short C g ∧ ∀ i, SafeGen (g i) p (u i)
+
+namespace Under
+
+variable {p : Gen X Y} {u : C → X.El}
+
+theorem bound (h : Under C p u) : ∃ d : ℕ, ∀ i, SafeGen (C.S i^d) p (u i) := by
+  obtain ⟨_,⟨d,hd⟩,hh⟩ := h
+  exact ⟨d,fun i => (hh i).mono (hd i)⟩
+
+theorem atom {a : Prim X Y} (h : Bits C (fun i => WeightBits.SetupBits.charge a (u i))) :
+    Under C (.atom a) u := by
+  obtain ⟨_,hb,h⟩ := h
+  exact ⟨_,hb,fun i => SafeGen.atom.mpr (h i)⟩
+
+theorem seq {q : Gen Y Z} {v : C → Y.El} (a : Under C p u)
+    (b : Under C q v) (e : ∀ i, (p.run (u i)).1 = v i) :
+    Under C (p.seq q) u := by
+  obtain ⟨_,hp,sp⟩ := a
+  obtain ⟨_,hq,sq⟩ := b
+  refine ⟨_,hp.add hq,fun i => SafeGen.seq.mpr ⟨(sp i).mono (Nat.le_add_right ..),?_⟩⟩
+  rw [e]
+  exact (sq i).mono (Nat.le_add_left ..)
+
+theorem pair {q : Gen X Z} (a : Under C p u) (b : Under C q u) :
+    Under C (p.pair q) u := by
+  obtain ⟨_,hp,sp⟩ := a
+  obtain ⟨_,hq,sq⟩ := b
+  exact ⟨_,hp.add hq,fun i => SafeGen.pair.mpr
+    ⟨(sp i).mono (Nat.le_add_right ..),(sq i).mono (Nat.le_add_left ..)⟩⟩
+
+theorem branch {b : Gen X .bit} {q : Gen X Y}
+    (hb : Under C b u) (a : Under C p u) (c : Under C q u) :
+    Under C (b.branch p q) u := by
+  obtain ⟨_,ht,st⟩ := hb
+  obtain ⟨_,hp,sp⟩ := a
+  obtain ⟨_,hq,sq⟩ := c
+  refine ⟨_,ht.add (hp.add hq),fun i => SafeGen.branch.mpr
+    ⟨(st i).mono (Nat.le_add_right ..),?_⟩⟩
+  split
+  · exact (sp i).mono (by omega)
+  · exact (sq i).mono (by omega)
+
+end Under
+
+structure Generation (C : Zone) (e : Gen C.input Y) : Prop where
+  cost : Allows C (fun i => (e.run (C.data i)).2)
+  safe : Under C e C.data
+
+theorem Generation.bound {e : Gen C.input Y} (h : Generation C e) :
+    ∃ k : ℕ, ∀ i, (e.run (C.data i)).2 ≤ C.W i * C.S i^k := h.cost.bound
+
 def Makes (C : Zone) (Y : SortTag) (f : C → Y.El) :=
   ∃ e : Gen C.input Y, (∀ i, (e.run (C.data i)).1 = f i) ∧
-    Allows C (fun i => (e.run (C.data i)).2)
+    Generation C e
 
 abbrev Emits (C : Zone) (f : C → Twin.Tree) := Makes C .tree f
 abbrev Coins (C : Zone) (f : C → Twin.Draw) := Makes C .draw f
@@ -142,23 +198,24 @@ open Model (addCost)
 
 variable {u : C → X.El} {v : C → Y.El}
 
-theorem intro {g : C → ℕ} (p : Gen C.input X) (t : Allows C g)
+theorem intro {g : C → ℕ} (p : Gen C.input X) (t : Allows C g) (s : Under C p C.data)
     (h : ∀ i, (p.run (C.data i)).1 = u i ∧ (p.run (C.data i)).2 ≤ g i) :
-    Makes C X u := ⟨p,fun i => (h i).1,t.down fun i => (h i).2⟩
+    Makes C X u := ⟨p,fun i => (h i).1,t.down (fun i => (h i).2),s⟩
 
 theorem change {v : C → X.El} (h : Makes C X u) (e : ∀ i, u i = v i) :
     Makes C X v := (funext e : u = v) ▸ h
 
 theorem pair (a : Makes C X u) (b : Makes C Y v) :
     Makes C (X ⊠ₛ Y) (fun i => (u i,v i)) := by
-  obtain ⟨p,hp,ep⟩ := a
-  obtain ⟨q,hq,eq⟩ := b
-  exact ⟨.pair p q,fun i => Prod.ext (hp i) (hq i),(ep.add eq).add (Allows.const 1)⟩
+  obtain ⟨p,hp,ep,sp⟩ := a
+  obtain ⟨q,hq,eq,sq⟩ := b
+  exact ⟨.pair p q,fun i => Prod.ext (hp i) (hq i),(ep.add eq).add (Allows.const 1),sp.pair sq⟩
 
-theorem prim (b : Prim X Y) (a : Makes C X u) :
+theorem prim (b : Prim X Y) (a : Makes C X u)
+    (h : Bits C (fun i => WeightBits.SetupBits.charge b (u i)) := by exact Bits.const 0) :
     Makes C Y (fun i => b.eval (u i)) := by
-  obtain ⟨p,hp,ep⟩ := a
-  refine ⟨.seq p (.atom b),fun i => ?_,ep.add (Allows.const (Gen.ticks b))⟩
+  obtain ⟨p,hp,ep,sp⟩ := a
+  refine ⟨.seq p (.atom b),fun i => ?_,ep.add (Allows.const (Gen.ticks b)),sp.seq (Under.atom h) hp⟩
   simp only [Gen.run,addCost,hp]
 
 theorem fst {u : C → (X ⊠ₛ Y).El} (a : Makes C (X ⊠ₛ Y) u) :
@@ -167,12 +224,12 @@ theorem fst {u : C → (X ⊠ₛ Y).El} (a : Makes C (X ⊠ₛ Y) u) :
 theorem snd {u : C → (X ⊠ₛ Y).El} (a : Makes C (X ⊠ₛ Y) u) :
     Makes C Y (fun i => (u i).2) := a.prim .snd
 
-theorem input (C : Zone) : Makes C C.input C.data := ⟨.atom .copy,fun _ => rfl,Allows.const 1⟩
+theorem input (C : Zone) : Makes C C.input C.data := ⟨.atom .copy,fun _ => rfl,Allows.const 1,Under.atom (Bits.const 0)⟩
 
 theorem params (C : Zone) : Makes C C.dom C.key := (input C).snd
 
-theorem num (n : ℕ) : Makes C .num (fun _ => n) := ⟨.atom (.num n),fun _ => rfl,Allows.const 1⟩
-theorem bit (b : Bool) : Makes C .bit (fun _ => b) := ⟨.atom (.bit b),fun _ => rfl,Allows.const 1⟩
+theorem num (n : ℕ) : Makes C .num (fun _ => n) := ⟨.atom (.num n),fun _ => rfl,Allows.const 1,Under.atom (Bits.const n)⟩
+theorem bit (b : Bool) : Makes C .bit (fun _ => b) := ⟨.atom (.bit b),fun _ => rfl,Allows.const 1,Under.atom (Bits.const 0)⟩
 
 theorem add (p : Makes C .num f) (q : Makes C .num g) :
     Makes C .num (fun i => f i + g i) := (p.pair q).prim .add
@@ -180,8 +237,13 @@ theorem add (p : Makes C .num f) (q : Makes C .num g) :
 theorem sub (p : Makes C .num f) (q : Makes C .num g) :
     Makes C .num (fun i => f i - g i) := (p.pair q).prim .sub
 
-theorem mul (p : Makes C .num f) (q : Makes C .num g) :
-    Makes C .num (fun i => f i * g i) := (p.pair q).prim .mul
+theorem mul (p : Makes C .num f) (q : Makes C .num g) (hb : Bits C g) :
+    Makes C .num (fun i => f i * g i) :=
+  (p.pair q).prim .mul (hb.down fun _ => min_le_right ..)
+
+theorem mulLeft (p : Makes C .num f) (q : Makes C .num g) (hb : Bits C f) :
+    Makes C .num (fun i => f i * g i) :=
+  (p.pair q).prim .mul (hb.down fun _ => min_le_left ..)
 
 theorem le (p : Makes C .num f) (q : Makes C .num g) :
     Test C (fun i => f i ≤ g i) := (p.pair q).prim .le
@@ -192,10 +254,10 @@ theorem eq (p : Makes C .num f) (q : Makes C .num g) :
 theorem branch {b : C → Bool} {u v : C → X.El} (hb : Makes C .bit b)
     (a : Makes C X u) (c : Makes C X v) :
     Makes C X (fun i => if b i then u i else v i) := by
-  obtain ⟨p,hp,ep⟩ := a
-  obtain ⟨q,hq,eq⟩ := c
-  obtain ⟨g,hg,eg⟩ := hb
-  apply Makes.intro (.branch g p q) (((eg.add (Allows.const 1)).add ep).add eq)
+  obtain ⟨p,hp,ep,sp⟩ := a
+  obtain ⟨q,hq,eq,sq⟩ := c
+  obtain ⟨g,hg,eg,sg⟩ := hb
+  apply Makes.intro (.branch g p q) (((eg.add (Allows.const 1)).add ep).add eq) (sg.branch sp sq)
   intro i
   simp only [Gen.run,addCost,hg]
   split <;> simp [hp,hq]
@@ -247,11 +309,13 @@ theorem Allows.pull (e : Allows C f) (p : Pull C D j) :
 
 theorem Makes.pull {u : C → X.El} (e : Makes C X u) (p : Pull C D j) :
     Makes D X (fun i => u (j i)) := by
-  obtain ⟨a,ha,ea⟩ := e
-  obtain ⟨b,hb,eb⟩ := p.args
-  refine ⟨.seq b a,fun i => ?_,(eb.add (ea.pull p)).down fun i => ?_⟩
+  obtain ⟨a,ha,ea,sa⟩ := e
+  obtain ⟨b,hb,eb,sb⟩ := p.args
+  refine ⟨.seq b a,fun i => ?_,(eb.add (ea.pull p)).down (fun i => ?_),sb.seq ?_ hb⟩
   · simp only [Gen.run,Model.addCost,hb,ha]
   · simp only [Gen.run,Model.addCost,hb,le_refl]
+  · obtain ⟨v,hv,h⟩ := sa
+    exact ⟨_,hv.pull p,fun i => h (j i)⟩
 
 theorem Ix.pull (e : Ix C f) (p : Pull C D j) : Ix D (fun i => f (j i)) :=
   ⟨e.run.pull p,e.bits.pull p⟩
@@ -285,16 +349,27 @@ theorem Makes.split {p : C → Prop} [DecidablePred p] {v : C → X.El} (h : Tes
     (a : Makes (C.pick p) X (fun i => v i.val))
     (b : Makes (C.pick fun i => ¬p i) X (fun i => v i.val)) :
     Makes C X v := by
-  obtain ⟨r,hr,er⟩ := h
-  obtain ⟨u,hu,eu⟩ := a
-  obtain ⟨w,hw,ew⟩ := b
+  obtain ⟨r,hr,er,sr⟩ := h
+  obtain ⟨u,hu,eu,su⟩ := a
+  obtain ⟨w,hw,ew,sw⟩ := b
   obtain ⟨x,hx⟩ := eu.bound
   obtain ⟨y,hy⟩ := ew.bound
   have ex : Allows C (fun i => C.W i*C.S i^x) :=
     (Allows.weight C).mul (Short.scale.pow x)
   have ey : Allows C (fun i => C.W i*C.S i^y) :=
     (Allows.weight C).mul (Short.scale.pow y)
-  refine Makes.intro (.branch r u w) ((er.add (Allows.const 1)).add (ex.add ey)) ?_
+  refine Makes.intro (.branch r u w) ((er.add (Allows.const 1)).add (ex.add ey)) ?_ ?_
+  · obtain ⟨k,hk⟩ := su.bound
+    obtain ⟨l,hl⟩ := sw.bound
+    obtain ⟨v,hv,h⟩ := sr
+    refine ⟨_,hv.add ((Short.scale.pow k).add (Short.scale.pow l)),fun i =>
+      SafeGen.branch.mpr ⟨(h i).mono (Nat.le_add_right ..),?_⟩⟩
+    simp only [hr,decide_eq_true_eq]
+    by_cases hi : p i
+    · rw [ite_eq_left hi]
+      exact (hk ⟨i,hi⟩).mono (show C.S i^k ≤ _ by omega)
+    · rw [ite_eq_right hi]
+      exact (hl ⟨i,hi⟩).mono (show C.S i^l ≤ _ by omega)
   intro i
   simp only [Gen.run,Model.addCost,hr,decide_eq_true_eq]
   by_cases hi : p i
@@ -319,6 +394,9 @@ variable {C D E : Zone} {f g h : C → ℕ} {m n a b k : ℕ}
 def Gen.frame (X Y : SortTag) :
     Gen ((.num ⊠ₛ X) ⊠ₛ Y) (.num ⊠ₛ (.num ⊠ₛ X) ⊠ₛ Y) :=
   .pair (.seq (.atom .fst) (.atom .fst)) (.atom .copy)
+
+@[simp] theorem Gen.frame_safe (X Y : SortTag) (x : ((.num ⊠ₛ X) ⊠ₛ Y).El) :
+    SafeGen k (Gen.frame X Y) x := by simp [Gen.frame,WeightBits.SetupBits.charge]
 
 theorem Gen.iterations_ok {A : Type} {g : ℕ → A → A × ℕ} {v : A × ℕ} {f : ℕ → A}
     (hi : v.1 = f 0) (hs : ∀ k < n, (g k (f k)).1 = f (k+1) ∧ (g k (f k)).2 ≤ a) :
@@ -345,14 +423,23 @@ theorem Makes.iterate {n : C → ℕ} {v : C → ℕ → Y.El}
   have p : Pull C D j := Pull.more (.num ⊠ₛ Y) j st
   have state : Makes D (.num ⊠ₛ Y) st := Makes.extra (.num ⊠ₛ Y) j st
   have hidx : Short D idx := (hs.pull p).down fun i => i.2.isLt.le
-  obtain ⟨q,hq,eq⟩ := b p idx ⟨state.fst,hidx.bits⟩ hidx (fun i => i.2.isLt) state.snd
+  obtain ⟨q,hq,eq,sq⟩ := b p idx ⟨state.fst,hidx.bits⟩ hidx (fun i => i.2.isLt) state.snd
   obtain ⟨e,he⟩ := eq.bound
-  obtain ⟨z,hz,ez⟩ := a
-  obtain ⟨t,ht,et⟩ := hn
+  obtain ⟨z,hz,ez,sz⟩ := a
+  obtain ⟨t,ht,et,st⟩ := hn
   let body := (Gen.frame C.dom (.num ⊠ₛ Y)).seq q
   have ef := ((Allows.const 4).add ((Allows.weight C).mul (Short.scale.pow e))).add (Allows.const 4)
   apply Makes.intro (.fold t z body) ((et.add (Allows.const 1)).add
     ((ez.add (Allows.const 1)).add (ef.mul hs)))
+  · obtain ⟨m,hm⟩ := sq.bound
+    obtain ⟨v₁,h₁,g₁⟩ := st
+    obtain ⟨v₂,h₂,g₂⟩ := sz
+    refine ⟨_,(h₁.add h₂).add (Short.scale.pow m),fun i => ?_⟩
+    apply SafeGen.fold (u:=v i) ((g₁ i).mono (by omega)) ((g₂ i).mono (by omega))
+      (ht i) (hz i)
+    intro k hk
+    let u : I := ⟨i,k,hk⟩
+    exact ⟨hq u,SafeGen.seq.mpr ⟨Gen.frame_safe _ _ _,(hm u).mono (Nat.le_add_left ..)⟩⟩
   intro i
   simp only [Gen.run,Model.addCost,ht]
   have r := Gen.iterations_ok (v:=z.run (C.data i)) (f:=v i)
@@ -448,6 +535,26 @@ theorem setup_ok (r n : ℕ) :
     (peak.run (r,n)).2 + ((count.run (peak.run (r,n)).1).2 + 1) + 1 + 1 ≤ _
   rw [peak_ok,(count_ok _).1]
   exact ⟨rfl,by dsimp; have := (count_ok (max r n)).2; omega⟩
+
+theorem step_safe (m k v u : ℕ) : SafeGen 1 step (m,k,v,u) := by
+  rw [step,SafeGen.branch]
+  simp [WeightBits.SetupBits.charge,Gen.run,Prim.eval,Model.addCost]
+
+theorem count_safe (m : ℕ) : SafeGen 1 count m := by
+  apply SafeGen.fold (u:=state m) (n:=m)
+  · simp [WeightBits.SetupBits.charge]
+  · simp [WeightBits.SetupBits.charge]
+  · rfl
+  · simp [state,Gen.run,Prim.eval]
+  · exact fun i _ => ⟨(step_ok m i).1,step_safe _ _ _ _⟩
+
+theorem setup_safe (r n : ℕ) : SafeGen 1 setup (r,n) := by
+  have hp : SafeGen 1 peak (r,n) := by
+    rw [peak,SafeGen.branch]
+    simp [WeightBits.SetupBits.charge]
+  exact SafeGen.pair.mpr ⟨SafeGen.seq.mpr ⟨hp,
+    SafeGen.seq.mpr ⟨count_safe _,by simp [WeightBits.SetupBits.charge]⟩⟩,
+    by simp [WeightBits.SetupBits.charge]⟩
 
 end Start
 

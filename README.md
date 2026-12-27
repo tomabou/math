@@ -4,11 +4,17 @@
 
 Given two matrices with the same column labels, which labels should we keep so that both sets of columns are independent and the selected labels have the largest possible total weight?
 
-This repository contains the Lean 4 formalization of the paper. One finite program handles two $r\times n$ matrices over any common field with exact zero tests and arbitrary signed real weights. It returns **three optimal answers on every random tape**. Randomness affects running time and may also affect which tied optimum is returned.
+This repository contains the version 2 manuscript and its Lean 4 development. One finite program handles two $r\times n$ matrices over any common field with exact zero tests and arbitrary signed real weights. It returns **three optimal answers on every random tape**. Randomness affects running time and may also affect which tied optimum is returned.
 
 For positive dimensions the expected cost is $O(nr^{3/2}\operatorname{polylog}(2r))$ and the worst-case cost is $O(nr^3)$ in the unit-cost arithmetic and comparison model. At fixed row count the dependence on the number of columns is linear. The constants and the logarithmic exponent are independent of the field and of the magnitudes of the inputs.
 
 [Table 1 of the paper](paper/main.pdf#page=1) compares the bounds for real and integer weights. With $n=2r$, the fast matrix multiplication implementation of Frank’s algorithm has an $O(n^{1+\omega})$ bound, where $\omega$ is a square matrix multiplication exponent. The expected bound here is $\widetilde{O}(n^{5/2})$, with no dependence on the weight magnitudes.
+
+## Version 2 and rational inputs
+
+Theorems 1.1 and 1.2 hold for the **same program**. If both matrices and all weights are rational, every intermediate scalar has at most $M s^e$ bits on **every random tape**, including in rejected and interrupted trials. Here $s$ is the [explicit input length](WLMI/History/Inputs.lean). The constants $M,e$ are independent of the instance. The program never needs to decide whether its inputs are rational.
+
+One Lean theorem, [`WLMI.uniform_rational`](WLMI.lean), proves the arithmetic bounds and the rational bit bound together. The [proof of the bit bound](paper/rational.tex) uses a modified sampler, common denominators, maximal minors and checks on matrix updates. The [end of Section 11](paper/binary.tex) derives polynomial worst-case bit time on a multitape Turing machine. This simulation is a mathematical argument. [Section 12](paper/audit.tex) describes the formal verification.
 
 ## Three objectives, one run
 
@@ -33,17 +39,26 @@ The two feasible bases are $\{0,3\}$ and $\{1,2\}$. They score 6 and 8. Both siz
 
 ## The exact Lean claim
 
-[WLMI.uniform](WLMI.lean) fixes the program and constants **before** the dimensions, scalar type, matrices and weights are supplied. Here is its statement in the namespace and open declarations of that file.
+[`WLMI.uniform_rational`](WLMI.lean) fixes the constants and the compiler before the dimensions, scalar type, matrices and weights. Its first clause gives [`WLMI.uniform`](WLMI.lean), the arithmetic theorem. The second specializes the same compiler to rational data and adds the binary guarantee. The statement uses the namespace and open declarations of that file.
 
 ```lean
-theorem uniform :
-    ∃ (C d D : ℕ) (p : Compiler), ∀ (r n : ℕ) (K : Type u) [Field K] [DecidableEq K]
-      (x : Input K r n),
-      (∀ w : Tape p r n, Optimal x (run p x w).1 ∧
-        (run p x w).2 ≤ D * max 1 n * (max 1 r)^3) ∧
+theorem uniform_rational :
+    ∃ (C d D M e : ℕ) (p : Compiler),
+    (∀ (r n : ℕ) (K : Type u) [Field K] [DecidableEq K] (x : Input K r n),
+      (∀ ξ : Tape p r n, Optimal x (run p x ξ).1 ∧
+        (run p x ξ).2 ≤ D * max 1 n * (max 1 r)^3) ∧
       expectation p x ≤ (C:ℝ) * (max 1 n : ℕ) * (max 1 r : ℕ) *
-        Real.sqrt (max 1 r : ℕ) * (Nat.clog 2 (2*max 1 r) : ℝ)^d
+        Real.sqrt (max 1 r : ℕ) * (Nat.clog 2 (2*max 1 r) : ℝ)^d) ∧
+    (∀ r n (A B : Tab ℚ r n) (w : Fin n → ℚ),
+      let x := WeightBits.input A B w
+      expectation p x ≤ (C:ℝ) * (max 1 n : ℕ) * (max 1 r : ℕ) *
+        Real.sqrt (max 1 r : ℕ) * (Nat.clog 2 (2*max 1 r) : ℝ)^d ∧
+      ∀ ξ : Tape p r n,
+        Optimal x (run p x ξ).1 ∧ (run p x ξ).2 ≤ D * max 1 n * (max 1 r)^3 ∧
+        History.BinaryRun p x ξ (M * (History.inputBits A B w)^e))
 ```
+
+[`History.BinaryRun`](WLMI/History/BinaryRun.lean) bounds setup values, random-source sizes, generated literals, both sides of every executed primitive and the final value. The bound includes scalars nested inside compound values. [`BinaryRun.at_event`](WLMI/History/Numerals.lean) measures each rational by the combined binary lengths of its signed reduced numerator and positive denominator. Even values held in real registers have rational representations in this case. [`WLMI.uniform_trace`](WLMI.lean) gives a more detailed bound, including the number of recorded events and the sum of their scalar widths. [`BinaryRun.widest`](WLMI/History/Numerals.lean) permits the widest scalar at each event in this sum.
 
 [The input specification](WLMI/Spec.lean) uses mathlib's `LinearIndependent`. The theorem `basis_iff` identifies common independence of size $r$ with the nonvanishing of both maximal minors. The [output specification](WLMI/Readout.lean) reads the membership arrays. The [run function](WLMI/ReportRun.lean) returns the report and the cost of producing it. The expectation averages that same cost over all fair bit strings of the prescribed length.
 
@@ -59,7 +74,7 @@ bash replay.sh            # build, expanded statement, audits and examples
 bash replay.sh --release  # all of the above, plus fresh kernel replay
 ```
 
-The last command also runs `leanchecker -v --fresh WLMI`. See the [audit guide](docs/audit.md) for the scope of each check and the [original verification record](verification.txt) for the recorded statement and axiom dependencies.
+The last command also runs `leanchecker -v --fresh WLMI`. The [version 2 verification record](docs/verification-v2.txt) includes the joint statement, axiom dependencies and replay result. The [audit guide](docs/audit.md) explains the scope of these checks and how to verify the source indexes. The [version 1 record](verification.txt) is preserved for comparison.
 
 ## Reading the proof
 
@@ -72,10 +87,12 @@ The [section index](docs/paper-map.md) links each named mathematical and computa
 | Where does the expected bound come from? | [Success of a trial](WLMI/Trials/Single.lean), [repetition](WLMI/Random/Runtime.lean), [deterministic fallback](WLMI/Fallback/SolverCost.lean) |
 | How are arbitrary weights and large matrix operations handled? | [Scale selection](WLMI/Weights/Scales.lean), [recursion](WLMI/Recursion/LongSolve.lean), [matrix products](WLMI/Products/SemiUniform.lean) |
 | Why does one finite program suffice? | [Generation](WLMI/Prepared.lean), [preparation cost](WLMI/PreparationBound.lean), [field transfer](WLMI/FullRun.lean) |
+| Where do multiplication and inversion occur? | [Source index](docs/operand-sites.md), [trace semantics](WLMI/History/Interpreter.lean), [local estimate](WLMI/SetupHeight/Bounds.lean) |
+| How are arbitrary tapes covered? | [Compiled products](WLMI/NumberHeight/Supply.lean), [digit searches](WLMI/ColorHeight/AllTerms.lean), [all timed candidates](WLMI/NumberHeight/Whole.lean), [whole execution](WLMI/History/Total.lean) |
 
 ## Scope and provenance
 
-The proof counts scalar field operations, zero tests, real arithmetic including multiplication and reciprocal, comparisons, index operations, array accesses, control flow and fair random bits. It charges for generating the dimension-specific code, reading the input and writing the output. The theorem bounds operation counts. Word widths, bit growth for rational data, memory usage and wall-clock performance lie outside its scope. The proof uses classical choice to establish the existence of a finite program. The distribution contains proof sources and replay tools, with no prebuilt numerical solver.
+The proof counts scalar field operations, zero tests, real arithmetic including multiplication and reciprocal, comparisons, index operations, array accesses, control flow and fair random bits. It charges for generating the dimension-specific code, reading the input and writing the output. The rational analysis allows polynomial-length registers. It makes no claim about fixed machine words or wall-clock performance. The proof uses classical choice to establish existence of a finite program. The distribution contains proof sources and replay tools, with no prebuilt numerical solver.
 
 The formal development and exposition used AI assistance. The formalization starts from a Japanese research draft on the arbitrary-field problem. The [technical note](docs/technical-note.md) describes the correspondence with the formal proof. The related [deterministic Word RAM result](https://github.com/tomabou/weighted-linear-matroid-intersection) concerns a fixed finite field and bounded integer weights under a different cost model.
 

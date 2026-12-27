@@ -1,3 +1,4 @@
+import WLMI.Height.DropWide
 import WLMI.Uniformity.TwinWide
 import WLMI.Pairs.SkinStart
 import WLMI.Random.JetFold
@@ -57,13 +58,13 @@ def CutBound.weaken {s' t' b' c' : ℕ} (h : CutBound n r l P g s t b c)
   exact (hp.run z A w x y ρ hz hr hx hw (hd.trans hs)).loosen ht hb
 
 def fee (n r l t u q e : ℕ) :=
-  Skin.downWork n l t u q e+12000*(n+1)*(r+Ordering.levels n+1)
+  3*Skin.downWork n l t u q e+12000*(n+1)*(r+Ordering.levels n+1)
 def tape (n l : ℕ) := 20*(n+1)*(l+1)
 
 theorem lift_ok (T : Skin.Kit K (n+m) r a) (U : Lookup K n m u)
     (hn : 0 < n+m) (hs : n+m+(n+m) < 2^l)
     (h : FitsPolicy P Q (n+m) q) {p : Skin.Call K n r l} (hp : Computes p Q g t b) :
-    Reduces (sorted hn (Skin.downUp T ⟨0,hn⟩ U p q Q.error)) P g n
+    Reduces (sorted hn (Height.Local.wideCall T ⟨0,hn⟩ U p q Q.error)) P g n
       (fee (n+m) r l a u q Q.error + t) (Skin.downRisk (n+m) + b) := by
   constructor
   intro z A w x y ρ hz hr hx hw ho
@@ -80,8 +81,8 @@ theorem lift_ok (T : Skin.Kit K (n+m) r a) (U : Lookup K n m u)
     exact le_trans (by gcongr; omega) h.loss
   have hx : Aim (law (view (restrict A f))) (w ∘ f) (x ∘ f) (amp P.debt*ρ) := by
     rw [view_label]; exact Aim.label hx f
-  have he := Skin.downUp_ok (p:=p) (e:=Q.error) (h:=y ∘ f) (L:=amp Q.span*ρ)
-    (c:=t) (b:=b) T U ⟨0,hn⟩ q hz (by omega) hx hr ht hm
+  have he := Height.Local.wideCall_ok (p:=p) (e:=Q.error) (h:=y ∘ f) (L:=amp Q.span*ρ)
+    (c:=t) (b:=b) T ⟨0,hn⟩ U q hz (by omega) hx hr ht hm
     (fun D hD => hp.run z D _ _ _ ρ hz hr (hD.relax hh) (hw.map (f ∘ lo m)))
   have ha := sorted_ok hn (a:=x) (A:=A) (w:=w) (h:=y) he
   exact ha.weaken (fun _ hu => Lift.compatible h hr hu) (by unfold fee; omega) le_rfl
@@ -100,12 +101,12 @@ def CallBound.liftAt (hp : CallBound s r l Q g t b c)
   let p := packet.program
   have ep : coherent% p := packet.joint
   have hh := packet.cert
-  refine ⟨fun o => sorted hn (Skin.downUp (T o) ⟨0,hn⟩ (U o rfl) (p o) q Q.error),?_,fun o => ?_⟩
+  refine ⟨fun o => sorted hn (Height.Local.wideCall (T o) ⟨0,hn⟩ (U o rfl) (p o) q Q.error),?_,fun o => ?_⟩
   · have e' := eU (s:=s) (m:=m) rfl
     together [ep,eT,e']
   obtain ⟨hu,he⟩ := hh o
   exact ⟨lift_ok (T o) (U o rfl) hn hl h hu,
-    (Skin.downUp_cost (T o) (U o rfl) ⟨0,hn⟩ (p o) q Q.error).trans (Nat.add_le_add he le_rfl)⟩
+    (Height.Local.wideCall_cost (T o) ⟨0,hn⟩ (U o rfl) (p o) q Q.error).trans (Nat.add_le_add he le_rfl)⟩
 
 def CallBound.lift (hp : CallBound s r l Q g t b c)
     (T : ∀ o : Twin.World, Skin.Kit o.El n r a) (eT : coherent% T)

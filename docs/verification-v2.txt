@@ -1,0 +1,41 @@
+Weighted linear matroid intersection, version 2
+Proof replay on 2026-12-26 UTC
+
+The proof inputs are identified by the SHA-256 digest of SHA256SUMS
+97304a068cd1d7e339f29020d94deb808e37c5a815828e1fc5e30dc4d9c9e4ba
+
+Command from the repository root
+    bash replay.sh --release
+
+The build reused local compiled dependencies. The final replay used
+leanchecker -v --fresh WLMI in an empty kernel environment. The extra
+examples and the audit were elaborated separately by the same script.
+Selected output follows.
+
+Compared with version 1. Revised 37 files and added 694.
+Checked 1225 files and 1210 local modules reachable from WLMI.
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Build completed successfully (4621 jobs).
+
+WLMI.uniform_rational.{u} :
+  ∃ C d D M e p,
+    (∀ (r n : ℕ) (K : Type u) [inst : Field K] [inst_1 : DecidableEq K] (x : Input K r n),
+        (∀ (ξ : Tape p r n), Optimal x (run p x ξ).1 ∧ (run p x ξ).2 ≤ D * max 1 n * max 1 r ^ 3) ∧
+          expectation p x ≤ ↑C * ↑(max 1 n) * ↑(max 1 r) * √↑(max 1 r) * ↑(Nat.clog 2 (2 * max 1 r)) ^ d) ∧
+      ∀ (r n : ℕ) (A B : Tab ℚ r n) (w : Fin n → ℚ),
+        have x := WeightBits.input A B w;
+        expectation p x ≤ ↑C * ↑(max 1 n) * ↑(max 1 r) * √↑(max 1 r) * ↑(Nat.clog 2 (2 * max 1 r)) ^ d ∧
+          ∀ (ξ : Tape p r n),
+            Optimal x (run p x ξ).1 ∧
+              (run p x ξ).2 ≤ D * max 1 n * max 1 r ^ 3 ∧ History.BinaryRun p x ξ (M * History.inputBits A B w ^ e)
+'WLMI.uniform_rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checked the axiom dependencies of 156 declarations.
+Checked 28261 reachable WLMI/OAI declarations for partial or unsafe definitions.
+Checked Lean 4.34.1 and 9 pinned Git dependencies.
+Expanded statement, audit and edge cases passed.
+replaying WLMI with --fresh
+Fresh kernel replay passed.
+
+The final source digest verification succeeded. See docs/audit.md
+for the commands, scope and version 1 provenance.
