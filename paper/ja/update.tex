@@ -1,0 +1,105 @@
+\section{一回の価格更新}\label{sec:update}
+
+\subsection{一時縮約と第二成分}
+\(\D\) の奇閉路をそれぞれ新しい価格零の根に縮め、一点成分と \(A\) はそのままにする。一時的な根の集合を \(\B\) とし、\(\D\) をその部分集合とも見なす。\(B\in\B\) に含まれる旧根の印の総数を \(t_B\) と書く。次の重みを一括更新の目的関数に入れる。
+\begin{equation}\label{eq:bonus}
+a_B=\one\{B\text{ は新設根、または }t_B=0\},\qquad w_B=t_B+a_B .
+\end{equation}
+新設根には少なくとも三個の子があるので \(t_B\le 2|B|-3\) である。旧根の上限も合わせると
+\begin{equation}\label{eq:weight}
+       1\le w_B\le 2|B|-1,\qquad \sum_{B\in\B} w_B\le 2N.
+\end{equation}
+
+一回の試行に限って価格と費用を辞書式順序の対にする。旧指定閉路と旧記録の辺の合併を \(\Rec\) とする。旧内部節点 \(i\) には \(\theta_i\)、\(e\notin\Rec\) には \(\rho_e\) を、今回の行の相異なる欄から割り当てる。各値は \(\{1,\dots,R^{40}\}\) 上で独立一様である。残りの \(\theta_i,\rho_e\) は零にする。節点と辺の番号はこの行とは独立に固定されている。対を
+\begin{equation}\label{eq:perturb}
+  \widehat y_i=(y_i,\theta_i),\qquad
+  \widehat c_e=\left(c_e,\rho_e+\sum_{i:\ e\in\delta(i)}\theta_i\right).
+\end{equation}
+と定める。第二スラックは \(\rho_e\) なので、対としてタイトな辺はちょうど \(\Rec\) である。旧内部節点は元の価格が零でも対として正になる。以下、この節と次節ではハットを省略し、大小と零は対について判定する。
+
+\subsection{外辺の制約と罰則}
+異なる一時根を結ぶ辺を外辺とする。各根に増加 \(b_B\ge0\)、各節点に減少 \(r_i\ge0\) を許す。内部節点では \(r_i\le y_i\) とする。葉 \(u\) の属する根を \(B(u)\)、根から \(u\) までの両端を含む道を \(\mathcal P(u)\) と書く。次を解く。
+\begin{align}
+ \max\ \Phi(b,r)&=\sum_{B\in\B}(1-w_B/L)b_B-\sum_i r_i,\label{eq:objective}\\
+ z_u&=b_{B(u)}-\sum_{i\in\mathcal P(u)}r_i,\qquad
+z_u+z_v\le s_{uv}\quad(uv\text{ は外辺}).\label{eq:external}
+\end{align}
+零解は実行可能である。外辺のスラックは式~\eqref{eq:external} で非負に保たれ、内部の辺には共通の根の増加が寄与しないためスラックは減らない。従って更新後も双対実行可能である。目的値は価格総和の増分以下なので、補題~\ref{lem:expand} の下界と完全解の存在から上に有界である。目的関数の \(w_B/L\) は既に多くの印を持つ根をさらに上げることへの罰則である。後でこの罰則が、当該根を使わずに済む容量として現れる。
+
+\subsection{符号付きの二点を使う輸送}\label{sec:twin}
+各根 \(B\) の上に仮の親 \(\bar B\) を置き、\(z_{\bar B}=b_B\) とする。親を \(\pi(i)\) とし、全節点で \(r_i=z_{\pi(i)}-z_i\) とおく。変数 \(z\) は自由で、制約は
+\begin{equation}\label{eq:rows}
+\begin{aligned}
+ -z_{\bar B}-z_{\bar B}&\le0,             & z_i-z_{\pi(i)}&\le0,\\
+z_{\pi(i)}-z_i&\le y_i\quad(i\text{ は内部節点}), & z_u+z_v&\le s_{uv}\quad(uv\text{ は外辺}).
+\end{aligned}
+\end{equation}
+となる。\(L\Phi\) の係数 \(p_i\) は仮の親で \(-w_B\)、子が \(c(i)\) 個の節点で \(L(1-c(i))\) である。
+
+\begin{lemma}\label{lem:twins}
+変数 \(z_i\) に対して供給が \(p_i,-p_i\) の二点 \(i^+,i^-\) を置く。符号 \(\sigma,\tau\in\{+1,-1\}\) を使った行 \(\sigma z_i+\tau z_j\le h\) ごとに、費用 \(h\) の二弧
+\begin{equation}\label{eq:arcs}
+     i^\sigma\longrightarrow j^{-\tau}, \qquad j^\tau\longrightarrow i^{-\sigma}.
+\end{equation}
+を入れる。この輸送は実行可能であり、最適価格 \(q\) から \(z_i=(q_{i^+}-q_{i^-})/2\) として式~\eqref{eq:objective} の最適解を得る。
+\end{lemma}
+\begin{proof}
+\(q_{i^\pm}=\pm z_i\) と置けば各弧の価格差はその行の左辺になる。逆に二つの価格制約を加えて二で割れば元の行が得られる。供給と価格の積和は \(2L\Phi\) である。第一行で同じ二弧ができる場合も別の番号を付ける。
+
+すべての弧の費用は辞書式に非負である。外へ弧のない点集合に正の供給和があれば、零価格から出発してその集合の第一価格だけをいくらでも上げられる。これは目的の有界性に反する。正の供給を単位に分割し、到達できる負の供給の各単位と結ぶ二部グラフを考える。正の側の任意の部分集合から到達可能な点は外へ弧を持たないので、到達可能な需要はその部分集合の大きさ以上である。Hall の定理により単位を対応させて道に沿って流せる。これで整数実行可能性が従い、付録~\ref{app:transport} の輸送定理を適用できる。
+\end{proof}
+
+\subsection{流量が保証する不等式}
+各行に対応する二弧の最適整数流量の和を \(2L\) で割り、その行の乗数と呼ぶ。外辺の乗数を \(x_e\)、節点 \(i\) の中に一端を持つ外辺の乗数和を \(X_i\) とする。外辺の判定には一時根を使い続ける。特に \(2Lx_e\) は非負整数である。流量保存により、行の左辺の乗数付き和は変数に関する恒等式として \(\Phi\) になる。右辺の乗数付き和は最適値に等しい。従ってどの最適解でも正の乗数を持つ行は等号である。実際、各乗数とスラックの積が辞書式に非負で、総和が零になる。
+
+行 \(-2b_B\le0\)、\(-r_i\le0\)、\(r_i\le y_i\) の乗数を順に \(\alpha_B,\beta_i,\gamma_i\) とし、葉では \(\gamma_i=0\) とする。\(b_B,r_i\) の係数比較から
+\[
+ X_B-2\alpha_B=1-w_B/L,\qquad -X_i-\beta_i+\gamma_i=-1 .
+\]
+よって次を同時に得る。
+\begin{equation}\label{eq:loads}
+\begin{aligned}
+ &X_B\ge1-w_B/L,       & b_B>0&\ \Longrightarrow\ X_B=1-w_B/L,\\
+ &r_i>0\ \Longrightarrow\ X_i\ge1, &
+i\text{ が葉、または }r_i<y_i &\ \Longrightarrow\ X_i\le1 .
+\end{aligned}
+\end{equation}
+また \(x_e>0\) の外辺は更新後にタイトである。
+
+\subsection{減少を上へ移して内部を保護する}\label{sec:push}
+\(b_B>0\) ならその下のすべての \(r_i\) が零である。さもなければ \(b_B,r_i\) を同じ正の量だけ減らせば、葉への正味の増分は大きくならず、目的はその量の \(w_B/L\) 倍だけ増えてしまう。次に \(b\) を変えず、減少の配置を整える。\(S_i\) を \(i\) を含む部分木の元の \(r\) の和、\(g_i\) を \(i\) の真の祖先における \(y_j-r_j\) の和とする。次の式には上向きと下向きの走査だけが必要である。
+\begin{equation}\label{eq:push}
+   R_i=\pos{S_i-g_i},\qquad
+   \widetilde r_i=
+   \begin{cases}
+   R_i & (i\text{ は葉}),\\
+   \min(y_i,R_i)&(i\text{ は内部節点}).
+   \end{cases}
+\end{equation}
+
+\begin{lemma}\label{lem:push}
+式~\eqref{eq:push} は最適性を保つ。更新後に正の価格を持つ内部節点の真の子孫の価格はすべて不変である。
+\end{lemma}
+\begin{proof}
+\(i\) の各子 \(j\) に対し \(g_j=g_i+y_i-r_i\ge0\) である。非負の \(a_j,g\) について \(\sum_j(a_j-g)_+\le(\sum_j a_j-g)_+\) だから
+\[
+   \sum_{j:\ \pi(j)=i} R_j
+   \le (S_i-g_i-y_i)_+
+   =R_i-\widetilde r_i .
+\]
+従って帰納法により各部分木の新しい減少和は \(R_i\) 以下で、全体でも元の総量を超えない。
+
+根から葉への道を取り、\(\widetilde r_i<y_i\) となる最初の内部節点を \(i\) とする。なければ葉自身を \(i\) とする。それまでの祖先では減少が上限を満たすので、旧減少和より \(g_i\) だけ多く減少した。\(i\) では \(R_i\) を使い、\(g_i+R_i\ge S_i\) である。従って道全体の減少和は小さくならない。外辺の制約を保ちつつ目的が悪化しないから、新しい解も最適である。さらに \(\widetilde r_i<y_i\) なら上式で子の \(R_j\) がすべて零となる。増加した根の場合は既にその下に減少がない。
+\end{proof}
+
+以下 \(r\) を整えた後の値とする。乗数は同じものを使用できる。価格を更新し、対として零の内部節点を開く。残った内部節点の指定閉路は、両端の分岐より下の価格が不変なのでタイトなままである。更新後の各根に入る外辺の量は式~\eqref{eq:loads} から一以下である。異なる新しい根を結び対としてタイトな辺をすべて集めて \(\T'\) とし、補題~\ref{lem:record} の検査を行う。失敗時は試行を棄却する。成功時は次節の印を選び、森、指定閉路、記録、印、価格の第一成分を保存する。第二成分だけが正のために残った節点も保存する。第一成分に戻しても双対実行可能性と記録辺のタイト性は保たれる。
+
+\begin{algo}{手順 2 \quad 一行の乱数を使う試行（手順 1 の第 5 行）}
+\algline{1}{\(\D\) の各奇閉路を一時的に縮める。式~\eqref{eq:bonus} の \(w_B\) と式~\eqref{eq:perturb} の対を作る。}
+\algline{2}{式~\eqref{eq:rows} を式~\eqref{eq:arcs} の弧に変え、輸送を解く。価格の差から \(b,r\)、流量の和から \(2Lx_e\) を得る。}
+\algline{3}{式~\eqref{eq:push} で減少を移し、各根に \(b_B\) を加え、各節点から \(\widetilde r_i\) を引く。}
+\algline{4}{増加した根を \(P\) とする。残りの根で、\(P\) からの \(2Lx_e\) の合計が \(2L\) 以上のものを \(Q\)、ほかを \(Z\) とする。}
+\algline{5}{価格零の非葉を開き、\(\T'\) を作る。補題~\ref{lem:record} の検査に失敗すれば棄却を返す。}
+\algline{6}{仮の印を、\(P\) では \(w_B\) 個、\(Q\) の中では零個、\(Z\) の中では元の根ごとの数とする。}
+\algline{7}{新しい分解で第~\ref{sec:selection} 節の輸送を解く。未被覆数 \(d'\) と、価格を第一成分に戻した新しい状態を返す。}
+\end{algo}

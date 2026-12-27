@@ -1,0 +1,23 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+ stage/.style={draw=Slate,line width=.6pt,align=center,
+    font=\small,text=Ink,minimum height=1.02cm,inner xsep=4pt,inner ysep=3pt},
+ route/.style={line width=.85pt,draw=MainLine,-{Stealth[length=2mm]}},
+ note/.style={font=\footnotesize,text=MainLine,fill=white,inner sep=1.4pt,align=center}]
+\node[stage,minimum width=3.55cm] (N) at (0,0) {\ed{得点を変えて二回帰着}{Two choices of score}\\[-1pt]\(B-c_e\,\), \(\,c_e\)};
+\node[stage,draw=MainLine,fill=Pale,minimum width=4.25cm] (S) at (5.38,0) {\ed{確定した森と記録}{Accepted forest and record}\\[-1pt]\(\smash{k,\,d,\,t}\)};
+\node[stage,minimum width=3.55cm] (F) at (10.76,0) {\ed{決定的な増加路探索}{Deterministic searches}\\[-1pt]\(d\gets d-2\)};
+\node[stage,minimum width=3.55cm] (T) at (0,-2.27) {\ed{価格を一括更新}{Joint price update}\\[-1pt]\ed{輸送 1}{Transport 1}};
+\node[stage,minimum width=4.25cm] (C) at (5.38,-2.27) {\ed{新しい記録を検査}{Test the new record}\\[-1pt]\ed{木か奇閉路を一つもつ成分}{Tree or one odd cycle}};
+\node[stage,minimum width=3.55cm] (O) at (10.76,-2.27) {\ed{森を展開して復元}{Expand and recover}\\[-1pt]\ed{元の入力辺を返す}{Return input edges}};
+\draw[route] (N)--(S);
+\draw[route] (S)--node[note,above] {\(k^2\le N\)} (F);
+\draw[route] (F)--node[note,right] {\(d=0\)} (O);
+\draw[route] (S.south west) -- ++(-.48,-.56) -| node[note,pos=.23] {\(k^2>N\)} (T.north);
+\draw[route] (T)--(C);
+\draw[route] (C.north)--node[note,right] {\ed{合格・輸送 2}{Pass, transport 2}\\[-1pt]\ed{印を選んで採用}{Retain marks and accept}} (S.south);
+\draw[route,dashed,draw=AltLine] (C.south) -- ++(0,-.68) -| node[note,pos=.21,text=AltLine] {\ed{棄却・更新前の状態から探索}{Reject and use the previous state}} (13.11,0) -- (F.east);
+\end{tikzpicture}
+\caption{\ed{同じ手順を二種類の得点で一回ずつ使う。\(k\) は期間開始時の未被覆数、\(d\) は現在の未被覆数、\(t\) は印の配置である。棄却後は一括更新に戻らない。}{Each choice of score uses the same procedure. The deficiency starts a phase at \(k\) and currently equals \(d\). The vector \(t\) records the marks. Rejection ends the update loop for this call.}}\label{fig:overview}
+\end{figure}

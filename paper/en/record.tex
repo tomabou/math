@@ -1,0 +1,71 @@
+\section{Odd sets and the freedom to expose roots}\label{sec:record}
+\subsection{Expanding a solution on tight edges}
+Maintain a rooted forest with the \(N\) normalized vertices as leaves. Identify a node \(i\) with its leaf set and write \(|i|\) for its size. Each internal node has an odd number of children, at least three. An odd cycle through these children is specified by identifiers of original edges joining consecutive children. Each node is an odd set. With \(a\) internal nodes and \(r\) roots we have \(3a\le N+a-r\), so there are at most \(2N\) nodes. Write \(\delta(i)\) for edges with exactly one endpoint in \(i\). Leaf prices are free and internal prices are nonnegative. Maintain nonnegative slack
+\begin{equation}\label{eq:slack}
+ s_e=c_e-\sum_{i:\ e\in\delta(i)} y_i \ \ge 0 .
+\end{equation}
+Call an edge tight at equality. All designated cycle edges are tight. Record a subset of the tight edges between distinct roots in a multigraph \(\T\) on the roots. Every connected component must be a tree or have exactly one cycle of odd length. Two parallel edges form a cycle of length two. Initially every leaf has price \(\min(\{0\}\cup\{c_e:e\in E\})\) and \(\T\) has no edges. This minimum is nonpositive, so the sum at two endpoints is at most the edge cost.
+
+\begin{lemma}\label{lem:expand}
+A tight matching between roots exposing \(d\) roots expands to a tight matching exposing exactly \(d\) leaves. If \(d=0\), the expansion is a minimum-cost perfect matching.
+\end{lemma}
+\begin{proof}
+If an edge enters a node, single out the child containing its endpoint. Otherwise choose a leaf to expose and single out its child. Removing this child from the cyclic order leaves a path on an even number of children. Pair them consecutively and recurse in every child. Precisely one chosen leaf survives at each exposed root. If \(d=0\), each node cut is crossed exactly once. Tightness gives cost \(\sum_i y_i\). Every perfect matching crosses each leaf cut once and each internal odd cut at least once, so \eqref{eq:slack} and the price signs give the same sum as a lower bound.
+\end{proof}
+
+\subsection{Testing and splitting the record}\label{sec:peel}
+Call a set of inter-root edges independent if, for every real labeling \(\lambda_e\), root values \(p_v\) can be chosen so that \(p_u+p_v=\lambda_{uv}\). Equivalently, the columns of the unsigned incidence matrix are independent. We can test this without elimination.
+
+\begin{lemma}\label{lem:record}
+Independence is equivalent to the component condition above. On success the roots split into a set \(A\) and a family \(\D\) of disjoint singletons and odd cycles. Deleting \(A\) leaves exactly the components in \(\D\). The vertices of \(A\) admit an assignment to distinct neighboring components. In particular
+\begin{equation}\label{eq:deficit}
+ d=|\D|-|A|.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Repeatedly remove the edge \(uv\) of a degree-one vertex \(u\). Restore its equation in reverse order by setting \(p_u=\lambda_{uv}-p_v\). Each remaining nonisolated vertex has degree at least two. If some degree exceeds two, its component has more edges than vertices and cannot be independent. Otherwise walk around each remaining cycle. An even cycle requires the alternating sum of its labels to vanish, whereas an odd cycle uniquely determines \(2p_u\) after one lap. This proves both the test and the characterization.
+
+Build \(A\), initially empty, on the same pass. When removing \(uv\) at the leaf \(u\), do nothing if either endpoint is already in \(A\). Otherwise put \(v\) in \(A\) and reserve \(u\) as its partner. A reserved vertex has no remaining incident edge. For each surviving odd cycle meeting \(A\), start at such a meeting point, traverse the edges in order and apply the same rule. The starting vertex lies in \(A\), so a vertex reserved as a partner will have no further use on the unprocessed path. Keep precisely the odd cycles disjoint from \(A\). All other vertices outside \(A\) become singletons, and the reserved edges provide the required assignment.
+
+Fully covering an odd component uses at least one edge from \(A\). Thus every matching leaves at least \(|\D|-|A|\) vertices exposed. Conversely, take an assignment of \(A\) and cover each component internally except for its assigned endpoint, or any one vertex if the component is unused. This achieves equality.
+\end{proof}
+
+For example, a component consisting of a single edge puts one endpoint in \(A\) and the other in a singleton. The latter is covered in every maximum matching. Thus membership in \(\D\) alone says nothing about whether a vertex can be exposed. The next inequalities express the freedom we need. The implementation stores degrees, information on surviving edge identifiers and the location of a leaf in trees. Insertions, removals and cycle traversal cost \(O(h+1)\) per endpoint at depth \(h\). For \(s\) record edges, the bound on \code{Peel.P.compute} is \(11400(h+1)s+320\).
+
+\subsection{When marks fit simultaneously}\label{sec:marks}
+Give root \(v\) an integer number \(t_v\) of marks with \(0\le t_v\le2|v|-1\), taking \(t_v=0\) on \(A\). Write \(t(U)=\sum_{v\in U}t_v\), summing over the union when \(U\) is a family of components. Write \(\Nbh(S)\) for the components adjacent to \(S\subseteq A\). During a phase require
+\begin{equation}\label{eq:room}
+    t(J)+L|S|\le L|J|
+    \qquad(S\subseteq A,\ \Nbh(S)\subseteq J\subseteq\D).
+\end{equation}
+With no marks this follows from the assignment in Lemma~\ref{lem:record}.
+
+\begin{lemma}\label{lem:room}
+Under \eqref{eq:room}, for each \(H\subseteq\D\) there is an assignment of \(A\) leaving at least \(t(H)/L\) components of \(H\) unused.
+\end{lemma}
+\begin{proof}
+Make \(L\) copies of each member of \(A\) and \(L-t(j)\) copies of component \(j\). The latter number is nonnegative by taking \(S=\varnothing\). Project any left subset onto its original vertices \(S\). Its size is at most \(L|S|\), and its neighbors number at least this much by \eqref{eq:room} with \(J=\Nbh(S)\). Hall's theorem gives an assignment. Identifying copies produces a bipartite multigraph of left degree \(L\) and right degrees at most \(L\).
+
+Equalize the side sizes and pair missing degrees on opposite sides to obtain an \(L\)-regular graph. Counting edges proves Hall's condition, so we can remove perfect matchings successively to partition the edges into \(L\) classes. Removing added edges and vertices gives \(L\) assignments of the original \(A\). Component \(j\) is unused in at least \(t(j)\) classes. Allocate a distinct such class to each mark of \(j\) and expose its indicated root. Averaging over \(H\) proves the claim. This is an existence argument. The program never makes the copies.
+\end{proof}
+
+\input{figures/marks}
+
+\subsection{Selecting new marks by one transportation problem}\label{sec:selection}
+Given a new decomposition and tentative marks \(u_v\), drop primes for this subsection. Put \(V_{\D}=\bigcup\D\) and discard all marks on \(A\), keeping \(u\) for the counts before any discards. On a directed arc \(i\to j\) our convention is supply equal to outflow minus inflow and price inequality \(p_i-p_j\le c_{ij}\). Apply the transportation routine of Appendix~\ref{app:transport} to this network.
+\begin{itemize}
+\item Each \(a\in A\) supplies \(L\) and can ship at zero cost to its neighbors. Every component demands \(L\).
+\item A separate supplier for each \(v\in V_{\D}\) has \(u_v\) units and may ship to its own component at zero cost or to a common vertex \(o\) at unit cost one.
+\item Vertex \(o\) supplies \(Ld-u(V_{\D})\), a demand if negative, and has zero-cost arcs to every component.
+\end{itemize}
+Sending every mark to \(o\), routing \(L\) along a fixed assignment and filling the unused components from \(o\) proves feasibility. In an optimal integral flow let \(t'_v\) be the amount sent to the supplier's own component. Comparing demand in \(J\) with supply from vertices \(S\) confined to \(J\) gives \eqref{eq:room}. We also obtain a cut measuring the entire loss.
+
+\begin{lemma}\label{lem:cut}
+For some \(S\subseteq A,\ \Nbh(S)\subseteq J\subseteq\D\), let \(U=A\cup\bigcup J\). The total tentative count minus the total retained count is
+\begin{equation}\label{eq:loss}
+       D_2 = u(U)-L(|J|-|S|).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take the vertices of \(A\) and components with optimal price at least \(p_o+1\) as \(S,J\), respectively. Zero-cost arcs give \(\Nbh(S)\subseteq J\). On positive flow the price difference equals the cost. Thus precisely the supply of \(S\) enters \(J\) from \(A\), and none enters from \(o\). A mark supplier sending anything to \(o\) has price \(p_o+1\), so its component belongs to \(J\). Outside \(J\) all component marks survive, and \(J\) retains \(L|J|-L|S|\) marks. Including the discards on \(A\) yields \eqref{eq:loss}.
+\end{proof}

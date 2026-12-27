@@ -1,0 +1,16 @@
+name = "GeneralMatching"
+version = "0.1.0"
+defaultTargets = ["GeneralMatching"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.24.0"
+
+[[lean_lib]]
+name = "GeneralMatching"
+
+[[require]]
+name = "WeightedMatching"
+git = "https://github.com/tomabou/weighted_bipartite_matching_near_linear"
+rev = "1c6e41980bf1ffa188b5c19cb06f74e883855f9b"

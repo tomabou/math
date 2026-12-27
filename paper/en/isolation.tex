@@ -1,0 +1,62 @@
+\section{Probability of a failed test}\label{sec:isolation}
+
+Fix any state just before a trial. Its random row \(x\) determines the set of surviving nodes and the set \(\T'\) of tight inter-root edges after the update. Call this pair the observation \(\mathcal O(x)\), defined even if the test fails. We need not identify in advance which random coordinate will explain a failure.
+
+\subsection{Varying a single random coordinate}\label{sec:slopes}
+
+A transportation problem need not have unique optimal prices. The routine in Appendix~\ref{app:transport} returns the componentwise greatest feasible prices among those that are nonpositive and tight on the positive arcs of an optimal flow. Call them canonical prices. They are independent of the optimal flow chosen. They can be obtained by a second transportation problem, sending one unit from every vertex to a common sink on the original arcs, reversed positive arcs and zero-cost exits to that sink.
+
+\begin{lemma}\label{lem:few}
+With all other coordinates fixed, varying \(u\in\{1,\ldots,R^{40}\}\) produces at most \(R^{25}\) observations.
+\end{lemma}
+\begin{proof}
+Call a pair affine when the first coordinate is constant and the second is affine in \(u\). By \eqref{eq:perturb} and \eqref{eq:rows}, costs in the signed transportation problem are affine with slopes zero or one. In an external row the right side is the slack, so the randomness of old internal prices cancels. The arc list, supplies and objective coefficients are fixed.
+
+\lead{Two transportation problems}
+If a problem of size \(q\) has at most \(q\) arcs, integral flow at most \(q^2\) per arc and cost slopes in \(\{0,\pm1\}\), then its total cost slope is an integer of magnitude at most \(q^3\). Appendix~\ref{app:transport} shows that an optimum obeying this flow bound exists. Choose one such optimum at each \(u\) and group the parameters by total slope. Costs of two selected flows in the same class differ by a constant. Since each is optimal somewhere, that constant is zero. A common optimum can therefore be fixed on the entire class.
+
+Use this common flow to fix the residual graph in a first class. The cost slopes of its second transportation problem again lie in \(\{0,\pm1\}\), so refine by total slope once more. On each subclass we can also fix a second optimal flow. Every vertex reaches the sink on its positive arcs. Otherwise the set of vertices unable to do so has positive net supply and no positive flow leaving it. The sink has price zero. Following tight equalities on positive arcs gives affine prices, and hence affine \(z,b,r,S_i,g_i\).
+
+\lead{Counting comparisons}
+Take \(q=2\cdot128(M+N+2)\) for the first problem. The second size \(3q+1\) is still at most \(R\). Each slope classification has at most \(2R^3+1\le R^4\) classes. Also, \(a\) comparisons of affine pairs realize at most \(2a+1\) joint sign patterns. Each comparison changes at most twice in the ordered domain, allowing a separate equality case. Restricting to any subset of the domain preserves the bound.
+
+Let \(s\le2N\) be the number of nodes. The positive part and minimum in \eqref{eq:push} cost two successive factors of \(2s+1\). Testing zero prices and tight edges costs at most a further factor \((2s+1)(2M+1)\). Slacks can be tested before opening zero-price nodes, and the set of survivors determines the new roots. The number of observations is therefore at most
+\[
+     R^4 R^4(2s+1)^3(2M+1)\le R^{12}\le R^{25}.
+\]
+No classification by slope or enumeration of optimal flows is performed by the algorithm.
+\end{proof}
+
+\subsection{A failed observation pins down a coordinate}
+Fix an observation. Let \(V\) be the real vector space of edge labels on \(\T'\) representable as \(p_u+p_v\) on its new roots. By Lemma~\ref{lem:record} rejection means \(V\ne\R^{\T'}\). Write \(\mathcal A\) for the old internal nodes opened in this trial. Comparing the new tight equalities with the initial second slacks gives the following element of \(V\),
+\begin{equation}\label{eq:pin}
+     \left(\rho_e+\sum_{i\in\mathcal A}\theta_i\one_{\delta(i)}(e)\right)_{e\in\T'}\in V .
+\end{equation}
+Deleted nodes lose their old prices, and strict descendants of surviving roots are unchanged. A temporary node created and then opened has zero price at both ends of the trial. What remains is the sum of the changes of second prices at the two new roots.
+
+\begin{lemma}\label{lem:critical}
+On rejection there is a coordinate whose value is unique given the other coordinates and the observation.
+\end{lemma}
+\begin{proof}
+We show that \(V\), the unit vectors for \(\T'\setminus\Rec\) and the cut indicators for \(\mathcal A\) together span the entire space.
+
+Take arbitrary labels on \(\T'\) and extend by zero to \(\Rec\setminus\T'\). On \(\Rec\) we can represent the labels as sums of auxiliary real values at the old nodes whose cuts the edge crosses. Process designated cycles from the bottom up. Subtract the known contributions of descendants and solve the adjacent-sum equations on the odd cycle for the values at its children. Higher nodes do not contribute on these internal edges. Finally solve the inter-root equations by independence of the old record. Give newly created temporary roots auxiliary value zero.
+
+Each surviving designated edge lies inside a new root and thus has extended label zero. No opened node separates its endpoints. On an odd cycle zero adjacent sums force all values to vanish. Applying this from the bottom up shows that all strict descendants of new roots have zero auxiliary values. Consequently the labels on \(\T'\cap\Rec\) are sums of endpoint values at new roots and a linear combination of cut indicators of opened old nodes. Correct any discrepancy on \(\T'\setminus\Rec\) with unit vectors.
+
+On failure \(V\) is proper, so at least one added vector lies outside \(V\). Its coefficient in \eqref{eq:pin} is a single independent random coordinate. If two distinct values of that coordinate produced the same observation with the others fixed, subtraction in \eqref{eq:pin} would put a nonzero multiple of that vector in \(V\).
+\end{proof}
+
+\begin{proposition}\label{prop:rare}
+Conditional on any fixed past rows, an active trial is rejected with probability at most \(R^{-14}\).
+\end{proposition}
+\begin{proof}
+Fix one slot and all other values. Whenever the observation uniquely determines that slot, distinct values need distinct observations. Lemma~\ref{lem:few} allows at most \(R^{25}\) such values. There are \(D\le R\) slots and \(R^{40}\) equiprobable values per slot. By Lemma~\ref{lem:critical} rejection is contained in the union of these events, giving \(R\cdot R^{25}/R^{40}=R^{-14}\).
+\end{proof}
+
+\lead{An actual rejection}
+Run Algorithm 1 on a four-cycle \(0,1,2,3,0\) with zero costs. Initially \(L=64\). Consider a row in which all four edges have \(\rho_e=2\). Taking \(b=(0,1),r=0\) at each vertex makes all four edges tight. As in the example at the end of Section~\ref{sec:progress}, \(x_e=(1-1/64)/2\) gives a positive optimal multiplier on each edge, so every optimum makes all the edges tight. This time the record is an even cycle and the test fails. Indeed, the alternating sum of the four tight equalities gives
+\[
+                    \rho_{01}+\rho_{23}=\rho_{12}+\rho_{30}.
+\]
+Fixing three values determines the fourth. The specified four values occur with probability \(R^{-160}>0\). Algorithm 1 keeps the empty record and performs two augmentations, obtaining a perfect matching of cost zero. The probability estimate controls the cost of these extra searches.

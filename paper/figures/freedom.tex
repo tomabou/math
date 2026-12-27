@@ -1,0 +1,26 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+ covered/.style={circle,draw=MainLine,fill=MainLine,minimum size=4.7pt,inner sep=0pt},
+ free/.style={circle,draw=AltLine,fill=white,minimum size=6pt,line width=1.05pt,inner sep=0pt},
+ lbl/.style={font=\small,text=Ink},
+ top/.style={font=\small,text=MainLine}]
+\foreach \off/\tag in {0/L,5.15/M,10.3/R}{
+ \begin{scope}[xshift=\off cm]
+  \foreach \x/\name in {0/a,1.03/b,2.06/c,3.09/u}{
+    \coordinate (\name\tag) at (\x,0);
+    \node[lbl] at (\x,-.39) {\(\name\)};
+  }
+ \end{scope}
+}
+\draw[line width=.9pt,draw=Hair] (aM)--(cM) (aR)--(cR);
+\draw[MainLine,line width=1.85pt] (aL)--(bL) (aM)--(bM) (bR)--(cR);
+\foreach \v in {aL,bL,aM,bM,bR,cR} \node[covered] at (\v) {};
+\foreach \v in {cL,uL,cM,uM,aR,uR} \node[free] at (\v) {};
+\node[top] at (1.545,.6) {\ed{一本の辺}{Single edge}};
+\node[top] at (6.695,.6) {\ed{道で \(ab\) を選ぶ}{Path with \(ab\) chosen}};
+\node[top] at (11.845,.6) {\ed{道で \(bc\) を選ぶ}{Path with \(bc\) chosen}};
+\draw[Hair] (4.12,-.6)--(4.12,.82);
+\end{tikzpicture}
+\caption{\ed{三つとも太線が最大本数解、白丸が未被覆点で、\(d=2\) である。中央と右は同じ記録に対する二通りの選択である。}{The bold matching has maximum cardinality in each panel. The open circles are the two exposed roots. The middle and right panels use the same record.}}\label{fig:freedom}
+\end{figure}

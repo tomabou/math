@@ -1,0 +1,118 @@
+\section{Strong polynomiality on rational inputs}\label{sec:bits}
+There are two potential sources of growth. Different prices can acquire different denominators, and a quantity computed during one update can enter the next. We use the arithmetic invariants of~\cite{matoya,wmcode} and verify how values pass between the general-graph algorithm and the transportation routines. The proof applies to the original real-arithmetic program with rational input data.
+
+\subsection{Which numbers are measured?}
+Let \(\ell(j)\) count binary digits, with \(\ell(0)=1\). For \(q=a/b\) in lowest terms, \(b>0\), put \(\lambda(q)=1+\ell(|a|)+\ell(b)\), including one sign bit. Our input length is the sum of the field lengths
+\begin{equation}\label{eq:inputbits}
+ B_{\rm in}=\ell(n)+\sum_{(i,u,v,c)\in G}
+       \bigl(\ell(i)+\ell(u)+\ell(v)+\lambda(c)\bigr).
+\end{equation}
+This counts the vertex bound once and includes every edge identifier. Field separators can be added at constant factor cost.
+
+\lead{Numerical trace}
+For arithmetic we record operands and result, for a comparison its numerical operands, for an array access its index. We include numerical literals and loop counters. Moving a reference creates no scalar. Even a trial whose proposed changes are discarded contributes its work. Write \(\tau(P,x,s)\) for the list observed on program \(P\), input \(x\) and store \(s\). This list need never be stored by the algorithm.
+
+\lead{Example}
+Suppose the inputs to a multiplication, an addition and a read are supplied by projections. Computing \(uN+v\) for \(u=2,N=6,v=4\) and using it as the read index contributes
+\[
+  \underbrace{2,\ 6,\ 12}_{\text{multiply}},\qquad
+  \underbrace{12,\ 4,\ 16}_{\text{add}},\qquad
+  \underbrace{16}_{\text{read}} .
+\]
+We view each integer as a rational with denominator one. The seven occurrences count for \(4+5+6+6+5+7+7=40\) bits. In particular the repeated address contributes twice.
+
+\begin{lemma}\label{lem:numeric}
+For arbitrary real weights, the numerical trace has at most \(3T\) entries. It is determined by the input and the random prefixes of Theorem~\ref{thm:main}.
+\end{lemma}
+\begin{proof}
+Each elementary instruction emits at most three numbers per charged operation. For a sequence \(P,Q\), suppose \(\operatorname{run}(P,x,s)=((y,s'),u)\). The definition uses the concatenation
+\[
+       \tau(P,x,s)\ \mathbin{+\!\!+}\ \tau(Q,y,s').
+\]
+The two inductive bounds add, since these are precisely the two runs whose costs are charged. A branch follows the actual test result. Scans and loops use each successive state, with the loop control charge covering the countdown values. This proves the length bound by induction on the syntax.
+
+The initial workspace may contain arbitrarily large values. Compare two runs at the addresses initialized in Section~\ref{sec:reduction}. Numbering makes the vertex maps agree on the endpoints. The pair tables then agree on every candidate pair, so both runs present identical normalized inputs to their solvers. The bit reads agree by the prefix hypothesis. The subsequent pure computation therefore has the same trace, including any rejected trial.
+
+It remains to justify recovery. A solver returning an arbitrary identifier could cause a read from an untouched cell. By correctness on the normalized graph, every selected record belongs to that graph. Projection filters out the joining edges and looks up only identifiers previously written. The traces agree through the final scans in both reductions.
+\end{proof}
+
+We may thus prove the bit bounds with empty tables and zero records and transfer them, in order and with repetitions, to every initial workspace.
+
+\subsection{Common denominators at nine ranks}
+At proof clock \(t\) keep positive integers \(d_0\mid d_1\mid\cdots\mid d_8\). A scalar \(x\) fits rank \(i\) if
+\begin{equation}\label{eq:bitsrank}
+  d_i x\in\mathbb Z,\qquad
+  d_i,\ |x|\le 2^{S_i(t)},\qquad S_i(t)=[2(t+1)]^{i+1}.
+\end{equation}
+Initially all denominators equal the product of the input denominators. Reusing the two-sided input invariant counts \(n\) twice in the initial clock \(t_0=B_{\rm in}+\ell(n)\le 2B_{\rm in}\). Every input field fits rank zero. The clock advances at most once per charged operation, and each old \(d_i\) divides its successor at that rank. Thus earlier values still fit and ranks may be raised. The denominators and clock are proof witnesses.
+
+\lead{Arithmetic rules}
+For ranks \(i,j\), addition and subtraction use \(\max(i,j)\). The common denominator already works and one tick covers a doubling in magnitude. Natural-number division uses the dividend's rank. Multiplication and field division use, respectively,
+\[
+      \max(i,j,1+\min(i,j)),\qquad \max(i,1+j),
+\]
+where \(j\) is the divisor's rank for division. To see why, multiply by \(z/d_a\) at the lower rank \(a\), raising the other operand to a rank \(h>a\). Multiply every \(d_k\) with \(k>a\) by \(d_a\). For division by a nonzero \(z/d_a\), use \(|z|\) instead. Indeed \(|z|\le 2^{2S_a(t)}\) and \(|d_a/z|\le d_a\). A zero divisor gives zero after the test. In both constructions we need the following inequality.
+\[
+              S_k(t)+2S_a(t)\le S_k(t+1)\qquad(k>a).
+\]
+
+For \(u=2(t+1)\), the binomial expansion gives \((u+2)^{k+1}-u^{k+1}\ge 2u^k\ge2u^{a+1}\). This pays for both the extra factor in the common denominator and the growth of the product. Refining all ranks above \(a\) by the same factor preserves the divisibility chain.
+
+\subsection{Why the ranks stay bounded}
+We assign ranks separately to the fields of a record. All entries of a table or list share the same field bounds. Both branches respect their common output bounds, and a loop body must preserve the bounds on its accumulator. In particular, repeated squaring of an accumulator would fail the product rule. Table~\ref{tab:ranks} lists bounds that suffice at the interfaces.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Upper bounds on ranks. Entries in each row correspond in order.}
+\label{tab:ranks}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+\kw{Values} & \kw{Ranks}\\
+\midrule
+Saved or recovered edge \((i,u,v,c)\) & \(1,1,1,0\)\\
+Price carried to the next trial, search clock, number of marks & \(1,1,2\)\\
+Transport unit, normalized flow, restored flow & \(1,2,2\)\\
+Internal stage index, cost, gain & \(4,3,3\)\\
+Reporting forest multiplier, accumulated change, threshold & \(3,7,7\)\\
+Reciprocal for a grid comparison, selected grid point & \(8,1\)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Dividing a rank-one price by two preserves rank one. Multiplying a normalized flow of rank two by a unit of rank one preserves rank two. Inside the reporting forest a correction \(y-vx\) stays at rank seven for \(x,y\) of rank seven and \(v\) of rank three. The reciprocal \(1/\max(a,1/4)\) of a clipped scale can reach rank eight. It enters comparisons in a grid search. The returned coefficient is a grid point built by halving, so this use of a reciprocal does not raise the rank on the next iteration.
+
+\subsection{A certificate for the whole program}
+\begin{lemma}\label{lem:rankproof}
+For a rational input, every entry of the numerical trace fits rank eight at a single final clock \(t\le 2B_{\rm in}+T\).
+\end{lemma}
+\begin{proof}
+For each procedure with prescribed ranks on its arguments and initial store we prove the following implication. Whenever the input bounds hold at a clock \(t_1\), there are a later clock \(t_2\) and refined denominators for which
+\[
+ \begin{aligned}
+ t_2-t_1 &\le \text{operation count of the call},\\
+ \text{each trace entry} &\text{ fits rank eight at }t_2,\\
+ \text{the result and updated store} &\text{ fit their prescribed field ranks at }t_2 .
+ \end{aligned}
+\]
+In a sequence, the first conclusion adds across the two calls. The second persists by divisibility, and the third supplies the hypothesis for the next call. The same reasoning applies to each iteration, since the bounds agree at the return to the loop head.
+
+The recursive stages and reporting forests satisfy this implication by induction on the layers~\cite{wmcode}. When a layer is added, the child retains its field bounds. For example, a threshold of rank seven divided by the magnitude of a link multiplier of rank three can be sent to the child at rank seven. Thus the recursion depth does not count against the eight possible rank increases.
+
+For the enclosing program, \code{GM.Bits.certified} applies the two induction results to a Lean proof generated from the actual syntax. The proof checks the scalar rules and field bounds through both reductions, trials, rejection, deterministic completion and recovery. Start the implication at \(t_0\) on empty tables and zero records. Its first two conclusions give the claim, which transfers by Lemma~\ref{lem:numeric} to every initial workspace.
+\end{proof}
+
+\subsection{From the clock to the input length}
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:main}]
+Write \(X=\max(B_{\rm in}+1,T)\). Then \(t+1\le3X\), so \(S=S_8(t)\le6^9X^9\). Each trace entry is \(z/d_8\) with \(|z|\le2^{2S}\) and \(d_8\le2^S\). Reducing these fractions in order gives a rational list \(Z\) whose embedding is exactly the trace. With \(A=4\cdot6^9+3\), the digit bounds and \(|Z|\le3T\) give
+\[
+ \lambda(q)\le4S+3\le AX^9\quad(q\in Z),\qquad
+       \sum_{q\in Z}\lambda(q)\le3AX^{10}.
+\]
+Since \(m\le B_{\rm in}\), \eqref{eq:tenth} gives \(X^{10}\le(D_\eps+1)(B_{\rm in}+1)^{21}\). Raising this to the ninth power and using \(21\cdot9\le19\cdot10\) gives \(X^9\le(D_\eps+1)(B_{\rm in}+1)^{19}\). Thus \(K_\eps=3A(D_\eps+1)\) works for all three bounds.
+
+Finally, each output matching selects distinct input records. Pulling them back to rationals preserves the endpoints and all comparisons of total costs. Encode a \(d\)-digit unsigned field with \(d-1\) ones, a zero and its digits. Give each edge one sign bit and one continuation bit, each present list one stop bit and the perfect component one presence bit. Each list plus a bit costs at most \(2B_{\rm in}\) by~\eqref{eq:inputbits}, giving \(4B_{\rm in}\) for both answers.
+\end{proof}
+
+These are bounds on exact representations. They give neither a running time in bit operations nor a guarantee for floating-point arithmetic. The gap between the expected and all-tapes bounds comes from the possible \(N/2\) augmentations after rejection. Obtaining the required structure deterministically within~\eqref{eq:budget} remains open.

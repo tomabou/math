@@ -1,0 +1,67 @@
+\section{The theorem and algorithm}\label{sec:model}
+\subsection{Input, output and order of quantifiers}
+The input \(G\) consists of a vertex count \(n\ge0\) and a list of \(m\) edge records \((i,u,v,c_e)\). Identifiers \(i\) are distinct natural numbers and can be list positions. The endpoints satisfy \(0\le u,v<n\), and \(c_e\in\R\). A matching is a selection of input records whose combined list of endpoints has no repetitions. It is perfect if all vertices occur. In particular a loop cannot be selected. Parallel edges, negative weights, ties and isolated vertices are allowed. Write \(c(X)=\sum_{e\in X}c_e\).
+
+\begin{theorem}[\code{GM.main}]\label{thm:main}
+For every real \(\eps>0\) there exist parameters \(p,H\) and constants \(C_\eps>0\), \(K_\eps\in\N_{>0}\) such that the program \(\mathcal P=\code{GM.program}\ p\ H\) satisfies the following for every input \(G\). For all pairs of bit streams \(a,b\colon\N\to\{0,1\}\) and every initial workspace \(s\), there are an output \(Y=(Y_{\rm p},Y_{\rm w})\), a final workspace \(s'\) and a natural number \(T\) with
+\[
+    \operatorname{run}(\mathcal P,G,(s,a,b))=((Y,(s',a,b)),T).
+\]
+\begin{enumerate}
+\item \(Y_{\rm p}=\code{none}\) if and only if there is no perfect matching. Otherwise \(Y_{\rm p}=\code{some}\ X\), where \(X\) minimizes \(c(X)\) among perfect matchings.
+\item \(Y_{\rm w}\) maximizes \(c(Y_{\rm w})\) over all matchings, including the empty one.
+\item \(T\le C_\eps(1+mn^{1+\eps})\) and \(T^{10}\le K_\eps(m+1)^{21}\). The numerical trace has length at most \(3T\). It and \((Y,T)\) depend only on \(G\) and two finite prefixes of lengths determined by \(G\). Averaging uniformly over prefix pairs gives \(\E T\le C_\eps(1+mn^{1/2+\eps})\).
+\item On rational inputs of length \(B_{\rm in}\), the trace is a list \(Z\) of rationals embedded in \(\R\). With bit lengths as in Section~\ref{sec:bits}, every \(q\) in \(Z\) satisfies \(\lambda(q)\le K_\eps(B_{\rm in}+1)^{19}\) and \(\sum_{q\in Z}\lambda(q)\le K_\eps(B_{\rm in}+1)^{21}\), counting repetitions. The exact rational output has length at most \(4B_{\rm in}\).
+\end{enumerate}
+\end{theorem}
+
+For \(n=m=0\) the empty matching is perfect, so the first component is \(\code{some}\ \varnothing\). For \(n>0,m=0\) it is \(\code{none}\). The vertex count alone distinguishes these cases. The theorem fixes \(\eps\) before choosing a program. It does not give \(\eps=0\) or one program that decreases \(\eps\) with the input size.
+
+\subsection{How operations are counted}\label{sec:cost}
+The language \code{WM.Machine.Code} describes pure computations. Its extension \code{WM.Machine.Cmd} also accesses storage~\cite{wmcode}. Elementary steps include real arithmetic, zero tests, comparisons, natural-number index arithmetic, Boolean operations, reference projections and single-cell construction and inspection. Division costs two operations including the zero test. Pairs and list cells store references. An array access acts on one element, with a read costing two operations and a write five including reference manipulation. Pairs of reals are ordered lexicographically, examining the second coordinate on a tie. Arithmetic on them is componentwise.
+
+An evaluator follows the syntax to produce the value and its charge together. For example, if the pure programs \(P,Q\) have \(\operatorname{run}(P,x)=(y,t)\) and \(\operatorname{run}(Q,y)=(z,u)\), then
+\[
+ \operatorname{run}(\operatorname{seq}(P,Q),x)=(z,t+u+1).
+\]
+Stateful composition has additive charge three for its state handling. A branch evaluates its test and the selected arm. A pure list scan whose successive body costs are \(t_i\) has scanning cost \(1+\sum_i(6+t_i)\). Each pass of a bounded loop also pays for control and counter operations. There is no instruction for applying an arbitrary function in one step or setting an arbitrary charge. Theorems \code{Code.value} and \code{Cmd.value} prove agreement with the mathematical functions indexing the types.
+
+For example, project a real pair \((u,v)\) to its two entries, rebuild the pair, and compose with addition. The two projections, the pairing, the composition and the addition give \((u+v,5)\). Applying the addition primitive directly to the original pair yields \((u+v,1)\). Both programs have the same mathematical function as their type index. Their syntax determines the different charges.
+
+Finite sets, witnesses of maximal cardinality, cuts and slope classes used below occur in proofs. The program uses scans, arrays, binary trees and scalar operations. For example, updating a tree of depth \(h\) rebuilds one path and recomputes each summary from the two children in a constant number of steps, costing \(O(h+1)\). The instruction set provides no whole-vector comparison, packed bulk operation on a large integer, set operation or graph search.
+
+\subsection{Reduction to perfect matching}\label{sec:reduction}
+Compute \(B=1+2\sum_e |c_e|\). Run unrestricted maximization first with scores \(B-c_e\) and then with scores \(c_e\). In the first problem the cost difference between any two matchings has magnitude less than \(B\). A matching with more edges always wins, and among matchings of equal size lower cost wins. Testing \(2|X|=n\) on the resulting matching \(X\) therefore decides feasibility and recovers a minimum-cost perfect matching whenever one exists.
+
+For either score \(s_e\), assign consecutive numbers to the vertices appearing in the input list. Duplicate the graph, omitting loops, with costs \(-s_e\) in both copies. Join each vertex to its duplicate by a zero-cost edge. The joining edges alone form a perfect matching. Restricting any perfect matching to the two sides gives two matchings of the input. If \(s^*\) is the optimal input score, the cost is at least \(-2s^*\). Equality is attained by using the same optimum twice and joining the remaining pairs. Thus either side of \emph{any} optimal perfect matching yields an input optimum.
+
+Order each pair of endpoints and keep one minimum-cost edge and its identifier per pair. Three scans suffice. Initialize the touched addresses \(uN+v\), improve the entries in reverse order, and extract the winners. Saved identifiers recover the original records even when parallel edges were listed in opposite orders. Write \(N,M\) for the normalized sizes of either instance. At most \(2m\) vertices occur, and the joining edges cover the new vertices in pairs. Thus
+\begin{equation}\label{eq:normal}
+   N\le 2n,\qquad N\le 2M,\qquad M\le 4m,\qquad M\le N^2 .
+\end{equation}
+Renumbering also initializes only cells that will be used. No scan over all vertices or all addresses is needed. The two reductions and projections, the score computation and the size test together cost \(O(1+m)\).
+
+\subsection{The normalized algorithm}\label{sec:schedule}
+A state stores a forest of odd sets, prices, a record of tight edges between roots and marks. Let \(d\) be the number of roots exposed by a maximum-cardinality matching of the record, and let \(k\) be its value at the start of a phase. Section~\ref{sec:record} shows how to compute \(d\). It is even since \(N\) is even and every root contains an odd number of leaves. Set
+\begin{equation}\label{eq:table}
+ \begin{aligned}
+ F&=\floor{\frac{1072N}{\floor{\sqrt N}+1}}+1,&
+ D&=2N+M,\\
+ \ell&=12+\ceil{\log_2(M+N+2)},&
+ R&=2^\ell,\qquad b_0=40\ell .
+ \end{aligned}
+\end{equation}
+
+\begin{algo}{Algorithm 1 \quad Minimum-cost perfect matching after normalization}
+\algline{1}{Read \(F\) rows of \(D\) words of \(b_0\) bits each, one bit at a time.}
+\algline{2}{Start with leaves, empty record and no marks. Set \(k\gets N,\ d\gets N\). Clear the rejection flag.}
+\algline{3}{\kw{For each row} in order, perform the following steps.}
+\algline[1]{4}{If rejected or \(k^2\le N\), pass to the next row without changing the state.}
+\algline[1]{5}{Set \(L\gets\ceil{64N/k}\). Try a price and record update using this row.}
+\algline[1]{6}{On test failure keep the old state and set the rejection flag.}
+\algline[1]{7}{On success accept the new state and set \(d\gets d'\). If \(2d\le k\), set \(k\gets d\) and clear the marks.}
+\algline{8}{Construct a tight matching of roots from the current record.}
+\algline{9}{Remove two exposures per search until none remain. Expand the forest and return the result.}
+\end{algo}
+
+Line 4 tests the phase's starting value \(k\). Line 6 discards only the tentative update. This lets us establish correctness on every path before estimating probabilities. Each search in line 9 is the deterministic procedure of Appendix~\ref{app:search}. When \(N=0\), \(D=0\) and line 5 is skipped. The answer is empty.

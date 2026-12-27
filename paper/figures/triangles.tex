@@ -1,0 +1,36 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+ vertex/.style={circle,inner sep=0pt,minimum size=4.5pt,fill=Ink},
+ base/.style={line width=.73pt,draw=Slate}, chosen/.style={line width=1.8pt,draw=MainLine},
+ label/.style={font=\small,text=Ink},note/.style={font=\small,text=Slate}]
+\foreach \dx/\name in {0/L,5.25/M} {
+ \begin{scope}[xshift=\dx cm]
+  \coordinate (a\name) at (-1.68,0.75);
+  \coordinate (b\name) at (-1.68,-0.75);
+  \coordinate (u\name) at (-0.46,0);
+  \coordinate (v\name) at (0.46,0);
+  \coordinate (c\name) at (1.68,0.75);
+  \coordinate (d\name) at (1.68,-0.75);
+  \draw[base,Hair] (a\name)--(b\name)--(u\name)--cycle (v\name)--(c\name)--(d\name)--cycle (u\name)--(v\name);
+ \end{scope}
+}
+\draw[chosen,dashed] (aL)--(bL)--(uL)--cycle (vL)--(cL)--(dL)--cycle;
+\draw[chosen] (aM)--(bM) (uM)--(vM) (cM)--(dM);
+\foreach \v in {a,b,c,d,u,v} \foreach \s in {L,M} \node[vertex] at (\v\s) {};
+\node[note] at (-1.27,0) {$\frac12$};
+\node[note] at (1.27,0) {$\frac12$};
+\node[note,above] at (0,0) {$0$};
+\node[note,above,text=AltLine] at (5.25,0) {$c$};
+\draw[chosen] (9.2,0)--(11.2,0) node[pos=.5,above,note,text=AltLine] {$c$};
+\foreach \x/\v in {9.2/U,11.2/V}{
+  \draw[base,MainLine,fill=Pale] (\x,0) circle (.42);
+  \node[text=Ink] at (\x,0) {$\v$};
+  \node[note] at (\x,.72) {$c/2$};
+}
+\node[label] at (0,-1.17) {\ed{次数制約のみ}{Degree equations}};
+\node[label] at (5.25,-1.17) {\ed{完全マッチング}{Perfect matching}};
+\node[label] at (10.2,-1.17) {\ed{奇集合の価格}{Odd-set prices}};
+\end{tikzpicture}
+\caption{\ed{二つの三角形。左図で辺の変数は破線で \(1/2\)、橋で零である。中央の太線は選んだ辺を表す。右の二つの価格の和は、中央の解の費用と一致する。}{Two triangles. On the left, dashed edges carry \(1/2\) and the bridge carries zero. Bold edges form the matching in the middle. The two prices on the right sum to its cost.}}\label{fig:triangles}
+\end{figure}

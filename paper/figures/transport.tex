@@ -1,0 +1,18 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[vertex/.style={circle,inner sep=0pt,draw=Ink,minimum size=18pt,fill=white,text=Ink},
+ active/.style={draw=MainLine,very thick,-{Stealth[length=2mm]}},spare/.style={draw=AltLine,dashed,thick,-{Stealth[length=2mm]}},
+ text=Ink, font=\small]
+\node[vertex] (v) at (0,0) {\(i\)};
+\node[vertex] (u) at (3,0) {\(j\)};
+\draw[active] (v)-- node[above] {\(f_e\)} node[below,text=Slate] {\(\lambda_e\)} (u);
+\draw[Hair,thick,-{Stealth[length=2.5mm]}] (4.15,0)--(5.7,0);
+\node[vertex,fill=Pale,draw=MainLine,minimum size=23pt] (e) at (7,0) {\(e\)};
+\node[above=3pt of e] {\(U\)};
+\node[vertex] (i) at (11.5,1.14) {\(i\)};
+\node[vertex] (j) at (11.5,-1.14) {\(j\)};
+\draw[spare] (e)--node[pos=.60,above,sloped] {\(U-f_e\)} node[pos=.60,below,sloped,text=Slate] {\(0\)} (i);
+\draw[active] (e)--node[pos=.60,above,sloped] {\(f_e\)} node[pos=.60,below,sloped,text=Slate] {\(\lambda_e\)} (j);
+\end{tikzpicture}
+\caption{\ed{一弧の変換。矢印の上は流量、下は単位費用。右図では使わない分を始点に戻す。}{One directed arc represented as a row. Flow is shown above each arrow and unit cost below. Unused capacity returns to the tail.}}\label{fig:row}
+\end{figure}
