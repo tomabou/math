@@ -1,5 +1,7 @@
 # Auditing the computation
 
+Sections 8–9 of the [English paper](../paper/main.pdf#page=19) and [Japanese paper](../paper/main-ja.pdf#page=21) derive the time and height estimates. The [correspondence table](Lean-map-ja.md) links the numerical bounds to their Lean definitions.
+
 In [`fixed_coefficient_rank`](../Main.lean#L59), the rank hypothesis appears inside the implication about the returned value. The time bound applies to every input of the specified shape. The Lean parameters $r,c,n$ count rows, columns and variables.
 
 ## What is fixed before the input arrives?
@@ -35,7 +37,7 @@ $$
 
 The width pays for address generation. The two other units pay for loop control and a write. [`table_fill`](../ModelEnum.lean#L321) identifies this rule with an explicit traversal and individual writes, including equality of costs and peaks. [`index_order`](../ModelEnum.lean#L311) checks completeness and absence of duplicates. A [scan](../ModelEnum.lean#L415) visits every address, retaining the first success. A [fold](../ModelEnum.lean#L382) also runs a combining program per address. [`issueFine_spec`](../ModelEnum.lean#L499) separates increment, comparison and branch in address generation at cost at most $4w+3$ per address.
 
-Natural arithmetic consists of addition and truncated subtraction. A natural literal $v$ costs $v+1$ steps. The program uses counters for [pivot increments](../LACost.lean#L245), [observation counts](../WSCertScore.lean#L72) and [buffer indices and degrees](../SCArithmetic.lean#L96). There is no instruction to extract a digit from a counter or to convert a field element to an integer. [`Code.indexPeak` and `Code.Safe`](../ModelIndexBits.lean#L44) track counter bit lengths through actual calls, including fold accumulators and individual address components. The initial matrix entries supply no counters. [`Counters`](../AlgorithmCounters.lean#L19) therefore bounds these lengths by the executed steps.
+Natural arithmetic consists of addition and truncated subtraction. A natural literal $v$ costs $v+1$ steps. The program uses counters for [pivot increments](../LACost.lean#L245), [observation counts](../WSCertScore.lean#L72) and [buffer indices and degrees](../SCArithmetic.lean#L96). There is no instruction to extract a digit from a counter or to convert a field element to an integer. [`Code.indexPeak` and `Code.Safe`](../ModelIndexBits.lean#L44-L91) track counter bit lengths through actual calls, including fold accumulators and individual address components. The initial matrix entries supply no counters. [`Counters`](../AlgorithmCounters.lean#L19) therefore bounds these lengths by the executed steps.
 
 ## How can a specification mention rank?
 
@@ -72,7 +74,7 @@ Scalar height measures the size of a numerator and denominator representing a va
 
 The general program uses $K(t)$ as the mathematical working field, even if $K$ is finite. [Passing to that field](../AlgorithmField.lean#L29) preserves the target rank. The [grid](../AlgorithmGrid.lean#L33) consists of distinct powers of $t$. [`certBuffers`](../AlgorithmField.lean#L61) constructs the input constants and grid as coefficient arrays over $K$.
 
-Let $b$ be the [abstract search allowance](../AlgorithmField.lean#L94). At capacity $J=b+g$ a scalar occupies two arrays of $J+1$ coefficients. [`Rep`](../SCGCD.lean#L27) requires coprime polynomials and a nonzero denominator. Cross-products use twice the degree capacity. [Reduction and resizing](../SCGCD.lean#L74) preserve the value whenever its height fits. [`Dense.times` through `Dense.reduction`](../SCArithmetic.lean#L142) charge for convolution, division and Euclidean reduction. [`simCost`](../SCSim.lean#L17) allows $100000(2J+2)^5$ base operations per simulated instruction. [`runField_spec`](../AlgorithmField.lean#L127) combines the preparation and search and relates this concrete run to the working-field answer.
+Let $b$ be the [abstract search allowance](../AlgorithmField.lean#L94). At capacity $J=b+g$ a scalar occupies two arrays of $J+1$ coefficients. [`Rep`](../SCGCD.lean#L27) requires coprime polynomials and a nonzero denominator. Cross-products use twice the degree capacity. [Reduction and resizing](../SCGCD.lean#L74) preserve the value whenever its height fits. [`Dense.times` through `Dense.reduction`](../SCArithmetic.lean#L142-L209) charge for convolution, division and Euclidean reduction. [`simCost`](../SCSim.lean#L17) allows $100000(2J+2)^5$ base operations per simulated instruction. [`runField_spec`](../AlgorithmField.lean#L127) combines the preparation and search and relates this concrete run to the working-field answer.
 
 ## What is checked for rational numbers?
 

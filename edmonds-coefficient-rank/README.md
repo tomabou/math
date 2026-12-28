@@ -1,12 +1,14 @@
 # A Deterministic Polynomial-Time Algorithm for Edmonds’ Problem with Bounded Coefficient Rank
 
-**Kazuki Matoya** · Lean 4.28.0 · mathlib v4.28.0
+**Kazuki Matoya** · Lean 4.28.0 · mathlib v4.28.0 · Project 0.2.0
 
-[Main theorem](Main.lean#L59-L76) · [Paper](paper/main.pdf) · [Proof guide](docs/Mathematics.md) · [Cost model](docs/Computation.md) · [日本語](README.ja.md) · [日本語の証明](docs/Proof-ja.md)
+[Hexagon](https://hexagonmath.org/2612.09187) · [English paper](paper/main.pdf) · [日本語論文](paper/main-ja.pdf) · [Main theorem](Main.lean#L59-L77) · [Verification](docs/Verification.md) · [日本語](README.ja.md)
 
 **For every fixed $d$, Edmonds’ problem is solvable in deterministic polynomial time over any field when each variable coefficient has rank at most $d$.** This Lean 4 project proves the more general result for commutative rank, including polynomial bit bounds over the rationals.
 
-[Project in `tomabou/math`](https://github.com/tomabou/math/tree/HEAD/edmonds-coefficient-rank) · [Lean theorem on GitHub](https://github.com/tomabou/math/blob/HEAD/edmonds-coefficient-rank/Main.lean#L59)
+**Reading the proof.** Start on pp. 7–8 of the [English paper](paper/main.pdf#page=7) or pp. 8–9 of the [Japanese paper](paper/main-ja.pdf#page=8). A three-variable example explains how one move can help even when the rank stays fixed. The guide introduces the two well-quasi-orders and the role of finite Ramsey theory before the proofs in Sections 6 and 7.
+
+[Proof guide](docs/Mathematics.md) · [Cost model](docs/Computation.md) · [Worked examples in Lean](ReadingExamples.lean) · [論文と Lean の対応](docs/Lean-map-ja.md) · [Changes](CHANGELOG.md)
 
 Let $K$ be any field and consider an explicitly given rectangular pencil
 
@@ -61,6 +63,13 @@ For an upper bidiagonal matrix with diagonal $x_1,\ldots,x_m$ and ones just abov
 
 The fixed tests are obtained by a classical existence proof. The development does not extract a practical test table, give a uniform polynomial bound when $d$ is an input, or supply an executable rank solver. The Lean theorem concerns the cost of the specified algorithms. Lean elaboration time, machine registers and memory layout are outside this model.
 
-## Manuscript and attribution
+## Papers, source and citation
 
-The [self-contained TeX source](paper/main.tex) compiles with pdfLaTeX. [The Japanese proof](docs/Proof-ja.md) includes direct links to the formalization. The study builds on the author's mathematical argument and earlier Lean development for fixed coefficient rank. OpenAI Codex assisted with the formalization, the exposition and reference checks. Citation metadata is in [CITATION.cff](CITATION.cff).
+| Language | PDF | Standalone TeX | Proof guide |
+| --- | --- | --- | --- |
+| English | [30 pages](paper/main.pdf) | [pdfLaTeX](paper/main.tex) | [From the theorem to the proof](docs/Mathematics.md) |
+| 日本語 | [全33ページ](paper/main-ja.pdf) | [LuaLaTeX](paper/main-ja.tex) | [日本語の解説](docs/Proof-ja.md) |
+
+The [Hexagon record](https://hexagonmath.org/2612.09187) identifies the paper across revisions. The mathematical statement and all 94 earlier Lean modules are unchanged from [the initial formalization](https://github.com/tomabou/math/tree/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank). The new [ReadingExamples](ReadingExamples.lean) module depends on the main theorem's file and is checked separately from its proof. The [verification guide](docs/Verification.md) explains how to check the declarations and build both manuscripts.
+
+Kazuki Matoya, *A Deterministic Polynomial-Time Algorithm for Edmonds’ Problem with Bounded Coefficient Rank*, Hexagon 2612.09187. The manuscripts revise [version 1](https://hexagonmath.org/2612.09187v1), distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [CITATION.cff](CITATION.cff) records the software version. OpenAI Codex was used in the Lean development, manuscript preparation and revision, reference checks, Japanese translation and additional examples.

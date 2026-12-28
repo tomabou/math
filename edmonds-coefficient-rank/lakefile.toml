@@ -1,5 +1,5 @@
 name = "symbolic-rank-bounded"
-version = "0.1.0"
+version = "0.2.0"
 defaultTargets = ["BoundedRank"]
 
 [leanOptions]
@@ -14,7 +14,7 @@ rev = "v4.28.0"
 name = "BoundedRank"
 roots = [
   # Entry points
-  "Main", "Examples",
+  "Main", "Examples", "ReadingExamples",
   # Rank programs
   "Algorithm", "AlgorithmCost", "AlgorithmCounters", "AlgorithmData",
   "AlgorithmField", "AlgorithmGrid", "AlgorithmPlan", "AlgorithmRational", "AlgorithmWork",

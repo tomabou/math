@@ -1,6 +1,8 @@
 # Reading the proof of fixed coefficient rank
 
-Start with [`BoundedRank.fixed_coefficient_rank`](../Main.lean#L59-L76). The fixed parameter $d$ bounds the rank of each variable coefficient. Lean uses $r,c,n$ for the row count, column count and number of variables. The paper uses $m$ for the number of variables and $n=md$ for the internal dimension.
+The [English paper](../paper/main.pdf#page=7) introduces the notation and strategy on pp. 7–8. The [Japanese translation](../paper/main-ja.pdf#page=8) covers the same material on pp. 8–9. Both papers use the same section, theorem and equation numbers. The [Japanese correspondence table](Lean-map-ja.md) links to individual declarations.
+
+Start with [`BoundedRank.fixed_coefficient_rank`](../Main.lean#L59-L77). The fixed parameter $d$ bounds the rank of each variable coefficient. Lean uses $r,c,n$ for the row count, column count and number of variables. The paper uses $m$ for the number of variables and $n=md$ for the internal dimension.
 
 The test budget, support threshold, time polynomials and three program families are chosen before the field, dimensions and entries. The preliminary programs [compute the score budget, grid size and scalar capacity](../AlgorithmPlan.lean#L21-L50) from the dimensions and, for binary input, the word width. The time bounds include this preparation and hold on all inputs. The rank promise enters the proof of the returned value. The theorem gives existence for each fixed $d$ and leaves the size of the preparation as a function of $d$ open.
 
@@ -18,6 +20,15 @@ The test budget, support threshold, time polynomials and three program families 
 An observation evaluates a fixed integer polynomial on an increasing tuple of labels. [`score`](../BDWatch.lean#L68-L73) counts nonzero observations. [`WS.saturate_ok`](../WSJourney.lean#L60-L85) proves that a bounded number of scans reaches a regular center with no strict score gain available on the small grid. Each trial is zero outside fewer than $L$ labels. Its active coordinates use a [grid](../AlgorithmGrid.lean#L19-L44) of distinct powers of $t$ for general fields or small integers over $\mathbb Q$.
 
 The key step is [`Saturated.hits`](../BDSearch.lean#L58). Starting from a successful objective, [`small_alive`](../BDReduction.lean#L86-L132) finds a witness on fewer than $L$ labels for that objective or for a previously zero observation. [`descent`](../BDDescent.lean#L32-L64) minimizes eligible support size. Shrinking the support can only increase the least available degree, since all degrees refer to the same array. [`Fits.along`](../BDBounds.lean#L94) bounds the excluded values on a line. [`Along.grid`](../BDLines.lean#L136) changes one coordinate at a time while preserving all old nonzero observations. Activating a new observation would now increase the score, contradicting saturation.
+
+## One move, two different restrictions
+
+The matrix in [ReadingExamples.lean](../ReadingExamples.lean) has three labels. At the origin the lower-left response entry is $x_1x_2x_3$. Moving the center to $e_2$ makes this entry $x_1x_3(1+x_2)$ in displacement coordinates. The two possible restrictions explain why Sections 6 and 7 draw different conclusions.
+
+* **Section 6.** On the two end labels, the response was diagonal before the move. Afterwards its lower-left entry is $uv$, which vanishes on both axes. The local omission property fails on this pair.
+* **Section 7.** On the full three-label array, the new $x_1x_3$ term has the same coefficient column as the term involving all three variables. Setting the middle displacement to zero recovers this column. The local omission property now holds for every affine objective. The declarations `planes_identity` and `after_move` prove this by matrix differences.
+
+The new module imports `Main`. It is included in the audit and replay, and the main theorem is independent of it.
 
 ## Where the finite tests come from
 

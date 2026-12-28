@@ -1,11 +1,15 @@
 % Single-file pdfLaTeX source. The references are included below.
-% The diagram is drawn directly with TikZ. External converters are unnecessary.
+% All diagrams are drawn with TikZ. The source compiles without shell escape.
+% Kazuki Matoya. Revision of Hexagon 2612.09187v1 (CC BY 4.0).
+% https://hexagonmath.org/2612.09187v1   https://creativecommons.org/licenses/by/4.0/
+% English manuscript. Expanded proofs and examples, especially in Sections 6 and 7.
+% The original Lean proof is pinned to tomabou/math at commit 9325268728b256f685cb7a8e74f48358892503de.
 \newcommand{\DoNotLoadEpstopdf}{}
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=27mm,top=26mm,bottom=26mm,headheight=15pt,headsep=12pt]{geometry}
-\usepackage{amsmath,amsthm,amssymb,mathtools,booktabs,array,enumitem}
+\usepackage[margin=27mm,top=26mm,bottom=26mm,headheight=17pt,headsep=12pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,mathtools,booktabs,array,enumitem,tabularx}
 \usepackage{microtype,xcolor,fancyhdr,titlesec,needspace,tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \definecolor{ink}{HTML}{153449}
@@ -13,7 +17,8 @@
 \definecolor{accent}{HTML}{9B481F}
 \definecolor{rulecolor}{HTML}{B9C9CD}
 \definecolor{wash}{HTML}{F0F6F5}
-\usepackage{hyperref}
+\usepackage[unicode,bookmarksopen=true,bookmarksnumbered=true,bookmarksopenlevel=1]{hyperref}
+\usepackage{bookmark}
 \hypersetup{colorlinks=true,urlcolor=sea,citecolor=sea,linkcolor=sea,
   pdfauthor={Kazuki Matoya},
   pdftitle={A Deterministic Polynomial-Time Algorithm for Edmonds’ Problem with Bounded Coefficient Rank},
@@ -55,55 +60,72 @@
 \newcommand{\vecc}{\operatorname{vec}}
 \newcommand{\id}{\mathrm{id}}
 \newcommand{\nil}{\varnothing}
-\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\lean}[1]{{\small\ttfamily #1}}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
 \newcommand{\hx}[1]{\href{https://hexagonmath.org/#1}{Hexagon \texttt{#1}}}
 \newcommand{\algname}[1]{\textsc{#1}}
 \newcommand{\qheading}[1]{\par\smallskip\noindent{\bfseries\color{ink}#1}\enspace}
+\newcommand{\centermoves}[3]{%
+\begin{center}
+\begin{tikzpicture}[>=Stealth,x=1cm,y=1cm,every node/.style={font=\small}]
+\node[inner sep=0pt] (a) at (0,0) {$(0,0,0)$};
+\node[inner sep=0pt] (b) at (5.5,0) {$(0,1,0)$};
+\node[inner sep=0pt] (c) at (11,0) {$(1,1,1)$};
+\draw[->,thick,sea] ([xshift=3mm]a.east) -- node[above=2pt] {$x_2\gets1$} ([xshift=-3mm]b.west);
+\draw[->,thick,accent] ([xshift=3mm]b.east) -- node[above=2pt] {$x_1,x_3\gets1$} ([xshift=-3mm]c.west);
+\node[below=4pt,ink] at (a.south) {#1};
+\node[below=4pt,sea] at (b.south) {#2};
+\node[below=4pt,accent] at (c.south) {#3};
+\end{tikzpicture}
+\end{center}}
+
 \begin{document}
 \thispagestyle{plain}
+\pdfbookmark[1]{Title and abstract}{title}
 \noindent{\fontsize{15.5}{20.2}\selectfont\bfseries\color{ink}
 A Deterministic Polynomial-Time Algorithm\\[2pt]
 for Edmonds' Problem with Bounded Coefficient Rank\par}
-\vspace{9pt}
-\noindent{\large Kazuki Matoya}\par
-\vspace{6pt}
+\vspace{7pt}
+\noindent{\large Kazuki Matoya}\hfill
+{\small\sffamily\href{https://hexagonmath.org/2612.09187}{Hexagon 2612.09187}}\par
+\smallskip\noindent{\footnotesize
+Revision of \href{https://hexagonmath.org/2612.09187v1}{version 1}
+(\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}).\hfill
+Notation and guide to Sections~6--7, pp.~\pageref{sec:key}--\pageref{sec:guide}.}\par
+\vspace{3pt}
 \noindent{\color{sea}\rule{\linewidth}{.75pt}}\par
 \smallskip
 \noindent\textbf{Abstract.}
-For every fixed $d$, we solve Edmonds' problem in deterministic
-polynomial time over any field provided that the coefficient matrix of
-each variable has rank at most $d$. This decides whether the determinant
-of a square affine matrix pencil is identically zero. More generally, we
-compute the commutative rank of a rectangular pencil with no restriction
-on the constant matrix or the output rank. Even for $d=1$, moving from
-the origin to a point of higher rank can require changing every variable.
-Working over an infinite extension when necessary, we shift the center
-of evaluation to increase the number of nonzero polynomial observations
-on small tuples of blocks. Two well-quasi-orders yield a finite family
-of tests for each $d$. We prove that if the starting rank can be improved,
-some point of higher rank differs from the resulting center in
-at most $L(d)$ coordinates, where $L$ depends only on $d$. Our Lean
-formalization derives the answer and the operation count from the same
-execution. Over the rationals we also prove polynomial bounds on
-intermediate bit lengths and on the cost of binary arithmetic.
+We give a deterministic polynomial-time algorithm for Edmonds' problem
+over any field when each variable has a coefficient matrix of rank at
+most a fixed $d$. The algorithm computes the commutative rank of a
+rectangular affine pencil, with no bound on the rank of the constant
+matrix or on the answer. For a square pencil this decides whether the
+determinant is identically zero. Even when $d=1$, a rank increase from
+the origin can require changing every coordinate. We therefore move
+the center of the search while counting nonzero polynomial observations
+on small sets of blocks. Two well-quasi-orders yield a finite family of
+tests for each $d$. Over an infinite extension if necessary, we prove
+that whenever the starting rank can be improved, some point of higher
+rank differs from the resulting center in fewer than $L(d)$ coordinates.
+Our Lean formalization derives the answer and the operation count from
+the same execution. Over the rationals we also bound intermediate bit
+lengths and the cost of binary arithmetic by polynomials.
 
 \section{Edmonds' problem with bounded coefficient rank}\label{sec:result}
 
-We study the symbolic rank version of Edmonds' problem~\cite{Edmonds}.
-Given explicit matrices $A,B_1,\ldots,B_m\in K^{r\times c}$ over a
-field $K$ and independent commuting indeterminates $x_1,\ldots,x_m$,
-compute the rank of the pencil
+In the symbolic rank version of Edmonds' problem~\cite{Edmonds}, the
+input consists of explicit matrices $A,B_1,\ldots,B_m\in K^{r\times c}$
+over a field $K$. With $x_1,\ldots,x_m$ independent commuting
+indeterminates, the task is to compute the \emph{commutative rank}
+of the affine pencil
 \begin{equation}\label{eq:pencil}
  M(x)=A+\sum_{i=1}^m x_i B_i,\qquad
  \crk M=\rk_{K(x_1,\ldots,x_m)}M(x).
 \end{equation}
-This is the largest order of a minor whose determinant is a nonzero
-polynomial. For square pencils, Edmonds' decision problem asks
-whether the rank is full. We solve both problems in deterministic
-polynomial time for every fixed upper bound $d$ on the ranks of the
-$B_i$. Put $N=r+c+m$. The degree of our time bound may depend on $d$,
-as detailed in Section~\ref{sec:exponent}.
+Equivalently, we seek the largest order of a minor that is a nonzero
+polynomial. For a square pencil the decision problem asks whether this
+rank equals the order of the matrix. Put $N=r+c+m$.
 
 \begin{theorem}\label{thm:main}
 For every fixed $d\in\N$ there are deterministic programs and
@@ -122,40 +144,46 @@ index operations, comparisons and single-cell accesses. It retains the
 unit costs for indices and array accesses in the binary version.
 \end{theorem}
 
+The rank hypothesis guarantees correctness. The time bounds hold on all
+inputs and include the preliminary calculations from the dimensions
+and, in the binary case, the input word width. The degree of the time
+bound may depend on $d$ (Section~\ref{sec:exponent}).
+
 \qheading{What the rank bound controls.}
 The rank of $A$ and the answer can grow freely. For example,
 $\diag(x_1,\ldots,x_m)$ has coefficient ranks one and answer $m$.
 Conversely, $\rk B_i\le\crk M$ since the coefficient of $x_i^k$ in
 each $k$-minor is the corresponding minor of $B_i$.
 
-Formal rank can exceed the rank at every base-field point. Over the
-two-element field, $\diag(x,x-1)$ has formal rank two and numerical
-rank one at both elements.
+The commutative rank can exceed every rank obtained by substitution
+in $K$. Over the two-element field, $\diag(x,x-1)$ has commutative
+rank two and rank one at both field elements.
 
-\newpage
 \section{Why change the center?}\label{sec:idea}
 
-For $m\ge 3$, put $x_1,\ldots,x_m$ on the diagonal of an upper bidiagonal matrix
-and ones on the superdiagonal. At the origin its rank is $m-1$,
-and its determinant is $x_1\cdots x_m$. A search accepting only a
-rank increase cannot leave the origin by changing fewer than $m$
-coordinates. Every variable coefficient has rank one.
+For $m\ge3$, consider the upper bidiagonal matrix with diagonal
+$x_1,\ldots,x_m$ and ones immediately above it. Each $B_i$ has rank
+one. The determinant is $x_1\cdots x_m$, while the submatrix in the
+first $m-1$ rows and last $m-1$ columns has determinant one. Thus the
+rank is $m-1$ as long as any coordinate stays zero. A search that
+accepts only strict rank increases must change all $m$ coordinates
+in its first move from the origin.
 
-There is useful progress to measure long before the last variable
-changes. To see it, let $G$ have ones immediately below the diagonal
-and zeros elsewhere. For $A=M(0)$ we have $AGA=A$. Put $C=-G$ and
-$Z=\diag(z_1,\ldots,z_m)$. Consider the matrix
+What can we measure while the rank stays fixed? Let $G$ have ones
+immediately below the diagonal and zeros elsewhere. Then $AGA=A$
+for $A=M(0)$. Put $C=-G$ and $Z=\diag(z_1,\ldots,z_m)$. At a
+candidate center $z$ consider
 \[
-                          C^z=C(I-ZC)^{-1}.
+                   C^z=C(I-ZC)^{-1}.
 \]
-In this example the inverse always exists. Expanding the finite geometric
-series gives, for $i>j$,
+Section~\ref{sec:transfer} will derive this matrix from the rank
+test. Here $ZC$ is strictly lower triangular, so the inverse is the
+finite sum $\sum_{\ell=0}^{m-1}(ZC)^\ell$. For $i>j$ this gives
 \[
-                     C^z_{ij}=(-1)^{i-j}\prod_{j<k<i}z_k.
+                  C^z_{ij}=(-1)^{i-j}\prod_{j<k<i}z_k.
 \]
-The remaining entries vanish. In particular the entry two steps below
-the diagonal records just one internal coordinate. Figure~\ref{fig:path}
-shows the calculation on four labels.
+All other entries vanish. Thus $C^z_{j+2,j}$ records the single
+coordinate $z_{j+1}$. Figure~\ref{fig:path} illustrates the case $m=4$.
 
 \begin{figure}[ht]
 \centering
@@ -186,35 +214,39 @@ at label $2$ or $3$ can create an arrow even while the determinant
 stays zero.}\label{fig:path}
 \end{figure}
 
-Count the nonzero entries of $C^z$. Setting a zero internal coordinate
-to one preserves all nonzero entries and creates at least one. Thus
-at a local maximum under these moves the internal coordinates are all
-nonzero. In particular, start at zero and change only the internal
-coordinates in this way. The rank remains $m-1$. At the resulting
-center, setting the two endpoints to one together raises the rank to $m$.
+Count the nonzero entries of $C^z$. Setting an internal coordinate
+$z_k$ from zero to one makes $C^z_{k+1,k-1}$ nonzero. Every product
+that was already nonzero avoids $z_k$, so all such entries survive.
+At a local maximum under these moves all internal coordinates must
+therefore be nonzero. Starting at zero, we can reach such a center
+with the rank still $m-1$. Setting the two endpoints to one together
+then raises the rank to $m$.
 
-For general pencils, different products contributing to an entry can
-cancel. The useful replacement for an entry is an integer polynomial
-in the blocks indexed by a short tuple of labels. The proof produces
-one finite list for each $d$. We never calculate which observation is
-responsible for a possible rank increase. Instead we increase their
-total score, then try small displacements at the new center.
+For general pencils, several products contributing to a single entry
+may cancel. We use a finite list of integer polynomials, each evaluated
+on the blocks indexed by a short tuple of labels. Each evaluation
+gives one \emph{observation}. The algorithm increases the number of
+nonzero observations, its \emph{score}, then tests small displacements
+from the resulting center. It need never identify which observation
+could lead to a rank increase.
 
 \qheading{Two obstacles.}
-The first is to find a short tuple on which one can discard a coordinate
-of a proposed witness. We recognize such a tuple by comparing two
-spaces of coefficient vectors. The second is that the determinants
-certifying this comparison can have higher degree than the objective
-we want to preserve. Replacing the objective by such a determinant
-could restart the problem at an ever increasing degree. Sections
-\ref{sec:descent} and~\ref{sec:finite} address the two obstacles together.
+Suppose we have a point witnessing a nonzero value of some objective
+polynomial. To reduce the number of coordinates we change, we first
+need a small tuple on which we can omit a coordinate. We recognize such
+tuples by comparing two spaces of coefficient vectors. The determinants
+certifying this comparison can have higher degree than the original
+objective. If we use one as a new objective, how can we avoid having
+to handle ever higher degrees? Section~\ref{sec:descent} gives a rule
+for changing objectives while reducing the support.
+Section~\ref{sec:finite} proves that a finite family of tests suffices
+for this rule.
 
-The useful outcome is a choice of center depending on the actual
-coefficients. A trial changes at most a constant number of labels
-depending only on $d$. On a grid of polynomial size in $m$, testing
-all these trials takes polynomial time in $r+c+m$.
+The center depends on the actual coefficients. From this center, the
+number of coordinates we need to change in one trial is bounded in
+terms of $d$ alone. With a grid of polynomial size in $m$ for each
+coordinate, all these trials take polynomial time in $r+c+m$.
 
-\newpage
 \section{Background and scope}\label{sec:background}
 
 \paragraph{Repeated indeterminates.}
@@ -224,24 +256,27 @@ transversal gives a distinct monomial in a minor. Edmonds~\cite[pp.~242,
 and asked about ranks of polynomial matrices, including linear
 matrices with repeated indeterminates. Repetition allows cancellation.
 For instance $\left(\begin{smallmatrix}x&y\\x&y\end{smallmatrix}\right)$
-has a transversal of size two and rank one.
+has a transversal of size two but its determinant is $xy-yx=0$ and its rank is one.
 
 Let $\rho=\crk M$. A nonzero $\rho$-minor has total degree at most
 $\rho$. The polynomial identity estimate of Zippel and
 Schwartz~\cite{Zippel,Schwartz} bounds the probability of missing it
 by $\rho/|S|$ when the coordinates are sampled independently and
-uniformly from a finite set $S$ in a field extension.
+uniformly from a nonempty finite set $S$ in a field extension. This also bounds
+the probability of underestimating the rank.
 Bl\"aser, Jindal and Pandey~\cite{BJP} gave a deterministic approximation
 scheme for the commutative rank of square matrix spaces over fields
 with more elements than the matrix order. Here a bound on each
 $\rk B_i$ permits exact computation.
 
 \paragraph{Rank one and rank two.}
-For a homogeneous pencil with $B_i=u_i v_i^{\mathsf T}$, the
-Cauchy--Binet expansion of a minor has a coefficient for each subset
-of indices of the required size. It is a product of two minors, one
-from each family of vectors. Maximizing the size of a common independent
-set gives linear matroid intersection~\cite{Lovasz89,IKS}.
+For $A=0$ and $B_i=u_i v_i^{\mathsf T}$, expand a $k$-minor by
+Cauchy--Binet. For each $k$-element set $J$ of indices, the coefficient
+of $\prod_{i\in J}x_i$ is a product of two minors, one from each vector
+family. For a given $J$, some choice of rows and columns gives a
+nonzero product precisely when the vectors indexed by $J$ are independent
+in both families. Maximizing $|J|$ is linear
+matroid intersection~\cite{Lovasz89,IKS}.
 Ivanyos, Karpinski and Saxena~\cite{IKS} allow an arbitrary constant
 term in the rank-one problem. Generalized Wong sequences also handle
 spaces with a rank-one spanning set that need not be
@@ -255,17 +290,17 @@ from linear matroid parity~\cite{Lovasz80,Soma,Pak} and matrices
 partitioned into $2\times 2$ blocks with a separate indeterminate
 per block~\cite{IM,HI}. Aravind and Joglekar~\cite[\S5]{AJ}
 discussed identity testing for read-twice determinants as an open problem.
-A bound of $d$ on the number of positions in which each variable
-occurs implies our rank bound, since an elementary matrix has rank
-one. A rank-$d$ coefficient can itself be dense.
+If each variable occurs in at most $d$ positions, each $B_i$ is a sum
+of at most $d$ scalar multiples of matrix units and has rank at most
+$d$. A coefficient of bounded rank can itself be dense.
 
-My earlier rank-two preprint~\cite{Matoya2} treats arbitrary affine
+The earlier rank-two preprint~\cite{Matoya2} treats arbitrary affine
 pencils with $\rk B_i\le 2$. It tracks interactions between ordered
 pairs of blocks. The present proof replaces the analysis of those
 interactions in dimension two by a finiteness argument on ordered
 tuples. It gives a common center for an entire space of objectives.
-The price is that the resulting constants can be very large.
-Preserving auxiliary nonvanishings also occurs in work on
+The resulting constants can be very large.
+Preserving auxiliary nonvanishing conditions also plays a role in
 skew-symmetric completion~\cite{Pak} and on bounded-read arithmetic
 formulas~\cite{Kintali}. Here a dense array of block interactions
 takes the place of the tree structure of a formula.
@@ -279,160 +314,211 @@ at $d=2$. The matrix
 \[
   \begin{pmatrix}0&x&y\\-x&0&z\\-y&-z&0\end{pmatrix}
 \]
-has commutative rank two. Substituting the $2\times2$ matrices
-$I,E_{12},E_{21}$ for $x,y,z$ gives an invertible block matrix.
-Indeed the Schur complement of the leading two block rows and columns
-is $E_{21}E_{12}-E_{12}E_{21}$, which is invertible even in
-characteristic two. Thus computing a blow-up rank alone need not
-supply the answer here.
+has zero determinant and leading $2$-minor $x^2$, so its commutative
+rank is two. Substitute the $2\times2$ matrices $I,E_{12},E_{21}$
+for $x,y,z$, respectively, where $E_{ij}$ denotes a matrix unit. The
+leading two block rows and columns give an invertible principal
+submatrix. Its Schur complement is
+$E_{21}E_{12}-E_{12}E_{21}=E_{22}-E_{11}$, invertible even in
+characteristic two. Thus the $6\times6$ matrix is invertible, and the
+blow-up rank alone need not give the answer here.
 
 \paragraph{Small fields and uniformity.}
-We work over an infinite extension, charging its
-operations to $K$. The finite tests are independent of the field
-and shape. The center depends on the entries. The proof gives
-neither a universal black-box hitting set nor a common polynomial
-bound when $d$ varies.
+We work over an infinite extension when needed and account for its
+operations in terms of operations over $K$. For each fixed $d$, the
+finite tests are independent of the field and dimensions. The center
+depends on the input entries. The proof gives neither a universal
+black-box hitting set nor a single polynomial time bound for varying
+$d$. The cost of constructing the fixed test list from $d$ is outside
+the bound in Theorem~\ref{thm:main}.
 
 \section{Turning a rank increase into a linear test}\label{sec:transfer}
 
-Work for now over an infinite field $\F$. The reduction from arbitrary
-$K$ will use $\F=K(t)$. Factor $B_i=U_iV_i$ through $\F^d$,
-padding with zeros if necessary. Concatenate the $U_i$ horizontally
-to make $U$, and the $V_i$ vertically to make $V$. Write
-\[
-   X(x)=\diag(x_1 I_d,\ldots,x_m I_d),\qquad
-   M(x)=A+U X(x)V,\qquad n=md.
-\]
-For $d=0$ the internal space is zero-dimensional. We use the usual
-empty determinant $1$. We will supply the numerical algorithms for all
-factorizations and inverses in Section~\ref{sec:operations}.
+Work for now over an infinite field $\F$. For an arbitrary input field
+$K$ we will use $\F=K(t)$. This extension preserves the commutative
+rank because each minor is a polynomial over $K$, and extending the
+field preserves whether its coefficients vanish.
 
-For an $n\times n$ array $C$ in $d\times d$ blocks set
+Assume $\rk B_i\le d$ for all $i$. Choose rank factorizations and pad
+them with zero columns and rows as needed to obtain
+$B_i=U_iV_i$ with $U_i\in\F^{r\times d}$ and $V_i\in\F^{d\times c}$.
+Concatenate the $U_i$ horizontally to form $U$ and the $V_i$ vertically
+to form $V$. Then
 \[
- D_C(x)=I-X(x)C,\qquad \Delta_C(x)=\det D_C(x),\qquad
+  n=md,\qquad X(x)=\diag(x_1 I_d,\ldots,x_m I_d),\qquad
+  M(x)=A+UX(x)V.
+\]
+We call the block index $i$ corresponding to $x_i$ a \emph{label}.
+For $d=0$ the internal space $\F^n$ is zero-dimensional. We take the
+empty determinant to be one. Section~\ref{sec:operations} gives the
+algorithms for factorizations and inverses.
+
+For any $n\times n$ matrix $C$ viewed as an $m\times m$ array of
+$d\times d$ blocks, set
+\[
+ D_C(x)=I_n-X(x)C,\qquad \Delta_C(x)=\det D_C(x),\qquad
  R_C(x)=D_C(x)^{-1}X(x).
 \]
-Call $x$ \emph{regular} for $C$ if $\Delta_C(x)\ne0$.
-In particular zero is regular. At a regular point, $R_C(x)b$ is the
-unique solution of $w=X(x)(b+Cw)$.
+We call $x$ \emph{regular} for $C$ if $\Delta_C(x)\ne0$, and use the
+\emph{response matrix} $R_C(x)$ only at regular points. Zero is always
+regular. For each $b\in\F^n$, the vector $w=R_C(x)b$ is the unique
+solution of $w=X(x)(b+Cw)$.
 
 \begin{lemma}[Rank test]\label{lem:rank}
-Let $a$ be the current point, $P=M(a)$ and $G$ any matrix with
-$PGP=P$. Set $C=-VGU$. For regular $x$,
+Let $a\in\F^m$ be the current point, $P=M(a)$, and let
+$G\in\F^{c\times r}$ be any generalized inverse satisfying $PGP=P$.
+Set $C=-VGU$. For regular $x$,
 \begin{equation}\label{eq:schur}
  \rk M(a+x)>\rk P
  \quad\Longleftrightarrow\quad
- (I-PG)\,U R_C(x)V\,(I-GP)\ne0.
+ (I_r-PG)\,U R_C(x)V\,(I_c-GP)\ne0.
 \end{equation}
 If there is any rank increase, there is one at a regular $x$.
 \end{lemma}
 
 \begin{proof}
-Define $W=R_C(x)V(I-GP)$ and $P'=P+UW$. For a column $y$,
-$w=Wy$ is uniquely specified by
+Write $M(a+x)=P+UX(x)V$. We will replace it by a matrix $P'$ with
+the same kernel whose image contains $\im P$. Define
 \[
-   w=X(x)V\bigl(y-G(Py+Uw)\bigr).
+       W=R_C(x)V(I_c-GP),\qquad P'=P+UW .
 \]
-If $M(a+x)y=0$, then $X(x)Vy$ solves this equation, whence $P'y=0$.
-Conversely, $P'y=0$ gives $w=X(x)Vy$ and $M(a+x)y=0$. The two
-matrices have the same kernel and therefore the same rank.
+For $y\in\F^c$, the defining equation for the response with
+$b=V(I_c-GP)y$ and $C=-VGU$ says that $w=Wy$ is the unique solution of
+\[
+       w=X(x)V\bigl(y-G(Py+Uw)\bigr).
+\]
+If $M(a+x)y=0$, substituting $w=X(x)Vy$ makes $Py+Uw=0$.
+Uniqueness gives $Wy=X(x)Vy$, hence $P'y=0$. Conversely, if $P'y=0$,
+the equation for $w=Wy$ gives $Wy=X(x)Vy$, so $M(a+x)y=0$. Thus
+$P'$ and $M(a+x)$ have the same kernel and therefore the same rank.
 
-We have $P'GP=P$, so $\im P\subseteq\im P'$. Equality holds
-precisely when $(I-PG)P'=0$, since $PG$ is the identity on
-$\im P$ and has image there. Expanding gives~\eqref{eq:schur}.
-Finally, if $x$ gives an increase, take a witnessing minor at $a+x$.
-Along the line $a+\lambda x$ its determinant is nonzero at
-$\lambda=1$ and $\Delta_C(\lambda x)$ is nonzero at $\lambda=0$.
-Only finitely many scalars must be avoided to make both nonzero.
+Since $(I_c-GP)GP=0$, we have $P'GP=P$, whence
+$\im P\subseteq\im P'$. The matrix $PG$ projects onto $\im P$.
+Consequently the inclusion is strict precisely when
+$(I_r-PG)P'\ne0$. Expanding this expression gives~\eqref{eq:schur}.
+
+Finally, suppose $\rk M(a+x)>\rk P$. Choose a minor of order
+$\rk P+1$ nonzero at $a+x$. Along the line $a+\lambda x$ this minor
+is nonzero at $\lambda=1$, while $\Delta_C(\lambda x)$ is nonzero
+at $\lambda=0$. Both polynomials have only finitely many roots.
+Since $\F$ is infinite, some $\lambda$ avoids all of them.
 \end{proof}
 
-Every entry on the right of~\eqref{eq:schur} is a linear functional of
-$R_C(x)$. It suffices to hit every such functional that is nonzero
-on at least one regular response. Testing numerical ranks at the
-resulting points finds an improvement whenever one exists. In this
-way the algorithm can choose the center using only $C$.
+Each entry of the matrix on the right of~\eqref{eq:schur} is a
+linear functional of $R_C(x)$. It therefore suffices to find a set of
+regular displacements with the following property. Every linear
+functional that is nonzero on some regular response is nonzero on at
+least one response in the set. We can choose the set using $C$ alone
+and then test ranks directly, without knowing which functional
+witnesses an increase.
 
 \subsection{Translation and restriction}\label{sec:translate}
 
-For regular $z$, write $R_0=R_C(z)$ and
+We need to move the center and then vary only a few coordinates.
+For regular $z$, put $R_0=R_C(z)$ and define
 \[
  C^z=C+C R_0 C=C D_C(z)^{-1}.
 \]
-Indeed $D_C(z)^{-1}=I+R_0 C$. Multiplication gives
+The last equality follows from $D_C(z)^{-1}=I_n+R_0 C$. In the
+example of Section~\ref{sec:idea}, $U=V=I_m$ and $a=0$, giving
+exactly the matrix used there. The translation identities are
 \begin{align}
  D_C(z+y)&=D_{C^z}(y)D_C(z), \label{eq:gate}\\
- R_C(z+y)&=R_0+(I+R_0 C)R_{C^z}(y)(I+C R_0),\label{eq:translate}\\
+ R_C(z+y)&=R_0+(I_n+R_0 C)R_{C^z}(y)(I_n+C R_0),\label{eq:translate}\\
  C^{z+y}&=(C^z)^y. \label{eq:iterate}
 \end{align}
-The first equality holds without an assumption on $y$. It makes
-regularity at $z+y$ equivalent to regularity at $y$ for $C^z$.
-Under this condition, multiplying the right side of
-\eqref{eq:translate} on the left by $D_C(z+y)$ gives $X(z+y)$.
-Equation~\eqref{eq:iterate} follows by inverting~\eqref{eq:gate}.
+Indeed $C^zD_C(z)=C$, so the product in~\eqref{eq:gate} equals
+$D_C(z)-X(y)C$ for every $y$. In particular $z+y$ is regular for
+$C$ exactly when $y$ is regular for $C^z$. Under this condition,
+multiply the right side of~\eqref{eq:translate} on the left by
+$D_C(z+y)$. The two terms give
+\[
+    X(z)-X(y)CR_0 \quad\text{and}\quad X(y)(I_n+CR_0),
+\]
+whose sum is $X(z+y)$. Inverting~\eqref{eq:gate} and multiplying on
+the left by $C$ proves~\eqref{eq:iterate}.
 
-For an increasing tuple $I$ of labels, let $C[I]$ be the corresponding
-principal block array. When $y$ is supported on $I$, the matrix
-$D_C(y)$ has identity rows outside $I$. Grouping the indices in $I$
-first makes it block upper triangular. Its determinant is the
-restricted determinant, and $R_C(y)$ is $R_{C[I]}(y_I)$ padded with
-zeros. The same facts apply to $C^z$.
+For a strictly increasing tuple $I=(i_1,\ldots,i_k)$ of labels, let
+$C[I]$ be the principal block submatrix on $I$, and write
+$y_I=(y_{i_1},\ldots,y_{i_k})$. If the support
+$\supp y=\{i:y_i\ne0\}$ is contained in $I$, grouping the labels
+of $I$ first gives
+\[
+ D_C(y)=\begin{pmatrix} D_{C[I]}(y_I)& *\\0&I_{n-kd}\end{pmatrix},
+ \qquad X(y)=\begin{pmatrix} X(y_I)&0\\0&0\end{pmatrix}.
+\]
+Thus $\Delta_C(y)=\Delta_{C[I]}(y_I)$. At regular points, multiplication
+by the inverse of this block triangular matrix shows that $R_C(y)$ is
+$R_{C[I]}(y_I)$ padded with zeros. The same argument applies to $C^z$.
 
-In particular a polynomial of total degree at most $h$ in $R_C(z+y)$
-is a polynomial of degree at most $h$ in $R_{C^z[I]}(y_I)$ on this
-restriction. The same assertion holds for a polynomial in $C^{z+y}$.
-The degree is measured in the entries of the response matrix. The
-degree in the original variables can grow with $m$.
+The right side of~\eqref{eq:translate} is affine in the new response.
+So is $C^{z+y}=C^z+C^zR_{C^z}(y)C^z$. On the restriction to $I$,
+a polynomial of total degree at most $h$ in the entries of either
+$R_C(z+y)$ or $C^{z+y}$ therefore becomes a polynomial of total degree
+at most $h$ in the entries of $R_{C^z[I]}(y_I)$. We measure degree
+in response entries. After clearing denominators, the degree in the
+original variables may grow with $m$.
 
 \section{The algorithm and its guarantee}\label{sec:algorithm}
 
-Fix a target degree $h_0\ge 1$. A \emph{test} of arity $k$ is an integer
-polynomial in the entries of a $k\times k$ array of $d\times d$ blocks.
-For an array $E$ on $m$ labels, each test $b$ and each increasing
-$k$-tuple $I$ give an \emph{observation} $b(E[I])$. We count it when
-its value in $\F$ is nonzero. For a finite set of tests $\B$ put
+Fix a target degree $h_0\ge1$. A \emph{test} $b$ of arity $k_b$ is
+a polynomial with integer coefficients in the entries of a
+$k_b\times k_b$ array of $d\times d$ blocks. For an array $E$ on
+$m$ labels, each strictly increasing $k_b$-tuple $I$ gives an
+\emph{observation} $b(E[I])$ in $\F$. Different pairs $(b,I)$ count
+separately even if their values agree. For a finite test family $\B$ set
 \[
  \score(E)=\sum_{b\in\B}\ \sum_{I\text{ of arity }k_b}
             {\bf1}\{b(E[I])\ne0\}.
 \]
-Increasing means strictly increasing. Set $\deg 0=0$. Let $\alpha$ be
-the largest arity, or zero for the empty set. With $n=md$, set
+The inner sum uses increasing tuples only, with one empty tuple when
+$k_b=0$. For example, in Figure~\ref{fig:path}, the test of arity
+two that reads the lower left entry of a $2\times2$ submatrix detects
+$z_2$ on the tuple $(1,3)$.
+
+Set $\deg 0=0$ and let $\alpha$ be the maximum arity, or zero if
+$\B$ is empty. With $n=md$, put
 \begin{equation}\label{eq:parameters}
  \begin{aligned}
   Q&=|\B|(m+1)^\alpha,&\quad h_*&=\max\bigl(\{h_0\}\cup\{\deg b:b\in\B\}\bigr),\\
   D&=n+h_*(n+1),& g&=1+(Q+1)D .
  \end{aligned}
 \end{equation}
-In particular the score lies between zero and $Q$. For $L\ge1$ and
-an ordered list $\Gamma$ of $g$ distinct field elements, a displacement
-is \emph{small} if it is zero outside some set of fewer than $L$ labels
-and belongs to $\Gamma$ on that set. The zero vector is always small.
+There are at most $(m+1)^\alpha$ tuples per test, so $0\le\score(E)\le Q$.
+Section~\ref{sec:descent} uses $D$ to bound the number of excluded
+values on a line and $g$ to guarantee a remaining choice.
+
+Let $L\ge1$ and let $\Gamma$ be an ordered list of $g$ distinct field
+elements. A displacement $y\in\F^m$ is \emph{small} if for some set $T$
+of fewer than $L$ labels we have $y_i=0$ outside $T$ and $y_i\in\Gamma$
+on $T$. Taking $T$ empty shows that zero is small even if $0\notin\Gamma$.
 
 \begin{theorem}[Common center]\label{thm:center}
 For fixed $d,h_0$ there exist a finite set $\B$ and a positive integer
 $L$, independent of the infinite field and of $m$, with the following
-property. Suppose $z$ is regular for $C$ and no small $y$ with $z+y$
+property. For any $C$ and any such $\Gamma$, suppose $z$ is regular for $C$ and no small $y$ with $z+y$
 regular satisfies $\score(C^{z+y})>\score(C^z)$. Then for every
-polynomial $f$ of degree at most $h_0$ in the entries of a response
+polynomial $f$ over $\F$ of total degree at most $h_0$ in the entries of a response
 matrix,
 \[
- \begin{split}
+ \begin{aligned}
  &\exists\,u\text{ regular for }C,\quad f(R_C(u))\ne0\\
- &\hspace{18mm}\Longleftrightarrow\
+ &\quad\Longleftrightarrow\
  \exists\,y\text{ small},\quad z+y\text{ regular for }C,\quad
  f(R_C(z+y))\ne0 .
- \end{split}
+ \end{aligned}
 \]
-The choice of $z$ is simultaneous for all $f$. The successful
-displacements may depend on $f$.
+The same center $z$ works for all $f$. The successful displacement
+$y$ may depend on $f$.
 \end{theorem}
 
 We prove the common center theorem in Sections~\ref{sec:descent}
 and~\ref{sec:finite}. First we use it to give the algorithm.
-For rank take $h_0=1$. For now assume a list $\Gamma$ of $g$ distinct
+For rank take $h_0=1$ and fix the resulting $\B,L$. For now assume a list $\Gamma$ of $g$ distinct
 elements is supplied. Section~\ref{sec:heights} constructs such lists
 over $K(t)$ and $\Q$. Each scan visits every small displacement in the
 order of Section~\ref{sec:loops}, retaining the first successful one.
-A failed probe returns a distinct failure flag.
+At a singular point the probe returns a distinct failure flag.
 \[
  \algname{Probe}(C,w)=
  \begin{cases}
@@ -441,11 +527,9 @@ A failed probe returns a distinct failure flag.
  \end{cases}
 \]
 
-The two scans have different purposes. A successful score comparison
-changes the center within the current phase, leaving its rank target
-$k$ fixed. Only the final scan can change the evaluation point for the
-next phase. It checks the actual matrix even for displacements at
-which the probe would fail.
+Each phase starts at a point $a$ with rank $k$. The score scans change only the center $z$, measured relative
+to $a$. The final scan tests the original pencil at $a+z+y$, even when
+$z+y$ would fail the probe. Only this scan can change $a$.
 
 \par\noindent\begin{minipage}{\linewidth}
 \noindent{\color{ink}\rule{\linewidth}{.65pt}}\par
@@ -458,12 +542,12 @@ and set $a\gets0\in\F^m$.
  \begin{enumerate}[label=(\alph*),leftmargin=1.7em]
  \item Evaluate $P=M(a)$. Compute $k=\rk P$ and $G$ with $PGP=P$.
        Set $C\gets -VGU$ and $z\gets0$.
- \item Repeat $Q$ times. Scan the small $y$. Accept a trial if
+ \item Repeat $Q$ times. Scan the small $y$. A trial succeeds if
        $E=\algname{Probe}(C,z)$ and $E'=\algname{Probe}(C,z+y)$ both
-       succeed and $\score(E')>\score(E)$. If the scan found a success,
-       set $z\gets z+y$ for its first one.
+       succeed and $\score(E')>\score(E)$. If the scan succeeds,
+       set $z\gets z+y$ for the first successful $y$. Otherwise keep $z$.
  \item Set $w\gets a+z$. Scan the small $y$ for $\rk M(w+y)>k$.
-       If the scan found a success, set $a\gets w+y$ for its first one.
+       If the scan succeeds, set $a\gets w+y$ for the first successful $y$.
        Otherwise keep $a$ unchanged.
  \end{enumerate}
 \item Return $\rk M(a)$.
@@ -471,6 +555,7 @@ and set $a\gets0\in\F^m$.
 \noindent{\color{ink}\rule{\linewidth}{.65pt}}\par
 \end{minipage}\par\smallskip
 
+\newpage
 \begin{proposition}\label{prop:correct}
 Assuming Theorem~\ref{thm:center} and $\rk B_i\le d$ for every $i$,
 Algorithm~1 returns $\crk M$ over an infinite field.
@@ -482,358 +567,679 @@ move preserves regularity and increases an integer in $[0,Q]$. A failed
 scan leaves all subsequent passes of the same inner loop unchanged.
 If all $Q$ scans succeed, the score has reached $Q$. Either way, the
 hypothesis of Theorem~\ref{thm:center} holds when the inner loop ends.
-The algorithm does not require the set of nonzero observations to
-increase by inclusion.
+Only the count must increase. Individual nonzero observations may disappear.
 
 If any point has rank greater than $k$, Lemma~\ref{lem:rank} gives
 a regular improvement. Some entry on the right of~\eqref{eq:schur}
 is then a linear objective with a nonzero value. The common center
-theorem gives a small $y$ that witnesses this at $z+y$. The final
+theorem gives a small $y$ making $z+y$ regular and the same entry
+nonzero. By~\eqref{eq:schur}, $\rk M(a+z+y)>k$. The final
 scan of the phase will thus find a strict rank increase. Its own
 first successful point need only pass the numerical rank test.
 
 Every specialization has rank at most $\crk M$, by vanishing of all
-larger minors. Over an infinite field a nonzero maximal minor is
-nonzero at some point, so this bound is attained. Every unsuccessful
+larger minors. Over an infinite field a nonzero minor of order $\crk M$ is
+nonzero at some point, by induction on the number of variables using
+the univariate root bound. Thus this bound is attained. Every unsuccessful
 phase has therefore already attained the answer. If all $c$ phases
 improve, the rank reaches at least $c$, the column bound. This also
 proves the assertion for $c=0$.
 \end{proof}
 
-Two implementation choices will matter later. First, the proof gives
-a direction of progress without supplying a test that must be selected
-at run time. Scanning for any score increase is sufficient. Second,
-the state passed between inner iterations is the cumulative $z$. Each
-probe recomputes its array from the original $C$ of that phase. Repeated
-products of previously computed inverses would obscure the bit bound.
+Two choices matter for implementation. The proof will establish the
+existence of a useful move without identifying a particular test for
+the algorithm to select. Any strict score increase suffices. Also,
+the inner loop carries the cumulative displacement $z$ from one pass
+to the next. Each probe recomputes its array from the original $C$ of
+the phase. This lets us bound the sizes of intermediate scalars without
+iterating inverses of previously computed matrices.
+
+\bigskip
+\phantomsection
+\pdfbookmark[2]{Notation and order of choices}{key}
+\label{sec:key}
+\noindent{\large\bfseries\color{ink}Notation and order of choices in the common center theorem\par}
+\smallskip\noindent
+Fix $d,h_0$ first. Lemma~\ref{lem:finite} supplies $\B,L$ independently of
+the field, the number $m$ of labels and the array $C$. The center $z$ can
+depend on $C$. Once chosen, it serves every objective.
+\medskip
+
+\noindent\begin{tabularx}{\linewidth}{@{}p{.205\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Notation} & \textbf{Role}\\
+\midrule
+$a,\ z,\ y$ &
+Starting point of a phase, displacement to the center and trial move from
+the center. We test rank at $a+z+y$. Only $y$ must have support of size
+less than $L$.\\[4pt]
+$R_C(x),\ C^x$ &
+At a regular point $x$, evaluate the objective on the response $R_C(x)$
+and compute the score on the array $C^x=C+CR_C(x)C$.\\[4pt]
+$b,\ I,\ b(E[I])$ &
+An integer test polynomial, an increasing tuple of length $k_b$ and the
+resulting observation. Equation~\eqref{eq:wake} will express an observation
+as the value of an objective.\\[4pt]
+$h_0,\ h,\ h_*$ &
+The initial degree bound is $h_0$. The degree $h$ used to check adequacy
+can depend on the tuple. For the grid we use $h_*$, the maximum of
+$h_0$ and all test degrees.\\[4pt]
+$Q,\ D,\ g$ &
+Bounds on the number of observations and the number of excluded values
+for one condition on a line, followed by the grid size
+$g=(Q+1)D+1$ from~\eqref{eq:parameters}.\\
+\bottomrule
+\end{tabularx}
+
+\medskip\noindent
+\textbf{Order of proof.}\quad
+Section~\ref{sec:descent} assumes Lemma~\ref{lem:finite}, shrinks the support
+with Lemma~\ref{lem:sparse} and moves to the grid with Lemma~\ref{lem:line}.
+Section~\ref{sec:finite} then proves Lemma~\ref{lem:finite}
+using Lemmas~\ref{lem:pivot} and~\ref{lem:division}.
+
+\clearpage
+\phantomsection
+\pdfbookmark[1]{A guide to the common center proof}{guide}
+\label{sec:guide}
+\noindent{\small\sffamily\bfseries\color{sea}A GUIDE TO SECTIONS \ref{sec:descent} AND \ref{sec:finite}\par}
+\smallskip
+\noindent{\Large\bfseries\color{ink}What can a small move accomplish?\par}
+\medskip
+\noindent
+Return to the bidiagonal example of Section~\ref{sec:idea} with three
+variables. Write $e_2=(0,1,0)^{\mathsf T}$. For $C=-G$ we have
+\[
+ C=\begin{pmatrix}0&0&0\\-1&0&0\\0&-1&0\end{pmatrix},\quad
+ R_C(x)=\begin{pmatrix}
+ x_1&0&0\\ -x_1x_2&x_2&0\\
+ {\color{accent}x_1x_2x_3}&-x_2x_3&x_3
+ \end{pmatrix},\quad
+ C^x=\begin{pmatrix}0&0&0\\-1&0&0\\{\color{sea}x_2}&-1&0\end{pmatrix}.
+\]
+The objective $f_0(Y)=Y_{31}$ detects a rank increase. At the origin
+it needs all three labels. Now watch the entry in the same position
+of the changed array. Its value is
+$(C^x)_{31}=(C+CR_C(x)C)_{31}=x_2$. Moving to $e_2$ makes this
+entry nonzero while the rank stays two. From that center the original
+objective at $e_2+(u,0,v)^{\mathsf T}$ has value $uv$.
+
+\centermoves{rank $2$}{rank $2$, new nonzero entry}{rank $3$}
+\noindent
+The entry illustrates the role of an observation. We make no assumption
+that the test list constructed below contains this particular test.
+
+\qheading{What Section~\ref{sec:descent} needs.}
+A large set of labels must contain a tuple on which one label can be
+omitted, even after suitable changes outside the tuple
+(Lemma~\ref{lem:finite}). Suppose that the original objective is nonzero at
+some regular point. Lemma~\ref{lem:sparse} then gives a point of small
+support for \emph{either} that objective \emph{or} a previously zero
+observation. A line argument preserves the old
+nonzero observations while moving to the grid. At a center with no
+possible score increase, only the original objective can remain.
+
+\qheading{What Section~\ref{sec:finite} supplies.}
+At a fixed degree we compare two column spaces. Equality allows a label
+to be omitted. We must then make that equality persist, even if doing
+so requires a higher degree. Short proofs of Higman's lemma and the finite Ramsey theorem appear on page~\pageref{sec:tools}.
+
+\medskip\noindent
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.31\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Tool} & \textbf{Where it enters the proof}\\
+\midrule
+Higman's lemma \cite{Higman} &
+At a fixed degree, a long enough sequence of pivots must contain a match under relabeling. On a homogeneous array this forces equality of the spaces on some tuple
+(\S\ref{sec:first-order}).\\[3pt]
+Dickson's lemma \cite{Dickson} and Higman's lemma &
+Across degrees, the leading monomials of new equations cannot
+keep avoiding divisibility by earlier ones under relabeling
+(\S\S\ref{sec:second-order}--\ref{sec:tree}).\\[3pt]
+K\"onig's infinity lemma &
+A finitely branching tree with no infinite branch is finite.
+This turns both arguments into finite bounds.\\[3pt]
+Finite Ramsey theorem \cite{Ramsey} &
+Once the tests are fixed, every sufficiently large set has a subset
+on which the vanishing of each test is independent of the tuple (\S\ref{sec:tree}).\\
+\bottomrule
+\end{tabularx}
+
+\smallskip\noindent
+To compare scores, the algorithm evaluates the fixed tests and counts
+nonzero observations. It need never identify the special tuples, pivots
+or equations singled out in the proof.
+\clearpage
 
 \section{From local information to a common center}\label{sec:descent}
 
-Fix a finite family $\B$. For an array $E$ on $k$ labels
-let $\mathcal L_h(E)$ denote the following assertion.
-\begin{quote}\itshape
-Every polynomial of degree at most $h$ in the entries of $R_E$ that
-is nonzero at some regular point is nonzero at a regular point with
-at least one coordinate zero.
-\end{quote}
-Thus $\mathcal L_h(E)$ allows us to omit a label. To apply this fact
-after changing other labels we need a version with some persistence.
+We work over an infinite field $\F$. Call $x$ a \emph{witness} for an
+objective $f$ at $C$ if $\Delta_C(x)\ne0$ and $f(R_C(x))\ne0$.
+We first seek a witness with few nonzero coordinates, allowing
+arbitrary field values. Only in Section~\ref{sec:grid} will we require
+the coordinates we use to lie in the grid.
 
-Call a change $E\longrightarrow E'$ \emph{stable at degree $h$} if
-on every increasing tuple of the appropriate arity it preserves
-\begin{itemize}
-\item all nonzero observations as nonzero, regardless of degree, and
-\item all zero observations of degree at most $h$ as zero.
-\end{itemize}
-Here degree is the total degree of the integer polynomial before
-evaluation. The array $E'$ can be any array of the same shape over
-the same field. In particular we allow changes more general than
-translations. Say that $E$ is \emph{adequate at degree $h$} if
-$\mathcal L_h(E')$ holds for every $E'$ reached by a stable change,
-including $E$ itself.
+\qheading{What it means to omit a label.}
+For an array $E$ on $k$ labels let $\mathcal L_h(E)$ be the assertion
+\begin{quote}
+Every polynomial of total degree at most $h$ in the response entries
+that has a witness at $E$ has one with at least one coordinate zero.
+\end{quote}
+The omitted coordinate can depend on the polynomial. In the three-label
+example on page~\pageref{sec:guide}, $Y_{31}$ shows that $\mathcal L_1(C)$
+fails. Thus we cannot demand this property of every array.
+
+Suppose we intend to omit a label in $I$ from a witness on a larger
+set $S$. First choose a regular displacement $v$ supported on $S\setminus I$
+to fix the coordinates outside the tuple. By~\eqref{eq:translate} the array on which we must omit a label
+is now $C^v[I]$. How can a condition checked on $C[I]$ help? We specify
+which observations of $C[I]$ must persist.
+
+\qheading{An outside coordinate can destroy the local property.}
+Return to $C$ on page~\pageref{sec:guide} and take $I=(1,3)$. Change the
+second coordinate, which lies outside $I$, from zero to one. The two
+arrays $E=C[I]$ and $E'=C^{e_2}[I]$ and their responses are
+\[
+\begin{aligned}
+ E&=\begin{pmatrix}0&0\\0&0\end{pmatrix},&
+ R_E(u,v)&=\begin{pmatrix}u&0\\0&v\end{pmatrix},\\
+ E'&=\begin{pmatrix}0&0\\1&0\end{pmatrix},&
+ R_{E'}(u,v)&=\begin{pmatrix}u&0\\uv&v\end{pmatrix}.
+\end{aligned}
+\]
+All points are regular for both arrays. At $E$ every objective of
+degree at most one has value $\lambda_0+\lambda_1u+\lambda_2v$. If this vanishes on both axes,
+then $\lambda_0=\lambda_1=\lambda_2=0$. Thus $\mathcal L_1(E)$ holds. At $E'$ the lower left
+response entry $uv$ vanishes on both axes, so $\mathcal L_1(E')$ fails.
+
+The test $b(T)=T_{21}$ on the array detects the change, since
+$b(E)=0$ and $b(E')=1$. With this test, the loss of the freedom to omit
+a label inside the tuple has a useful consequence. \emph{The outside
+coordinate alone made a previously zero observation nonzero.}
+
+\qheading{Stability.}
+Fix a finite family of tests $\B$. A change from $E$ to $E'$ of the
+same shape over the same field is \emph{stable at degree $h$} if, for
+each $b\in\B$ and increasing tuple $J$ of its arity,
+\[
+\begin{aligned}
+ b(E[J])\ne0 &\ \Longrightarrow\ b(E'[J])\ne0,\\
+ b(E[J])=0\quad\text{and}\quad\deg b\le h
+   &\ \Longrightarrow\ b(E'[J])=0 .
+\end{aligned}
+\]
+Here $\deg b$ is taken over $\Z$ before evaluation. A high-degree zero
+is allowed to become nonzero. The first implication lets us keep old
+information. The degree cutoff in the second will let us use a failed
+zero test as a new objective of controlled degree.
+
+Call $E$ \emph{adequate at degree $h$} if $\mathcal L_h(E')$ holds
+after every such stable change, including $E'=E$. This definition
+permits arbitrary changes satisfying the two implications. We will
+apply it to translations followed by restriction.
 
 \begin{lemma}[Finite observations]\label{lem:finite}
-For $d,h_0$ fixed there are a finite family $\B$ and $L\ge1$
-such that over every infinite field, in every array $E$, each set $S$ of
-at least $L$ labels contains a nonempty tuple $I$ for which $E[I]$
-is adequate at some degree $h\ge h_0$.
+For fixed $d,h_0$ there are a finite test family $\B$ and a positive
+integer $L$ such that, over every infinite field, for every array $E$
+of $d\times d$ blocks and every set $S$ of at least $L$ labels, some
+nonempty increasing tuple $I$ in $S$ has $E[I]$ adequate at some
+degree $h\ge h_0$.
 \end{lemma}
 
-\subsection{The degree choice that permits descent}
+Section~\ref{sec:finite} proves this lemma. Only $\B$ and $L$ must be
+chosen in advance. Both the tuple and the degree can depend on $E,S$.
+The freedom to choose the degree is essential to our proof.
 
-An objective $f$ \emph{succeeds} at $x$ for $C$ when $x$ is regular
-and $f(R_C(x))\ne0$. Keep one array $C$ fixed. Assume that the original
-objective $f_0$, of degree at most $h_0$, succeeds somewhere.
-Also form an objective for every observation that is zero on $C$.
-For $b(C[I])=0$ its objective on a trial matrix $Y$ is
+\subsection{How to change objectives while shrinking the support}\label{sec:shrink}
+
+Keep $C$ fixed. Suppose the original objective $f_0$, of degree at most
+$h_0$, has a witness. For each observation $b(C[I])$ define
 \begin{equation}\label{eq:wake}
-             f_{b,I}(Y)=b\big((C+CYC)[I]\big).
+                    f_{b,I}(Y)=b\big((C+CYC)[I]\big).
 \end{equation}
-At $Y=R_C(x)$ this is the observation at the changed array $C^x$.
-Give $f_{b,I}$ the degree bound $\deg b$ and give $f_0$ the bound $h_0$.
+Since $C+CYC$ is affine in $Y$, this polynomial has degree at most
+$\deg b$. At a regular $x$ its value on $R_C(x)$ is $b(C^x[I])$.
+Thus a change from zero to nonzero provides a witness in its own right.
 
-\begin{lemma}\label{lem:sparse}
-Under Lemma~\ref{lem:finite}, one of these objectives succeeds
-on a displacement supported on fewer than $L$ labels.
+In this subsection consider $f_0$ with assigned bound $h_0$ and the
+objectives $f_{b,I}$ with assigned bound $\deg b$ for which
+$b(C[I])=0$. The assignment refers to the original array $C$ throughout.
+
+\begin{lemma}[Shrinking the support]\label{lem:sparse}
+Under Lemma~\ref{lem:finite}, at least one of these objectives has a
+witness supported on fewer than $L$ labels.
 \end{lemma}
 
 \begin{proof}
-For each set $S$ define $\beta(S)$ to be the least $h\ge h_0$ such
-that $S$ contains a nonempty tuple adequate at degree $h$ in $C$.
-An empty minimum is $+\infty$. The key monotonicity is
+\emph{Choose a smallest eligible set.}
+For each $S$ let $\beta(S)$ be the least $h\ge h_0$ for which some
+nonempty tuple $I$ in $S$ has $C[I]$ adequate at degree $h$. Use
+$+\infty$ for an empty minimum. A smaller set offers fewer possible
+tuples, all taken from the same $C$. Hence
 \begin{equation}\label{eq:least}
-                S'\subseteq S\quad\Longrightarrow\quad
-                \beta(S')\ge\beta(S).
+                  T\subseteq S\quad\Longrightarrow\quad
+                  \beta(T)\ge\beta(S).
 \end{equation}
-All these minima use the very same array. Among pairs of an objective
-and a set $S$ where the objective succeeds at a point supported on $S$
-and its bound is at most $\beta(S)$, minimize $|S|$. The original
-objective ensures that the choice is possible.
+A set $S$ is eligible if some objective with assigned bound at most
+$\beta(S)$ has a witness supported on $S$. This means its support is
+\emph{contained} in $S$. The full label set is eligible by $f_0$.
+Choose an eligible $S$ of least size, with objective $f$ and witness $x$.
 
-Suppose $|S|\ge L$. Take an adequate tuple $I$ realizing
-$h=\beta(S)$. Write the chosen point as $z+y$, with $z$ supported
-on $S\setminus I$ and $y$ on $I$. We can choose $\lambda\in\F$
-satisfying both of the following requirements.
+Suppose $|S|\ge L$. Lemma~\ref{lem:finite} gives a nonempty $I\subseteq S$
+realizing the minimum $h=\beta(S)$. To contradict minimality it suffices
+to obtain a witness on a proper subset $T$ for any of our objectives
+with bound at most $h$, since $h\le\beta(T)$.
+
+\smallskip\noindent
+\emph{Fix the outside coordinates.}
+Write $x=z+y$ with $z$ supported on $S\setminus I$ and $y$ on $I$.
+Choose $\lambda\in\F$ so that, with $v=\lambda z$,
 \begin{enumerate}[label=\textup{(\alph*)}]
-\item $\lambda z$ is regular and every nonzero observation on $C$
-is still nonzero on $C^{\lambda z}$.
-\item $\lambda z+y$ is regular and the chosen objective still succeeds there.
+\item $v$ is regular and every observation nonzero on $C$ is nonzero
+on $C^v$,
+\item $v+y$ is a witness for $f$.
 \end{enumerate}
-Indeed the first conditions hold at $\lambda=0$ and the second ones at
-$\lambda=1$. Each condition holds outside a finite set by clearing
-denominators on this line. Write $v=\lambda z$.
+The conditions in (a) hold at $\lambda=0$, and (b) holds at $\lambda=1$.
+Each condition excludes only finitely many values, since clearing
+denominators gives a univariate polynomial nonzero at the indicated
+parameter. There are finitely many observations and the field is
+infinite, so one parameter works for both.
 
-If a zero observation of degree at most $h$ on a subtuple of $I$
-has become nonzero, the corresponding objective~\eqref{eq:wake}
-succeeds already at $v$. Its bound is at most $h\le\beta(S\setminus I)$.
-This contradicts minimality, since $I$ is nonempty.
+\smallskip\noindent
+\emph{Case 1. A low-degree zero becomes nonzero.}
+Suppose $b(C[J])=0$ and $b(C^v[J])\ne0$ for some subtuple $J$ of
+$I$ with $\deg b\le h$. Then $v$ alone witnesses $f_{b,J}$, by
+\eqref{eq:wake}. Its support lies in $T=S\setminus I$, a proper subset.
+This gives the contradiction with a \emph{different} objective if necessary.
 
-In the remaining case $C[I]\longrightarrow C^v[I]$ is stable at
-degree $h$. Adequacy gives $\mathcal L_h(C^v[I])$. By translation
-and restriction, the chosen objective at $v+y$ is a polynomial of
-degree at most $h$ in $R_{C^v[I]}(y_I)$. It succeeds at $y_I$.
-We can therefore change $y_I$ to a regular witness with at least
-one coordinate zero. Extend this witness by zero and add $v$.
-Equation~\eqref{eq:gate} gives regularity for $C$, and the objective
-has retained a nonzero value. We can remove the missing coordinate
-from $S$ and retain eligibility by~\eqref{eq:least}. This contradicts
-minimality once more.
+\smallskip\noindent
+\emph{Case 2. All low-degree zeros on $I$ persist.}
+Together with (a), this implies that $C[I]\to C^v[I]$ is stable
+at degree $h$. Adequacy gives $\mathcal L_h(C^v[I])$. After translation
+by $v$ and restriction to $I$, the polynomial $f$ becomes a polynomial
+of degree at most $h$ in $R_{C^v[I]}(y_I)$, as shown in
+Section~\ref{sec:translate}. It has witness $y_I$ by (b).
+Obtain another witness with one coordinate $i\in I$ zero, pad it by zeros
+outside $I$, and add $v$. Regularity follows from~\eqref{eq:gate}.
+Since $v_i=0$, we have a witness for the \emph{same} $f$ on
+$T=S\setminus\{i\}$. This also contradicts minimality.
 \end{proof}
 
-The proof is allowed to change the objective. It always decreases the
-size of its support set. Choosing $\beta(S)$ at a new center after
-each change would lose the monotonicity that justifies this switch.
+The quantity that strictly decreases in both cases is $|S|$.
+The degree of the objective may increase. Inequality~\eqref{eq:least}
+makes the increase harmless precisely because $\beta$ is always
+computed using $C$, even when the proof considers $C^v$.
 
-\subsection{A polynomial grid}
+\subsection{Moving onto the grid and recovering the original objective}\label{sec:grid}
 
-\begin{lemma}\label{lem:line}
-Let $f$ be of degree at most $h$ in the entries of $R_C$. Along any
-affine line on which it succeeds somewhere it fails at no more than
-$n+h(n+1)$ parameter values, counting singular points as failures.
+We now rule out the auxiliary outcome of Lemma~\ref{lem:sparse} at a
+center where no small regular move increases the score. A newly
+nonzero observation is useful for this purpose only if we control what
+happens to the old nonzero observations.
+
+\begin{lemma}[Excluded values on a line]\label{lem:line}
+Let $f$ have degree at most $h$ in the entries of a response matrix.
+On any affine line $x(t)=u+tw$ containing a witness at $C$, at most
+$n+h(n+1)$ parameters fail to give a witness, counting singular
+points as failures.
 \end{lemma}
 \begin{proof}
-Along the line, $\Delta=\Delta_C$ has degree at most $n$ and each
-entry of $J=\adj(D_C)X$ has degree at most $n+1$. The expression
-$\Delta^{h+1} f(J/\Delta)$ expands to a polynomial of degree at most
-$n+h(n+1)$, with a factor $\Delta$. It vanishes at singular points,
-and elsewhere it vanishes exactly when the objective vanishes.
-A successful point ensures that the polynomial is nonzero.
+Along the line write $\Delta=\Delta_C(x(t))$ and
+$J=\adj(D_C(x(t)))X(x(t))$. Their entries have degrees at most $n$
+and $n+1$, respectively. On expanding $\Delta^{h+1}f(J/\Delta)$,
+a monomial of degree $j\le h$ retains $h+1-j$ factors of $\Delta$.
+Thus the result is a polynomial of degree at most $n+h(n+1)$,
+divisible by $\Delta$. It vanishes at every singular point and, at a
+regular point, exactly when $f(R_C(x(t)))=0$. It is nonzero at a
+witness. The univariate root bound proves the claim.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:center} assuming Lemma~\ref{lem:finite}]
-For the forward implication, assume the original objective succeeds
-somewhere and first take $z=0$. Apply Lemma~\ref{lem:sparse} to get a successful
-objective and a displacement $u$ supported on $T$ with $|T|<L$.
-On the line $\lambda u$ the selected objective succeeds at one.
-All observations that were nonzero on $C$ are nonzero at zero, viewed
-as objectives in the form~\eqref{eq:wake}. Choose a common parameter
-at which all these requirements hold, by Lemma~\ref{lem:line}.
+\emph{First let the center be zero.}
+Suppose $f_0$ has a witness. Lemma~\ref{lem:sparse} gives a witness $u$
+on a set $T$ with $|T|<L$ for one of the specified objectives, say $f$.
+We will preserve its success together with every observation initially
+nonzero on $C$. Express the latter as objectives by~\eqref{eq:wake}.
 
-Starting there, vary the coordinates of $T$ one by one. On each
-coordinate line all the requirements hold at the current point.
-They jointly exclude at most $(Q+1)D$ values, by~\eqref{eq:parameters}.
-Set the coordinate to an allowed element of $\Gamma$. At the end
-we have a small displacement preserving every initial nonzero
-observation and witnessing the selected objective. If the selected
-objective belonged to an initially zero observation, the score
-would have strictly increased. The hypothesis rules this out.
-Thus the original objective has a successful small displacement.
+On the line $\lambda u$, the selected objective has a witness at
+$\lambda=1$ and each of the old nonzero observations at $\lambda=0$.
+By Lemma~\ref{lem:line} a common parameter exists. This gives a point
+supported on $T$ meeting all requirements at once.
 
-For general $z$, apply the result at zero to $C^z$ with the objective
-obtained from $f$ by~\eqref{eq:translate}. It has the same degree
-bound. A witness $u$ for $C$ gives a witness $u-z$ for this translated
-problem. Equations~\eqref{eq:gate} and~\eqref{eq:iterate} identify the
-scores and regularity, and translate the small witness back. The
-reverse implication in the theorem is immediate.
+Now vary one coordinate of $T$ at a time. On each coordinate line
+the current point meets all the requirements. There are at most $Q+1$
+of them, each of degree at most $h_*$ in the response, so they exclude
+at most $(Q+1)D$ values in total. By~\eqref{eq:parameters} the grid
+has one more element than this bound. Choose an allowed grid value,
+keep it fixed, and proceed to the next coordinate.
+
+The resulting $y$ is small and regular. If $f$ came from an initially
+zero observation, that observation would now be nonzero, with every
+old nonzero observation retained. This would strictly increase the score,
+contrary to the hypothesis. Hence $y$ witnesses $f_0$.
+
+\smallskip\noindent
+\emph{Now let $z$ be any regular center as in the theorem.}
+Use $C^z$ as the starting array and compose $f_0$ with the affine map
+on the right of~\eqref{eq:translate}. This preserves the degree bound.
+A witness $u$ gives a translated witness $u-z$.
+Equations~\eqref{eq:gate} and~\eqref{eq:iterate} identify regularity and
+scores, so the zero-center case gives a small $y$ with $z+y$ a witness
+for $f_0$. The reverse implication follows by taking $u=z+y$.
 \end{proof}
 
+\newpage
 \section{Why a finite family of tests suffices}\label{sec:finite}
 
-We prove Lemma~\ref{lem:finite}. There will be two uses of
-well-quasi-ordering. Recall that a quasi-order is a well-quasi-order if
-every infinite sequence has a pair of terms, earlier and later, with
-the earlier one below the later one. We use Dickson's lemma on finite
-products of $\N$~\cite{Dickson} and Higman's lemma on finite words
-with subsequence embedding~\cite{Higman}. We keep the labels ordered
-throughout. This lets us transport a leading position exactly, including
-the unused labels on either side of it.
+It remains to prove Lemma~\ref{lem:finite}. We need tests that work
+before we know either the input or the field. First we will detect
+whether a tuple lets us omit a label at a \emph{fixed} degree $h$.
+Then we will ask whether the same conclusion survives every stable
+change. Only the second question requires us to reconsider the degree.
 
-\subsection{A local criterion from coefficient spaces}
+\subsection{A local criterion from coefficient spaces}\label{sec:spaces}
 
-For an array $E$ on $k$ labels write $\Delta=\Delta_E(x)$ and
-$J=\adj(D_E(x))X(x)$, using just those $k$ labels. Form a vector
-of polynomials in $x$,
+\qheading{Replace a family of objectives by one vector.}
+For an array $E$ on $k$ labels put $\Delta=\Delta_E(x)$ and
+$J=\adj(D_E(x))X(x)$. At a regular point $R_E(x)=J/\Delta$.
+Form the vector polynomial
 \begin{equation}\label{eq:tensor}
-           V_{h,E}(x)=\Delta\,(\Delta,\vecc J)^{\otimes h}.
+                V_{h,E}(x)=\Delta\,(\Delta,\vecc J)^{\otimes h}.
 \end{equation}
-A single slot of this tensor is a constant position $\ast$ or an
-entry $(i,u,j,v)$ with $i,j\in[k]$ and $u,v\in[d]$.
+Here $\vecc$ lists matrix entries. To index a coordinate of this vector,
+choose one of $\Delta$ and the entries of $J$ in each of $h$ slots,
+multiply the chosen quantities, and multiply once more by $\Delta$.
+We write $\ast$ for the first choice and $(i,u,j,v)$ for the entry
+in row $(i,u)$, column $(j,v)$, where $i,j\in[k]=\{1,\ldots,k\}$
+and $u,v\in[d]$.
+
 At a regular point the vector is
-$\Delta^{h+1}(1,\vecc R_E(x))^{\otimes h}$.
-The extra factor $\Delta$ makes the vector zero at singular points.
-Using $\ast$ to pad monomials of degree less than $h$ shows that
-each objective of degree at most $h$ is represented by a linear
-functional $\ell$ on these positions. More precisely, at regular
-points
+$\Delta^{h+1}(1,\vecc R_E(x))^{\otimes h}$. Every monomial of degree
+at most $h$ in response entries occurs in the tensor, with unused slots
+filled by $1$. For instance, at $h=2$ the slots $(\ast,(i,u,j,v))$
+give a linear term after division by $\Delta^3$. Thus for each
+objective $f$ of degree at most $h$ there is a linear functional $\ell$
+with
 \[
-                  \ell(V_{h,E}(x))=\Delta^{h+1}f(R_E(x)).
+             \ell(V_{h,E}(x))=\Delta^{h+1} f(R_E(x))
+             \qquad(\Delta\ne0).
 \]
-Consequently the objective succeeds somewhere if and only if $\ell$ detects
-a nonzero coefficient of the vector polynomial. We use infinitude
-of $\F$ here.
+The extra factor of $\Delta$ in~\eqref{eq:tensor} makes the entire vector
+zero at a singular point. Hence $f$ has a witness if and only if
+$\ell(V_{h,E}(x))$ is a nonzero polynomial. For the reverse implication
+we use that $\F$ is infinite.
 
-Form the coefficient matrix $A_h(E)$ of~\eqref{eq:tensor}, with a
-row for each position of the tensor and a column for each monomial
-of $x$. We can use a finite column set common to all $E$ and all
-fields. Take the block entries to be indeterminates and take the
-union of the monomial supports over the integer polynomial ring in
-those entries. Subsequent specialization can erase columns. It
-cannot create a monomial outside that union.
+\qheading{Which columns can be detected?}
+Write $V_{h,E}(x)=\sum_\nu v_\nu x^\nu$ and let $A_h(E)$ be the matrix
+with columns $v_\nu$. A witness exists precisely when $\ell(v_\nu)\ne0$
+for some column. The row indices are tensor positions, the column
+indices are monomials in $x$, and the entries are polynomial functions
+of the blocks of $E$. Fix a common finite set of columns for each
+$d,h,k$ by first treating the entries of $E$ as indeterminates over
+$\Z$ and taking the union of the supports of the coordinates of
+\eqref{eq:tensor}. Specialization to a field can make columns zero but
+cannot add a monomial outside this set.
 
-For each proper ordered restriction, including the empty one, take
-the columns of its coefficient matrix, identify its tensor positions
-with the corresponding positions on the ambient labels, and pad with
-zeros elsewhere. For the inclusion $\iota$ and zero padding $\iota_*$,
-we have $V_{h,E}(\iota_* y)=\iota_*V_{h,E[\iota]}(y)$. At regular points
-this follows from the determinant and response identities of
-Section~\ref{sec:translate}. At singular points both sides vanish.
-Write $A_h^-(E)$ for the matrix of padded columns and put
+For every increasing injection $\iota\colon [j]\to[k]$ with $j<k$,
+take $A_h(E[\iota])$, where $E[\iota]$ restricts to the image in its
+given order. Map each tensor position to the ambient position by
+relabeling its endpoints via $\iota$, leaving $\ast$ and the internal
+indices unchanged. Fill all other positions with zeros. Combine these
+padded columns over all proper restrictions, including the empty one,
+to obtain $A_h^-(E)$. Denote zero padding of both points and tensor
+vectors by $\iota_*$. We have
 \[
-  P_h(E)=\im A_h^-(E),\qquad
-  U_h(E)=\im [\,A_h(E)\mid A_h^-(E)\,].
+                V_{h,E}(\iota_* y)=\iota_* V_{h,E[\iota]}(y).
 \]
-We use the stronger local condition
+Section~\ref{sec:translate} gives $\Delta_E(\iota_* y)=\Delta_{E[\iota]}(y)$. At regular
+points the response is padded by zeros, and at singular points both
+vectors vanish.
+
+Consider the two column spaces
+\[
+ P_h(E)=\im A_h^-(E),\qquad
+ U_h(E)=\im[\,A_h(E)\mid A_h^-(E)\,].
+\]
+By definition $P_h(E)\subseteq U_h(E)$. Our criterion is
 \begin{equation}\label{eq:equalspaces}
                          U_h(E)=P_h(E).
 \end{equation}
-It implies $\mathcal L_h(E)$. Indeed a linear functional detecting an
-original column then detects a padded column of some proper restriction.
-The restricted polynomial is nonzero, so it has a nonzero value.
-The extra determinant in~\eqref{eq:tensor} ensures regularity at that
-point. Extending the point by zeros gives a witness for $E$ by
-Section~\ref{sec:translate}. In Lean, adequacy requires that
-\eqref{eq:equalspaces} persist under stable changes. The implication
-just proved gives the property used in Section~\ref{sec:descent}.
+To see why it implies $\mathcal L_h(E)$, take a witness for $f$.
+Its functional $\ell$ detects some column of $A_h(E)$. By
+\eqref{eq:equalspaces} this column is a linear combination of padded
+columns, so $\ell$ detects at least one of them. For its restriction
+$\iota$, the polynomial $\ell(\iota_* V_{h,E[\iota]}(y))$ has a nonzero
+coefficient. It has a nonzero value at some $y$, and the padding
+identity gives a witness $\iota_*y$ with a zero outside the image of
+$\iota$. This proves the criterion. In particular, if the equality
+holds after every stable change, the array is adequate.
 
-There is a useful reason to include the proper columns on both sides.
-For any increasing injection $\iota$ from a smaller label set, zero
-padding maps the whole space $U_h(E[\iota])$ into $P_h(E)$. This follows
-on each generating column because a restriction of a proper restriction
-is still proper.
+\qheading{The missing column in the three-label example.}
+Take $h=d=1$ and $C$ from page~\pageref{sec:guide}. Here $\Delta=1$.
+Write $e_\ast$ and $e_{ij}$ for the corresponding coordinate vectors.
+The column of $x_1x_2x_3$ is $e_{31}$. Every proper restriction makes
+the entry $(3,1)$ of the padded response zero. Reading that entry
+therefore detects $e_{31}$ and annihilates $P_1(C)$.
+This is exactly the obstruction we saw at the origin.
 
-\subsection{The first well-quasi-order controls pivot positions}
+Now take $E=C^{e_2}$. Direct multiplication gives
+$(R_E(x))_{31}=x_1x_3+x_1x_2x_3$. Both monomials have column $e_{31}$.
+The restriction $x_2=0$ already supplies this column.
+All other columns come from monomials using at most two labels or
+are zero, so $U_1(E)=P_1(E)$. A term using every label may still be
+present. What matters is whether its coefficient adds a new direction.
 
-Order the slots by putting $\ast$ first and using a fixed lexicographic
-order for the entries. Order length-$h$ sequences of slots
-lexicographically. This order is preserved by increasing relabelings.
-Call a position a \emph{pivot} of a subspace if it is the first
-nonzero coordinate of a vector in that subspace. In a spanning
-matrix, this is equivalent to a rank increase when the row in
-question is appended to the prefix of earlier rows. In fact the
-kernel of the prefix then shrinks strictly. It follows that the
-number of pivots is the dimension and the zero statuses of the
-minors determine all pivots. For fixed $d,h,k$ the minors of our
-two matrices are finitely many integer polynomials in the blocks of $E$.
-Since $P_h(E)\subseteq U_h(E)$, failure of~\eqref{eq:equalspaces}
-produces a pivot of $U_h(E)$ absent from $P_h(E)$.
+The two examples concern different sets of labels. On the two
+endpoints in Section~\ref{sec:descent}, both coordinates were needed
+to make $uv$ nonzero. With all three labels available we can omit
+the middle coordinate and still keep the $uv$ term. A direct proof
+by matrix differences appears on page~\pageref{sec:correspondence}.
 
-Say that one position embeds in another if an increasing injection
-of the entire ordered label set takes the former to the latter.
-Such positions over all sizes are well-quasi-ordered. Record the
-constant slots and the internal indices of the other slots.
-There are only finitely many choices. For each label make a letter
-of $2h$ bits recording the slots in which the label occurs as a
-row or a column endpoint. Retain the letters for unused labels too.
-Among positions with the same fixed data a subsequence match using
-equal letters gives precisely the required embedding. Apply Higman's
-lemma on this finite alphabet.
+\qheading{Why append the proper columns to $U_h$?}
+For every proper inclusion $\iota$, we have
+\[
+                     \iota_* U_h(E[\iota])\subseteq P_h(E).
+\]
+Each original column on the smaller array is a proper column on the
+larger one, and a proper restriction of a restriction is still proper.
+Linearity gives the inclusion for the whole space. We will use it to
+move a pivot from one size to a larger size.
 
-Hence there is a bound $b(d,h)$ such that every choice of one
-position at each of the successive sizes $1,\ldots,b(d,h)$ has a
-comparable pair. Otherwise the tree of bad choices, finitely
-branching because each size gives finitely many positions, would
-have an infinite branch.
+\subsection{At a fixed degree, pivot positions must repeat under relabeling}\label{sec:first-order}
 
-Call an array homogeneous for a family of tests when the zero status
-of each test is the same on all increasing tuples of its arity.
-Different tests can have different statuses. Arity zero is automatic
-since there is only one empty tuple.
+We recall two facts about orders. A reflexive, transitive relation
+$\preceq$ is a \emph{well-quasi-order} if every infinite sequence has
+indices $i<j$ with $a_i\preceq a_j$. We use the following forms.
+\begin{itemize}
+\item \textbf{Dickson's lemma}~\cite{Dickson} gives this property for
+$\N^r$ with componentwise comparison, for each fixed $r$.
+Indeed, a sequence of natural numbers has an infinite nondecreasing
+subsequence. Extract such a subsequence successively in each coordinate.
+\item \textbf{Higman's lemma}~\cite{Higman} gives it for finite words
+over a well-quasi-ordered alphabet. One word lies below another if its
+letters can be matched, in order, to greater or equal letters in the
+second word. The matched letters need not be consecutive.
+\end{itemize}
+We first use a finite alphabet with equality. In
+Section~\ref{sec:second-order} the letters will be exponent vectors
+ordered by Dickson's lemma.
 
-\begin{lemma}\label{lem:pivot}
-Suppose $E$ has at least $b(d,h)$ labels and is homogeneous for
-the above minors at all sizes up to $b(d,h)$. Then some nonempty
-initial segment of length at most $b(d,h)$ satisfies
-\eqref{eq:equalspaces} at degree $h$.
+\qheading{From minors to pivots.}
+Order the slots by putting $\ast$ first, followed by the entries in
+lexicographic order $(i,u,j,v)$. Order the length-$h$ positions
+lexicographically. Increasing relabelings preserve this order.
+A \emph{pivot} of a subspace is the first nonzero position of some
+vector in it. For the column space of a matrix, a position is a pivot
+exactly when appending that row to the preceding rows increases rank.
+Indeed the kernel of the row prefix then shrinks, so some combination of
+columns vanishes on the preceding rows and is nonzero on the new one.
+
+Thus the number of pivots equals the dimension. The ranks of all
+prefixes, hence the pivot set, are determined by which minors are zero.
+Use as tests the minors of $A_h^-(E)$ and of $[\,A_h(E)\mid A_h^-(E)\,]$.
+There are finitely many integer polynomials for each $d,h,k$.
+Since the spaces are nested, if~\eqref{eq:equalspaces} fails there is a
+pivot of $U_h(E)$ missing from $P_h(E)$.
+
+\qheading{Compare positions on different label sets.}
+A position on $i$ labels embeds in a position on $j$ labels if a
+strictly increasing injection $[i]\to[j]$ sends the former to the
+latter. The injection must be defined on \emph{all} $i$ labels.
+To encode a position, record the constant slots and the two internal
+indices of each remaining slot. These data have finitely many choices
+for fixed $d,h$. Then form a word of length $i$. Its letter at a label
+has two bits per slot, recording whether that label is used as the
+row or the column endpoint there. Put two zero bits for a constant slot.
+
+For example, when $d=h=1$, the position $(3,1)$ on three labels embeds
+as $(5,2)$ on five labels by the injection $(2,3,5)$. In the following
+words the matched letters are highlighted.
+\[
+\begin{array}{c@{\qquad}ccccc}
+ \text{label} &1&2&3&4&5\\
+ (3,1)\ \text{relabeled} &&\color{sea}{01}&\color{sea}{00}&&\color{sea}{10}\\
+ (5,2) &00&\color{sea}{01}&\color{sea}{00}&00&\color{sea}{10}
+\end{array}
+\]
+The unused middle label must fit between the endpoints. Discarding
+its $00$ would incorrectly allow the target $(3,2)$.
+
+With the fixed slot data equal, matching the letters by equality as
+a subsequence gives precisely such an injection. Higman's lemma,
+after passing to a subsequence with the same fixed data, proves that
+positions are well-quasi-ordered. In particular there is a bound
+$b(d,h)$ such that any choice of one position at each size
+$1,\ldots,b(d,h)$ contains an earlier position embedding in a later one.
+Otherwise the tree of finite choices with no such pair has arbitrarily
+long branches. Each size offers only finitely many positions, so we
+could choose a child with arbitrarily long continuations at every step
+and obtain an infinite branch. This is K\"onig's infinity lemma, and
+the branch contradicts the well-quasi-order.
+
+An array is \emph{homogeneous} for a family of tests if, for each test,
+its value is either always zero or always nonzero on the increasing
+tuples of its arity. The actual nonzero values need not agree. Tests
+of arity zero have just one tuple.
+
+\begin{lemma}[A tuple with no new pivot]\label{lem:pivot}
+Suppose $E$ has at least $b(d,h)$ labels and is homogeneous for the
+above minor tests at all sizes up to $b(d,h)$. Some nonempty initial
+segment of length at most $b(d,h)$ satisfies~\eqref{eq:equalspaces}
+at degree $h$.
 \end{lemma}
 \begin{proof}
-Otherwise choose a pivot of the larger space missing from the
-smaller one on each initial segment in question. Take a comparable
-pair at sizes $i<j$. By homogeneity the earlier pivot is also a pivot
-of the larger space on the $i$-tuple in the $j$-segment selected by
-the embedding. Pad a vector witnessing this pivot. It lies in the
-smaller space on the $j$-segment, and the order of the positions
-makes its first nonzero position the chosen later pivot. This
-contradicts the choice at size $j$.
+Write $E_i$ for the first $i$ labels of $E$. If the conclusion fails,
+choose at every size $i$ a pivot $p_i$ of $U_h(E_i)$ absent from
+$P_h(E_i)$. Take $i<j$ and $\iota\colon[i]\to[j]$ sending $p_i$ to $p_j$.
+Two distinct steps give the contradiction.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Change the tuple at the same size.} Homogeneity gives
+$E_i$ and $E_j[\iota]$ identical minor statuses. Thus $p_i$ is also
+a pivot of $U_h(E_j[\iota])$.
+\item \emph{Pass to the larger size.} Pad a vector witnessing this
+pivot along $\iota$. It belongs to $P_h(E_j)$ by the inclusion above.
+Its first nonzero position is $p_j$, since relabeling preserves order
+and the inserted entries are zero. This contradicts the choice of $p_j$.
+\end{enumerate}
 \end{proof}
 
-\subsection{The degree obstruction}
+\subsection{Why the degree may have to change}\label{sec:obstruction}
 
-Lemma~\ref{lem:pivot} gives the equality of spaces at one array.
-For descent we need persistence under a stable change. Suppose
-$E\longrightarrow E'$ preserves all the nonzero minor tests, but
-\eqref{eq:equalspaces} fails at $E'$ after holding at $E$. At least
-one minor $p$ must have changed from zero to nonzero, because the
-minor statuses determine both pivot sets. Its degree in the blocks
-might exceed $h$. Declaring all these minors to have to remain zero
-would then break the degree condition in Lemma~\ref{lem:sparse}.
-Raising $h$ changes the tensor space, and with it the required minors.
+Lemma~\ref{lem:pivot} gives equality on one tuple. Suppose a stable
+change $E\to E'$ there destroys the equality, with all the relevant
+minor tests included in $\B$. The two pivot sets cannot both have
+remained unchanged. Some minor must have changed its zero status and,
+by stability, the change is from zero to nonzero. That minor must have
+degree greater than $h$ in the block entries.
 
-We will retain equations already discovered, together with a nonzero
-coefficient for each. If a new minor can escape those equations,
-elementary polynomial division extracts a new equation. Its leading
-monomial must avoid the ones already in the list. A second
-well-quasi-order shows that this process must end.
+This is the obstruction. In Lemma~\ref{lem:sparse}, switching to a
+test of degree greater than $h$ could destroy eligibility. Simply
+increasing $h$ changes the tensor in~\eqref{eq:tensor} and hence the
+minors we need to watch. We will instead retain an equation extracted
+from each failure, together with a nonvanishing condition on its
+leading coefficient. Once we record $q=0$, we take the next degree
+to be at least $\deg q$, so that future stable changes preserve the
+equation. We add only equations whose leading term cannot be canceled
+by earlier ones. The next two subsections show why we can meet this
+requirement and why only finitely many additions are possible.
 
-\subsection{The second well-quasi-order controls leading monomials}
+\subsection{Across degrees, compare leading monomials by divisibility}\label{sec:second-order}
 
-In an array on $k\ge1$ labels distinguish its first label.
-Separate the indeterminates for its entries into two groups.
-Let $Y$ consist of the diagonal block of the first label and both
-blocks between the first label and each of the remaining labels.
-Let $Z$ be the entries on the remaining labels alone. A polynomial
-in the array entries lies in $\Z[Z][Y]$. Order the $Y$ variables
-by taking the diagonal block first and then the pairs of blocks in
-label order, using a fixed internal order within each group. Give the
-monomials in $Y$ the lexicographic order. At each arity the exponent
-vectors have fixed finite length, so this is a well-order. Adding a
-fixed vector preserves strict inequalities.
+\qheading{Distinguish the first label.}
+In a $k$-label array, $k\ge1$, split the indeterminates for the entries
+into two groups. Put in $Y$ every entry of a block meeting the first
+label, including its diagonal block. Put the remaining entries in $Z$.
+Here $Y$ denotes a group of indeterminates for array entries. In
+\eqref{eq:wake} the same letter denoted a response matrix.
+Thus for three labels the pattern of blocks is
+\[
+ \begin{pmatrix}
+   Y&Y&Y\\Y&Z&Z\\Y&Z&Z
+ \end{pmatrix}.
+\]
+These letters indicate groups of different variables. We regard a test
+as an element of $\Z[Z][Y]$. Each coefficient is itself a test on
+$k-1$ labels. This drop in the number of labels will let us handle a
+vanishing leading coefficient.
 
-A \emph{rule} on $k$ labels consists of a nonzero polynomial $q$,
-the equation $q=0$, and the guard $\lc_Y(q)\ne0$ on the last $k-1$
-labels. The rule holds on an array if the equation and its guard
-hold on every increasing $k$-tuple, using the last $k-1$ members of
-that tuple to evaluate the guard. A history is a finite list of rules.
-An array satisfies the history when every rule holds on it.
-Satisfaction is inherited by restriction.
+Order the $Y$ variables by taking the diagonal block first, then for
+$j=2,\ldots,k$ the blocks $(1,j),(j,1)$ in that order. Use a fixed
+lexicographic order within each block. Order exponent vectors
+lexicographically with the first variable most significant. At fixed
+$k,d$ this is a well-order. Adding the same exponent vector to both
+sides preserves a strict inequality.
 
-The leading $Y$ monomial of $q$ is recorded by an exponent vector in
-$\N^{d^2}$ for the diagonal block, and a word of length $k-1$
-in $\N^{2d^2}$ for the incident pairs of blocks. Zero letters are
-retained. One record divides another under an embedding if the
-diagonal vector is componentwise bounded by the other one, and a
-subsequence match of the words gives the corresponding componentwise
-inequalities at every matched letter. This is a well-quasi-order by
-Dickson's lemma, Higman's lemma and closure under finite products.
-It realizes divisibility after an increasing substitution of labels
-taking the first label to the first label. Inserting zero exponents in
-this way preserves lexicographic comparisons, and renaming the other
-variables is injective. Thus the renamed leading coefficient is
-the leading coefficient of the renamed polynomial.
+A \emph{rule} consists of an equation and a condition, called its
+\emph{guard}, for a nonzero integer polynomial $q$ on $k$ labels,
+\[
+                q=0,\qquad \lc_Y(q)\ne0 .
+\]
+The rule holds on an array if both conditions hold on every increasing
+$k$-tuple, with the guard evaluated on the last $k-1$ labels of the
+tuple. A \emph{history} is a finite list of rules. An array satisfying
+all of them continues to do so on every ordered restriction.
 
-\subsection{Extracting an equation from a changed minor}
+\qheading{What the second order compares.}
+Record the leading $Y$ monomial of $q$ by its diagonal exponent
+vector in $\N^{d^2}$ and a word of length $k-1$ in $\N^{2d^2}$.
+Each letter gives the exponents on the two blocks meeting the
+corresponding label and the first label. Keep every zero letter.
+One record divides another under an embedding if its diagonal vector
+is componentwise smaller or equal and its word embeds as a subsequence
+with componentwise comparison of matched letters.
 
-Call a rule \emph{fresh} for a history if no record in that history
-divides its leading record under an embedding.
+For instance, for $d=1$ write $t_{ij}$ for the entry at $(i,j)$. The
+polynomial and its record
+\[
+ q=t_{22}t_{11}t_{12}t_{31}^2-t_{33},
+ \qquad \bigl(1\,;\,(1,0),(0,2)\bigr)
+\]
+have guard $t_{22}\ne0$. Under the increasing injection $(1,3,4)$
+into four labels the record becomes
+$\bigl(1\,;\,(0,0),(1,0),(0,2)\bigr)$ and the guard becomes
+$t_{33}\ne0$. This comparison keeps the first label fixed.
+
+By Dickson's lemma both the diagonal vectors and the letters are
+well-quasi-ordered. From an infinite sequence of records, first
+extract a subsequence with nondecreasing diagonal vectors. Higman's
+lemma on its words gives a comparable pair. Crucially, the record
+format depends on $d$ alone, even though the degrees can now vary.
+
+A comparison realizes divisibility of the actual monomials after
+increasing relabeling. Such a relabeling inserts zero exponents, so
+it preserves strict lexicographic comparison. The substitution on
+the $Z$ variables is injective. Thus the old leading coefficient,
+after relabeling, is still the coefficient of the renamed leading
+monomial. This statement concerns formal polynomials over $\Z$.
+The guard ensures that the coefficient also survives evaluation.
+
+\subsection{Extracting an equation from a changed minor}\label{sec:division}
+
+Call a rule \emph{fresh} if no earlier record in the history divides
+its leading record under an embedding. There is a reason to insist
+on freshness. When an earlier record divides the one at hand, we
+can use its equation to cancel the leading term and its guard to keep
+the two evaluations distinct.
 
 \begin{lemma}[Finite alternatives]\label{lem:division}
 Fix a history and an integer polynomial $p$ on $k$ labels. There is
@@ -844,338 +1250,458 @@ has its equation and guard satisfied on a tuple of $E$.
 \end{lemma}
 
 \begin{proof}
-Induct first on $k$, then on the leading $Y$ monomial of $p$.
-For $k=0$ the evaluations agree. The zero polynomial can also be
-discarded. Suppose $Y^\beta$ is the current leading monomial.
+Induct first on $k$ and, at fixed $k$, on the leading $Y$ monomial
+of $p$. At $k=0$ the evaluations agree. For $p=0$ the hypotheses
+are also impossible. Otherwise let the leading monomial be $Y^\beta$.
 
-If a previous record divides this one, fix such a rule and embedding.
-Write $q$ for the renamed polynomial with leading monomial
-$Y^\alpha$. The pseudo-remainder step is
+\smallskip\noindent
+\emph{An old record divides the new one.}
+Fix a witnessing rule and embedding. Write $q$ for its renamed
+polynomial, with leading monomial $Y^\alpha$. The componentwise
+inequality $\alpha\le\beta$ permits the cancellation
 \begin{equation}\label{eq:division}
-       p'\,=\,\lc_Y(q)\,p-\lc_Y(p)\,Y^{\beta-\alpha}q .
+             p'=\lc_Y(q)\,p-\lc_Y(p)\,Y^{\beta-\alpha}q .
 \end{equation}
-Its leading monomial strictly decreases unless $p'=0$. The old rule
-vanishes on the chosen tuple in both arrays, and its guard is nonzero
-in both. Thus $p'$ still distinguishes the arrays in the same direction.
-Use the recursive list for $p'$. A zero $p'$ makes the hypotheses
-impossible. No coefficient has been inverted.
+The leading terms cancel and all other terms are strictly smaller.
+The old equation holds at both arrays, and its guard holds there too.
+In particular,
+\[
+             p'(E)=0,\qquad
+             p'(E')=\lc_Y(q)(E')\,p(E')\ne0 .
+\]
+Here the coefficient is evaluated on the trailing labels. Thus the
+recursive list for $p'$ suffices. If $p'=0$ the displayed inequality
+precludes the hypotheses. No division in the coefficient ring is needed.
 
-Otherwise include $p$ as a fresh rule and write $u=\lc_Y(p)$.
-If $u(E)\ne0$, it works on the whole tuple. If $u(E)=0$ and
-$u(E')\ne0$, apply the induction on arity to $u$ on the remaining
-labels. If $u$ vanishes at both arrays, remove $uY^\beta$ from $p$.
-This decreases the leading monomial and does not alter either value.
-Include the lists from both recursive calls. The test of $u$ on
-the remaining labels includes the possibility of a constant.
-This proves finiteness and prepares all alternatives before knowing
-the field or the two evaluations.
+\smallskip\noindent
+\emph{No old record divides the new one.}
+Include $p$ as a fresh rule and write $u=\lc_Y(p)$. There are three
+possibilities.
+\begin{itemize}
+\item If $u(E)\ne0$, the rule for $p$ works on the whole tuple of $E$.
+\item If $u(E)=0$ and $u(E')\ne0$, use the induction on $k$ for the
+polynomial $u$ on the trailing $k-1$ labels. The restricted arrays
+still satisfy the history.
+\item If both values of $u$ vanish, use the induction at the same arity
+on $p-uY^\beta$. Its two evaluations have not changed.
+\end{itemize}
+Include both recursive lists along with $p$ before seeing the arrays.
+Each step decreases the arity or, at the same arity, the leading
+monomial. This gives a finite list independent of the field.
 \end{proof}
 
-\subsection{A finite tree and Ramsey extraction}
+\Needspace{15\baselineskip}\qheading{A cancellation with two labels.}
+Take $d=1$, $y=t_{11}$ and $a=t_{22}$. Use the single old rule $q=ay-1=0$
+with guard $a\ne0$, and $p=y^2-1$. Two applications of
+\eqref{eq:division} give
+\[
+              ap-yq=y-a,\qquad a(y-a)-q=1-a^2 .
+\]
+At $(a,y)=(1,1)$ and $(2,1/2)$ over $\Q$ the old equation holds.
+The original $p$ and the final $1-a^2$ each vanish at the first
+point and are nonzero at the second. This illustrates cancellation
+in Lemma~\ref{lem:division}. We assume no stability between the two points.
+
+The polynomial $1-a^2$ is constant in $Y$, so it is its own leading
+coefficient. This coefficient vanishes at the first point and survives
+at the second. Recurse on the trailing label alone. Relabeling turns
+$a=t_{22}$ into $t_{11}$, giving the equation $1-t_{11}^2=0$ with guard
+$-1\ne0$. The rule is fresh since a two-label rule cannot embed in
+one label.
+
+\subsection{A finite tree and Ramsey extraction}\label{sec:tree}
+
+We now assemble the tests. The order of the choices matters. We
+prepare all possible continuations of a history before selecting a
+homogeneous subset. We then follow one branch using that subset
+throughout.
 
 \begin{proof}[Proof of Lemma~\ref{lem:finite}]
-Begin with the empty history. At a node with history $\mathcal H$
+\emph{Step 1. Prepare the tests without any input array.}
+At the root the history is empty. At a node with history $\mathcal H$
 use the degree
 \begin{equation}\label{eq:level}
-          h=h_0+\max\bigl(\{0\}\cup\{\deg q:q\in\mathcal H\}\bigr),
+        h=h_0+\max\bigl(\{0\}\cup\{\deg q:q\in\mathcal H\}\bigr),
 \end{equation}
-where $\deg q$ is total degree in all array entries. Record the
-equations and guards of the history and the minor tests at all
-sizes up to $b(d,h)$. For each minor form the finite list of
-Lemma~\ref{lem:division}. For every fresh rule on these lists record
-its equation and guard, and create a child with this rule appended to
-the history.
+where $q$ ranges over the equations and the degree is total degree
+in \emph{all} array entries. Record the equation and guard tests of
+the history and the minor tests at all sizes up to $b(d,h)$.
+For each of these minors form the list of Lemma~\ref{lem:division}.
+For every fresh rule on these lists, record its equation and guard,
+and make a child by adjoining that rule to $\mathcal H$.
 
-Each node has finitely many children. An infinite branch would give
-a sequence of leading records in which no earlier record divides a
-later one under an embedding. The second well-quasi-order excludes
-such a sequence. The tree is therefore finite. Take $\B$ to be
-the union of its recorded tests and take $K_0$ to dominate all
-required segment lengths $b(d,h)$, rule arities and levels $h$.
-These are data depending only on $d,h_0$.
+Each node has finitely many children. Along an infinite branch no
+earlier leading record would divide a later one under an embedding.
+This contradicts the second well-quasi-order. The tree is finite by
+K\"onig's lemma. Take $\B$ to be the union of all recorded tests.
+Choose $K_0\ge1$ at least as large as every segment bound $b(d,h)$,
+rule arity and level $h$ in the tree. Both choices depend only on
+$d,h_0$.
 
-Consider an array homogeneous for $\B$ on at least $K_0$ labels.
-At the root the history holds. At a node where the history holds,
-take the nonempty segment $E$ given by Lemma~\ref{lem:pivot}.
-If every stable change of $E$ at level $h$ preserves
-\eqref{eq:equalspaces}, then $E$ is adequate and we are done.
-Otherwise let $E'$ witness failure. The old equations hold on
-$E'$ because their degrees are bounded by~\eqref{eq:level}.
-All their guards remain nonzero by stability, whatever their degrees.
-The two pivot sets cannot have retained all their memberships.
-Hence a minor on our list has changed from zero to nonzero.
+\smallskip\noindent
+\emph{Step 2. Follow a branch on one homogeneous array.}
+Fix an array $A_\circ$ on at least $K_0$ labels homogeneous for
+$\B$. The invariant at the current node is that $A_\circ$ satisfies
+its history. This holds at the root. At the current degree $h$,
+Lemma~\ref{lem:pivot} gives a nonempty initial segment $E$ of
+$A_\circ$ satisfying~\eqref{eq:equalspaces}. If every stable change
+at degree $h$ preserves the equality, $E$ is adequate and we are done.
 
-Lemma~\ref{lem:division} supplies a fresh rule whose equation vanishes
-and whose guard is nonzero on some tuple of $E$. Homogeneity for these
-two tests separately makes this rule hold everywhere on the ambient
-homogeneous array. We may pass to the corresponding child with
-the longer history satisfied. The tree is finite, so at some node
-we obtain the required adequate tuple.
+Otherwise choose an array $E'$ reached by a stable change for which
+equality fails. The history holds on $E$ by restriction and also on
+$E'$. Indeed, its equations have degrees at most $h$ by
+\eqref{eq:level}, so their zeros persist. All guard values stay nonzero
+regardless of their degrees. As in Section~\ref{sec:obstruction},
+one of the recorded minors $p$ satisfies $p(E)=0$, $p(E')\ne0$.
 
-Finally color each increasing tuple by the list of zero statuses of
-the tests of its arity. For each arity the number of possible colors
-is bounded by $2^{|\B|}$ independently of the field. Apply the finite
-Ramsey theorem~\cite{Ramsey} successively for the finitely many
-arities, choosing the successive size bounds backwards from $K_0$.
-This gives $L$ such that every set of at least $L$ labels contains
-a homogeneous set of size $K_0$. Applying the preceding argument to
-the array on this set proves the lemma.
+Lemma~\ref{lem:division} supplies a fresh rule valid on some tuple of
+$E$. Say it uses $k$ labels. Its equation is zero on that tuple and
+its guard is nonzero on the last $k-1$ labels. Both tests were
+recorded. Homogeneity applied separately at these two arities makes
+the equation and the guard hold on every corresponding tuple of
+$A_\circ$. Thus we can pass to the child for this rule.
+
+The next node starts with the \emph{same} $A_\circ$ and a longer
+history. The array $E'$ only witnessed a failure. We choose a new
+segment at the next degree, which is allowed to differ from the
+previous one. Finiteness of the tree forces this process to end with
+an adequate tuple.
+
+\smallskip\noindent
+\emph{Step 3. Find such a homogeneous array in every large set.}
+For each positive arity $k$ in $\B$, color a $k$-element subset,
+read in increasing order, by the list of zero statuses of all tests
+of that arity. At most $2^{|\B|}$ colors suffice, uniformly in the
+field. The finite Ramsey theorem~\cite{Ramsey} says that for fixed
+arity, number of colors and desired size there is a threshold above
+which every coloring has a monochromatic subset of the desired size.
+Apply it successively to the finitely many arities. Choose the size
+thresholds backwards from $K_0$, then thin the input set in forward
+order. A restriction preserves all homogeneities obtained earlier.
+Arity zero requires no thinning. This gives $L\ge K_0$ such that
+every set of at least $L$ labels contains a homogeneous set of size
+$K_0$. Step~2 on this set gives the required tuple.
 \end{proof}
 
-It is useful to distinguish the two finiteness arguments.
-At one fixed degree, the first argument forces some tuple to gain
-no new pivot. Across changes of degree, the second argument controls
-how many times the search for a persistent tuple can restart. The
-Ramsey subset, the histories, the pivots and the least degree
-$\beta(S)$ occur only in the proof. Algorithm~1 evaluates just the
-fixed tests and compares counts.
+\qheading{Returning to the algorithm.}
+The first order compares positions at one degree. The second compares
+leading monomials as the degree changes. Ramsey's theorem turns the
+result for homogeneous arrays into a statement for all arrays.
+Lemma~\ref{lem:sparse} can now shrink the support, and the grid argument
+proves Theorem~\ref{thm:center}. With $h_0=1$, Proposition~\ref{prop:correct}
+gives correctness over an infinite field.
 
-\paragraph{Dependence on the fixed bound.}
-The preceding existence proof can also be read as a finite
-preparation procedure. Enumerate the finitely branching tree of
-bad positions to get $b(d,h)$, form the polynomial lists by integer
-arithmetic and~\eqref{eq:division}, and explore all the fresh children.
-All comparisons of the finite records can be done by enumerating
-increasing injections. A sufficient Ramsey number can be found by
-testing successive sizes against all colorings, since the palette and
-the arities are now fixed. These searches terminate by the arguments
-above. We use only the existence of the resulting fixed data in the
-Lean theorem. The cost bound there starts with these data fixed,
-with no numerical estimate for the preparation as a function of $d$.
+\Needspace{11\baselineskip}\qheading{What depends on the fixed bound.}
+The proof also describes a finite preparation procedure. Enumerate
+the tree of position choices with no comparable pair to get $b(d,h)$.
+Use integer polynomial arithmetic and~\eqref{eq:division} to form the
+lists and explore all fresh children. Increasing injections between
+finite ordered sets can be enumerated. For each Ramsey threshold test
+successive sizes against all colorings until the required property
+holds. The arguments above prove termination. We give no numerical
+bound on this preparation as a function of $d$. The time analysis below
+starts with the resulting tests and $L$ fixed. It includes computing
+the input-dependent loop bounds and capacities.
 
+\par\bigskip
+\noindent{\color{rulecolor}\rule{\linewidth}{.65pt}}\par\medskip
+\phantomsection
+\pdfbookmark[2]{Short proofs of the two combinatorial tools}{tools}
+\label{sec:tools}
+\noindent{\large\bfseries\color{ink}Two combinatorial facts used in Section~\ref{sec:finite}\par}
+\smallskip\noindent
+The following arguments justify the forms of Higman's lemma and
+the finite Ramsey theorem used above. The proof of the algorithm
+continues in Section~\ref{sec:operations}.
+
+\qheading{Higman's lemma for finite words.}
+Suppose that letters are well-quasi-ordered. A word embeds in another
+if its letters can be matched in order to greater or equal letters.
+We show that every infinite sequence of words contains an earlier
+word that embeds in a later one.
+
+First, any infinite sequence of letters contains an infinite
+nondecreasing subsequence. Some term has infinitely many later terms
+above it, allowing equality. Otherwise, after choosing finitely many
+terms we could skip the finitely many terms above any of them, and
+continue forever without a comparable pair. Keep such a term, restrict
+to the infinitely many later terms above it, and repeat.
+
+Call a sequence of words \emph{bad} if it has no such pair.
+If an infinite bad sequence exists, choose one word at a time. At each
+step choose a shortest word that lets the prefix extend to an infinite
+bad sequence. The sequence so obtained is itself bad, since a comparable
+pair would already occur in a finite prefix. No word is empty, so
+write $w_i=u_i a_i$ with last letter $a_i$. Choose
+$i_1<i_2<\cdots$ with $a_{i_1}\preceq a_{i_2}\preceq\cdots$. Now form
+\[
+             w_1,\ldots,w_{i_1-1},\ u_{i_1},u_{i_2},\ldots .
+\]
+This is still bad. A prefix word embedding into $u_{i_j}$ would
+embed into $w_{i_j}$. An embedding between two shortened words would
+extend to their original words by matching their last letters.
+But $u_{i_1}$ is shorter than $w_{i_1}$, contradicting the choice at
+that step. This proves the lemma for both alphabets used above.
+
+\qheading{Finite Ramsey theorem for subsets of one size.}
+Write $R_k(t;q)$ for a sufficient size to find a set of $t$ elements
+whose $k$-element subsets all have the same color, given at most $q$
+colors. Assume $q\ge1$ and $t\ge k\ge1$. For $k=1$ the pigeonhole
+principle gives $q(t-1)+1$.
+
+For $k\ge2$, set $s=q(t-1)+1$. Choose a point $v_1$ and color each
+$(k-1)$-element subset of the remaining set by the color obtained
+on adjoining $v_1$. By induction on $k$, we can retain a large set on
+which this color is constant, say $c_1$. Choose $v_2$ in the retained
+set and repeat. To guarantee $s$ choices, work backwards. Set
+$n_s=k-1$ and $n_{i-1}=1+R_{k-1}(n_i;q)$ for $i=s,\ldots,1$.
+Starting with $n_0$ points leaves at least $n_i$ after step $i$.
+
+Every $k$-element subset of the chosen points has color $c_i$ where
+$v_i$ is its first chosen point. The other $k-1$ points were retained
+at that step. At least $t$ of the $s$ points have the same $c_i$, so
+they give the required set. In Section~\ref{sec:tree} a color records
+exactly which tests vanish.
+
+\newpage
 \section{Elementary operations and the cost of the search}\label{sec:operations}
 
-We next prove the cost claims in Theorem~\ref{thm:main}. It is
-important to separate three quantities. A run has an actual number
-of steps. Its program has a bound calculated by structural recursion
-on the syntax. Finally, the proof uses convenient polynomial
-majorants for these bounds, sometimes large enough to serve also as
-storage capacities for scalars.
+Fix $d$ and take $h_0=1$. The tests, their formulas and the threshold
+$L$ are now fixed. We first count operations in the working field.
+Section~\ref{sec:heights} bounds the cost of simulating these operations
+over the input field and, over $\Q$, the cost of processing individual bits.
+
+We distinguish the number of steps in a particular execution from a
+bound obtained by inspecting the program before it runs. A third
+quantity, a polynomial upper bound on the latter, will sometimes
+also serve to size the storage for a scalar.
 
 \subsection{The model}
 
-A program has one input and one output, which may be tuples or arrays.
-A local variable can hold a handle to an array or to a tuple of
-previously computed values. Getting one component costs one step.
-Tabulation writes all the cells of a new array. There is no operation
-that compares two arrays or adds two vectors in a single step.
+A program takes one input and returns one output. Either can be a
+tuple or an array. A variable may hold a handle to a previously
+computed tuple or array. Reading one component costs one step.
+Constructing a table requires writing every cell. Comparing two arrays
+or adding two vectors requires processing individual entries.
 
-The scalar instructions are $0,1$, negation, inverse, the four field
-operations and a zero test. Each costs one step. We use totalized
-division, with inverse of zero equal to zero. A convention allowing
-division only by nonzero elements can implement this convention by a
-zero test and a branch. This changes the bound by a constant factor.
-The index instructions include bounded counters, natural addition,
-truncated subtraction and comparisons of two counters. A literal natural $v$
-costs $v+1$ steps and a literal position in a range of length $q$
-costs $q+1$. Integer coefficients in a fixed test are built from
-zero and one with signs and additions. The algorithm uses no weights
-or dual variables.
+The scalar instructions are the constants $0,1$, negation, inversion,
+the four field operations and a zero test. Each costs one step. We set
+$0^{-1}=0$ and define division by multiplication by the inverse.
+A machine that permits division only by nonzero elements can test for
+zero and branch, at a constant factor in cost. The index instructions
+use bounded counters, addition of natural numbers, truncated subtraction
+$\max(a-b,0)$ and comparisons. A literal natural number $v$ costs $v+1$
+steps and a literal position in a range of length $q$ costs $q+1$.
+We build the integer coefficients of the fixed tests from zero and one
+by addition and negation.
 
-An address consists of bounded counters, pairs and optional components.
-Its width is one for a single counter, the sum of the component widths
-plus one for a pair, and the payload width plus one for an option.
-Comparing addresses visits the component counters and tags recursively,
-using at most the width plus one step to return the result.
-A single array or matrix access at an address already computed costs
-one step. This reads one scalar or one handle. For example, the
-second access in $B_i[u,v]$ uses the matrix handle obtained by the first.
+An address is a bounded counter, a pair of addresses or an optional
+address. Its \emph{width} counts the counters, pairs and option tags
+in its type. A counter has width one, a pair has the sum of the two
+widths plus one, and an option has the width of its contents plus one.
+Comparing two addresses visits the counters and tags recursively and
+costs at most the width plus one step, including the return.
+Once an address is known, one array or matrix access costs one step
+and reads one scalar or handle. Thus reading $B_i[u,v]$ first retrieves
+the handle to $B_i$ and then the entry at $(u,v)$.
 
 \paragraph{How execution is charged.}
-An execution has a value, a step count and a peak scalar height.
-The last component records the maximum height of the operands and
-outputs of scalar arithmetic, including the argument of each zero test.
-The scalar constants have height zero. Inputs are covered separately
-by their initial bound. The program cannot inspect the instrumentation.
-Composition passes on the value, adds the step counts and takes the
-maximum of the peaks. A conditional executes its test, spends one
-step on the branch, and runs the selected alternative. A loop with
-$q$ passes pays for initialization and a final check, plus the
-executed bodies and two units of control per pass. All these rules
-are recursive on finite programs and on bounded loop lengths.
+An execution returns a record consisting of a value, a step count and
+a peak scalar height. The peak is the maximum height of all scalar
+operands and results, including the arguments of zero tests.
+The constants have height zero. We bound the initial inputs separately.
+The program cannot inspect these measurements.
 
-For a table of address width $w$, if address $i$ produces the record
-$(y_i,t_i,h_i)$, the result is
+Sequential composition passes the value on, adds the two step counts
+and takes the larger peak. A conditional executes its test, spends one
+step on the branch and runs the chosen alternative. A loop with $q$
+passes pays for initialization and one final check, plus the executed
+body and two control steps per pass. These rules define the record by
+recursion on the program and on the bounded loop lengths.
+
+For instance, suppose the computation at address $i$ of a table of
+address width $w$ returns $(y_i,t_i,h_i)$. The table returns
 \begin{equation}\label{eq:tabulate}
     \left((y_i)_i,\quad 1+\sum_i(t_i+w+2),\quad
                     \max\bigl(\{0\}\cup\{h_i\}_i\bigr)\right).
 \end{equation}
-The $w$ units generate the address and the remaining two cover control
-and one write. At an empty shape the loop pays just its final check.
-A scan uses the same overhead, reading the success tag to retain the
-first success while still visiting every address. A reduction pays for
-the initial program and for the
-body, combining program and $w+2$ per address. A reduction with no
-addresses is its initial program. The reduction order is fixed.
+The $w$ steps generate the address. Two more pay for control and a
+write. An empty table costs only the final check. A scan has the same
+overhead and visits every address, using the success tags to retain
+the first success. A reduction combines the terms in a fixed order.
+It pays for initialization and, at each address, for the term, the
+combination and $w+2$ steps of overhead. With no addresses it just runs
+the initialization.
 
-For clarity, these rules are realizable without producing a list of
-addresses. A pair has as many addresses as the product of the two
-cardinalities, and an option adds one to its payload cardinality.
-These are static counts. The traversal starts at the first address.
-A bounded counter advances with a carry
-when it wraps. In a pair the right component advances fastest and
-its carry selects the new left component. An option visits the absent
-tag first and then the payloads. The initial address and each subsequent
-address cost the width by induction on the shape, allowing one counter
-operation or tag update per node. Splitting increment, comparison,
-branch and return into distinct operations gives the same addresses
-in at most $4w+3$ steps per issue. The corresponding traversal writes
-each cell once and gives exactly~\eqref{eq:tabulate} in the stated
-index model. The same order realizes scans and reductions.
-The address widths used in Algorithm~1 are bounded independently of
-the input dimensions.
+One can traverse a table without storing a list of addresses.
+The number of addresses is fixed by the shape. For a pair multiply
+the two counts, and for an option add one to the count for its contents.
+Start with the first address. A bounded counter advances with a carry
+when it wraps. In a pair the right component advances fastest and its
+carry advances the left. An option visits the absent tag first, followed
+by the possible contents. By induction on the shape, the initial
+address and each successor cost at most $w$ steps if each node receives
+one counter or tag update. Charging separately for increment, comparison,
+branch and return gives the same order in at most $4w+3$ steps per
+address. The stated index model charges $w$ and writes each cell once,
+giving~\eqref{eq:tabulate}. The same traversal implements scans and
+reductions. In Algorithm~1 all address widths are bounded independently
+of the input dimensions.
 
 \paragraph{A second check from the syntax.}
-Let $W(p)$ be the bound computed from program $p$ alone. Sequential
-commands add their bounds. A conditional contributes the test, both
-branches and one step for branching. A table or scan with $q$ addresses,
-width $w$ and body bound $u$ contributes $(q+1)(u+w+2)$. A fold with
-initialization, term and joining bounds $a,b,c$ contributes
-$a+b+c+q(b+c+w+2)$. A loop with initial and body bounds $a,b$
-contributes $a+(q+1)(b+2)$. Primitive commands use their worst-case
-costs. Thus even a loop with zero passes accounts for its body in the
-static estimate. Structural induction bounds both the actual step
-count on every input and the number of occurrences of primitive
-commands in the program by $W(p)$. Only the former is the execution
-cost. This distinction also covers programs that build scalar operations
-from smaller instructions.
+Let $W(p)$ denote the bound computed from the syntax of $p$.
+Sequential commands add their bounds. For a conditional we include the
+test, \emph{both} alternatives and one step for branching. A table or
+scan with $q$ addresses of width $w$ and body bound $u$ contributes
+$(q+1)(u+w+2)$. A reduction with bounds $a,b,c$ for initialization,
+one term and one combination contributes $a+b+c+q(b+c+w+2)$.
+A loop with bounds $a,b$ for initialization and body contributes
+$a+(q+1)(b+2)$. Primitive commands use their worst-case costs.
+
+The extra copy of each body pays for its presence in the program even
+when the loop is empty. Structural induction therefore gives two bounds.
+Both the number of primitive commands in the syntax and the number of
+steps on any input are at most $W(p)$. The latter counts only the
+instructions actually executed.
 
 \subsection{A numerical subroutine with controlled intermediate values}
 
-Three operations recur throughout the search. We need the rank of a
-rectangular matrix, a generalized inverse at a point, and a factorization
-of each coefficient through a space of dimension $d$. A single elimination
-procedure gives all three. Its invariant also controls intermediate sizes,
-even when successive pivots introduce denominators.
+We need numerical ranks, generalized inverses and factorizations of
+the coefficient matrices through a space of dimension $d$. A single
+elimination procedure supplies all three. The key invariant identifies
+the nonzero part of the running inverse with the inverse of a submatrix
+of the \emph{original} input. This will keep the height estimate
+independent of how many pivots we have already taken.
 
-Let $M$ have $p$ rows and $q$ columns. Start with $G=0$ of shape $q\times p$,
-a counter $k=0$, and zero arrays $U,V$ of shapes $p\times d,d\times q$.
-In each of $q$ passes compute
+For a $p\times q$ matrix $M$, initialize $G=0$ of shape $q\times p$,
+$k=0$, and zero arrays $U,V$ of shapes $p\times d,d\times q$.
+In each of $q$ passes form
 \[
  R=M-MGM,\qquad C=I_q-GM,\qquad E=I_p-MG.
 \]
-Scan $R$ in the prescribed order. If every entry vanishes, keep the state.
-Otherwise take the first nonzero entry $u=R_{ij}$ and set
+Here $C$ is local to the elimination. Scan $R$ in the prescribed order.
+If $R=0$, keep the state. Otherwise take the first nonzero entry
+$u=R_{ij}$ and set
 \[
-  G' = G + C_{:,j}\,u^{-1} E_{i,:}.
+  G'=G+C_{:,j}\,u^{-1}E_{i,:}.
 \]
-When $k<d$, fill slot $k$ of $U,V$ with $R_{:,j}$ and $u^{-1}R_{i,:}$,
-respectively, using indices beginning at zero. Increase $k$ by one.
-All terms on the right use the old state.
+If $k<d$, write $R_{:,j}$ into column $k$ of $U$ and $u^{-1}R_{i,:}$
+into row $k$ of $V$, numbering slots from zero. Increment $k$.
+All right-hand sides use the old state.
 
-For the proof, let $I,J$ record the previously selected rows and columns.
-They are lists of $k$ distinct indices. The support of $G$ is contained
-in $J\times I$, rows $I$ of $MG$ agree with the corresponding rows of
-$I_p$, and columns $J$ of $GM$ agree with the corresponding columns of $I_q$.
-Indeed $R=EM=MC$, so the selected rows and columns of $R$ vanish.
-This makes both indices of the next pivot new. The formulas
+Let $I,J$ be the lists of the $k$ rows and columns selected so far.
+We claim that each list has distinct entries, that $G$ is supported on
+$J\times I$, and that rows $I$ of $MG$ and columns $J$ of $GM$ agree
+with the corresponding rows and columns of the identity.
+Initially the lists are empty. Since $R=EM=MC$, the claim implies that
+the selected rows and columns of $R$ vanish. Both indices of the next
+pivot are therefore new. Now
 \[
   MG'=MG+R_{:,j}u^{-1}E_{i,:},\qquad
-  G'M=GM+C_{:,j}u^{-1}R_{i,:}
+  G'M=GM+C_{:,j}u^{-1}R_{i,:}.
 \]
-preserve the old rows and columns and make the two new ones correct.
-The support condition follows from that for $G$. Moreover,
-$MG'M=MGM+R_{:,j}u^{-1}R_{i,:}$, which is exactly the new contribution
-to $UV$ whenever the slot exists.
+The old rows and columns are unchanged. Row $i$ gains $E_{i,:}$ and
+column $j$ gains $C_{:,j}$, giving the required identity entries.
+The correction to $G$ is supported on
+$(J\cup\{j\})\times(I\cup\{i\})$, proving the invariant.
+Moreover,
+$MG'M=MGM+R_{:,j}u^{-1}R_{i,:}$. Whenever a slot is available,
+$UV$ gains exactly the same term.
 
-Restricting $GM$ to $J\times J$ gives
-$G[J,I]M[I,J]=I_k$. In particular $k\leq\operatorname{rank} M$
-and $G[J,I]=M[I,J]^{-1}$. At the end $R=0$, since either an earlier
-scan found no pivot or all $q$ columns have been selected. Thus $MGM=M$.
-The support of $G$ gives the reverse rank bound, and $UV=M$ whenever
-$\operatorname{rank} M\leq d$. For an invertible square matrix $G=M^{-1}$.
-Empty matrices cause no exception. If a coefficient has rank above $d$,
-the program still fills just $d$ slots. Every evaluation of the pencil
-uses the original coefficients.
+Restricting $GM$ to $J\times J$ gives $G[J,I]M[I,J]=I_k$.
+Thus $k\le\rk M$ and $G[J,I]=M[I,J]^{-1}$. At the end $R=0$.
+Either an earlier scan found no pivot or all $q$ columns were selected.
+Hence $M=MGM$ and $\rk M\le \rk G\le k$ by the support of $G$.
+This proves the rank and generalized inverse claims. If $\rk M\le d$,
+every pivot had a slot, so $UV=MGM=M$. For invertible square $M$
+we have $G=M^{-1}$. The argument includes empty matrices.
+If a coefficient has rank above $d$, the program still fills at most
+$d$ slots and continues to evaluate the pencil using the original
+coefficients.
 
-Each pass uses a constant number of matrix products, a scalar scan, and
-entrywise array fills. In particular, for fixed-width indices the
-number of native field and index operations is bounded by a constant times
+Each pass uses a constant number of products, one scan and entrywise
+array operations. A product with inner dimension $j$ needs $j$
+multiplications and $j$ additions per output entry, starting at zero.
+For fixed address widths the whole elimination thus uses at most a
+constant times
 \[
-  (q+1)\bigl(1+p^2q+pq^2+p^2+q^2+pd+qd\bigr).
+  (q+1)\bigl(1+p^2q+pq^2+p^2+q^2+pd+qd\bigr)
 \]
-A product with inner dimension $k$ evaluates $k$ scalar products and
-$k$ additions separately at each output position, starting the sum at zero.
-The identity $G[J,I]=M[I,J]^{-1}$ lets us estimate $G$ directly from
-the original matrix at every pass. All other intermediate quantities in
-the pass require only the displayed products and scalar operations.
+field and index operations. This includes initialization. All temporary
+values in a pass come from a fixed number of matrix products and scalar
+operations applied to $M$ and the current state.
 
 \subsection{Loops over tuples, displacements and rank trials}\label{sec:loops}
 
-We first count operations in the working field. Put
-$S=1+r+c+m$ to allow empty dimensions. Constants in $O_d$ may depend
-on the fixed test list and on $L$. Since $n=md$, all the numerical
-matrices in a phase have dimensions $O_d(S)$. We detail how the
-composite operations are implemented.
+Put $S=1+r+c+m$ to allow empty dimensions. Constants in $O_d$ may
+depend on the fixed tests and $L$. Since $n=md$, all matrices in a
+phase have dimensions $O_d(S)$.
 
 \begin{enumerate}[label=\textup{(\alph*)}]
-\item A $p\times q$ by $q\times l$ product tabulates $pl$ cells.
-At each cell it reads the two entries in each summand, multiplies
-and adds to a sum initialized by zero. Including projections and loops
-this costs $O((pl+1)(q+1))$. Matrix additions, identity arrays and
-row scalings use one bounded computation per cell. Subexpressions
-producing entire operand matrices are evaluated before the tabulation.
-A pencil evaluation uses $O((rc+1)(m+1))$ operations, summing scalar
-multiples separately at each position. One numerical elimination
-costs $O_d(S^4)$ by the preceding subsection. For the $m$ coefficient
-matrices we tabulate the results once and copy the needed entries into
-the two block matrices.
+\item A product of a $p\times q$ and a $q\times l$ matrix tabulates
+$pl$ cells. Each summand needs two reads, a multiplication and an
+addition. Including projections and loop control, the cost is
+$O((pl+1)(q+1))$. We compute each operand matrix before tabulating
+the product. Matrix addition, identity matrices and row scalings
+require bounded work per cell. Evaluating the pencil costs
+$O((rc+1)(m+1))$ by summing the scalar multiples separately at each
+position. One elimination costs $O_d(S^4)$. We factor the $m$
+coefficient matrices once and copy the required entries into the two
+block matrices.
 \item For a test of arity $k$, use $k$ nested loops over the $m$
-labels. Test $i_u<i_v$ for every $u<v$. On success evaluate the
-fixed polynomial by a finite formula of constants $0,1$, accesses
-to single entries, addition, negation and multiplication.
-A nonzero result contributes one to the count. These loops cost
-$O_d((m+1)^k)$ including empty ranges. For $k=0$ the empty tuple
-is visited once. The entire score costs $O_d(1+Q)$.
-\item Use $L-1$ nested loops over the commands \emph{skip} or
-\emph{write $\gamma_j$ at $i$}, where $i$ ranges over the labels
-and $j$ over the $g$ grid positions. The order is lexicographic,
-skip first, then label, then grid index. At a leaf apply the commands
-from right to left starting from zero. A write can be implemented
-by tabulating the new vector, testing equality with the target at
-each coordinate. Every output is small, and every small vector is
-produced by writing the required coordinates once and padding with
-skips. The number of leaves is
+labels. Check $i_u<i_v$ for all $u<v$. On success, evaluate the
+fixed polynomial using $0,1$, single-entry reads, addition, negation
+and multiplication. Count one for each nonzero result. The cost is
+$O_d((m+1)^k)$ including empty ranges. At $k=0$ we visit the empty
+tuple once. Summing over the tests gives $O_d(1+Q)$ for one score.
+\item To enumerate the small displacements, use $L-1$ nested loops.
+Each chooses either \emph{skip} or \emph{write $\gamma_j$ at $i$}.
+The order is lexicographic, skip first, then label $i$, then grid
+index $j$. At a leaf, start from zero and apply the commands from
+right to left. Each write tabulates a vector by comparing each
+coordinate with $i$. At most $L-1$ coordinates change, and every
+small displacement occurs by writing its nonzero coordinates once
+and filling the remaining positions with skips. Thus the scan has
 \[
-                           W_0=(1+mg)^{L-1}.
+                         W_0=(1+mg)^{L-1}
 \]
-Keeping duplicate vectors costs only the work already counted.
-No membership query in a set of vectors is needed. The work to
-construct the displacements and visit the loop nodes is $O_d(SW_0)$.
-\item A probe builds $D_C(w)$ by row scaling and subtraction, performs
-one square elimination, and checks the pivot count against $n$.
-In the full-rank case it multiplies $C$ by the inverse found.
-For each trial both probes and both scores together cost
-$O_d(S^4+Q+1)$. The final rank scan in a phase evaluates and
-eliminates one matrix per displacement. It also costs at most
-$O_d(W_0(S^4+Q+1))$.
+leaves, including duplicates. The work to visit the loop nodes and
+construct all displacements is $O_d(SW_0)$. No vector membership
+test is needed.
+\item A probe forms $D_C(w)$ by row scaling and subtraction, performs
+one square elimination and compares the pivot count with $n$. At full
+rank it multiplies $C$ by the computed inverse. The two probes and
+their scores together cost $O_d(S^4+Q+1)$ per trial. The final rank
+scan evaluates and eliminates one matrix per displacement, so either
+kind of scan costs at most $O_d(W_0(S^4+Q+1))$.
 \end{enumerate}
 
-The direct grid in characteristic zero uses $\gamma_j=j$ for
-$0\le j<g$. The program tabulates, for each $j$, a sum of $g$
-indicators $[i<j]$ in the field. This takes $O((g+1)^2)$ operations.
-Combining the bounds above, a direct arithmetic bound is
+In characteristic zero the direct grid uses $\gamma_j=j$ for
+$0\le j<g$. To form each entry, sum the $g$ indicators $[i<j]$ in
+the field. This costs $O((g+1)^2)$ for the whole grid. Each of the
+$c$ phases makes $Q$ score scans and one rank scan. Including
+factorization, unsuccessful scans, passes after reaching the optimum
+and the final evaluation gives the direct arithmetic bound
 \begin{equation}\label{eq:arithmetic}
   O_d\!\left((g+1)^2+(m+1)S^4+
          (c+1)(Q+1)W_0(S^4+Q+1)\right).
 \end{equation}
-Here $Q=O_d(S^\alpha)$ and $g=O_d(S^{\alpha+1})$ for fixed $d$. Formula~\eqref{eq:arithmetic} also allows the final
-evaluation, unsuccessful scans, and passes after an optimum is reached.
-The formal proof uses larger polynomial majorants to accommodate the
-scalar representations discussed next. We derive the polynomial
-estimates and quote the concrete simulation constants verified in Lean.
+By~\eqref{eq:parameters}, $Q=O_d(S^\alpha)$ and
+$g=O_d(S^{\alpha+1})$. Since $L$ is fixed, $W_0$ is also polynomial
+in $S$. The formal proof uses larger bounds that cover the scalar
+representations below. We derive the polynomial estimates here and
+identify separately the numerical constants taken from the Lean proofs.
 
 \section{Scalar heights and the two concrete representations}\label{sec:heights}
 
 \subsection{A single height argument for two representations}
-There are two reasons to control the sizes of scalars. Over $\mathbb Q$ we
-must bound the number of bits in a fraction. Over a small finite field we
-need a grid larger than the field itself. We can work in $K(t)$
-with one fresh indeterminate $t$ if every operation on a rational function
-can be paid for in operations over $K$. In both cases the key
-quantity is the smallest size of a numerator and a denominator for the
-\emph{value} of an expression. A bound obtained by successively
-cross-multiplying through an entire elimination can grow exponentially.
+A polynomial operation count leaves two questions. How many bits does
+each intermediate fraction require over $\Q$? What does it cost to
+use a large grid over a small field $K$ by working in $K(t)$?
+Both questions turn on the smallest numerator and denominator needed
+to represent the \emph{value} of a scalar. Simply propagating the
+sizes of unreduced cross-products through every pivot can give an
+exponential bound.
 
 Take $R=\mathbb Z$ or $R=K[t]$. Say that $a\in R$ has size at most
 $H$ if $|a|\le 2^H$ or $\deg a\le H$, respectively, counting zero as
@@ -1192,7 +1718,8 @@ partial sums. In the grid over $K(t)$ one uses $1,t,\ldots,t^{g-1}$.
 Over $\mathbb Q$ one may use $0,1,\ldots,g-1$. The height of the $i$th
 grid entry in either case is at most $i$ for zero-based indexing.
 
-Let $M$ have order $r$ and entries of height at most $H$. Let $D$ be the
+Let $M$ have order $r$ and entries of height at most $H$. Choose a
+representation of each entry satisfying this bound and let $D$ be the
 product of the $r^2$ denominators. Each entry of $DM$ is in $R$ and has
 size at most $(1+r^2)H$, by multiplying the corresponding numerator by
 all denominators except its own. Each product in the determinant of $DM$
@@ -1204,8 +1731,9 @@ most $r^3H$, we obtain
  h\big((M^{-1})_{ij}\big)\le2(r+1)^3(H+1)
  \quad(\det M\ne0).
 \]
-Indeed an adjugate entry is the determinant of a matrix in which one
-row has been replaced by a coordinate vector. The determinant expansion
+Indeed an adjugate entry is the determinant obtained by replacing one
+row by a coordinate vector. An inverse entry is the quotient of this
+determinant by $\det M$. The determinant expansion
 is used here only to estimate sizes. The program computes inverses by
 the elimination procedure above.
 
@@ -1216,8 +1744,9 @@ Use $H_0$ to bound the heights of the input entries and $g$ to bound
 the heights of the grid elements. For matrices whose entries have
 heights at most $u$ and $v$, a product of inner dimension $j$ has
 height at most $j(u+v+1)$ entrywise. The same bound covers the running
-sums. We audit the three loops in which repeated substitution of such
-an estimate might cause trouble.
+sums. In each of the next three loops we identify the data that carry
+from one iteration to the next. This avoids iterating a polynomial
+estimate a growing number of times.
 
 \qheading{Elimination.}
 When the input of a call has $q$ columns and height at most $u$,
@@ -1227,11 +1756,12 @@ the original input, and the minor has order at most $q$.
 Consequently $MG,GM$, the pivot residual $R$ and the operands in
 the update of $G$ have polynomial height by a fixed number of
 products, additions and inversions. In particular the bound on $R$
-for a $p\times q$ input is
+for a $p\times q$ input, forming $(MG)M$ in that order, is
 \[
  \rho(u)=u+p\bigl(q(u+2(q+1)^3(u+1)+1)+u+1\bigr)+1 .
 \]
-Each saved factor entry has height at most $2\rho(u)$. The slot is
+Each saved factor entry has height at most $2\rho(u)$, since it is an
+entry of $R$ or the quotient of two entries of $R$. Each slot is
 filled at most once. This analysis includes the temporary expressions
 in the update even if they have larger heights than the new $G$.
 
@@ -1242,7 +1772,7 @@ a small displacement increases the bound by at most $g+1$. Thus
 $Z_*=Q(g+1)$ bounds every $z$, including the candidates in the last
 score scan. For the probes we use $D_C(z)$ and $D_C(z+y)$ with the
 \emph{same} input array $C$ throughout the phase. If $C$ has height
-$u$, either gate has height at most $u+Z_*+1$. Apply the preceding
+$u$, both matrices have entries of height at most $u+Z_*+1$. Apply the preceding
 elimination estimate with $q=n$, then the product estimate to
 $C D_C(w)^{-1}$. The score uses fixed expression trees of bounded
 size. Induction on each tree using the height inequalities bounds
@@ -1251,7 +1781,8 @@ The score itself is a counter.
 
 \qheading{Changing rank.}
 In one phase a coordinate of $a$ gains at most $Z_*+g+2$ in height.
-After $i$ phases its height is at most $i(Z_*+g+2)$. Put
+Indeed we add $z$ and a small displacement to $a$, or leave $a$
+unchanged. After $i$ phases its height is at most $i(Z_*+g+2)$. Put
 $X_*=c(Z_*+g+2)$. This covers also every point tested in step 2(c).
 All evaluations of the pencil therefore have height at most
 \[
@@ -1261,8 +1792,8 @@ The same original coefficients are used in all phases. The factor
 matrices depend only on these coefficients. Computing $G$ for $M(a)$
 and multiplying to form $-V(GU)$ now gives a polynomial height bound
 for every phase's original $C$. This closes the estimates for all
-three loops. Only the point or the displacement accumulates between
-iterations of the corresponding search.
+three loops. A failed trial contributes to the peak height but never
+supplies an inverse or a matrix of coefficients to the next trial.
 
 \subsection{Working over an arbitrary field}\label{sec:auxiliary}
 
@@ -1292,30 +1823,38 @@ the output height is at most $J$. Negation negates each numerator
 coefficient. A zero test scans the numerator. Inversion returns
 $0/1$ for zero and interchanges the two arrays otherwise.
 
-Here are details of the cost estimate for the deliberately simple
-implementation. In degree capacity $D$ a convolution evaluates a
-coefficient $k$ by visiting all $i,j$ and keeping a product only when
-$i+j=k$. It therefore costs $O((D+1)^3)$ for all output cells. A degree
-can be found in $O((D+1)^2)$ by counting the thresholds
-$k=1,\ldots,D+1$ at which some coefficient of index at least $k$ is
-nonzero. This count is zero for the zero polynomial, which is tested
-separately. Long division by a nonzero polynomial has $D+1$ slots.
-Whenever a nonzero remainder has sufficient degree, a monomial
-quotient cancels its leading term. The product being subtracted has
-the old remainder degree, so all its coefficients fit. The degree
-strictly drops or the remainder vanishes. This gives
-$O((D+1)^4)$ operations per division. Euclid's algorithm likewise needs
-at most $D+1$ slots. The two final divisions are exact by the common-divisor
-property, and the B\'ezout identity proves coprimality of the result.
-Completed loops leave the state unchanged for their unused slots.
-The cost includes all slots and any repeated local calculations.
-The resulting verified bound for any scalar instruction
-at height capacity $J$, including the index arithmetic and array accesses,
-is $100000(2J+2)^5$ base operations.
+We give the operation count for dense arrays. In degree capacity $D$,
+compute the coefficient of degree $k$ of a product by visiting all pairs
+$i,j$ and retaining the terms with $i+j=k$. This gives $O((D+1)^3)$
+operations for all output cells. To find the degree, count the thresholds
+$k=1,\ldots,D+1$ for which a coefficient of index at least $k$ is
+nonzero. The cost is $O((D+1)^2)$. Test the zero polynomial separately,
+since the count is zero also for a nonzero constant.
 
+Long division by a nonzero polynomial uses $D+1$ passes. If the
+remainder is nonzero and has sufficient degree, one monomial of the
+quotient cancels its leading term. The product being subtracted fits
+the array because its degree equals that of the old remainder. The
+degree drops or the remainder vanishes, so the allotted passes suffice.
+Each pass needs at most a constant number of convolutions and degree
+computations. Thus division costs $O((D+1)^4)$.
+The successive nonzero divisors in Euclid's algorithm have strictly
+decreasing degrees. At most $D+1$ divisions therefore suffice, for
+a total cost of $O((D+1)^5)$. All unused passes keep the state unchanged.
+The two divisions by the resulting gcd are exact, and the B\'ezout
+identity proves that the reduced pair is coprime.
 
-Let $b$ be the work and height allowance derived for the search
-on the embedded coefficients and the specified grid. Take $J=b+g$.
+With $D=2J$, this proves a polynomial bound for each scalar instruction.
+The Lean cost estimates allow $4096(D+2)^4$ for a
+division, $16384(D+2)^5$ for a gcd and $70000(D+2)^5$ for reduction
+including resizing. The common upper bound, including cross-products,
+index operations, array accesses and repeated local computations, is
+$100000(2J+2)^5$ base operations per instruction. Only the order of
+growth is needed below.
+
+Choose a common polynomial bound $b$ on the work and the peak height
+of the search on the embedded coefficients and the specified grid.
+Take $J=b+g$, which covers the input, the grid and every result.
 The input program fills the coefficient arrays of
 each constant by testing the degree index against zero. It fills
 those of $t^j$ by testing against $j$, and supplies denominator one.
@@ -1324,8 +1863,8 @@ grid elements. Including empty shapes, this takes at most
 \[
        O\bigl(((m+1)(rc+1)+g+1)(J+1)\bigr)
 \]
-operations for direct tabulation. A convenient common bound in the
-formalization uses the scalar simulation bound in place of $J+1$.
+operations for direct tabulation. The formal proof uses the larger
+scalar simulation bound in place of $J+1$ here as well.
 The remaining program costs at most $b\cdot 100000(2J+2)^5$.
 Indeed, induction on the construction of the search replaces each
 scalar operation by its implementation. Related operands produce
@@ -1333,7 +1872,7 @@ related results, a zero test selects the same branch, and tables and
 loops preserve the representation one cell or iteration at a time.
 The simulation factor is at least one so it also covers the unmodified
 index and control instructions. This proves the claim over $K$ using
-only operations on elements of $K$.
+only $K$ for scalar arithmetic.
 
 \subsection{Rational bit bounds and a program on binary words}\label{sec:bits}
 
@@ -1343,16 +1882,16 @@ $\size(n)=1+\lfloor\log_2 n\rfloor$ for $n>0$.
 Let $H$ bound this number for every entry. Then $H_0=H$ is a valid
 initial height bound. Use the direct grid of integers in
 Section~\ref{sec:loops}. Let $b$ be the work and height allowance
-for this computation, including the grid construction. It is
+for this computation, including the grid construction. By the
+preceding estimates it is
 polynomially bounded in $N+H$. Set $J=H+b$.
 
-The direct program itself uses no height bound as an input. In the
-formalization the syntax obtained by certifying this program at any
-two bounds is identical. In addition, changing the height measured
-by the interpreter preserves the returned value and the step count
-by structural induction. We may therefore use the zero measurement
-for a time bound in $N$ alone and the genuine height measurement
-for the bit bound on \emph{the same execution}.
+The direct program needs no input bound $H$. Its instructions are
+the same for all bounds used to certify it. Changing the function
+that measures height preserves the computed value and step count,
+by induction on the syntax. In particular, we can bound the time in
+terms of $N$ alone by assigning height zero to every scalar, then
+use the genuine height to bound bit lengths on \emph{the same run}.
 
 For a reduced fraction $x=a/v$ with $v>0$, the inequality $h(x)\le J$
 is equivalent to $|a|,v\le 2^J$. Indeed, every representing pair
@@ -1370,12 +1909,13 @@ argument. Indeed for $r=b\bmod a>0$ the next remainder $a\bmod r$ is
 less than $r$ and at most $a-r$, and $r=0$ already gives a terminal state.
 Thus $2k$ transitions suffice. Together with ordinary binary multiplication
 and division, these estimates give polynomial bit cost for each rational
-instruction when $J$ is polynomially bounded. For division by zero
-the unreduced expression can have denominator zero, with the
-totalized value zero. The circuit handles this case by its zero test.
+instruction when $J$ is polynomially bounded. A formal
+cross-product for division by zero could give a zero denominator.
+The circuit tests for zero before taking the reciprocal and uses the
+totalized value zero in that case.
 
 \paragraph{Charging individual bits.}
-A second compilation replaces each rational instruction by a Boolean
+We now replace each rational instruction by a Boolean
 circuit. A word is a sequence of bits, least significant first, with a known
 length. The circuit may form a pair of handles, project either component,
 emit one bit, branch on one bit, or compose two circuits. A projection
@@ -1399,17 +1939,25 @@ A chain of $k$ full adders or subtractors has linear cost. For
 multiplication, scan the multiplier from its high end and update a
 partial product $p$ to $2p+ba$, where $b$ is the incoming bit and $a$
 the multiplicand. Nonnegative partial products never exceed the final
-product. For division by $d>0$, scan the dividend from its high end.
-Given a remainder $r<d$, form $u=2r+b$. Since $u<2d$, the
-borrow in $u-d$ determines whether to keep $u$ or $u-d$. Its
-complement is the quotient bit. Here $u$ is bounded by the current dividend prefix,
+product. For division by a positive integer $v$, scan the dividend from its
+high end. Given a remainder $r<v$, form $u=2r+b$. Since $u<2v$,
+the borrow in $u-v$ determines whether to keep $u$ or $u-v$.
+The complement of the borrow is the quotient bit. The value of $u$
+is bounded by the current dividend prefix,
 so all operations fit in the same width. Each scan has $k$ stages with
 linear cost per stage, including recomputation of local expressions.
 In both scans the result of the recursive call is stored once
-before projecting its components. The $2k$ Euclidean slots above
-and two exact divisions therefore take cubic time. The common proved bound is $10^6(2J+3)^3$ elementary
-operations per rational instruction. The outer algorithm retains the
-stated unit costs for indices and single array accesses.
+before projecting its components. Consequently a
+multiplication or division takes $O((k+1)^2)$ steps. The $2k$
+Euclidean passes and two exact divisions take $O((k+1)^3)$.
+
+For comparison with the implementation, the Lean bounds for one
+$k$-bit unsigned multiplication or division, a gcd and normalization
+of a pair are respectively $2000(k+1)^2$, $7000(k+1)^3$ and
+$15000(k+1)^3$. Including sign handling, cross-products and control,
+the common bound is $10^6(2J+3)^3$ elementary operations per rational
+instruction. The outer algorithm retains the stated unit costs for
+indices and single array accesses.
 
 \qheading{Reading the input.}
 The input cell consists of a sign and two $H$-bit magnitude words
@@ -1431,26 +1979,25 @@ operations, including in branches never taken.
 \Needspace{10\baselineskip}
 \subsection{Combining the bounds}
 \paragraph{Addresses and counters.}
-Each value type carries a predicate saying that every natural counter
-inside a value has binary length at most $b$. The predicate descends
-through pairs, options, and table entries. Scalars are treated separately.
-For a certified subprogram on an input satisfying this predicate, if its
-execution takes $t$ steps, each natural operand and result,
-including each counter in an address, has at most $b+t$ bits, and the returned value
-satisfies the predicate with bound $b+t$.
+Suppose all natural counters in the input of a subprogram have at most
+$b_0$ bits. This includes counters nested inside pairs, options and table
+entries. We treat scalars separately. If the subprogram takes $t$ steps,
+every counter it uses or returns, including every component counter of
+an address, has at most $b_0+t$ bits.
 
 This follows by induction on the construction of the program. Initializing
 a literal $a$ costs $a+1$ steps. Addition increases the maximum operand
 length by at most one, and truncated subtraction never increases it.
 Sequential composition adds the allowances of its two parts. For a loop
-enumerating $N$ addresses, every component of an iterated address has
-value less than $N$ whenever that component is present. Reserve one unit
-of loop overhead per address to cover these counters. In a right fold,
-for example, the execution on a suffix of length $j$ and cost $t_j$
-needs at most $b+N+t_j-j$ bits, by induction on $j$. At $j=N$ this is
-the desired estimate. The same argument covers scans and array construction.
-The input cells carry scalars or bits, so initially one can take $b=0$.
-Consequently the bound on arithmetic time also bounds counter lengths.
+enumerating $q$ addresses, every component counter of an address
+is less than $q$ whenever present. Reserve one unit of loop overhead
+per address for these counters. In a right fold, for example, a suffix
+of length $j$ and cost $t_j$ needs at most $b_0+q+t_j-j$ bits,
+by induction on $j$. The overhead for each new address pays for the
+unit lost on replacing $j$ by $j+1$. At $j=q$ this gives the required
+bound. The same argument covers scans and table construction.
+The matrix input cells contain only scalars or bits, so initially we
+may take $b_0=0$. Thus arithmetic time also bounds counter lengths.
 
 In particular the only natural arithmetic used on data is addition
 and truncated subtraction. It serves to count nonzero observations or
@@ -1489,16 +2036,15 @@ $2+3p$. Fixed powers follow by repeated multiplication. In particular
 a fixed tree has a polynomial time bound and a polynomial bound on
 the \emph{values} of all its counters.
 
-The work and height allowances used to size the computation admit
-these very expressions. Table and loop rules add and multiply
-allowances. The bound on an inverse uses a cube, and each scalar
-operation on buffers uses a fixed power. The recurrences for test
-formulas, tuple lengths and the number of levels of the sparse
-search are unfolded to fixed depths depending only on $d$.
-Consequently the induction producing a majorant can carry an
-expression computing the exact allowance at the same time. The
-test list and the constants in these expressions are fixed before
-the field and all dimensions.
+The work and height bounds used to size the computation have precisely
+this form. Table and loop rules use sums and products, the inverse
+bound uses a cube, and each simulation uses a fixed power. If several
+bounds must hold simultaneously we can add them. Recursions on test
+formulas, tuple lengths and the depth of the sparse search unfold
+to fixed depths depending only on $d$. Thus, at each step of the
+proof of a polynomial upper bound, we can also construct an expression
+computing the chosen allowance. All constants and tests are fixed
+before the field and dimensions are given.
 
 \Needspace{15\baselineskip}
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
@@ -1511,44 +2057,45 @@ to every input field. Section~\ref{sec:bits} gives the direct and
 binary versions over $\Q$. Each program terminates on every input of
 its shape, by the bounded loops and total operations of the interpreter.
 
-We also account for computing the dimensions used by the loops.
-Fix the expressions for $Q,g$ and the two capacities as in
-the preceding estimates. With $H_0=0$ for $K(t)$,
-the cost of the simulation is polynomial in $N$. Direct rational
-arithmetic has such a bound by zero measurement. Add majorants
-for the two bounds and the preliminary computation on $r,c,m$ to
-obtain $T_d$. With $H_0=H$ over $\Q$, the allowance $b$ is polynomial
-in $N+H$. Add majorants for $2(H+b)+3$, the binary cost including
-padding, and the preliminary computation on $r,c,m,H$ to obtain
-$P_d$. These estimates need no rank promise.
+Include the preliminary computation of $Q,g$ and the capacities.
+For $K(t)$, the embedded input has height zero, so the cost of the
+simulation is polynomial in $N$. Measuring every height as zero gives
+the same conclusion for the step count of the direct rational program.
+Add polynomial bounds for these two costs and for the preliminary
+computation on $r,c,m$ to obtain $T_d$.
+
+Over $\Q$ with $H_0=H$, the bound $b$ of Section~\ref{sec:bits} is
+polynomial in $N+H$. Add polynomial bounds for $2(H+b)+3$, for the
+binary computation including input padding, and for the preliminary
+computation on $r,c,m,H$ to obtain $P_d$. All these bounds hold
+without the rank hypothesis. That hypothesis enters the proof of
+correctness.
 \end{proof}
 
 \section{The formal statement}\label{sec:lean}
 
-The Lean 4 proof uses mathlib. Its main theorem is
-\lean{BoundedRank.fixed\_coefficient\_rank} in \lean{Main.lean}.
-The variable count $m$ in this paper is called \lean{n} in that
-statement. The symbol \lean{D} there denotes the family of variable
-coefficients. The theorem first quantifies $d$, then supplies finite
-test data, $L$, two polynomials, a pair of preliminary programs and
-three program families. Equalities
-identify the families with the constructions in the proof. Their
-parameters are the field and the dimensions, with the input word
-width also supplied to the binary family. For these parameters,
-the syntax is fixed before any of the matrix entries are supplied.
+The main theorem of the Lean 4 formalization is in \lean{Main.lean}.
+The variable count $m$ is called \lean{n} there, and \lean{D}
+denotes the family of variable coefficients. The order of the
+quantifiers matters. For each $d$ the theorem supplies finite test
+data, $L$, two polynomials, a pair of preliminary programs and three
+program families. Equalities identify the families with the constructions
+above. The field and the dimensions select the relevant arithmetic
+program. The binary family also takes an input word width. In every
+case the program syntax is fixed before the matrix entries are supplied.
 
-An execution record is unique because the interpreter is a total
-function. The returned value, the actual steps and the measured peak
-are projections of this one record. The theorem requires correctness
-under the rank hypothesis, and separately bounds the steps and
-counter lengths. The time inequalities add the actual preliminary
-steps to the matrix computation steps. The bit assertion is
-quantified over every valid
-input length bound \emph{after} the direct run is fixed. It bounds
-the reduced fractions and the unreduced calculations, and includes
-the existence of a unique binary run returning the same answer.
-The absence of field instructions in the binary program and the
-upper bounds computed from syntax are additional conclusions.
+The interpreter is a total function, so an input determines a unique
+execution record. The answer, the number of steps and the peak scalar
+height come from that single record. The rank hypothesis is used for
+correctness. The step and counter bounds hold independently, and the
+time inequalities include the actual preliminary steps.
+
+For the direct rational program, the bound $H$ is quantified
+\emph{after} the run has been fixed. For every valid $H$ the conclusion
+covers reduced fractions and unreduced calculations, and gives a unique
+binary execution returning the same answer. The theorem also bounds
+work directly from the syntax and proves that the binary program
+contains no field instructions.
 
 \begin{center}
 \small
@@ -1562,21 +2109,100 @@ Search and rank phases & \lean{WSJourney}, \lean{Algorithm}\\
 Loop bounds and capacities & \lean{ModelPoly}, \lean{AlgorithmPlan}\\
 Execution, traversal and work & \lean{ModelMachine}, \lean{ModelEnum}, \lean{ModelWork}\\
 Elimination and its cost & \lean{LASolve}, \lean{LASize}, \lean{LACost}\\
-Base-field simulation & \lean{SCBackend}, \lean{AlgorithmField}\\
+Base-field simulation & \lean{SCSim}, \lean{SCBackend}, \lean{AlgorithmField}\\
 Rational and bit computations & \lean{AlgorithmRational}, \lean{BinaryRank}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
+The constants for the two scalar simulations are recorded in
+\lean{SCArithmetic}, \lean{SCSim} and in \lean{SCNatCost},
+\lean{SCWordCost}, \lean{SCBinaryCost}, respectively.
 The specifications use rank, determinants and polynomial evaluation.
 The programs compute ranks by elimination and evaluate the fixed
 tests with the instructions of Section~\ref{sec:operations}. Only zero and one are
 available as scalar constants.
 
-\qheading{Lean sources.}
-The project directory is \lean{edmonds-coefficient-rank} in
-\lean{tomabou/math}. The \href{https://github.com/tomabou/math/blob/HEAD/edmonds-coefficient-rank/Main.lean#L59}{main theorem} is in \lean{Main.lean}.
-\par\noindent{\small\url{https://github.com/tomabou/math/tree/HEAD/edmonds-coefficient-rank}}
+\qheading{Version of the formalization.}
+The main theorem and the declarations in the table are unchanged from
+\href{https://github.com/tomabou/math/tree/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank}{\lean{tomabou/math} at commit \lean{9325268728b2}},
+directory \lean{edmonds-coefficient-rank}, using Lean and mathlib
+4.28.0. The main result is
+\href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/Main.lean\#L59-L77}{\lean{BoundedRank.fixed\_coefficient\_rank}}.
+
+\newpage
+\phantomsection
+\pdfbookmark[2]{Where the common center proof enters the formal argument}{leanmap}
+\subsection*{Where the common center proof enters the formal argument}
+\label{sec:correspondence}
+The formal proof uses a linear functional on $(1,\vecc R)^{\otimes h}$
+to represent an objective of degree at most $h$. The constant slot
+supplies the padding for lower degrees. The table follows the logical
+dependencies from the local criterion to a rank increase. Each name
+links to the indicated declaration.
+
+\smallskip\noindent
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Mathematical step} & \textbf{Lean declarations}\\
+\midrule
+Response and translation & \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDResp.lean\#L96}{\lean{resp}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDShift.lean\#L46}{\lean{Reg.translate}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDShift.lean\#L59}{\lean{change\_add}}\\[2pt]
+Objectives and columns & \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDFits.lean\#L18}{\lean{Fits}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDCoeff.lean\#L77}{\lean{column\_iff}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDCoeff.lean\#L104}{\lean{proper\_hit}}\\[2pt]
+The two spaces & \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDMatrixProfile.lean\#L173}{\lean{matrixDone\_eq}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDEmbed.lean\#L140}{\lean{proper\_substitution}}\\[2pt]
+Pivots at fixed degree & \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/OI.lean\#L189}{\lean{OI.pivot\_wqo}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDProfile.lean\#L75}{\lean{homogeneous\_stop}}\\[2pt]
+Leading monomials & \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/OI.lean\#L122}{\lean{OI.star\_wqo}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/OI.lean\#L383}{\lean{OI.rule\_restart\_wf}}\\[2pt]
+Cancellation and new rules & \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDCancel.lean\#L99}{\lean{cancelAt\_eval}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDDivide.lean\#L52}{\lean{offer\_star}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDDivide.lean\#L105}{\lean{offer}}\\[2pt]
+Persistence and extraction & \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDStage.lean\#L44}{\lean{stage}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/OIRamsey.lean\#L205}{\lean{OI.finiteRamsey}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDCollection.lean\#L45}{\lean{collection}}\\[2pt]
+Finite observations & \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDReduction.lean\#L125}{\lean{cover\_exists}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDProfile.lean\#L37}{\lean{Stable}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDProfile.lean\#L44}{\lean{Adequate}}\\[2pt]
+Smaller support & \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDDescent.lean\#L48}{\lean{descent}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDReduction.lean\#L93}{\lean{shrink\_alive}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDReduction.lean\#L128}{\lean{small\_alive}}\\[2pt]
+Grid and common center & \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDLines.lean\#L136}{\lean{Along.grid}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDSearch.lean\#L58}{\lean{Saturated.hits}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDSearch.lean\#L79}{\lean{Journey.hits}}\\[2pt]
+Rank increase & \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDPivot.lean\#L133}{\lean{Update.rank\_test}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDRaise.lean\#L97}{\lean{Update.improve\_iff}}\\[2pt]
+The two scans & \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/WSJourney.lean\#L81}{\lean{WS.saturate\_ok}}, \href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/Algorithm.lean\#L167}{\lean{Algorithm.answer\_correct}}\\[2pt]
+\bottomrule
+\end{tabularx}
+
+\qheading{Why the definitions suffice.}
+In Section~\ref{sec:descent}, adequacy asks for $\mathcal L_h$ after
+every stable change. The formal definition
+\href{https://github.com/tomabou/math/blob/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank/BDProfile.lean\#L37-L45}{\lean{Adequate}} requires
+\lean{Done} after every such change. For the coefficient matrices,
+\lean{Done} means that every pivot of $U_h$ occurs in $P_h$.
+The inclusion $P_h\subseteq U_h$ then gives~\eqref{eq:equalspaces}.
+Section~\ref{sec:spaces} supplies the implication to $\mathcal L_h$.
+The formal proof feeds this stronger criterion directly into the
+support argument. In particular the proof needs no decision procedure
+for adequacy.
+
+\qheading{How the finite tree is expressed.}
+Section~\ref{sec:tree} takes a union over a finite tree. In the
+formalization, \lean{stage} uses well-founded induction on extensions
+of the history by a fresh rule. At each step the finitely many
+requirements hold simultaneously for a sufficiently large size bound
+and a sufficiently inclusive finite test set. The proof obtains the
+existence of fixed data. The search time in Theorem~\ref{thm:main}
+includes the plan using those data to size the loops and scalar
+representations on a given input.
+
+
+\qheading{A direct check of the three-label example.}
+The \href{https://github.com/tomabou/math/tree/main/edmonds-coefficient-rank}{project directory} also contains \lean{ReadingExamples.lean}.
+This module checks the new examples in Sections~6 and~7. For instance, take
+$E=C^{e_2}$ from Section~\ref{sec:spaces} and write
+$R(u,v,w)=R_E((u,v,w)^{\mathsf T})$. Only the entry $(3,1)$ has a
+term involving both $u$ and $w$, namely $(1+v)uw$. Taking differences
+in the two end variables gives
+\[
+\begin{aligned}
+ &R(u,v,w)-R(u,v,0)-R(0,v,w)+R(0,v,0)\\
+ &\quad=(1+v)\bigl(R(u,0,w)-R(u,0,0)-R(0,0,w)+R(0,0,0)\bigr).
+\end{aligned}
+\]
+The constants cancel on each side, so replacing every $R$ by $f(R)$
+preserves this identity for any affine $f$. Every term except the
+first uses a point with at least one zero coordinate. If $f(R)$
+vanishes at all such points, it vanishes everywhere. This proves
+$\mathcal L_1(E)$ directly. The corresponding declarations are
+\lean{planes\_identity} and \lean{after\_move}. The proof of the main theorem is independent of this module.
 
 \newpage
 \section{How the coefficient rank affects the running time}\label{sec:exponent}
@@ -1589,9 +2215,9 @@ time bound in two ways.
 Write $\alpha=\alpha(d)$ for the maximum arity of a test. A single
 test of arity $k$ gives $\binom{m}{k}$ observations, one for each
 increasing tuple of labels. The implementation visits $m^k$ tuples
-and tests their order. The same dependence appears in the number
+and checks their order. The same dependence appears in the number
 $Q=|\B|(m+1)^\alpha$ of passes allowed for the score to rise.
-Making each individual test cheaper would leave both counts to address.
+Reducing the cost per test alone leaves both counts unchanged.
 
 \qheading{Finding a displacement.}
 Theorem~\ref{thm:center} bounds the number of coordinates that have
@@ -1611,8 +2237,9 @@ algorithm. They give no lower bound for Edmonds' problem.
 \qheading{How many trials are needed?}
 Fix a phase of Algorithm~1 on an input with $\rk B_i\le d$ for all $i$.
 Work over the infinite field of that phase.
-For regular $x$, put $v(x)=(1,\vecc R_C(x))$. Let $z$ be a terminal
-center for the tests and grid of that phase. Theorem~\ref{thm:center} with $h_0=1$ gives
+For regular $x$, put $v(x)=(1,\vecc R_C(x))$. Let $z$ be a regular
+center at which no small displacement preserving regularity can increase
+the score for the tests and grid of that phase. Theorem~\ref{thm:center} with $h_0=1$ gives
 \[
  \operatorname{span}\{v(z+y):y\text{ small},\ z+y\text{ regular}\}
  =
@@ -1639,15 +2266,16 @@ it would also require bounds on scalar sizes with exponents independent
 of $d$.
 
 \paragraph{Use of AI.}
-OpenAI Codex assisted with the Lean development, the preparation and
-revision of this manuscript from the supplied mathematical argument,
-and the checking of references. The Lean proof covers the theorem specified in
-Section~\ref{sec:lean}. The span argument in this section has not been
-formalized.
+OpenAI Codex was used to develop the Lean proofs, draft and revise
+the manuscript from the supplied mathematical argument, check references,
+prepare the Japanese translation and formalize the additional examples.
+The Lean proof covers the theorem specified in Section~\ref{sec:lean}.
+The span argument in this section has not been formalized.
 
 \clearpage
 \begingroup
 \small
+\pdfbookmark[1]{References}{references}
 \begin{thebibliography}{99}
 \setlength{\itemsep}{1pt}
 \setlength{\parsep}{0pt}

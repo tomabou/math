@@ -1,12 +1,12 @@
 # 係数ランクの上限を固定すれば Edmonds 問題は決定的多項式時間で解ける
 
-**Kazuki Matoya** · Lean 4.28.0 · mathlib v4.28.0
+**Kazuki Matoya** · Lean 4.28.0 · mathlib v4.28.0 · ソフトウェア 0.2.0
 
-[主定理](Main.lean#L59-L76) · [日本語の自然言語証明](docs/Proof-ja.md) · [英語論文](paper/main.pdf) · [English](README.md)
+[日本語論文](paper/main-ja.pdf) · [英語論文](paper/main.pdf) · [Hexagon](https://hexagonmath.org/2612.09187) · [主定理](Main.lean#L59-L77) · [論文と Lean の対応](docs/Lean-map-ja.md) · [English](README.md)
 
 **各変数の係数行列のランクに固定上限を設ければ、任意の体上で Edmonds 問題を決定的多項式時間で解ける。** 長方形行列の可換ランクを計算する一般形を Lean 4 で形式化し、有理数上ではビット長の多項式上界も証明した。
 
-[`tomabou/math` 内のプロジェクト](https://github.com/tomabou/math/tree/HEAD/edmonds-coefficient-rank) · [GitHub で主定理を開く](https://github.com/tomabou/math/blob/HEAD/edmonds-coefficient-rank/Main.lean#L59)
+**最初に読む箇所**　[日本語論文の8〜9ページ](paper/main-ja.pdf#page=8)に、記号、量化の順序、第6〜7節の見取り図をまとめた。三変数の例で、ランクがまだ上がらない移動をなぜ選ぶのかを考える。第7節では、次数を固定する議論と、次数を選び直す議論で、何を比較するかを分けて説明する。どちらの論文も Lean を実行せずに読める。
 
 体 $K$ と、成分が明示された $r \times c$ 行列 $A,B_1,\ldots,B_m$ を考える。各 $\operatorname{rank}_K B_i$ の上限 $d$ を固定すると、
 
@@ -42,10 +42,18 @@ bash scripts/verify.sh --cache
 
 ビルド、公理の監査、全モジュールのカーネル再検査を順に行う。`--fresh` を追加すると、主定理とそのインポート先を空の環境から再検査する。依存関係は [lake-manifest.json](lake-manifest.json) で固定した。手順と検査範囲は [検証記録](docs/Verification.md) にまとめた。
 
-## 読み方
+## 論文と解説
 
-入口には [日本語の証明](docs/Proof-ja.md) の第 1〜4 節がおすすめである。ランクを一つ上げるために全変数を動かす必要がある例から、ランクが変わらない途中の移動をどう評価するかを説明する。第 5〜6 節で有限のテスト族を構成する論証を、第 7〜11 節で計算量、ビット長、Lean の主定理を扱う。
+| 読みたい内容 | 資料 |
+| --- | --- |
+| 日本語の全訳と証明 | [PDF 全33ページ](paper/main-ja.pdf) ・ [LuaLaTeX 原稿](paper/main-ja.tex) |
+| 英語論文 | [PDF 全30ページ](paper/main.pdf) ・ [pdfLaTeX 原稿](paper/main.tex) |
+| 日英のページ対照と宣言の対応 | [論文と Lean の対応](docs/Lean-map-ja.md) |
+| GitHub 上で読める日本語の解説 | [日本語の証明](docs/Proof-ja.md)。この解説の第5〜6節が論文の第6〜7節に対応する。 |
+| 証明と実行モデルの確認 | [数学の解説](docs/Mathematics.md) ・ [計算量の解説](docs/Computation.md) ・ [追加例の Lean 証明](ReadingExamples.lean) |
 
-[数学部分の案内](docs/Mathematics.md) と [計算モデルの案内](docs/Computation.md) は該当する定義・補題へリンクしている。[実行規則](ModelMachine.lean#L196) は一つの実行記録から値、ステップ数、スカラーの高さを得る。行列積、消去、探索、格子や配列の生成はすべて基本操作から組み立てる。
+今回の変更は[改訂履歴](CHANGELOG.md)にまとめた。主定理と従来の94個の Lean モジュールは[初版の形式化](https://github.com/tomabou/math/tree/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank)から変更していない。追加例の22件の定理を含め、上の手順で検証できる。各入力について反復回数を決める準備も時間上界に含まれる。一方、有限の検査族を得る存在証明は古典的であり、係数ランクの上限を入力の一部とした場合の多項式時間性や、実用的な求解ソフトの提供は対象外である。
 
-有限テスト族の存在証明は古典的である。$d$ を入力の一部として動かした場合に共通の多項式時間上界を与えることや、実用規模のテスト表を抽出して計算ソフトとして配布することは射程外である。英語論文の [TeX ソース](paper/main.tex) は単独で pdfLaTeX に通る。形式化と原稿の作成、文献の照合に OpenAI Codex を使用した。
+## 出典と版
+
+Kazuki Matoya, [*A Deterministic Polynomial-Time Algorithm for Edmonds’ Problem with Bounded Coefficient Rank*](https://hexagonmath.org/2612.09187), Hexagon 2612.09187. [第1版](https://hexagonmath.org/2612.09187v1)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）の英語本文を改訂し、全体を日本語に訳した。Lean のパッケージの版は [CITATION.cff](CITATION.cff) に記した。Lean での証明、原稿の作成と改訂、参考文献の確認、和訳、追加例の形式化に OpenAI Codex を使用した。

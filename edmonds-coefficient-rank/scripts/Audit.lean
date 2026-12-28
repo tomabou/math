@@ -1,4 +1,5 @@
 import Examples
+import ReadingExamples
 import Lean.Util.CollectAxioms
 
 /-!

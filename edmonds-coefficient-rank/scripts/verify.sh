@@ -34,6 +34,12 @@ fi
 
 lake build
 lake env lean -DwarningAsError=true scripts/Audit.lean
+# Show the full types only when a cross-reference fails.
+if ! names=$(lake env lean -DwarningAsError=true scripts/CheckNames.lean 2>&1); then
+  printf '%s\n' "$names" >&2
+  exit 1
+fi
+echo "Checked $(grep -c '^#check ' scripts/CheckNames.lean) declaration names from the paper and guides."
 
 modules=()
 for source in *.lean; do
