@@ -1,0 +1,86 @@
+Mon Dec 28 04:53:10 UTC 2026
+09f610c8698878aea9deb5e4844e434d3d73d3f340a8b03940303fd7fad1359a  examples.sha256
++ lake env python3 -B examples/compare.py --extended
+Testing 22578 graphs and 5 malformed inputs.
+Processed 1000 inputs.
+Processed 2000 inputs.
+Processed 3000 inputs.
+Processed 4000 inputs.
+Processed 5000 inputs.
+Processed 6000 inputs.
+Processed 7000 inputs.
+Processed 8000 inputs.
+Processed 9000 inputs.
+Processed 10000 inputs.
+Processed 11000 inputs.
+Processed 12000 inputs.
+Processed 13000 inputs.
+Processed 14000 inputs.
+Processed 15000 inputs.
+Processed 16000 inputs.
+Processed 17000 inputs.
+Processed 18000 inputs.
+Processed 19000 inputs.
+Processed 20000 inputs.
+Processed 21000 inputs.
+Processed 22000 inputs.
+All checks passed. The optimum beat the greedy pass on 1606 graphs.
+
+real	228m28.973s
+user	98m42.237s
+sys	2m17.655s
+Dependencies matched before and after execution.
+Mon Dec 28 08:41:45 UTC 2026
+
+Mon Dec 28 03:43:01 UTC 2026
+09f610c8698878aea9deb5e4844e434d3d73d3f340a8b03940303fd7fad1359a  examples.sha256
++ lake env python3 -B examples/compare_screen.py --extended
+Testing 22679 graphs and 7 malformed inputs.
+All masks, decisions, counts and 9923479 scalar events agree in order.
+Checked all subsets on 22578 graphs. 13745 stops, 7200 optimal guesses on continuation, 1633 suboptimal ones.
+Additional depth tests, 25 stops on 101 graphs.
+
+real	10m52.187s
+user	3m36.959s
+sys	0m14.161s
+Dependencies matched before and after execution.
+Mon Dec 28 03:53:55 UTC 2026
+
+Mon Dec 28 03:53:55 UTC 2026
+09f610c8698878aea9deb5e4844e434d3d73d3f340a8b03940303fd7fad1359a  examples.sha256
++ lake env python3 -B examples/compare_certified.py --extended
+Testing 22589 graphs and 7 malformed inputs.
+Verified every mask, stage boundary, decision and 30892395 ordered scalar events.
+Exits in order [13748, 164, 1629, 7046]. Continuations 2.
+
+real	9m6.970s
+user	3m37.496s
+sys	0m15.811s
+Dependencies matched before and after execution.
+Mon Dec 28 04:03:04 UTC 2026
+
+Mon Dec 28 04:03:04 UTC 2026
+09f610c8698878aea9deb5e4844e434d3d73d3f340a8b03940303fd7fad1359a  examples.sha256
++ lake env python3 -B examples/compare_simplified.py --extended --compare
+Testing 22601 graphs and 7 malformed inputs.
+Checked 2000 cases.
+Checked 4000 cases.
+Checked 6000 cases.
+Checked 8000 cases.
+Checked 10000 cases.
+Checked 12000 cases.
+Checked 14000 cases.
+Checked 16000 cases.
+Checked 18000 cases.
+Checked 20000 cases.
+Checked 22000 cases.
+Verified the lifted masks, decisions and 61828086 ordered scalar events.
+Empty reductions 3677. Exits in order [15948, 2, 1629, 1339]. Continuations 6.
+Adaptive mode verified 66624810 ordered scalar events, including 4 extra hits.
+Empty reductions 3677. Exits in order [15948, 2, 1629, 1343]. Continuations 2.
+
+real	50m1.002s
+user	16m18.306s
+sys	0m47.783s
+Dependencies matched before and after execution.
+Mon Dec 28 04:53:10 UTC 2026

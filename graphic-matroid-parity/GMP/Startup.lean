@@ -1,0 +1,2 @@
+import GMP.Startup.Opening
+

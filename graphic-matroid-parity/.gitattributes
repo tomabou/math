@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.pdf binary
+docs/proof-paths.html text eol=lf linguist-generated=true
+docs/operation-trace.html text eol=lf linguist-generated=true
+docs/traces/*.txt text eol=lf linguist-generated=true

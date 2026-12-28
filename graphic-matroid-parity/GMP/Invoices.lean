@@ -1,0 +1,2 @@
+import GMP.Invoices.Declare
+

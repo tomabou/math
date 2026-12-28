@@ -1,0 +1,381 @@
+Verified manifest before run 6a15e24125ff52d5031b32ebfdb5b11707b8070a7d39a5c9262b09a7a6452897
+Mon Dec 28 06:46:44 UTC 2026
+Source inventory matched 3457 files.
+Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
++ lake env lean --version
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
++ lake build GMP
+Build completed successfully (7740 jobs).
++ lake env lean -DwarningAsError=true scripts/Audit.lean
+Repeated local theorems: 964. Compared with the first local body, 46 differ structurally and 46 differ up to alpha equivalence.
+Audited 3259 local modules, 80618 declaration entries, 50869 theorem entries.
++ lake env lean -DwarningAsError=true scripts/Statement.lean
+'GMP.Execution.Ownership.endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Code.realize' does not depend on any axioms
+'GMP.Execution.Code.eval' depends on axioms: [propext, Quot.sound]
+'GMP.Cost.Sparse.representable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Code.executes_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Code.terminates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Code.ordered' depends on axioms: [propext, Quot.sound]
+'GMP.Execution.Code.operation_order' depends on axioms: [propext, Quot.sound]
+'GMP.Execution.Table.header_eval' depends on axioms: [propext, Quot.sound]
+'GMP.Execution.Table.cellTerm_eval' depends on axioms: [propext, Quot.sound]
+'GMP.Execution.Table.putCells_eval' depends on axioms: [propext, Quot.sound]
+'GMP.Execution.Table.implement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.ScalarTerm.protect_spec' depends on axioms: [propext, Quot.sound]
+'GMP.Execution.Code.protect_spec' depends on axioms: [propext, Quot.sound]
+'GMP.Execution.Code.buildRows_exact' depends on axioms: [propext, Quot.sound]
+'GMP.Execution.Code.explicit_noFill' depends on axioms: [propext]
+'GMP.Execution.Code.explicit_spec' depends on axioms: [propext, Quot.sound]
+'GMP.Execution.Table.implement_protected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Screen.front' does not depend on any axioms
+'GMP.Screen.compile' does not depend on any axioms
+'GMP.Screen.probe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Screen.exact_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.screened' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.guarded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.overhead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Constants.runs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.unit_literals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Code.safe_result' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.safe_access' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.simplified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Shortcut.inspect_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Shortcut.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Shortcut.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Shortcut.exact_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.observable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Compact.probe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Compact.execution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Compact.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Compact.exact_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Compact.exact_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Compact.miss_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Ownership.Stops.compile' depends on axioms: [propext, Quot.sound]
+'GMP.Adaptive.Trace.probe_splice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Adaptive.Trace.execution_splice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Adaptive.probe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Adaptive.execution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Adaptive.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Adaptive.square_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.adaptive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.program' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.gather' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.required_exec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.selected_exec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.Joining.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.Joining.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.Joining.characterize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.Joining.Certifies.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.pins_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.Pins.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.optimum_exec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.optimum_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.attain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.attain_array' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.forest_loads' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.Prefix.screen_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.Prefix.shortcut_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.Prefix.compact_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.Prefix.adaptive_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.Prefix.compact_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.Prefix.adaptive_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.Trials.candidates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.Guarded.equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Locality.First.mandatory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Ownership.Wrappers.adaptive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Ownership.Wrappers.compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Ownership.Wrappers.compact_mask' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Ownership.Wrappers.adaptive_mask' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Ownership.Wrappers.compact_call' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Ownership.Wrappers.adaptive_call' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.sensitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectReview.verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Strict.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.Execution.Strict.Statement.safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMP.safeguarded' depends on axioms: [propext, Classical.choice, Quot.sound]
++ lake env python3 -B scripts/tests.py
+Testing Tests/Adaptive.lean
+Testing Tests/AdaptiveCLI.lean
+Testing Tests/Address13.lean
+Testing Tests/Addresses.lean
+Testing Tests/Anchor.lean
+Testing Tests/Bands.lean
+Testing Tests/Batch.lean
+Testing Tests/Borrow.lean
+Testing Tests/Bounded.lean
+Testing Tests/Bridge.lean
+Testing Tests/Cluster.lean
+Testing Tests/ClusterRake.lean
+Testing Tests/Code.lean
+Testing Tests/Common.lean
+Testing Tests/Connected.lean
+Testing Tests/Constants.lean
+Testing Tests/Contact.lean
+Testing Tests/ContactSum.lean
+Testing Tests/Coordinates.lean
+Testing Tests/Cords.lean
+Testing Tests/Correction.lean
+Testing Tests/Cost.lean
+Testing Tests/Crossed.lean
+Testing Tests/Cutover.lean
+Testing Tests/Cycles.lean
+Testing Tests/Days.lean
+Testing Tests/Density.lean
+Testing Tests/Digit.lean
+Testing Tests/Direct.lean
+Testing Tests/Driver.lean
+Testing Tests/Exchange.lean
+Testing Tests/Execution.lean
+Testing Tests/FirstWrites.lean
+Testing Tests/Four.lean
+Testing Tests/FourStars.lean
+Testing Tests/FreshOutlet.lean
+Testing Tests/Greedy.lean
+Testing Tests/GuardCosts.lean
+Testing Tests/Guarded.lean
+Testing Tests/GuardedReads.lean
+Testing Tests/LiteralBits.lean
+Testing Tests/SafeNames.lean
+Testing Tests/H1.lean
+Testing Tests/Header.lean
+Testing Tests/Hues.lean
+Testing Tests/Initialize.lean
+Testing Tests/J2.lean
+Testing Tests/J3.lean
+Testing Tests/J4.lean
+Testing Tests/Keys.lean
+Testing Tests/Local.lean
+Testing Tests/LocalWidth.lean
+Testing Tests/Lookup.lean
+Testing Tests/Main.lean
+Testing Tests/Mutual.lean
+Testing Tests/NearCalls.lean
+Testing Tests/NearCapacity.lean
+Testing Tests/NearEngine.lean
+Testing Tests/NearPath.lean
+Testing Tests/NearHorizon.lean
+Testing Tests/NearReplay.lean
+Testing Tests/NearSwitch.lean
+Testing Tests/NearVista.lean
+Testing Tests/Net.lean
+Testing Tests/Nine.lean
+Testing Tests/Nineteen.lean
+Testing Tests/Offsets.lean
+Testing Tests/OldRoutes.lean
+Testing Tests/Outer.lean
+Testing Tests/Outside.lean
+Testing Tests/Owned.lean
+Testing Tests/OwnedLibrary.lean
+Testing Tests/Owner.lean
+Testing Tests/Ownership.lean
+Testing Tests/Physical.lean
+Testing Tests/Plugs.lean
+Testing Tests/Posts.lean
+Testing Tests/PrivateRange.lean
+Testing Tests/Profile.lean
+Testing Tests/Protection.lean
+Testing Tests/QueryCost.lean
+Testing Tests/Quota.lean
+Testing Tests/QuotaPowers.lean
+Testing Tests/Rack.lean
+Testing Tests/Ranks.lean
+Testing Tests/RawScan.lean
+Testing Tests/RawUpper.lean
+Testing Tests/RawMatching.lean
+Testing Tests/Rays.lean
+Testing Tests/Recover.lean
+Testing Tests/Reduction.lean
+Testing Tests/Refresh.lean
+Testing Tests/RelationWidth.lean
+Testing Tests/Renaming.lean
+Testing Tests/Repeated.lean
+Testing Tests/RestartPivots.lean
+Testing Tests/Room.lean
+Testing Tests/RunTable.lean
+Testing Tests/Scalar.lean
+Testing Tests/Schedule.lean
+Testing Tests/Screen.lean
+Testing Tests/Seven.lean
+Testing Tests/ShellClose.lean
+Testing Tests/ShellSetup.lean
+Testing Tests/Simultaneous.lean
+Testing Tests/Small.lean
+Testing Tests/Span.lean
+Testing Tests/Sparse.lean
+Testing Tests/Stable.lean
+Testing Tests/Stack.lean
+Testing Tests/Stopping.lean
+Testing Tests/TableCost.lean
+Testing Tests/Tags.lean
+Testing Tests/Tape.lean
+Testing Tests/TinyPlaces.lean
+Testing Tests/Tour.lean
+Testing Tests/TourHistory.lean
+Testing Tests/Tracks.lean
+Testing Tests/Trail.lean
+Testing Tests/Tree.lean
+Testing Tests/TrieTrace.lean
+Testing Tests/TwoGains.lean
+Testing Tests/U1.lean
+Testing Tests/WireBirth.lean
+Testing Tests/SquaredLengths.lean
+Testing Tests/QuotaPrefix.lean
+Testing Tests/GuardedSyntax.lean
+Testing Tests/LookupSetup.lean
+Testing Tests/NearGrouped.lean
+Testing Tests/QuotaCost.lean
+Testing Tests/RawCosts.lean
+Testing Tests/RawSize.lean
+Testing Tests/RenameScan.lean
+Testing Tests/RestartPaths.lean
+Testing Tests/RestartSweep.lean
+Testing Tests/RestartTerminals.lean
+Testing Tests/RestartThrough.lean
+Testing Tests/TrieGrowth.lean
+Testing Tests/WireSink.lean
+Testing Tests/WireStep.lean
+Testing Tests/NearBatches.lean
+Testing Tests/QuotaRun.lean
+Testing Tests/RenameChecks.lean
+Testing Tests/WireSource.lean
+Testing Tests/NearPhase.lean
+Testing Tests/QuotaRaw.lean
+Testing Tests/VertexNames.lean
+Testing Tests/WireRoutes.lean
+Testing Tests/NearRun.lean
+Testing Tests/QuotaScalar.lean
+Testing Tests/DirectPath.lean
+Testing Tests/UniquePost.lean
+Testing Tests/UniqueRows.lean
+Testing Tests/QuotaTally.lean
+Testing Tests/CityPaths.lean
+Testing Tests/Exclusive.lean
+Testing Tests/QuotaRounds.lean
+Testing Tests/ExclusiveRun.lean
+Testing Tests/LongRun.lean
+Testing Tests/NineSchedule.lean
+Testing Tests/QuotaLedger.lean
+Testing Tests/OnePlace.lean
+Testing Tests/Sharp.lean
+Testing Tests/ExclusiveCity.lean
+Testing Tests/CityDual.lean
+Testing Tests/CityPlace.lean
+Testing Tests/CityAlternative.lean
+Testing Tests/CityHistory.lean
+Testing Tests/CityRecords.lean
+Testing Tests/CityProof.lean
+Testing Tests/CityPrefix.lean
+Testing Tests/CityUpload.lean
+Passed 172 Lean test modules.
++ lake env lean -DwarningAsError=true scripts/Explore.lean
++ lake env lean -DwarningAsError=true scripts/Reach.lean
++ lake env lean -DwarningAsError=true --run scripts/Exclusions.lean
+Local modules 3259, entries 80618, names 79654.
+Excluded local names: 0 unsafe and 260 partial.
+Through GMP.main: 105950 names, including 55477 local.
+Through GMP.simplified: 106362 names, including 55854 local.
+Through GMP.safe_access: 106371 names, including 55863 local.
+Through GMP.adaptive: 107146 names, including 56622 local.
+Through GMP.sensitive: 107198 names, including 56671 local.
+Through GMP.safeguarded: 107302 names, including 56767 local.
+No excluded name reachable from the 13 roots.
++ lake env lean -DwarningAsError=true examples/Reference.lean
++ lake env lean -DwarningAsError=true --run examples/Paper.lean
+Two paths whose union is a four-cycle (Figure 1)
+4 vertices, 2 pairs
+  Endpoints #[0, 1, 1, 2, 2, 3, 3, 0]
+  Greedy selection [0]
+  Optimal mask #[true, false]
+  Optimal selection [0]
+  Charged operations, original-order greedy pass 274
+  Charged operations, compression alone 1576
+
+A length-three augmentation
+5 vertices, 3 pairs
+  Endpoints #[0, 1, 2, 3, 0, 1, 1, 2, 2, 3, 3, 4]
+  Greedy selection [0]
+  Optimal mask #[false, true, true]
+  Optimal selection [1, 2]
+  Charged operations, original-order greedy pass 378
+  Charged operations, compression alone 2246
+
+A loop, a reversed duplicate, parallel edges and isolated vertices
+9 vertices, 5 pairs
+  Endpoints #[6, 3, 3, 2, 0, 0, 3, 7, 8, 2, 6, 8, 2, 3, 3, 6, 5, 7, 7, 5]
+  Greedy selection [0]
+  Optimal mask #[true, false, false, false, false]
+  Optimal selection [0]
+  Charged operations, original-order greedy pass 599
+  Charged operations, compression alone 3383
++ lake env lean -DwarningAsError=true --run examples/Screen.lean
+mask status events arithmetic compare field zeroTest logic load store assign guard
+- optimal 31 3 2 0 0 1 2 0 16 7
+011 optimal 470 56 36 0 0 10 64 28 194 82
+001111 optimal 920 109 73 0 0 19 129 53 377 160
+01111 optimal 803 97 61 0 0 16 111 52 328 138
+01 continue 320 41 23 0 0 7 40 22 128 59
+000000011111111 continue 2212 260 186 0 0 46 316 112 898 394
+000000000111111 continue 2104 248 178 0 0 46 298 102 852 380
++ lake env python3 -B examples/compare_screen.py
+Testing 907 graphs and 7 malformed inputs.
+All masks, decisions, counts and 314919 scalar events agree in order.
+Checked all subsets on 907 graphs. 818 stops, 89 optimal guesses on continuation, 0 suboptimal ones.
++ lake env lean -DwarningAsError=true --run examples/Certified.lean
+mask status events stages
+- optimal 31 31
+011 optimal 470 470
+000000011111111 optimal 5753 2212+3541
+111111110000000 optimal 8945 2104+3360+3481
+0110 optimal 7687 540+833+803+5511
+- continue 6439 1558+2463+2373+45
++ lake env python3 -B examples/compare_certified.py
+Testing 918 graphs and 7 malformed inputs.
+Verified every mask, stage boundary, decision and 1010026 ordered scalar events.
+Exits in order [821, 20, 1, 74]. Continuations 2.
++ lake env lean -DwarningAsError=true --run examples/Simplified.lean
+mask status events
+- optimal 120
+00 optimal 1390
+100 optimal 2363
+0110 optimal 10681
+011000000000 optimal 15466
+- continue 14785
++ lake env python3 -B examples/compare_simplified.py --compare
+Testing 930 graphs and 7 malformed inputs.
+Verified the lifted masks, decisions and 2458531 ordered scalar events.
+Empty reductions 350. Exits in order [562, 1, 1, 10]. Continuations 6.
+Adaptive mode verified 6886848 ordered scalar events, including 4 extra hits.
+Empty reductions 350. Exits in order [562, 1, 1, 14]. Continuations 2.
++ python3 -B examples/crossed.py
+PASS. 64 selections, 16 local cofactors, 2 fresh merges, 1 crossing.
+Level 3 support B0, xi, F0. Original coordinates B0, F0.
++ python3 -B examples/two_updates.py
+Seven-pair forests: 29 of 6435, minimum distance 7. Six-copy cap: 2.
+Fresh insertions at dates 3 and 5. Terminal levels: 1 and 5.
+All 64 cofactor tests passed. Height 5 uses A0 and F0, only A0 reads G1.
+All 8 pivot tests passed. Truncation gives rank 1 at level 2.
+Success 1: CDGAYUW is a forest of 7 pairs.
+Success 2: BFELYUWN is a forest of 8 pairs.
+The second selection is the unique maximum on these 19 vertices.
++ python3 -B examples/restart.py
+The connected input retains n=99, m=57. J3 assigns cap 2 at length 7.
+Increasing and decreasing scans take 46 and 48 pairs. Size and span checks miss.
+The core has 33 seven-pair forests. Four attain the minimum distance 7.
+The core has one eight-pair forest. The full graph has nine optimal masks.
+Three rounds on all 57 pairs. Insertions at dates 3 and 5.
+With U0 we reach 47 pairs at height 4. All 37 remaining central pairs fail.
+A fresh length-seven gain reaches 48. Restoring step five also gives a chain.
+In the fresh test the first hit is Z0 against Y1 at length seven.
+With Z first and terminal A1 we reach 47 pairs at height 1. A second gain reaches 48.
+With r5 we reach 47 pairs at height 5. Direct records reach 48 in this table.
++ lake env leanchecker -v --fresh GMP
+replaying GMP with --fresh
+Build, audit, statement, tests, examples and kernel replay passed.
+Mon Dec 28 10:29:31 UTC 2026
+Verified manifest after run 6a15e24125ff52d5031b32ebfdb5b11707b8070a7d39a5c9262b09a7a6452897

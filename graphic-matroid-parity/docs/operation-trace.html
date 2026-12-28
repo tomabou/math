@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>グラフィック・マトロイド・パリティ | 操作列を読む</title>
+<style>:root{color-scheme:light;--ink:#122e48;--blue:#254d72;--text:#233849;--muted:#456175;--line:#c6d6da;--fog:#f3f7f7;--sea:#00695e;--mint:#e7f3f0;--rust:#94441b;--sand:#fff1e4;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:#f6f8f8;color:var(--text);font:15px/1.55 system-ui,-apple-system,"Noto Sans CJK JP","Yu Gothic",sans-serif;font-variant-numeric:tabular-nums}
+main,.bar{width:min(1176px,95%);margin:auto}main{padding-bottom:30px}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,.intro,.head,.cursor,.move,.legend,.metrics,.stages,#ribbon{display:flex;align-items:center;gap:12px}
+.bar{min-height:53px;justify-content:space-between}.bar .book{font:600 17px/1.24 Georgia,serif;color:var(--ink)}
+.author{font:15px Georgia,serif;margin-left:auto;color:var(--muted)}
+button,input,select{font:inherit;color:var(--ink);background:#fff;border:1px solid #9aafb9;border-radius:6px}
+button,select,summary,input[type=range]{cursor:pointer}
+button{min-height:32px;font-size:14px;line-height:1.4;padding:5px 10px;font-weight:600}
+button:hover:not(:disabled),select:hover{border-color:var(--sea);background:#f2fbf8}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #c76524;outline-offset:3px}
+p,h1,h2,h3{margin:0}h1,h2,h3{color:var(--ink);line-height:1.35}
+h1{font-size:clamp(23px,2.8vw,32px);font-weight:680;letter-spacing:.005em}
+h2{font-size:18px}h3{font-size:15px}
+.intro,.head,.cursor{justify-content:space-between}
+.intro{margin:21px 0 18px;align-items:flex-end}
+.kicker{font:600 12px/1.6 var(--mono);letter-spacing:.12em;color:var(--sea)}
+.choices{flex:0 1 404px;min-width:290px}
+label{display:block;font-size:13px;color:var(--muted);font-weight:550}
+select{font-size:15px;font-weight:600;min-height:43px;padding:6px 9px;width:100%;margin-top:3px}
+.overview,.board,.inspect,.formula,details{background:white;border-radius:10px;border:1px solid var(--line);min-width:0}
+.overview{display:flex;align-items:center;gap:12px 20px;padding:16px 20px;background:#f0f6f6;border-left:5px solid var(--sea)}
+.overview[data-later=true]{background:#fffbf6;border-left-color:var(--rust)}
+.overview[data-later=true] h2{color:var(--rust)}
+.overview h2{color:var(--sea)}
+#caseNote{font-size:14px;margin-top:5px;max-width:72ch}
+.metrics{align-self:stretch;margin-left:auto;flex:0 0 auto;gap:0}
+.metric{border-left:1px solid var(--line);padding:1px 15px;min-width:82px}
+.metric:last-child{padding-right:2px}
+.metric strong{display:block;font:600 21px/1.4 var(--mono);color:var(--ink)}
+.metric small,#countMode{color:var(--muted);font-size:12px}
+.work{display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);gap:15px;margin:15px 0}
+.board,.inspect,.formula{padding:17px 20px}
+.math{color:var(--blue);font-family:var(--mono);font-size:14px}
+#trialNo{font-family:var(--mono);color:var(--sea)}
+.canvas{background:linear-gradient(180deg,#f8fbfb,#fff);margin:12px 0;border-radius:7px;padding:2px 0 7px;border:1px solid #e0eaec}
+svg{display:block;width:100%;max-height:213px}
+.legend{justify-content:center;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.edge{display:inline-block;vertical-align:middle;width:19px;border-top:3px solid var(--sea);margin-right:7px}
+.edge.dash{border-top:3px dashed var(--rust)}
+.trialInfo{font-size:14px;min-height:69px}
+#trialBill{margin-top:4px;font-size:13px;line-height:1.4}
+.trialTable{margin-top:8px}
+#choices button,.tHead{border-radius:0;border:0;border-top:1px solid #d8e3e6;display:grid;width:100%;grid-template-columns:.67fr 1.52fr .6fr .7fr .99fr;align-items:baseline;padding:5px 8px;font-size:13px;text-align:left;gap:5px;background:transparent;min-height:29px;font-weight:500}
+#choices button[aria-current=true]{background:#e8f4f0;box-shadow:inset 3px 0 0 var(--sea)}
+#choices button:hover{background:var(--fog)}
+#choices button span:last-child{text-align:right}
+#choices code,.tHead code{color:var(--ink);font:600 13px/1.3 var(--mono)}
+#choices .tHead{color:var(--muted);font-size:12px;border-top:0;padding-top:1px;min-height:0}
+.tHead span:last-child{text-align:right}
+.accept{color:var(--sea)}.reject{color:var(--rust)}
+.stages{margin:14px 0 15px;gap:5px;flex-wrap:wrap}
+.stages button{flex:1 0 auto;text-align:center;padding:6px;font-size:13px;font-weight:550;min-width:39px}
+.stages button[aria-current=true],.stages button[aria-current=true]:hover{background:var(--ink);border-color:var(--ink);color:white}
+.move{gap:7px}.move button{width:33px;font-size:17px;padding:3px}
+#number{width:67px;font:600 16px/1.5 var(--mono);text-align:center;padding:3px}
+#total{color:var(--muted);font-family:var(--mono);font-size:14px}
+#eventName{color:var(--sea);font-size:16px}
+#seek{width:100%;accent-color:var(--sea);margin:10px 0 6px}
+#ribbon{gap:4px}
+#ribbon button{flex:1;padding:4px 0;background:#f5f8f9;border:1px solid #d6e3e7;border-radius:5px;font:600 17px/1.36 var(--mono)}
+#ribbon small{display:block;font:400 11px/1.3 var(--mono);opacity:.9}
+#ribbon button[aria-current=true],#ribbon button[aria-current=true]:hover{background:var(--sea);color:white;border-color:var(--sea)}
+#ribbon button:hover{border-color:var(--sea);background:white}
+#explanation{background:#eff6f6;padding:13px 16px;border-radius:7px;margin:12px 0 8px;min-height:105px}
+#explanation h3{color:var(--sea);margin:0 0 5px;display:flex;justify-content:space-between;align-items:baseline;gap:7px}
+#explanation h3 span{font:13px var(--mono);white-space:nowrap}
+#explanation p,#frameAction{font-size:14px}
+#frameAction{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;min-height:36px}
+#frameAction button{color:var(--sea);font-weight:550;padding:5px 10px;font-size:13px}
+.counts{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+#tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 15px;margin-top:10px}
+#tally div{display:flex;align-items:baseline;gap:5px;font-size:13px}
+#tally b{color:var(--muted);font:600 13px var(--mono)}
+#tally span{margin-left:auto;font:600 14px var(--mono)}
+#tally .live{color:var(--sea);background:var(--mint);outline:2px solid var(--mint)}
+.formula .head{gap:6px;flex-wrap:wrap}
+#ledger{display:flex;align-items:stretch;margin:14px 0 11px;background:var(--fog);border-radius:6px;gap:0}
+.lineItem{flex:1;position:relative;display:flex;flex-direction:column;gap:2px;align-items:center;padding:8px 10px;justify-content:center;text-align:center}
+.lineItem span{font-size:13px;color:var(--muted)}
+.lineItem b{font:600 18px var(--mono);color:var(--ink)}
+.lineItem code{font:13px var(--mono);color:var(--muted)}
+.lineItem+.lineItem:before{content:"+";position:absolute;left:-5px;top:39%;font:20px var(--mono);color:var(--muted)}
+.lineItem:last-child{border-radius:0 6px 6px 0;background:var(--mint);margin-left:6px}
+.lineItem:last-child:before{content:"=";left:-8px;color:var(--sea)}
+.lineItem:last-child b{color:var(--sea)}
+#priceNote,.data,footer{color:var(--muted);font-size:14px}
+details{margin-top:15px}
+summary{font-weight:600;padding:14px 20px;color:var(--blue)}
+.data{padding:0 20px 16px}
+.data p{margin:10px auto}
+pre{background:var(--fog);padding:12px 15px;color:var(--ink);font:13px/1.6 var(--mono);border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.digest{font:12px/1.6 var(--mono);overflow-wrap:anywhere}
+footer{margin-top:16px;font-size:13px;text-align:center}
+@media(max-width:1040px){
+.overview{flex-wrap:wrap}.metrics{margin-left:0;align-self:auto;width:100%}
+.metric{flex:1;padding:0 9px}.metric:first-child{border-left:0;padding-left:0}
+.board,.inspect,.formula{padding:15px}
+.work{gap:10px;grid-template-columns:minmax(0,45fr) minmax(0,55fr)}
+#tally{gap:5px 11px}#tally div{font-size:12px}
+#tally span{font-size:12px}.author{display:none}.bar .book{margin-right:auto}
+}
+@media(max-width:865px){
+.work{grid-template-columns:1fr}.intro{align-items:stretch;flex-direction:column}
+.choices{flex:auto}.trialInfo{min-height:0}#explanation{min-height:0}
+main,.bar{width:min(684px,94%)}#caseNote{max-width:none}
+}
+@media(max-width:560px){
+body{font-size:14px}.intro{margin:13px 0 11px;gap:10px}
+.bar .book{font-size:14px}.bar{min-height:50px;gap:6px}button{font-size:13px}
+h2{font-size:16px}.board,.inspect,.overview,.formula{padding:13px 12px}.work{margin:10px 0}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:7px 0}
+.metric{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}.metric strong{font-size:17px}
+.metric:nth-child(odd){padding-left:0;border:0}
+.choices{min-width:0}select{font-size:14px}#span{font-size:12px}
+#ribbon button{font-size:15px}#ribbon small{font-size:10px}
+#trialNo{font-size:14px}.move{gap:4px}.cursor{flex-wrap:wrap;gap:7px}.stages{gap:4px}
+#tally{grid-template-columns:repeat(2,1fr)}
+#explanation{padding:11px}.counts .head{flex-wrap:wrap;gap:3px}
+#choices button,.tHead{grid-template-columns:.65fr 1.55fr .55fr .6fr 1.05fr;padding:5px 4px;font-size:12px;gap:2px}
+#choices .tHead{font-size:11px}#choices code{font-size:12px}
+#ledger{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:5px 0}
+.lineItem{padding:6px 3px}.lineItem span,.lineItem code{font-size:12px}
+.lineItem:nth-child(4):before{content:none}.lineItem b{font-size:16px}
+.lineItem:last-child{border-radius:4px;margin:0 4px 0 6px}
+summary{padding:12px}.data{padding:0 12px 12px}#symbolic{font-size:12px}
+}
+@media(max-width:365px){#ribbon{gap:2px}.metric{gap:4px}.metric strong{font-size:15px}#ribbon small{font-size:9px}#tally{gap:4px 10px}#tally div{font-size:11px}.head{gap:5px}.stages button{padding:5px 6px;font-size:12px}#choices code{font-size:11px}.lineItem span,.lineItem code{font-size:11px}}
+@media print{body,main,.bar{background:white;width:100%}.work,.intro{display:block}header button,#seek,.move button,#frameAction,.choices{display:none}.board,.formula,.inspect,.overview{break-inside:avoid}.board{margin-bottom:12px}footer{text-align:left}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<p class="book">A Deterministic Algorithm for Graphic Matroid Parity</p>
+<span class="author">Kazuki Matoya</span>
+<button type="button" id="lang" lang="en">English</button>
+</div></header>
+<main>
+<div class="intro">
+<div><p class="kicker">LEAN 4 · GMP.SCREEN</p><h1 id="title"></h1></div>
+<div class="choices">
+<label for="case" id="caseLabel"></label>
+<select id="case"></select>
+</div>
+</div>
+<noscript>This document needs JavaScript. The same eleven examples are described by individual Lean commands in docs/Screen.md.</noscript>
+<section class="overview" aria-labelledby="overviewTitle">
+<div class="problem"><h2 id="overviewTitle"></h2><p id="caseNote"></p></div>
+<div class="metrics" id="summary"></div>
+</section>
+<section class="work">
+<div class="board">
+<div class="head"><h2 id="trialTitle"></h2><strong id="trialNo"></strong></div>
+<div class="canvas">
+<svg id="graph" viewBox="0 0 412 224" role="img"></svg>
+<div class="legend" id="legend"></div>
+</div>
+<div class="trialInfo">
+<p id="trialNote"></p><p class="math" id="trialBill"></p>
+</div>
+<div class="trialTable" id="choices"></div>
+</div>
+<div class="inspect">
+<div class="head"><h2 id="eventsTitle"></h2><span class="math" id="span"></span></div>
+<div id="stages" class="stages"></div>
+<div class="cursor">
+<div class="move">
+<button id="prev" type="button">−</button>
+<label for="number" id="numberLabel"></label>
+<input type="number" min="1" id="number" inputmode="numeric" step="1">
+<span id="total"></span><button id="next" type="button">+</button>
+</div><strong id="eventName"></strong>
+</div>
+<input type="range" min="1" id="seek" step="1">
+<div id="ribbon"></div>
+<div id="explanation" aria-live="polite" aria-atomic="true"></div>
+<div id="frameAction"></div>
+<div class="counts">
+<div class="head"><h3 id="countTitle"></h3><span id="countMode"></span></div>
+<div id="tally"></div>
+</div>
+</div>
+</section>
+<section class="formula">
+<div class="head"><h2 id="priceTitle"></h2><p class="math" id="symbolic">31 + 10<i>n</i> + 96<i>m</i> + 33<i>q</i> + 7<i>D</i></p></div>
+<div id="ledger"></div>
+<p id="priceNote"></p>
+</section>
+<details id="raw"><summary id="dataTitle"></summary>
+<div class="data">
+<p id="dataNote"></p><pre id="command"></pre>
+<h3 id="outputTitle"></h3><pre id="reply"></pre>
+<p id="coverage"></p>
+<p id="refs"></p>
+<p class="digest">SHA-256 · sources.sha256<br>6a15e24125ff52d5031b32ebfdb5b11707b8070a7d39a5c9262b09a7a6452897</p>
+</div>
+</details>
+<footer><span>GMP.main</span> · <span id="footerNote"></span></footer>
+</main>
+<script id="records" type="application/json">[{"command":"5 0 1 2 3 0 1 1 2 2 3 3 4","pairs":[[0,1,2,3],[0,1,1,2],[2,3,3,4]],"n":5,"m":3,"groups":[{"lo":1,"hi":72,"kind":"init","before":[]},{"lo":73,"hi":191,"kind":"pair","before":[],"label":2,"paths":[[2],[3],[3],[4]],"d":0,"accepted":true,"cycle":[],"links":[[2,3],[4,3]]},{"lo":192,"hi":317,"kind":"pair","before":[2],"label":1,"paths":[[0],[1],[1],[2,3]],"d":1,"accepted":true,"cycle":[],"links":[[0,1],[1,3]]},{"lo":318,"hi":433,"kind":"pair","before":[2,1],"label":0,"paths":[[0,1,3],[1,3],[2,3],[3]],"d":4,"accepted":false,"cycle":[0,1,0],"links":[]},{"lo":434,"hi":468,"kind":"count","before":[2,1]},{"lo":469,"hi":470,"kind":"result","before":[2,1]}],"parts":[{"lo":1,"hi":4,"group":0,"kind":"size"},{"lo":5,"hi":43,"group":0,"kind":"parent"},{"lo":44,"hi":61,"group":0,"kind":"weight"},{"lo":62,"hi":72,"group":0,"kind":"mask"},{"lo":73,"hi":77,"group":1,"kind":"label"},{"lo":78,"hi":96,"group":1,"kind":"endpoints"},{"lo":97,"hi":104,"group":1,"kind":"walk","slot":0,"path":[2]},{"lo":105,"hi":105,"group":1,"kind":"remember","slot":0,"path":[2]},{"lo":106,"hi":113,"group":1,"kind":"walk","slot":1,"path":[3]},{"lo":114,"hi":115,"group":1,"kind":"remember","slot":1,"path":[3]},{"lo":116,"hi":123,"group":1,"kind":"walk","slot":2,"path":[3]},{"lo":124,"hi":124,"group":1,"kind":"remember","slot":2,"path":[3]},{"lo":125,"hi":132,"group":1,"kind":"walk","slot":3,"path":[4]},{"lo":133,"hi":134,"group":1,"kind":"remember","slot":3,"path":[4]},{"lo":135,"hi":149,"group":1,"kind":"predict"},{"lo":150,"hi":159,"group":1,"kind":"safe"},{"lo":160,"hi":170,"group":1,"kind":"one","link":[2,3]},{"lo":171,"hi":188,"group":1,"kind":"two","link":[4,3]},{"lo":189,"hi":190,"group":1,"kind":"save"},{"lo":191,"hi":191,"group":1,"kind":"advance"},{"lo":192,"hi":196,"group":2,"kind":"label"},{"lo":197,"hi":215,"group":2,"kind":"endpoints"},{"lo":216,"hi":223,"group":2,"kind":"walk","slot":0,"path":[0]},{"lo":224,"hi":224,"group":2,"kind":"remember","slot":0,"path":[0]},{"lo":225,"hi":232,"group":2,"kind":"walk","slot":1,"path":[1]},{"lo":233,"hi":234,"group":2,"kind":"remember","slot":1,"path":[1]},{"lo":235,"hi":242,"group":2,"kind":"walk","slot":2,"path":[1]},{"lo":243,"hi":243,"group":2,"kind":"remember","slot":2,"path":[1]},{"lo":244,"hi":258,"group":2,"kind":"walk","slot":3,"path":[2,3]},{"lo":259,"hi":260,"group":2,"kind":"remember","slot":3,"path":[2,3]},{"lo":261,"hi":275,"group":2,"kind":"predict"},{"lo":276,"hi":285,"group":2,"kind":"safe"},{"lo":286,"hi":296,"group":2,"kind":"one","link":[0,1]},{"lo":297,"hi":314,"group":2,"kind":"two","link":[1,3]},{"lo":315,"hi":316,"group":2,"kind":"save"},{"lo":317,"hi":317,"group":2,"kind":"advance"},{"lo":318,"hi":322,"group":3,"kind":"label"},{"lo":323,"hi":341,"group":3,"kind":"endpoints"},{"lo":342,"hi":363,"group":3,"kind":"walk","slot":0,"path":[0,1,3]},{"lo":364,"hi":364,"group":3,"kind":"remember","slot":0,"path":[0,1,3]},{"lo":365,"hi":379,"group":3,"kind":"walk","slot":1,"path":[1,3]},{"lo":380,"hi":381,"group":3,"kind":"remember","slot":1,"path":[1,3]},{"lo":382,"hi":396,"group":3,"kind":"walk","slot":2,"path":[2,3]},{"lo":397,"hi":397,"group":3,"kind":"remember","slot":2,"path":[2,3]},{"lo":398,"hi":405,"group":3,"kind":"walk","slot":3,"path":[3]},{"lo":406,"hi":407,"group":3,"kind":"remember","slot":3,"path":[3]},{"lo":408,"hi":422,"group":3,"kind":"predict"},{"lo":423,"hi":432,"group":3,"kind":"safe"},{"lo":433,"hi":433,"group":3,"kind":"advance"},{"lo":434,"hi":434,"group":4,"kind":"end"},{"lo":435,"hi":435,"group":4,"kind":"transfer"},{"lo":436,"hi":437,"group":4,"kind":"masklength"},{"lo":438,"hi":442,"group":4,"kind":"entry","label":0,"increment":false},{"lo":443,"hi":449,"group":4,"kind":"entry","label":1,"increment":true},{"lo":450,"hi":456,"group":4,"kind":"entry","label":2,"increment":true},{"lo":457,"hi":458,"group":4,"kind":"endcount"},{"lo":459,"hi":468,"group":4,"kind":"test"},{"lo":469,"hi":470,"group":5,"kind":"dispatch"}],"scan":434,"mask":"011","q":2,"D":5,"maximum":2,"hit":true,"events":"LXAXGSAGSAGSAGSAGSAGXGXSAGXSAGXSAGXSAGXSAGXGSAGSAGSAGSAGSAGXXGSAGSAGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGAGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGAGLXCXGXLXGLXCXGAGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGXLXGLXGAGLXGAXAGLXGAXAGXCXAXAXCXBXXG","transcript":"011 optimal 470 56 36 0 0 10 64 28 194 82 LXAXGSAGSAGSAGSAGSAGXGXSAGXSAGXSAGXSAGXSAGXGSAGSAGSAGSAGSAGXXGSAGSAGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGAGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGAGLXCXGXLXGLXCXGAGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGXLXGLXGAGLXGAXAGLXGAXAGXCXAXAXCXBXXG"},{"command":"5 2 3 3 4 0 1 1 2 0 1 2 3","pairs":[[2,3,3,4],[0,1,1,2],[0,1,2,3]],"n":5,"m":3,"groups":[{"lo":1,"hi":72,"kind":"init","before":[]},{"lo":73,"hi":191,"kind":"pair","before":[],"label":2,"paths":[[0],[1],[2],[3]],"d":0,"accepted":true,"cycle":[],"links":[[0,1],[2,3]]},{"lo":192,"hi":293,"kind":"pair","before":[2],"label":1,"paths":[[0,1],[1],[1],[2,3]],"d":2,"accepted":false,"cycle":[0,1,0],"links":[]},{"lo":294,"hi":388,"kind":"pair","before":[2],"label":0,"paths":[[2,3],[3],[3],[4]],"d":1,"accepted":false,"cycle":[2,3,2],"links":[]},{"lo":389,"hi":421,"kind":"count","before":[2]},{"lo":422,"hi":423,"kind":"result","before":[2]}],"parts":[{"lo":1,"hi":4,"group":0,"kind":"size"},{"lo":5,"hi":43,"group":0,"kind":"parent"},{"lo":44,"hi":61,"group":0,"kind":"weight"},{"lo":62,"hi":72,"group":0,"kind":"mask"},{"lo":73,"hi":77,"group":1,"kind":"label"},{"lo":78,"hi":96,"group":1,"kind":"endpoints"},{"lo":97,"hi":104,"group":1,"kind":"walk","slot":0,"path":[0]},{"lo":105,"hi":105,"group":1,"kind":"remember","slot":0,"path":[0]},{"lo":106,"hi":113,"group":1,"kind":"walk","slot":1,"path":[1]},{"lo":114,"hi":115,"group":1,"kind":"remember","slot":1,"path":[1]},{"lo":116,"hi":123,"group":1,"kind":"walk","slot":2,"path":[2]},{"lo":124,"hi":124,"group":1,"kind":"remember","slot":2,"path":[2]},{"lo":125,"hi":132,"group":1,"kind":"walk","slot":3,"path":[3]},{"lo":133,"hi":134,"group":1,"kind":"remember","slot":3,"path":[3]},{"lo":135,"hi":149,"group":1,"kind":"predict"},{"lo":150,"hi":159,"group":1,"kind":"safe"},{"lo":160,"hi":170,"group":1,"kind":"one","link":[0,1]},{"lo":171,"hi":188,"group":1,"kind":"two","link":[2,3]},{"lo":189,"hi":190,"group":1,"kind":"save"},{"lo":191,"hi":191,"group":1,"kind":"advance"},{"lo":192,"hi":196,"group":2,"kind":"label"},{"lo":197,"hi":215,"group":2,"kind":"endpoints"},{"lo":216,"hi":230,"group":2,"kind":"walk","slot":0,"path":[0,1]},{"lo":231,"hi":231,"group":2,"kind":"remember","slot":0,"path":[0,1]},{"lo":232,"hi":239,"group":2,"kind":"walk","slot":1,"path":[1]},{"lo":240,"hi":241,"group":2,"kind":"remember","slot":1,"path":[1]},{"lo":242,"hi":249,"group":2,"kind":"walk","slot":2,"path":[1]},{"lo":250,"hi":250,"group":2,"kind":"remember","slot":2,"path":[1]},{"lo":251,"hi":265,"group":2,"kind":"walk","slot":3,"path":[2,3]},{"lo":266,"hi":267,"group":2,"kind":"remember","slot":3,"path":[2,3]},{"lo":268,"hi":282,"group":2,"kind":"predict"},{"lo":283,"hi":292,"group":2,"kind":"safe"},{"lo":293,"hi":293,"group":2,"kind":"advance"},{"lo":294,"hi":298,"group":3,"kind":"label"},{"lo":299,"hi":317,"group":3,"kind":"endpoints"},{"lo":318,"hi":332,"group":3,"kind":"walk","slot":0,"path":[2,3]},{"lo":333,"hi":333,"group":3,"kind":"remember","slot":0,"path":[2,3]},{"lo":334,"hi":341,"group":3,"kind":"walk","slot":1,"path":[3]},{"lo":342,"hi":343,"group":3,"kind":"remember","slot":1,"path":[3]},{"lo":344,"hi":351,"group":3,"kind":"walk","slot":2,"path":[3]},{"lo":352,"hi":352,"group":3,"kind":"remember","slot":2,"path":[3]},{"lo":353,"hi":360,"group":3,"kind":"walk","slot":3,"path":[4]},{"lo":361,"hi":362,"group":3,"kind":"remember","slot":3,"path":[4]},{"lo":363,"hi":377,"group":3,"kind":"predict"},{"lo":378,"hi":387,"group":3,"kind":"safe"},{"lo":388,"hi":388,"group":3,"kind":"advance"},{"lo":389,"hi":389,"group":4,"kind":"end"},{"lo":390,"hi":390,"group":4,"kind":"transfer"},{"lo":391,"hi":392,"group":4,"kind":"masklength"},{"lo":393,"hi":397,"group":4,"kind":"entry","label":0,"increment":false},{"lo":398,"hi":402,"group":4,"kind":"entry","label":1,"increment":false},{"lo":403,"hi":409,"group":4,"kind":"entry","label":2,"increment":true},{"lo":410,"hi":411,"group":4,"kind":"endcount"},{"lo":412,"hi":421,"group":4,"kind":"test"},{"lo":422,"hi":423,"group":5,"kind":"dispatch"}],"scan":389,"mask":"001","q":1,"D":3,"maximum":2,"hit":false,"events":"LXAXGSAGSAGSAGSAGSAGXGXSAGXSAGXSAGXSAGXSAGXGSAGSAGSAGSAGSAGXXGSAGSAGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGAGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGXLXGLXGAGLXGAGLXGAXAGXCXAXAXCXBXXG","transcript":"001 continue 423 51 33 0 0 10 56 23 173 77 LXAXGSAGSAGSAGSAGSAGXGXSAGXSAGXSAGXSAGXSAGXGSAGSAGSAGSAGSAGXXGSAGSAGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGAGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGXLXGLXGAGLXGAGLXGAXAGXCXAXAXCXBXXG"},{"command":"9 0 1 0 2 0 1 0 3 0 1 0 4 5 6 7 8","pairs":[[0,1,0,2],[0,1,0,3],[0,1,0,4],[5,6,7,8]],"n":9,"m":4,"groups":[{"lo":1,"hi":115,"kind":"init","before":[]},{"lo":116,"hi":234,"kind":"pair","before":[],"label":3,"paths":[[5],[6],[7],[8]],"d":0,"accepted":true,"cycle":[],"links":[[5,6],[7,8]]},{"lo":235,"hi":353,"kind":"pair","before":[3],"label":2,"paths":[[0],[1],[0],[4]],"d":0,"accepted":true,"cycle":[],"links":[[0,1],[4,1]]},{"lo":354,"hi":455,"kind":"pair","before":[3,2],"label":1,"paths":[[0,1],[1],[0,1],[3]],"d":2,"accepted":false,"cycle":[0,1,0],"links":[]},{"lo":456,"hi":557,"kind":"pair","before":[3,2],"label":0,"paths":[[0,1],[1],[0,1],[2]],"d":2,"accepted":false,"cycle":[0,1,0],"links":[]},{"lo":558,"hi":597,"kind":"count","before":[3,2]},{"lo":598,"hi":599,"kind":"result","before":[3,2]}],"parts":[{"lo":1,"hi":4,"group":0,"kind":"size"},{"lo":5,"hi":71,"group":0,"kind":"parent"},{"lo":72,"hi":101,"group":0,"kind":"weight"},{"lo":102,"hi":115,"group":0,"kind":"mask"},{"lo":116,"hi":120,"group":1,"kind":"label"},{"lo":121,"hi":139,"group":1,"kind":"endpoints"},{"lo":140,"hi":147,"group":1,"kind":"walk","slot":0,"path":[5]},{"lo":148,"hi":148,"group":1,"kind":"remember","slot":0,"path":[5]},{"lo":149,"hi":156,"group":1,"kind":"walk","slot":1,"path":[6]},{"lo":157,"hi":158,"group":1,"kind":"remember","slot":1,"path":[6]},{"lo":159,"hi":166,"group":1,"kind":"walk","slot":2,"path":[7]},{"lo":167,"hi":167,"group":1,"kind":"remember","slot":2,"path":[7]},{"lo":168,"hi":175,"group":1,"kind":"walk","slot":3,"path":[8]},{"lo":176,"hi":177,"group":1,"kind":"remember","slot":3,"path":[8]},{"lo":178,"hi":192,"group":1,"kind":"predict"},{"lo":193,"hi":202,"group":1,"kind":"safe"},{"lo":203,"hi":213,"group":1,"kind":"one","link":[5,6]},{"lo":214,"hi":231,"group":1,"kind":"two","link":[7,8]},{"lo":232,"hi":233,"group":1,"kind":"save"},{"lo":234,"hi":234,"group":1,"kind":"advance"},{"lo":235,"hi":239,"group":2,"kind":"label"},{"lo":240,"hi":258,"group":2,"kind":"endpoints"},{"lo":259,"hi":266,"group":2,"kind":"walk","slot":0,"path":[0]},{"lo":267,"hi":267,"group":2,"kind":"remember","slot":0,"path":[0]},{"lo":268,"hi":275,"group":2,"kind":"walk","slot":1,"path":[1]},{"lo":276,"hi":277,"group":2,"kind":"remember","slot":1,"path":[1]},{"lo":278,"hi":285,"group":2,"kind":"walk","slot":2,"path":[0]},{"lo":286,"hi":286,"group":2,"kind":"remember","slot":2,"path":[0]},{"lo":287,"hi":294,"group":2,"kind":"walk","slot":3,"path":[4]},{"lo":295,"hi":296,"group":2,"kind":"remember","slot":3,"path":[4]},{"lo":297,"hi":311,"group":2,"kind":"predict"},{"lo":312,"hi":321,"group":2,"kind":"safe"},{"lo":322,"hi":332,"group":2,"kind":"one","link":[0,1]},{"lo":333,"hi":350,"group":2,"kind":"two","link":[4,1]},{"lo":351,"hi":352,"group":2,"kind":"save"},{"lo":353,"hi":353,"group":2,"kind":"advance"},{"lo":354,"hi":358,"group":3,"kind":"label"},{"lo":359,"hi":377,"group":3,"kind":"endpoints"},{"lo":378,"hi":392,"group":3,"kind":"walk","slot":0,"path":[0,1]},{"lo":393,"hi":393,"group":3,"kind":"remember","slot":0,"path":[0,1]},{"lo":394,"hi":401,"group":3,"kind":"walk","slot":1,"path":[1]},{"lo":402,"hi":403,"group":3,"kind":"remember","slot":1,"path":[1]},{"lo":404,"hi":418,"group":3,"kind":"walk","slot":2,"path":[0,1]},{"lo":419,"hi":419,"group":3,"kind":"remember","slot":2,"path":[0,1]},{"lo":420,"hi":427,"group":3,"kind":"walk","slot":3,"path":[3]},{"lo":428,"hi":429,"group":3,"kind":"remember","slot":3,"path":[3]},{"lo":430,"hi":444,"group":3,"kind":"predict"},{"lo":445,"hi":454,"group":3,"kind":"safe"},{"lo":455,"hi":455,"group":3,"kind":"advance"},{"lo":456,"hi":460,"group":4,"kind":"label"},{"lo":461,"hi":479,"group":4,"kind":"endpoints"},{"lo":480,"hi":494,"group":4,"kind":"walk","slot":0,"path":[0,1]},{"lo":495,"hi":495,"group":4,"kind":"remember","slot":0,"path":[0,1]},{"lo":496,"hi":503,"group":4,"kind":"walk","slot":1,"path":[1]},{"lo":504,"hi":505,"group":4,"kind":"remember","slot":1,"path":[1]},{"lo":506,"hi":520,"group":4,"kind":"walk","slot":2,"path":[0,1]},{"lo":521,"hi":521,"group":4,"kind":"remember","slot":2,"path":[0,1]},{"lo":522,"hi":529,"group":4,"kind":"walk","slot":3,"path":[2]},{"lo":530,"hi":531,"group":4,"kind":"remember","slot":3,"path":[2]},{"lo":532,"hi":546,"group":4,"kind":"predict"},{"lo":547,"hi":556,"group":4,"kind":"safe"},{"lo":557,"hi":557,"group":4,"kind":"advance"},{"lo":558,"hi":558,"group":5,"kind":"end"},{"lo":559,"hi":559,"group":5,"kind":"transfer"},{"lo":560,"hi":561,"group":5,"kind":"masklength"},{"lo":562,"hi":566,"group":5,"kind":"entry","label":0,"increment":false},{"lo":567,"hi":571,"group":5,"kind":"entry","label":1,"increment":false},{"lo":572,"hi":578,"group":5,"kind":"entry","label":2,"increment":true},{"lo":579,"hi":585,"group":5,"kind":"entry","label":3,"increment":true},{"lo":586,"hi":587,"group":5,"kind":"endcount"},{"lo":588,"hi":597,"group":5,"kind":"test"},{"lo":598,"hi":599,"group":6,"kind":"dispatch"}],"scan":558,"mask":"0011","q":2,"D":4,"maximum":2,"hit":false,"events":"LXAXGSAGSAGSAGSAGSAGSAGSAGSAGSAGXGXSAGXSAGXSAGXSAGXSAGXSAGXSAGXSAGXSAGXGSAGSAGSAGSAGSAGSAGSAGSAGSAGXXGSAGSAGSAGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGXLXGLXGAGLXGAGLXGAXAGLXGAXAGXCXAXAXCXBXXG","transcript":"0011 continue 599 76 44 0 0 13 78 41 239 108 LXAXGSAGSAGSAGSAGSAGSAGSAGSAGSAGXGXSAGXSAGXSAGXSAGXSAGXSAGXSAGXSAGXSAGXGSAGSAGSAGSAGSAGSAGSAGSAGSAGXXGSAGSAGSAGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGXLXGLXGAGLXGAGLXGAXAGLXGAXAGXCXAXAXCXBXXG"},{"command":"5 0 3 1 2 1 3 3 4 0 1 2 3","pairs":[[0,3,1,2],[1,3,3,4],[0,1,2,3]],"n":5,"m":3,"groups":[{"lo":1,"hi":72,"kind":"init","before":[]},{"lo":73,"hi":191,"kind":"pair","before":[],"label":2,"paths":[[0],[1],[2],[3]],"d":0,"accepted":true,"cycle":[],"links":[[0,1],[2,3]]},{"lo":192,"hi":310,"kind":"pair","before":[2],"label":1,"paths":[[1],[3],[3],[4]],"d":0,"accepted":true,"cycle":[],"links":[[1,3],[4,3]]},{"lo":311,"hi":426,"kind":"pair","before":[2,1],"label":0,"paths":[[0,1,3],[3],[1,3],[2,3]],"d":4,"accepted":false,"cycle":[0,1,3,0],"links":[]},{"lo":427,"hi":461,"kind":"count","before":[2,1]},{"lo":462,"hi":463,"kind":"result","before":[2,1]}],"parts":[{"lo":1,"hi":4,"group":0,"kind":"size"},{"lo":5,"hi":43,"group":0,"kind":"parent"},{"lo":44,"hi":61,"group":0,"kind":"weight"},{"lo":62,"hi":72,"group":0,"kind":"mask"},{"lo":73,"hi":77,"group":1,"kind":"label"},{"lo":78,"hi":96,"group":1,"kind":"endpoints"},{"lo":97,"hi":104,"group":1,"kind":"walk","slot":0,"path":[0]},{"lo":105,"hi":105,"group":1,"kind":"remember","slot":0,"path":[0]},{"lo":106,"hi":113,"group":1,"kind":"walk","slot":1,"path":[1]},{"lo":114,"hi":115,"group":1,"kind":"remember","slot":1,"path":[1]},{"lo":116,"hi":123,"group":1,"kind":"walk","slot":2,"path":[2]},{"lo":124,"hi":124,"group":1,"kind":"remember","slot":2,"path":[2]},{"lo":125,"hi":132,"group":1,"kind":"walk","slot":3,"path":[3]},{"lo":133,"hi":134,"group":1,"kind":"remember","slot":3,"path":[3]},{"lo":135,"hi":149,"group":1,"kind":"predict"},{"lo":150,"hi":159,"group":1,"kind":"safe"},{"lo":160,"hi":170,"group":1,"kind":"one","link":[0,1]},{"lo":171,"hi":188,"group":1,"kind":"two","link":[2,3]},{"lo":189,"hi":190,"group":1,"kind":"save"},{"lo":191,"hi":191,"group":1,"kind":"advance"},{"lo":192,"hi":196,"group":2,"kind":"label"},{"lo":197,"hi":215,"group":2,"kind":"endpoints"},{"lo":216,"hi":223,"group":2,"kind":"walk","slot":0,"path":[1]},{"lo":224,"hi":224,"group":2,"kind":"remember","slot":0,"path":[1]},{"lo":225,"hi":232,"group":2,"kind":"walk","slot":1,"path":[3]},{"lo":233,"hi":234,"group":2,"kind":"remember","slot":1,"path":[3]},{"lo":235,"hi":242,"group":2,"kind":"walk","slot":2,"path":[3]},{"lo":243,"hi":243,"group":2,"kind":"remember","slot":2,"path":[3]},{"lo":244,"hi":251,"group":2,"kind":"walk","slot":3,"path":[4]},{"lo":252,"hi":253,"group":2,"kind":"remember","slot":3,"path":[4]},{"lo":254,"hi":268,"group":2,"kind":"predict"},{"lo":269,"hi":278,"group":2,"kind":"safe"},{"lo":279,"hi":289,"group":2,"kind":"one","link":[1,3]},{"lo":290,"hi":307,"group":2,"kind":"two","link":[4,3]},{"lo":308,"hi":309,"group":2,"kind":"save"},{"lo":310,"hi":310,"group":2,"kind":"advance"},{"lo":311,"hi":315,"group":3,"kind":"label"},{"lo":316,"hi":334,"group":3,"kind":"endpoints"},{"lo":335,"hi":356,"group":3,"kind":"walk","slot":0,"path":[0,1,3]},{"lo":357,"hi":357,"group":3,"kind":"remember","slot":0,"path":[0,1,3]},{"lo":358,"hi":365,"group":3,"kind":"walk","slot":1,"path":[3]},{"lo":366,"hi":367,"group":3,"kind":"remember","slot":1,"path":[3]},{"lo":368,"hi":382,"group":3,"kind":"walk","slot":2,"path":[1,3]},{"lo":383,"hi":383,"group":3,"kind":"remember","slot":2,"path":[1,3]},{"lo":384,"hi":398,"group":3,"kind":"walk","slot":3,"path":[2,3]},{"lo":399,"hi":400,"group":3,"kind":"remember","slot":3,"path":[2,3]},{"lo":401,"hi":415,"group":3,"kind":"predict"},{"lo":416,"hi":425,"group":3,"kind":"safe"},{"lo":426,"hi":426,"group":3,"kind":"advance"},{"lo":427,"hi":427,"group":4,"kind":"end"},{"lo":428,"hi":428,"group":4,"kind":"transfer"},{"lo":429,"hi":430,"group":4,"kind":"masklength"},{"lo":431,"hi":435,"group":4,"kind":"entry","label":0,"increment":false},{"lo":436,"hi":442,"group":4,"kind":"entry","label":1,"increment":true},{"lo":443,"hi":449,"group":4,"kind":"entry","label":2,"increment":true},{"lo":450,"hi":451,"group":4,"kind":"endcount"},{"lo":452,"hi":461,"group":4,"kind":"test"},{"lo":462,"hi":463,"group":5,"kind":"dispatch"}],"scan":427,"mask":"011","q":2,"D":4,"maximum":2,"hit":true,"events":"LXAXGSAGSAGSAGSAGSAGXGXSAGXSAGXSAGXSAGXSAGXGSAGSAGSAGSAGSAGXXGSAGSAGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGAGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGXLXGLXGAGLXGAXAGLXGAXAGXCXAXAXCXBXXG","transcript":"011 optimal 463 55 35 0 0 10 63 28 192 80 LXAXGSAGSAGSAGSAGSAGXGXSAGXSAGXSAGXSAGXSAGXGSAGSAGSAGSAGSAGXXGSAGSAGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGAGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGXLXGLXGAGLXGAXAGLXGAXAGXCXAXAXCXBXXG"},{"command":"5 3 0 1 2 1 3 3 4 0 1 2 3","pairs":[[3,0,1,2],[1,3,3,4],[0,1,2,3]],"n":5,"m":3,"groups":[{"lo":1,"hi":72,"kind":"init","before":[]},{"lo":73,"hi":191,"kind":"pair","before":[],"label":2,"paths":[[0],[1],[2],[3]],"d":0,"accepted":true,"cycle":[],"links":[[0,1],[2,3]]},{"lo":192,"hi":310,"kind":"pair","before":[2],"label":1,"paths":[[1],[3],[3],[4]],"d":0,"accepted":true,"cycle":[],"links":[[1,3],[4,3]]},{"lo":311,"hi":426,"kind":"pair","before":[2,1],"label":0,"paths":[[3],[0,1,3],[1,3],[2,3]],"d":4,"accepted":false,"cycle":[3,1,0,3],"links":[]},{"lo":427,"hi":461,"kind":"count","before":[2,1]},{"lo":462,"hi":463,"kind":"result","before":[2,1]}],"parts":[{"lo":1,"hi":4,"group":0,"kind":"size"},{"lo":5,"hi":43,"group":0,"kind":"parent"},{"lo":44,"hi":61,"group":0,"kind":"weight"},{"lo":62,"hi":72,"group":0,"kind":"mask"},{"lo":73,"hi":77,"group":1,"kind":"label"},{"lo":78,"hi":96,"group":1,"kind":"endpoints"},{"lo":97,"hi":104,"group":1,"kind":"walk","slot":0,"path":[0]},{"lo":105,"hi":105,"group":1,"kind":"remember","slot":0,"path":[0]},{"lo":106,"hi":113,"group":1,"kind":"walk","slot":1,"path":[1]},{"lo":114,"hi":115,"group":1,"kind":"remember","slot":1,"path":[1]},{"lo":116,"hi":123,"group":1,"kind":"walk","slot":2,"path":[2]},{"lo":124,"hi":124,"group":1,"kind":"remember","slot":2,"path":[2]},{"lo":125,"hi":132,"group":1,"kind":"walk","slot":3,"path":[3]},{"lo":133,"hi":134,"group":1,"kind":"remember","slot":3,"path":[3]},{"lo":135,"hi":149,"group":1,"kind":"predict"},{"lo":150,"hi":159,"group":1,"kind":"safe"},{"lo":160,"hi":170,"group":1,"kind":"one","link":[0,1]},{"lo":171,"hi":188,"group":1,"kind":"two","link":[2,3]},{"lo":189,"hi":190,"group":1,"kind":"save"},{"lo":191,"hi":191,"group":1,"kind":"advance"},{"lo":192,"hi":196,"group":2,"kind":"label"},{"lo":197,"hi":215,"group":2,"kind":"endpoints"},{"lo":216,"hi":223,"group":2,"kind":"walk","slot":0,"path":[1]},{"lo":224,"hi":224,"group":2,"kind":"remember","slot":0,"path":[1]},{"lo":225,"hi":232,"group":2,"kind":"walk","slot":1,"path":[3]},{"lo":233,"hi":234,"group":2,"kind":"remember","slot":1,"path":[3]},{"lo":235,"hi":242,"group":2,"kind":"walk","slot":2,"path":[3]},{"lo":243,"hi":243,"group":2,"kind":"remember","slot":2,"path":[3]},{"lo":244,"hi":251,"group":2,"kind":"walk","slot":3,"path":[4]},{"lo":252,"hi":253,"group":2,"kind":"remember","slot":3,"path":[4]},{"lo":254,"hi":268,"group":2,"kind":"predict"},{"lo":269,"hi":278,"group":2,"kind":"safe"},{"lo":279,"hi":289,"group":2,"kind":"one","link":[1,3]},{"lo":290,"hi":307,"group":2,"kind":"two","link":[4,3]},{"lo":308,"hi":309,"group":2,"kind":"save"},{"lo":310,"hi":310,"group":2,"kind":"advance"},{"lo":311,"hi":315,"group":3,"kind":"label"},{"lo":316,"hi":334,"group":3,"kind":"endpoints"},{"lo":335,"hi":342,"group":3,"kind":"walk","slot":0,"path":[3]},{"lo":343,"hi":343,"group":3,"kind":"remember","slot":0,"path":[3]},{"lo":344,"hi":365,"group":3,"kind":"walk","slot":1,"path":[0,1,3]},{"lo":366,"hi":367,"group":3,"kind":"remember","slot":1,"path":[0,1,3]},{"lo":368,"hi":382,"group":3,"kind":"walk","slot":2,"path":[1,3]},{"lo":383,"hi":383,"group":3,"kind":"remember","slot":2,"path":[1,3]},{"lo":384,"hi":398,"group":3,"kind":"walk","slot":3,"path":[2,3]},{"lo":399,"hi":400,"group":3,"kind":"remember","slot":3,"path":[2,3]},{"lo":401,"hi":415,"group":3,"kind":"predict"},{"lo":416,"hi":425,"group":3,"kind":"safe"},{"lo":426,"hi":426,"group":3,"kind":"advance"},{"lo":427,"hi":427,"group":4,"kind":"end"},{"lo":428,"hi":428,"group":4,"kind":"transfer"},{"lo":429,"hi":430,"group":4,"kind":"masklength"},{"lo":431,"hi":435,"group":4,"kind":"entry","label":0,"increment":false},{"lo":436,"hi":442,"group":4,"kind":"entry","label":1,"increment":true},{"lo":443,"hi":449,"group":4,"kind":"entry","label":2,"increment":true},{"lo":450,"hi":451,"group":4,"kind":"endcount"},{"lo":452,"hi":461,"group":4,"kind":"test"},{"lo":462,"hi":463,"group":5,"kind":"dispatch"}],"scan":427,"mask":"011","q":2,"D":4,"maximum":2,"hit":true,"events":"LXAXGSAGSAGSAGSAGSAGXGXSAGXSAGXSAGXSAGXSAGXGSAGSAGSAGSAGSAGXXGSAGSAGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGAGLXCXGAGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGAGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGXLXGLXGAGLXGAXAGLXGAXAGXCXAXAXCXBXXG","transcript":"011 optimal 463 55 35 0 0 10 63 28 192 80 LXAXGSAGSAGSAGSAGSAGXGXSAGXSAGXSAGXSAGXSAGXGSAGSAGSAGSAGSAGXXGSAGSAGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGAGLXCXGAGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGAGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGXLXGLXGAGLXGAXAGLXGAXAGXCXAXAXCXBXXG"},{"command":"9 0 2 0 3 0 6 0 7 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8","pairs":[[0,2,0,3],[0,6,0,7],[0,1,0,2],[0,3,0,4],[0,5,0,6],[0,7,0,8]],"n":9,"m":6,"groups":[{"lo":1,"hi":121,"kind":"init","before":[]},{"lo":122,"hi":240,"kind":"pair","before":[],"label":5,"paths":[[0],[7],[0],[8]],"d":0,"accepted":true,"cycle":[],"links":[[0,7],[8,7]]},{"lo":241,"hi":373,"kind":"pair","before":[5],"label":4,"paths":[[0,7],[5],[0,7],[6]],"d":2,"accepted":true,"cycle":[],"links":[[5,7],[6,7]]},{"lo":374,"hi":506,"kind":"pair","before":[5,4],"label":3,"paths":[[0,7],[3],[0,7],[4]],"d":2,"accepted":true,"cycle":[],"links":[[3,7],[4,7]]},{"lo":507,"hi":639,"kind":"pair","before":[5,4,3],"label":2,"paths":[[0,7],[1],[0,7],[2]],"d":2,"accepted":true,"cycle":[],"links":[[1,7],[2,7]]},{"lo":640,"hi":748,"kind":"pair","before":[5,4,3,2],"label":1,"paths":[[0,7],[6,7],[0,7],[7]],"d":3,"accepted":false,"cycle":[0,6,0],"links":[]},{"lo":749,"hi":864,"kind":"pair","before":[5,4,3,2],"label":0,"paths":[[0,7],[2,7],[0,7],[3,7]],"d":4,"accepted":false,"cycle":[0,2,0],"links":[]},{"lo":865,"hi":918,"kind":"count","before":[5,4,3,2]},{"lo":919,"hi":920,"kind":"result","before":[5,4,3,2]}],"parts":[{"lo":1,"hi":4,"group":0,"kind":"size"},{"lo":5,"hi":71,"group":0,"kind":"parent"},{"lo":72,"hi":101,"group":0,"kind":"weight"},{"lo":102,"hi":121,"group":0,"kind":"mask"},{"lo":122,"hi":126,"group":1,"kind":"label"},{"lo":127,"hi":145,"group":1,"kind":"endpoints"},{"lo":146,"hi":153,"group":1,"kind":"walk","slot":0,"path":[0]},{"lo":154,"hi":154,"group":1,"kind":"remember","slot":0,"path":[0]},{"lo":155,"hi":162,"group":1,"kind":"walk","slot":1,"path":[7]},{"lo":163,"hi":164,"group":1,"kind":"remember","slot":1,"path":[7]},{"lo":165,"hi":172,"group":1,"kind":"walk","slot":2,"path":[0]},{"lo":173,"hi":173,"group":1,"kind":"remember","slot":2,"path":[0]},{"lo":174,"hi":181,"group":1,"kind":"walk","slot":3,"path":[8]},{"lo":182,"hi":183,"group":1,"kind":"remember","slot":3,"path":[8]},{"lo":184,"hi":198,"group":1,"kind":"predict"},{"lo":199,"hi":208,"group":1,"kind":"safe"},{"lo":209,"hi":219,"group":1,"kind":"one","link":[0,7]},{"lo":220,"hi":237,"group":1,"kind":"two","link":[8,7]},{"lo":238,"hi":239,"group":1,"kind":"save"},{"lo":240,"hi":240,"group":1,"kind":"advance"},{"lo":241,"hi":245,"group":2,"kind":"label"},{"lo":246,"hi":264,"group":2,"kind":"endpoints"},{"lo":265,"hi":279,"group":2,"kind":"walk","slot":0,"path":[0,7]},{"lo":280,"hi":280,"group":2,"kind":"remember","slot":0,"path":[0,7]},{"lo":281,"hi":288,"group":2,"kind":"walk","slot":1,"path":[5]},{"lo":289,"hi":290,"group":2,"kind":"remember","slot":1,"path":[5]},{"lo":291,"hi":305,"group":2,"kind":"walk","slot":2,"path":[0,7]},{"lo":306,"hi":306,"group":2,"kind":"remember","slot":2,"path":[0,7]},{"lo":307,"hi":314,"group":2,"kind":"walk","slot":3,"path":[6]},{"lo":315,"hi":316,"group":2,"kind":"remember","slot":3,"path":[6]},{"lo":317,"hi":331,"group":2,"kind":"predict"},{"lo":332,"hi":341,"group":2,"kind":"safe"},{"lo":342,"hi":352,"group":2,"kind":"one","link":[5,7]},{"lo":353,"hi":370,"group":2,"kind":"two","link":[6,7]},{"lo":371,"hi":372,"group":2,"kind":"save"},{"lo":373,"hi":373,"group":2,"kind":"advance"},{"lo":374,"hi":378,"group":3,"kind":"label"},{"lo":379,"hi":397,"group":3,"kind":"endpoints"},{"lo":398,"hi":412,"group":3,"kind":"walk","slot":0,"path":[0,7]},{"lo":413,"hi":413,"group":3,"kind":"remember","slot":0,"path":[0,7]},{"lo":414,"hi":421,"group":3,"kind":"walk","slot":1,"path":[3]},{"lo":422,"hi":423,"group":3,"kind":"remember","slot":1,"path":[3]},{"lo":424,"hi":438,"group":3,"kind":"walk","slot":2,"path":[0,7]},{"lo":439,"hi":439,"group":3,"kind":"remember","slot":2,"path":[0,7]},{"lo":440,"hi":447,"group":3,"kind":"walk","slot":3,"path":[4]},{"lo":448,"hi":449,"group":3,"kind":"remember","slot":3,"path":[4]},{"lo":450,"hi":464,"group":3,"kind":"predict"},{"lo":465,"hi":474,"group":3,"kind":"safe"},{"lo":475,"hi":485,"group":3,"kind":"one","link":[3,7]},{"lo":486,"hi":503,"group":3,"kind":"two","link":[4,7]},{"lo":504,"hi":505,"group":3,"kind":"save"},{"lo":506,"hi":506,"group":3,"kind":"advance"},{"lo":507,"hi":511,"group":4,"kind":"label"},{"lo":512,"hi":530,"group":4,"kind":"endpoints"},{"lo":531,"hi":545,"group":4,"kind":"walk","slot":0,"path":[0,7]},{"lo":546,"hi":546,"group":4,"kind":"remember","slot":0,"path":[0,7]},{"lo":547,"hi":554,"group":4,"kind":"walk","slot":1,"path":[1]},{"lo":555,"hi":556,"group":4,"kind":"remember","slot":1,"path":[1]},{"lo":557,"hi":571,"group":4,"kind":"walk","slot":2,"path":[0,7]},{"lo":572,"hi":572,"group":4,"kind":"remember","slot":2,"path":[0,7]},{"lo":573,"hi":580,"group":4,"kind":"walk","slot":3,"path":[2]},{"lo":581,"hi":582,"group":4,"kind":"remember","slot":3,"path":[2]},{"lo":583,"hi":597,"group":4,"kind":"predict"},{"lo":598,"hi":607,"group":4,"kind":"safe"},{"lo":608,"hi":618,"group":4,"kind":"one","link":[1,7]},{"lo":619,"hi":636,"group":4,"kind":"two","link":[2,7]},{"lo":637,"hi":638,"group":4,"kind":"save"},{"lo":639,"hi":639,"group":4,"kind":"advance"},{"lo":640,"hi":644,"group":5,"kind":"label"},{"lo":645,"hi":663,"group":5,"kind":"endpoints"},{"lo":664,"hi":678,"group":5,"kind":"walk","slot":0,"path":[0,7]},{"lo":679,"hi":679,"group":5,"kind":"remember","slot":0,"path":[0,7]},{"lo":680,"hi":694,"group":5,"kind":"walk","slot":1,"path":[6,7]},{"lo":695,"hi":696,"group":5,"kind":"remember","slot":1,"path":[6,7]},{"lo":697,"hi":711,"group":5,"kind":"walk","slot":2,"path":[0,7]},{"lo":712,"hi":712,"group":5,"kind":"remember","slot":2,"path":[0,7]},{"lo":713,"hi":720,"group":5,"kind":"walk","slot":3,"path":[7]},{"lo":721,"hi":722,"group":5,"kind":"remember","slot":3,"path":[7]},{"lo":723,"hi":737,"group":5,"kind":"predict"},{"lo":738,"hi":747,"group":5,"kind":"safe"},{"lo":748,"hi":748,"group":5,"kind":"advance"},{"lo":749,"hi":753,"group":6,"kind":"label"},{"lo":754,"hi":772,"group":6,"kind":"endpoints"},{"lo":773,"hi":787,"group":6,"kind":"walk","slot":0,"path":[0,7]},{"lo":788,"hi":788,"group":6,"kind":"remember","slot":0,"path":[0,7]},{"lo":789,"hi":803,"group":6,"kind":"walk","slot":1,"path":[2,7]},{"lo":804,"hi":805,"group":6,"kind":"remember","slot":1,"path":[2,7]},{"lo":806,"hi":820,"group":6,"kind":"walk","slot":2,"path":[0,7]},{"lo":821,"hi":821,"group":6,"kind":"remember","slot":2,"path":[0,7]},{"lo":822,"hi":836,"group":6,"kind":"walk","slot":3,"path":[3,7]},{"lo":837,"hi":838,"group":6,"kind":"remember","slot":3,"path":[3,7]},{"lo":839,"hi":853,"group":6,"kind":"predict"},{"lo":854,"hi":863,"group":6,"kind":"safe"},{"lo":864,"hi":864,"group":6,"kind":"advance"},{"lo":865,"hi":865,"group":7,"kind":"end"},{"lo":866,"hi":866,"group":7,"kind":"transfer"},{"lo":867,"hi":868,"group":7,"kind":"masklength"},{"lo":869,"hi":873,"group":7,"kind":"entry","label":0,"increment":false},{"lo":874,"hi":878,"group":7,"kind":"entry","label":1,"increment":false},{"lo":879,"hi":885,"group":7,"kind":"entry","label":2,"increment":true},{"lo":886,"hi":892,"group":7,"kind":"entry","label":3,"increment":true},{"lo":893,"hi":899,"group":7,"kind":"entry","label":4,"increment":true},{"lo":900,"hi":906,"group":7,"kind":"entry","label":5,"increment":true},{"lo":907,"hi":908,"group":7,"kind":"endcount"},{"lo":909,"hi":918,"group":7,"kind":"test"},{"lo":919,"hi":920,"group":8,"kind":"dispatch"}],"scan":865,"mask":"001111","q":4,"D":13,"maximum":4,"hit":true,"events":"LXAXGSAGSAGSAGSAGSAGSAGSAGSAGSAGXGXSAGXSAGXSAGXSAGXSAGXSAGXSAGXSAGXSAGXGSAGSAGSAGSAGSAGSAGSAGSAGSAGXXGSAGSAGSAGSAGSAGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGAGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGAGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGAGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGXLXGLXGAGLXGAGLXGAXAGLXGAXAGLXGAXAGLXGAXAGXCXAXAXCXBXXG","transcript":"001111 optimal 920 109 73 0 0 19 129 53 377 160 LXAXGSAGSAGSAGSAGSAGSAGSAGSAGSAGXGXSAGXSAGXSAGXSAGXSAGXSAGXSAGXSAGXSAGXGSAGSAGSAGSAGSAGSAGSAGSAGSAGXXGSAGSAGSAGSAGSAGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGAGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGAGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGAGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGXLXGLXGAGLXGAGLXGAXAGLXGAXAGLXGAXAGLXGAXAGXCXAXAXCXBXXG"},{"command":"2 0 1 1 0","pairs":[[0,1,1,0]],"n":2,"m":1,"groups":[{"lo":1,"hi":36,"kind":"init","before":[]},{"lo":37,"hi":124,"kind":"pair","before":[],"label":0,"paths":[[0],[1],[1],[0]],"d":0,"accepted":false,"cycle":[1,0,1],"links":[]},{"lo":125,"hi":145,"kind":"count","before":[]},{"lo":146,"hi":147,"kind":"result","before":[]}],"parts":[{"lo":1,"hi":4,"group":0,"kind":"size"},{"lo":5,"hi":22,"group":0,"kind":"parent"},{"lo":23,"hi":31,"group":0,"kind":"weight"},{"lo":32,"hi":36,"group":0,"kind":"mask"},{"lo":37,"hi":41,"group":1,"kind":"label"},{"lo":42,"hi":60,"group":1,"kind":"endpoints"},{"lo":61,"hi":68,"group":1,"kind":"walk","slot":0,"path":[0]},{"lo":69,"hi":69,"group":1,"kind":"remember","slot":0,"path":[0]},{"lo":70,"hi":77,"group":1,"kind":"walk","slot":1,"path":[1]},{"lo":78,"hi":79,"group":1,"kind":"remember","slot":1,"path":[1]},{"lo":80,"hi":87,"group":1,"kind":"walk","slot":2,"path":[1]},{"lo":88,"hi":88,"group":1,"kind":"remember","slot":2,"path":[1]},{"lo":89,"hi":96,"group":1,"kind":"walk","slot":3,"path":[0]},{"lo":97,"hi":98,"group":1,"kind":"remember","slot":3,"path":[0]},{"lo":99,"hi":113,"group":1,"kind":"predict"},{"lo":114,"hi":123,"group":1,"kind":"safe"},{"lo":124,"hi":124,"group":1,"kind":"advance"},{"lo":125,"hi":125,"group":2,"kind":"end"},{"lo":126,"hi":126,"group":2,"kind":"transfer"},{"lo":127,"hi":128,"group":2,"kind":"masklength"},{"lo":129,"hi":133,"group":2,"kind":"entry","label":0,"increment":false},{"lo":134,"hi":135,"group":2,"kind":"endcount"},{"lo":136,"hi":145,"group":2,"kind":"test"},{"lo":146,"hi":147,"group":3,"kind":"dispatch"}],"scan":125,"mask":"0","q":0,"D":0,"maximum":0,"hit":true,"events":"LXAXGSAGSAGXGXSAGXSAGXGSAGSAGXXGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGXLXGLXGAGXCXAXAXCXBXXG","transcript":"0 optimal 147 18 11 0 0 4 17 7 61 29 LXAXGSAGSAGXGXSAGXSAGXGSAGSAGXXGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGXLXGLXGAGXCXAXAXCXBXXG"},{"command":"3 0 0 0 1","pairs":[[0,0,0,1]],"n":3,"m":1,"groups":[{"lo":1,"hi":46,"kind":"init","before":[]},{"lo":47,"hi":134,"kind":"pair","before":[],"label":0,"paths":[[0],[0],[0],[1]],"d":0,"accepted":false,"cycle":[0,0],"links":[]},{"lo":135,"hi":155,"kind":"count","before":[]},{"lo":156,"hi":157,"kind":"result","before":[]}],"parts":[{"lo":1,"hi":4,"group":0,"kind":"size"},{"lo":5,"hi":29,"group":0,"kind":"parent"},{"lo":30,"hi":41,"group":0,"kind":"weight"},{"lo":42,"hi":46,"group":0,"kind":"mask"},{"lo":47,"hi":51,"group":1,"kind":"label"},{"lo":52,"hi":70,"group":1,"kind":"endpoints"},{"lo":71,"hi":78,"group":1,"kind":"walk","slot":0,"path":[0]},{"lo":79,"hi":79,"group":1,"kind":"remember","slot":0,"path":[0]},{"lo":80,"hi":87,"group":1,"kind":"walk","slot":1,"path":[0]},{"lo":88,"hi":89,"group":1,"kind":"remember","slot":1,"path":[0]},{"lo":90,"hi":97,"group":1,"kind":"walk","slot":2,"path":[0]},{"lo":98,"hi":98,"group":1,"kind":"remember","slot":2,"path":[0]},{"lo":99,"hi":106,"group":1,"kind":"walk","slot":3,"path":[1]},{"lo":107,"hi":108,"group":1,"kind":"remember","slot":3,"path":[1]},{"lo":109,"hi":123,"group":1,"kind":"predict"},{"lo":124,"hi":133,"group":1,"kind":"safe"},{"lo":134,"hi":134,"group":1,"kind":"advance"},{"lo":135,"hi":135,"group":2,"kind":"end"},{"lo":136,"hi":136,"group":2,"kind":"transfer"},{"lo":137,"hi":138,"group":2,"kind":"masklength"},{"lo":139,"hi":143,"group":2,"kind":"entry","label":0,"increment":false},{"lo":144,"hi":145,"group":2,"kind":"endcount"},{"lo":146,"hi":155,"group":2,"kind":"test"},{"lo":156,"hi":157,"group":3,"kind":"dispatch"}],"scan":135,"mask":"0","q":0,"D":0,"maximum":0,"hit":false,"events":"LXAXGSAGSAGSAGXGXSAGXSAGXSAGXGSAGSAGSAGXXGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGXLXGLXGAGXCXAXAXCXBXXG","transcript":"0 continue 157 21 11 0 0 4 17 10 62 32 LXAXGSAGSAGSAGXGXSAGXSAGXSAGXGSAGSAGSAGXXGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGAGXLXGLXGAGXCXAXAXCXBXXG"},{"command":"0","pairs":[],"n":0,"m":0,"groups":[{"lo":1,"hi":13,"kind":"init","before":[]},{"lo":14,"hi":29,"kind":"count","before":[]},{"lo":30,"hi":31,"kind":"result","before":[]}],"parts":[{"lo":1,"hi":4,"group":0,"kind":"size"},{"lo":5,"hi":8,"group":0,"kind":"parent"},{"lo":9,"hi":11,"group":0,"kind":"weight"},{"lo":12,"hi":13,"group":0,"kind":"mask"},{"lo":14,"hi":14,"group":1,"kind":"end"},{"lo":15,"hi":15,"group":1,"kind":"transfer"},{"lo":16,"hi":17,"group":1,"kind":"masklength"},{"lo":18,"hi":19,"group":1,"kind":"endcount"},{"lo":20,"hi":29,"group":1,"kind":"test"},{"lo":30,"hi":31,"group":2,"kind":"dispatch"}],"scan":14,"mask":"","q":0,"D":0,"maximum":0,"hit":true,"events":"LXAXGXGXGXXGXGXLXGXCXAXAXCXBXXG","transcript":"- optimal 31 3 2 0 0 1 2 0 16 7 LXAXGXGXGXXGXGXLXGXCXAXAXCXBXXG"},{"command":"5 0 2 0 4 0 1 2 3","pairs":[[0,2,0,4],[0,1,2,3]],"n":5,"m":2,"groups":[{"lo":1,"hi":69,"kind":"init","before":[]},{"lo":70,"hi":188,"kind":"pair","before":[],"label":1,"paths":[[0],[1],[2],[3]],"d":0,"accepted":true,"cycle":[],"links":[[0,1],[2,3]]},{"lo":189,"hi":328,"kind":"pair","before":[1],"label":0,"paths":[[0,1],[2,3],[0,1],[4]],"d":3,"accepted":true,"cycle":[],"links":[[1,3],[4,3]]},{"lo":329,"hi":358,"kind":"count","before":[1,0]},{"lo":359,"hi":360,"kind":"result","before":[1,0]}],"parts":[{"lo":1,"hi":4,"group":0,"kind":"size"},{"lo":5,"hi":43,"group":0,"kind":"parent"},{"lo":44,"hi":61,"group":0,"kind":"weight"},{"lo":62,"hi":69,"group":0,"kind":"mask"},{"lo":70,"hi":74,"group":1,"kind":"label"},{"lo":75,"hi":93,"group":1,"kind":"endpoints"},{"lo":94,"hi":101,"group":1,"kind":"walk","slot":0,"path":[0]},{"lo":102,"hi":102,"group":1,"kind":"remember","slot":0,"path":[0]},{"lo":103,"hi":110,"group":1,"kind":"walk","slot":1,"path":[1]},{"lo":111,"hi":112,"group":1,"kind":"remember","slot":1,"path":[1]},{"lo":113,"hi":120,"group":1,"kind":"walk","slot":2,"path":[2]},{"lo":121,"hi":121,"group":1,"kind":"remember","slot":2,"path":[2]},{"lo":122,"hi":129,"group":1,"kind":"walk","slot":3,"path":[3]},{"lo":130,"hi":131,"group":1,"kind":"remember","slot":3,"path":[3]},{"lo":132,"hi":146,"group":1,"kind":"predict"},{"lo":147,"hi":156,"group":1,"kind":"safe"},{"lo":157,"hi":167,"group":1,"kind":"one","link":[0,1]},{"lo":168,"hi":185,"group":1,"kind":"two","link":[2,3]},{"lo":186,"hi":187,"group":1,"kind":"save"},{"lo":188,"hi":188,"group":1,"kind":"advance"},{"lo":189,"hi":193,"group":2,"kind":"label"},{"lo":194,"hi":212,"group":2,"kind":"endpoints"},{"lo":213,"hi":227,"group":2,"kind":"walk","slot":0,"path":[0,1]},{"lo":228,"hi":228,"group":2,"kind":"remember","slot":0,"path":[0,1]},{"lo":229,"hi":243,"group":2,"kind":"walk","slot":1,"path":[2,3]},{"lo":244,"hi":245,"group":2,"kind":"remember","slot":1,"path":[2,3]},{"lo":246,"hi":260,"group":2,"kind":"walk","slot":2,"path":[0,1]},{"lo":261,"hi":261,"group":2,"kind":"remember","slot":2,"path":[0,1]},{"lo":262,"hi":269,"group":2,"kind":"walk","slot":3,"path":[4]},{"lo":270,"hi":271,"group":2,"kind":"remember","slot":3,"path":[4]},{"lo":272,"hi":286,"group":2,"kind":"predict"},{"lo":287,"hi":296,"group":2,"kind":"safe"},{"lo":297,"hi":307,"group":2,"kind":"one","link":[1,3]},{"lo":308,"hi":325,"group":2,"kind":"two","link":[4,3]},{"lo":326,"hi":327,"group":2,"kind":"save"},{"lo":328,"hi":328,"group":2,"kind":"advance"},{"lo":329,"hi":329,"group":3,"kind":"end"},{"lo":330,"hi":330,"group":3,"kind":"transfer"},{"lo":331,"hi":332,"group":3,"kind":"masklength"},{"lo":333,"hi":339,"group":3,"kind":"entry","label":0,"increment":true},{"lo":340,"hi":346,"group":3,"kind":"entry","label":1,"increment":true},{"lo":347,"hi":348,"group":3,"kind":"endcount"},{"lo":349,"hi":358,"group":3,"kind":"test"},{"lo":359,"hi":360,"group":4,"kind":"dispatch"}],"scan":329,"mask":"11","q":2,"D":3,"maximum":2,"hit":true,"events":"LXAXGSAGSAGSAGSAGSAGXGXSAGXSAGXSAGXSAGXSAGXGSAGSAGSAGSAGSAGXXGSAGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGAGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGXLXGLXGAXAGLXGAXAGXCXAXAXCXBXXG","transcript":"11 optimal 360 45 25 0 0 7 47 27 147 62 LXAXGSAGSAGSAGSAGSAGXGXSAGXSAGXSAGXSAGXSAGXGSAGSAGSAGSAGSAGXXGSAGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGAGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGXLXGLXGAXAGLXGAXAGXCXAXAXCXBXXG"},{"command":"5 0 2 0 4 0 1 3 2","pairs":[[0,2,0,4],[0,1,3,2]],"n":5,"m":2,"groups":[{"lo":1,"hi":69,"kind":"init","before":[]},{"lo":70,"hi":188,"kind":"pair","before":[],"label":1,"paths":[[0],[1],[3],[2]],"d":0,"accepted":true,"cycle":[],"links":[[0,1],[3,2]]},{"lo":189,"hi":321,"kind":"pair","before":[1],"label":0,"paths":[[0,1],[2],[0,1],[4]],"d":2,"accepted":true,"cycle":[],"links":[[1,2],[4,2]]},{"lo":322,"hi":351,"kind":"count","before":[1,0]},{"lo":352,"hi":353,"kind":"result","before":[1,0]}],"parts":[{"lo":1,"hi":4,"group":0,"kind":"size"},{"lo":5,"hi":43,"group":0,"kind":"parent"},{"lo":44,"hi":61,"group":0,"kind":"weight"},{"lo":62,"hi":69,"group":0,"kind":"mask"},{"lo":70,"hi":74,"group":1,"kind":"label"},{"lo":75,"hi":93,"group":1,"kind":"endpoints"},{"lo":94,"hi":101,"group":1,"kind":"walk","slot":0,"path":[0]},{"lo":102,"hi":102,"group":1,"kind":"remember","slot":0,"path":[0]},{"lo":103,"hi":110,"group":1,"kind":"walk","slot":1,"path":[1]},{"lo":111,"hi":112,"group":1,"kind":"remember","slot":1,"path":[1]},{"lo":113,"hi":120,"group":1,"kind":"walk","slot":2,"path":[3]},{"lo":121,"hi":121,"group":1,"kind":"remember","slot":2,"path":[3]},{"lo":122,"hi":129,"group":1,"kind":"walk","slot":3,"path":[2]},{"lo":130,"hi":131,"group":1,"kind":"remember","slot":3,"path":[2]},{"lo":132,"hi":146,"group":1,"kind":"predict"},{"lo":147,"hi":156,"group":1,"kind":"safe"},{"lo":157,"hi":167,"group":1,"kind":"one","link":[0,1]},{"lo":168,"hi":185,"group":1,"kind":"two","link":[3,2]},{"lo":186,"hi":187,"group":1,"kind":"save"},{"lo":188,"hi":188,"group":1,"kind":"advance"},{"lo":189,"hi":193,"group":2,"kind":"label"},{"lo":194,"hi":212,"group":2,"kind":"endpoints"},{"lo":213,"hi":227,"group":2,"kind":"walk","slot":0,"path":[0,1]},{"lo":228,"hi":228,"group":2,"kind":"remember","slot":0,"path":[0,1]},{"lo":229,"hi":236,"group":2,"kind":"walk","slot":1,"path":[2]},{"lo":237,"hi":238,"group":2,"kind":"remember","slot":1,"path":[2]},{"lo":239,"hi":253,"group":2,"kind":"walk","slot":2,"path":[0,1]},{"lo":254,"hi":254,"group":2,"kind":"remember","slot":2,"path":[0,1]},{"lo":255,"hi":262,"group":2,"kind":"walk","slot":3,"path":[4]},{"lo":263,"hi":264,"group":2,"kind":"remember","slot":3,"path":[4]},{"lo":265,"hi":279,"group":2,"kind":"predict"},{"lo":280,"hi":289,"group":2,"kind":"safe"},{"lo":290,"hi":300,"group":2,"kind":"one","link":[1,2]},{"lo":301,"hi":318,"group":2,"kind":"two","link":[4,2]},{"lo":319,"hi":320,"group":2,"kind":"save"},{"lo":321,"hi":321,"group":2,"kind":"advance"},{"lo":322,"hi":322,"group":3,"kind":"end"},{"lo":323,"hi":323,"group":3,"kind":"transfer"},{"lo":324,"hi":325,"group":3,"kind":"masklength"},{"lo":326,"hi":332,"group":3,"kind":"entry","label":0,"increment":true},{"lo":333,"hi":339,"group":3,"kind":"entry","label":1,"increment":true},{"lo":340,"hi":341,"group":3,"kind":"endcount"},{"lo":342,"hi":351,"group":3,"kind":"test"},{"lo":352,"hi":353,"group":4,"kind":"dispatch"}],"scan":322,"mask":"11","q":2,"D":2,"maximum":2,"hit":true,"events":"LXAXGSAGSAGSAGSAGSAGXGXSAGXSAGXSAGXSAGXSAGXGSAGSAGSAGSAGSAGXXGSAGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGXLXGLXGAXAGLXGAXAGXCXAXAXCXBXXG","transcript":"11 optimal 353 44 24 0 0 7 46 27 145 60 LXAXGSAGSAGSAGSAGSAGXGXSAGXSAGXSAGXSAGXSAGXGSAGSAGSAGSAGSAGXXGSAGSAGXGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGXLXGLXCXGXXLXGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGAXAXAXLXAXLXXAXLXAXLXXXLXGLXCXGAGLXCXGXLXGLXCXGXXLXGLXCXGAGLXCXGXLXGLXCXGXXXLXLXCGXCGXCGXXCXBXCXBXBGLXLXAXSXSXXLXLXCGXLXLXAXSXSXXSXAGXLXGLXGAXAGLXGAXAGXCXAXAXCXBXXG"}]</script>
+<script>"use strict";
+const el=id=>document.getElementById(id), set=(id,value)=>el(id).textContent=value;
+const records=JSON.parse(el('records').textContent), keys='ACFZBLSXG';
+let ja=true,index=0,eventNo=1;
+const t=(a,b)=>ja?a:b;
+const arr=(a,b)=>t(a,b).split('|');
+const eventText=c=>arr('添字算術|比較|体の演算|零判定|論理演算|読出し|書込み|代入|分岐判定','Arithmetic|Comparison|Field op.|Zero test|Logic|Load|Store|Assignment|Guard')[keys.indexOf(c)];
+const label=i=>'P'+'₀₁₂₃₄₅₆₇₈₉'[i];
+const edges=p=>p[0]+''+p[1]+' · '+p[2]+p[3];
+const fromTo=(l,h)=>l===h?'#'+l:'#'+l+'–'+h;
+const stageName=g=>g.kind==='pair'?label(g.label):({init:t('初期化','Setup'),count:t('集計','Count'),result:t('分岐','Exit')})[g.kind];
+const pathText=a=>a.join(' → ');
+const names=()=>arr('5 頂点で道を作る|対の順を逆にする|9 頂点で最適性を見逃す|辺の向き A　0 → 3|辺の向き B　3 → 0|9 頂点で星を作る|平行な二辺|ループを含む対|空グラフ|同じ大きさの成分 A　2 → 3|同じ大きさの成分 B　3 → 2','A path on five vertices|Reverse the order of the pairs|A missed optimum on nine vertices|Endpoint order A · 0 → 3|Endpoint order B · 3 → 0|A star on nine vertices|Two parallel edges|A pair with a loop|The empty graph|Equal sizes A · 2 → 3|Equal sizes B · 3 → 2');
+function comment(){
+  return t([
+   '末尾の二対を採用して、五頂点を結ぶ道ができます。さらに一対を選ぶには少なくとも七頂点が必要です。',
+   '例 1 と同じ三対でも、順序を変えると一対しか残りません。二対を選べるため、ここで停止すると誤りです。',
+   '最初の三対はすべて 01 を含み、使えるのは高々一対です。0011 は既に最適ですが、判定は通らず、後続処理は別の最適解 1001 を返します。',
+   '例 5 と操作総数や種類別の回数が同じです。先頭 342 操作も一致し、343 番目に初めて違いが現れます。',
+   '例 4 と逆向きに記録したのは最初の一辺だけです。343 番目が代入に変わります。解のビット列は同じです。',
+   '末尾の四対が八本の異なる枝を作ります。九頂点にこれ以上の辺を含む森はありません。',
+   '対の二辺は同じ二頂点を結んでいます。一対で閉路になるので、空集合が最適です。',
+   '自己ループを含むため、この対は使えません。頂点数と選択数だけを使う判定では最適性を確認できません。',
+   '対の試行は一度もありません。配列の準備、空のループの判定、停止判定の操作も数えます。',
+   '例 11 と二本目の辺の向きだけが違います。大きさが等しい成分を結ぶため、頂点 2 の親は 3 です。次の対で親をたどる回数は合計 3 回です。',
+   '辺の向きを変えると、頂点 3 の親が 2 になります。次の対で親をたどる回数が 2 回になり、同じ答えを 7 操作少なく得ます。'
+  ],[
+   'The last two pairs form a path through all five vertices. A third pair would require at least seven vertices.',
+   'Reversing example 1 leaves only one pair in the scan. Two pairs are feasible, so stopping here would be incorrect.',
+   'At most one of the first three pairs can supply edge 01. The scan has an optimum, 0011, but fails the test. The continuation returns another optimum, 1001.',
+   'The total and the counts by class agree with example 5. The first difference is at event 343.',
+   'Only the first edge has its endpoints reversed from example 4. Event 343 changes to an assignment. The answer stays the same.',
+   'The last four pairs give eight distinct spokes. No forest on nine vertices can have more edges.',
+   'The two edges join the same two vertices and form a cycle. The empty selection is optimal.',
+   'The loop disqualifies this pair. Counting vertices and selected labels alone cannot certify optimality here.',
+   'No pair is tried. The code still sets up arrays, tests empty loops and checks the stopping condition.',
+   'Only the order of the second edge differs from example 11. The two components have equal size, so vertex 2 gets parent 3. The next trial follows three parent links.',
+   'Reversing one edge gives vertex 3 the parent 2. The next trial follows two parent links. This saves seven operations with the same answer.'
+  ])[index]
+}
+function positions(n) {
+  if(n===5)return [[52,171],[111,72],[206,35],[301,72],[360,171]];
+  if(n===9&&index===2)return [[118,111],[118,31],[36,111],[118,191],[200,111],[291,54],[370,54],[291,168],[370,168]];
+  if(n===9)return [[206,112],...Array.from({length:8},(_,k)=>[206+146*Math.cos(k*Math.PI/4-Math.PI/2),112+87*Math.sin(k*Math.PI/4-Math.PI/2)])];
+  if(n===2)return [[122,112],[290,112]];
+  if(n===3)return [[107,134],[305,134],[216,49]];
+  return [];
+}
+function draw(r,g,part) {
+  const pos=positions(r.n),graph=el('graph');
+  let content='',descriptions=[];
+  const active=g.kind==='pair'?g.label:null;
+  const accent=part.path?part.path[0]:null;
+  const adjacent={},list=[];
+  for (const j of g.before.concat(active===null?[]:[active])) {
+    const p=r.pairs[j];
+    for(let s=0;s<4;s+=2){
+       let [a,b]=p.slice(s,s+2);
+       const key=[Math.min(a,b),Math.max(a,b)].join(':');
+       adjacent[key]=(adjacent[key]||0)+1;
+       list.push({a,b,key,j,serial:adjacent[key]});
+    }
+  }
+  for(const {a,b,key,j,serial} of list){
+    const [x,y]=pos[Math.min(a,b)],[u,v]=pos[Math.max(a,b)],fresh=j===active;
+    const norm=Math.hypot(u-x,v-y);
+    let path;
+    if(!norm)path='M '+x+' '+y+' c -85 -100 85 -100 0 0';
+    else {
+      const offset=(serial-(1+adjacent[key])/2)*54;
+      path='M '+x+' '+y+' Q '+((x+u)/2-offset*(v-y)/norm)+' '+((y+v)/2+offset*(u-x)/norm)+' '+u+' '+v;
+    }
+    content+='<path d="'+path+'" fill="none" stroke="'+(fresh?'#a34a1c':'#00695e')+'" stroke-width="3.4" stroke-linecap="round" '+(fresh?'stroke-dasharray="8 6"':'')+'/>';
+    descriptions.push(label(j)+' '+a+'–'+b+' '+(fresh?t('試行','trial'):t('採用済み','accepted')));
+  }
+  for(const [i,[x,y]] of pos.entries()){
+    content+='<g transform="translate('+x+','+y+')">';
+    if(accent===i)content+='<circle r="21" fill="none" stroke="#d88937" stroke-width="2.5"/>';
+    content+='<circle r="15" fill="white" stroke="#1a3b59" stroke-width="1.8"/><text y="5.6" text-anchor="middle" font-size="16" font-weight="600" fill="#18334c">'+i+'</text></g>';
+  }
+  if(!pos.length)content='<text x="206" y="126" text-anchor="middle" font-size="37" fill="#456175">∅</text>';
+  graph.innerHTML=content;
+  graph.setAttribute('aria-label',r.n+t(' 頂点、',' vertices. ')+(descriptions.length?descriptions.join(', '):t('辺なし','No edges')));
+  set('trialNo',active===null?stageName(g):label(active)+'  '+edges(r.pairs[active]));
+  if(g.kind==='pair'){
+    set('trialTitle',t('試す直前の森','Forest before the trial'));
+    const first=g.accepted?t('両方の辺を加えても閉路ができないので採用します。','Both edges can be added without a cycle. Accept the pair.'):
+    t('閉路 '+pathText(g.cycle)+' ができるため、この対を棄却します。','Reject the pair because it creates the cycle '+pathText(g.cycle)+'.');
+    set('trialNote',first);
+    set('trialBill',fromTo(g.lo,g.hi)+'  ·  88 + 7×'+g.d+' + 31×'+Number(g.accepted)+' = '+(g.hi-g.lo+1));
+  } else {
+    set('trialTitle',g.kind==='init'?t('空の森','Empty forest'):t('走査後の森','Forest after the scan'));
+    set('trialNote',g.kind==='init'?t('頂点をそれぞれ一つの成分とし、対を末尾から順に試します。','Start with one component per vertex. Try pairs from last to first.'):decision(r));
+    set('trialBill',fromTo(g.lo,g.hi)+'  ·  '+(g.hi-g.lo+1)+t(' 操作',' events'))
+  }
+}
+function decision(r){
+  const {n,m,q}=r;
+  if(m<=q)return t('すべての対を選んだので終了します。','All pairs have been selected. Return the mask.');
+  if(n<=2*q+2)return t(n+' ≤ 2×'+q+' + 2 なので終了します。',n+' ≤ 2×'+q+' + 2. The scan certifies optimality.');
+  return t(q+' < '+m+' かつ '+n+' > 2×'+q+' + 2 なので、元の入力を後続処理へ渡します。',q+' < '+m+' and '+n+' > 2×'+q+' + 2. Pass the original input to the continuation.');
+}
+function explain(part,r,g) {
+ const link=part.link||[],i=part.label,a=part.path||[],u=a[0],v=a[a.length-1];
+ const meaning={
+  size:[t('入力の大きさ','Input size'),t('端点配列の長さを読み、4 で割って対の数を求めます。','Read the endpoint array length and divide it by four to get the pair count.')],
+  parent:[t('親の配列','Parent array'),t('配列を初期化し、各頂点の親として自分自身を書き込みます。','Initialize the array and set the parent of each vertex to itself.')],
+  weight:[t('成分の大きさ','Component sizes'),t('各頂点は単独で一つの成分です。大きさの初期値を 1 にします。','Each vertex starts alone. Initialize its component size to one.')],
+  mask:[t('選択ビットの初期化','Initial mask'),t('各対のビットを 0 にし、走査の準備を終えます。','Set the mask bits to zero and finish the preparation.')],
+  label:[t('逆順のラベル','Reverse label'),t('ループの条件を調べ、反復番号から元の対の番号を求めます。','Check the loop guard and compute the original pair index from the iteration number.')],
+  endpoints:[t('四つの端点','Four endpoint reads'),t('この対の先頭位置を計算し、二辺の端点を一つずつ読みます。','Compute the offset of the pair and read the four endpoints individually.')],
+  walk:[t('根までの探索','Finding the root'),t('端点 '+u+' の親をたどります。','Follow parents from vertex '+u+'. ')+pathText(a)+t('。深さは '+(a.length-1)+' です。',' gives depth '+(a.length-1)+'.')],
+  remember:[t('根の受け渡し','Binding the root'),t('端点 '+u+' で得た根 '+v+' を次の処理に渡します。','Pass the root '+v+' of vertex '+u+' to the next operation.')],
+  predict:[t('二本目への影響','Predicting the second edge'),t('成分の大きさを比較し、一本目を加えた場合の二本目の代表元を求めます。','Compare component sizes and predict the representatives for the second edge after linking the first.')],
+  safe:[t('閉路の検査','Cycle test'),t('二辺のそれぞれで、連結する時点の二つの根が異なるかを調べます。','For each edge, check whether its two roots would be different at the moment of linking.')],
+  one:[t('一本目を連結','First link'),t(link[0]+' の親を '+link[1]+' に変え、併合した成分の大きさを更新します。','Set the parent of '+link[0]+' to '+link[1]+' and update the combined size.')],
+  two:[t('二本目を連結','Second link'),t('更新後の成分の大きさを比較し、'+link[0]+' の親を '+link[1]+' にします。','Compare the new component sizes, set the parent of '+link[0]+' to '+link[1]+' and update the size.')],
+  save:[t('採用の記録','Recording the pair'),t('ラベル '+g.label+' のビットを 1 にします。','Set the bit for label '+g.label+' to one.')],
+  advance:[t('次の反復','Next iteration'),t('対を試すループのカウンタを一つ進めます。','Increment the counter of the trial loop.')],
+  end:[t('試行の終了','End of trials'),t('すべての対を試したことを最後の判定で確かめます。','The final loop guard confirms that every pair has been tried.')],
+  transfer:[t('集計への受け渡し','Transfer to the count'),t('走査が返した入力とマスクを集計手続きへ渡します。','Pass the input and mask returned by the scan to the counting procedure.')],
+  masklength:[t('ビット数の読出し','Reading the mask length'),t('集計のループに使う配列の長さを読みます。','Read the length to use for the counting loop.')],
+  entry:[t('採用数の集計','Counting selected labels'),t('ラベル '+i+' のビットを読みます。','Read the bit for label '+i+'. ')+(part.increment?t('1 なので採用数を一つ増やします。','It is one. Increment the count.'):t('0 なので採用数は変わりません。','It is zero. Keep the count.'))],
+  endcount:[t('集計の終了','Finishing the count'),t('判定に採用数 '+r.q+' を渡します。','Pass the count '+r.q+' to the stopping test.')],
+  test:[t('停止条件','Stopping condition'),decision(r)],
+  dispatch:[t('分岐の決定','Dispatch'),r.hit?t('判定結果を受け取り、走査で得たマスクを返します。','Bind the test result and return the mask produced by the scan.'):t('判定結果を受け取り、元の入力を後続処理に渡します。表示はここまでです。','Bind the test result and pass the unchanged input to the continuation. The displayed prefix ends here.')]
+ };
+ return meaning[part.kind];
+}
+function markup(r) {
+  document.documentElement.lang=t('ja','en');
+  document.title=t('グラフィック・マトロイド・パリティ | 操作列を読む','Graphic matroid parity | Scalar events');
+  set('lang',t('English','日本語'));el('lang').lang=t('en','ja');
+  set('title',t('森と操作列を照らし合わせる','A forest, one operation at a time'));
+  set('caseLabel',t('例を選択','Choose an example'));
+  const sel=el('case');
+  sel.replaceChildren(...names().map((s,i)=>new Option((i+1)+'   ·   '+s,i)));
+  sel.selectedIndex=index;
+  el('overviewTitle').parentNode.parentNode.dataset.later=!r.hit;
+  set('overviewTitle',r.hit?t('初期判定で最適解が確定','The first test certifies the optimum'):t('初期判定で確定せず、後続処理へ','The first test passes control to the solver'));
+  set('caseNote',comment());
+  const stats=[[t('頂点 n','Vertices n'),r.n],[t('対 m','Pairs m'),r.m],[r.hit?t('出力','Output'):t('走査結果','Scan only'),r.mask||'∅'],[r.hit?t('全操作数','All events'):t('引き渡しまで','Prefix only'),r.events.length]];
+  el('summary').innerHTML=stats.map(([a,b])=>'<div class="metric"><small>'+a+'</small><strong>'+b+'</strong></div>').join('');
+  el('legend').innerHTML='<span><i class="edge"></i>'+t('採用済み','Accepted')+'</span><span><i class="edge dash"></i>'+t('試行する二辺','Trial pair')+'</span>';
+  set('eventsTitle',t('操作列を読む','Inspect the trace'));
+  set('numberLabel',t('操作','Event'));
+  el('prev').setAttribute('aria-label',t('前の操作','Previous event'));
+  el('next').setAttribute('aria-label',t('次の操作','Next event'));
+  el('seek').setAttribute('aria-label',t('操作番号','Event number'));
+  set('total','/ '+r.events.length);
+  set('countTitle',t('種類別の回数','Counts by class'));
+  set('countMode',r.hit?t('全操作','Full execution'):t('引き渡しまで','Displayed prefix'));
+  set('priceTitle',t('費用の内訳','Exact cost'));
+  set('priceNote',t('q は走査で採用した対の数、D は全試行で親をたどった回数です。','Here q counts pairs accepted during the scan and D counts parent links followed over all trials. ')+(r.hit?t('判定に成功したので、この合計が手続き全体の操作数です。','The test succeeded, so this is the full number of events.'):t('この合計には後続処理の費用を含みません。','The continuation has its own additional cost.')));
+  const tag=arr('固定分|頂点 n|対 m|採用数 q|親の移動 D|合計','Fixed|Vertices n|Pairs m|Accepted q|Links D|Total');
+  const vals=[31,10*r.n,96*r.m,33*r.q,7*r.D,r.events.length];
+  const eq=['31 × 1','10 × '+r.n,'96 × '+r.m,'33 × '+r.q,'7 × '+r.D,r.hit?t('全操作','Full'):t('先頭部分','Prefix')];
+  el('ledger').innerHTML=vals.map((v,i)=>'<div class="lineItem"><span>'+tag[i]+'</span><b>'+v+'</b><code>'+eq[i]+'</code></div>').join('');
+  set('dataTitle',t('Lean で同じ操作列を確認する','Reproduce the sequence in Lean'));
+  set('dataNote',t('Lean プロジェクトのルートで lake build GMP を済ませ、次の一行を実行します。最初の数が頂点数で、以降の四個ごとに一対の端点を表します。','After running lake build GMP in the project root, run this command. The first number gives the vertex count. Each further group of four gives one pair of edges.'));
+  set('command','lake env lean --run examples/Screen.lean --events '+r.command);
+  set('outputTitle',t('Lean の出力','Lean output'));
+  set('reply',r.transcript);
+  set('coverage',t('左から、走査したマスク、停止判定、操作数、A C F Z B L S X G の順の種類別回数、実際の操作列です。空のマスクはハイフンです。continue の場合、後続処理は元の入力を受け取ります。この画面では走査後の候補だけを表示します。','Read the scan mask, stopping decision, event count, counts in the order A C F Z B L S X G, then the event sequence. A dash denotes the empty mask. On “continue”, the solver receives the original input and the displayed mask is only the candidate from the scan.'));
+  set('refs',t('操作列は Lean の実行記録です。図、親の経路、区間名は説明用に復元しました。対ごとの深さ計は四つの端点の深さの和です。走査と全手続きの対応は GMP.Screen.execution と GMP.Screen.exact_run、費用は GMP.Screen.exact_price、各操作の回数は Tests/Profile.lean で確認できます。','The ordered events come from Lean. Diagrams, parent walks and group labels are reconstructed annotations. Each depth sum covers the four endpoints of one trial. See GMP.Screen.execution and GMP.Screen.exact_run for composition, GMP.Screen.exact_price for the cost and Tests/Profile.lean for counts.')+(index===2?t(' 後続処理は Tests/NineSchedule.lean で検証しています。',' Tests/NineSchedule.lean verifies the continuation for this example.'):''));
+  set('footerNote',t('単位コスト算術・比較モデル　·　初期判定の実行記録','Unit-cost arithmetic and comparison model · First-stage traces'));
+  el('number').max=el('seek').max=r.events.length;
+  el('stages').innerHTML=r.groups.map((g,j)=>'<button data-part="'+j+'" data-pos="'+g.lo+'" title="'+fromTo(g.lo,g.hi)+'">'+stageName(g)+'</button>').join('');
+  const top=arr('対|二辺|深さ計|費用|結果','Pair|Edges|Σ depth|Cost|Trial');
+  el('choices').innerHTML=r.m?'<div class="tHead">'+top.map(a=>'<span>'+a+'</span>').join('')+'</div>'+
+    r.groups.map((g,j)=>g.kind==='pair'?'<button data-pos="'+g.lo+'" data-part="'+j+'"><b>'+label(g.label)+'</b><code>'+edges(r.pairs[g.label])+'</code><span>'+g.d+'</span><span>'+(g.hi-g.lo+1)+'</span><span class="'+(g.accepted?'accept':'reject')+'">'+(g.accepted?t('採用','Accept'):t('棄却','Reject'))+'</span></button>':'').join(''):'';
+  el('tally').innerHTML=Array.from(keys,c=>'<div id="class'+c+'"><b>'+c+'</b>'+eventText(c)+'<span>'+(r.events.split(c).length-1)+'</span></div>').join('');
+}
+function show(z) {
+  const r=records[index],L=r.events.length;
+  eventNo=Math.max(1,Math.min(L,Math.round(Number(z)||1)));
+  const part=r.parts.find(a=>a.hi>=eventNo),g=r.groups[part.group];
+  const c=r.events[eventNo-1];
+  el('prev').disabled=eventNo===1;el('next').disabled=eventNo===L;
+  el('number').value=el('seek').value=eventNo;
+  set('eventName',c+' · '+eventText(c));
+  set('span',fromTo(g.lo,g.hi));
+  for(const btn of document.querySelectorAll('[data-part]'))btn.setAttribute('aria-current',String(+btn.dataset.part===part.group));
+  for(const k of keys)el('class'+k).classList.toggle('live',c===k);
+  draw(r,g,part);
+  const lo=Math.max(1,Math.min(eventNo-4,L-8));
+  el('ribbon').innerHTML=Array.from({length:9},(_,i)=>{
+    const j=lo+i, cc=r.events[j-1];
+    return '<button data-pos="'+j+'" aria-label="'+j+' '+eventText(cc)+'" aria-current="'+(j===eventNo)+'"><small>'+j+'</small>'+cc+'</button>';
+  }).join('');
+  let [a,b]=explain(part,r,g);
+  if(eventNo===343&&index===3)b=t('端点 0 の根への経路は 0 → 1 → 3 です。まだ根に着かず、次の反復のために添字を増やします。','The parent path from 0 is 0 → 1 → 3. The first vertex is not the root. Increment the loop index.');
+  el('explanation').innerHTML='<h3>'+a+'<span>'+fromTo(part.lo,part.hi)+'</span></h3><p>'+b+'</p>';
+  const swap=(index===3||index===4)?'<button id="swap">'+t('同じ操作番号で向きを変更','Reverse edge at this event')+'</button>':index>=9?'<button id="flip">'+t('二本目の向きを変更','Reverse the second edge')+'</button>':'';
+  el('frameAction').innerHTML='<button data-pos="1">'+t('先頭へ','Start')+'</button>'+swap+'<button data-pos="'+L+'">'+t('判定結果へ','Decision')+'</button>';
+}
+function start(i,p){
+  index=+i;
+  const r=records[index];
+  markup(r);
+  let focus=r.groups.find(g=>g.kind==='pair'&&!g.accepted)||r.groups.find(g=>g.kind==='pair');
+  if(index===2)focus=r.groups.find(g=>g.label===1);
+  if(index===5)focus=r.groups.find(g=>g.label===2);
+  if(index>=9) {
+    focus=r.groups.find(g=>g.label===0);
+    p=p??r.parts.find(a=>a.group===r.groups.indexOf(focus)&&a.kind==='walk'&&a.slot===1).lo;
+  }
+  show(p??([3,4].includes(index)?343:focus?r.parts.find(a=>a.group===r.groups.indexOf(focus)&&a.kind==='safe').lo:r.events.length));
+}
+el('lang').onclick=()=>{ja=!ja;start(index,eventNo)};
+el('case').onchange=e=>start(e.target.value);
+el('prev').onclick=()=>show(eventNo-1);
+el('next').onclick=()=>show(eventNo+1);
+el('seek').oninput=e=>show(e.target.value);
+el('number').onchange=e=>show(e.target.value);
+el('number').onkeydown=e=>{if(e.key==='Enter')show(e.target.value)};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+ if(b.dataset.pos){
+    const root=b.parentElement.id, v=b.dataset.pos;
+    show(v);
+    if(root==='ribbon'||root==='frameAction')el(root).querySelector('[data-pos="'+v+'"]')?.focus({preventScroll:true});
+ }
+ if(b.id==='flip'){start(19-index);el('flip').focus({preventScroll:true})}
+ if(b.id==='swap'){start(7-index,eventNo);el('swap').focus({preventScroll:true})}
+});
+start(0);
+</script>
+</body>
+</html>
