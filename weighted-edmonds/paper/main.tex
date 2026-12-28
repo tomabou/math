@@ -1,0 +1,1760 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,courier}
+\usepackage[scaled=.9]{helvet}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=25mm,top=25.5mm,bottom=25mm,headheight=15pt,headsep=14pt,footskip=30pt]{geometry}
+\usepackage{microtype,booktabs,enumitem,xcolor,titlesec,fancyhdr,needspace,lastpage}
+\usepackage{cite}
+\usepackage[colorlinks=true,bookmarksnumbered=true]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\definecolor{ink}{HTML}{172F46}
+\definecolor{teal}{HTML}{165566}
+\definecolor{soft}{HTML}{EAF5F3}
+\definecolor{muted}{HTML}{466171}
+\hypersetup{pdftitle={A Strongly Polynomial Algorithm for Weighted Edmonds' Problem with Bounded Coefficient Rank},
+ pdfsubject={Commutative determinants over arbitrary fields},
+ pdfauthor={Kazuki Matoya},linkcolor=teal,urlcolor=teal,citecolor=teal}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{muted}Weighted commutative determinants}
+\fancyhead[R]{\sffamily\small\color{teal}Bounded coefficient rank}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Kazuki Matoya}
+\fancyfoot[R]{\sffamily\small\color{teal}\thepage\hspace{.45em}/\hspace{.45em}\pageref*{LastPage}}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\textcolor{teal}{\thesection}}{.65em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{teal}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .4ex}{1.15ex}
+\titlespacing*{\subsection}{0pt}{1.9ex plus .35ex}{.75ex}
+\setlist{leftmargin=1.65em,topsep=4pt,itemsep=3pt,parsep=1.5pt}
+\setlength{\parskip}{1.8pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{3em}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\linespread{1.025}
+\raggedbottom
+\newcommand{\lead}[1]{\par\smallskip\noindent\textsf{\textbf{\color{teal}#1}}\enspace}
+\newcommand{\panel}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{9pt}%
+\colorbox{soft}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}#1\end{minipage}}\endgroup\par\smallskip}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\res}{\operatorname{red}}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cF}{\mathcal F}
+
+\setlength{\abovedisplayskip}{6pt plus 1pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt plus 1pt minus 2pt}
+\setlength{\belowdisplayshortskip}{5pt plus 1pt minus 2pt}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\B}{\mathcal B}
+\newcommand{\V}{\mathcal V}
+\newcommand{\I}{\mathcal I}
+\newcommand{\J}{\mathcal J}
+\newcommand{\ds}{\mathrm d}
+\newcommand{\degU}{\deg_U}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Coeff}{\operatorname{coeff}}
+\newcommand{\OK}{\mathrm{OK}}
+\newcommand{\leadf}{\operatorname{in}}
+\newcommand{\field}{\mathbb F}
+\newcommand{\argmin}{\operatorname{argmin}}
+\newcommand{\ord}{\operatorname{ord}}
+\newtheoremstyle{compact}{6pt}{6pt}{\normalfont}{}{\sffamily\bfseries\color{teal}}{}{.45em}{}
+\theoremstyle{compact}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\pf}{\noindent\textit{Proof.}\enspace}
+\newcommand{\done}{\unskip\nobreak\hfill\(\square\)\par}
+\newcommand{\Section}[2]{\Needspace{9\baselineskip}\section{#2}\label{sec:#1}}
+\newcommand{\Sub}[1]{\Needspace{6\baselineskip}\subsection{#1}}
+
+\begin{document}
+\title{\bfseries\LARGE A Strongly Polynomial Algorithm for Weighted\\[3pt]
+Edmonds' Problem with Bounded Coefficient Rank}
+\author{Kazuki Matoya}
+\date{}
+\maketitle\thispagestyle{empty}
+\begin{abstract}
+Given an affine matrix pencil over a field, assign an integer weight to each commuting indeterminate. We compute the maximum weight of a monomial with nonzero coefficient in the determinant, with a separate output for the zero polynomial. For every fixed bound on the rank of each variable coefficient matrix, we give a deterministic strongly polynomial algorithm over arbitrary fields. The constant matrix is unrestricted. A binary scaling step doubles the available precision, and a signed change in one coordinate consumes at most the rank bound. We represent the resulting window of coefficients by Hasse derivatives involving boundedly many variables at a common center. The main difficulty is to find a new center deterministically using only this representation. We solve it by comparing valuations under independent perturbations of local coefficient tables. Weight compression and a coordinate improvement algorithm recover an optimal exponent without a dependence on the weight lengths in the operation count. A Lean formalization proves the degree theorem, including a common program for all fields, the operation bound and polynomial intermediate bit lengths over the rationals.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Let $k$ be a field and let $A_0,A_1,\ldots,A_m$ be $n$-by-$n$ matrices over $k$. For independent commuting variables $X_1,\ldots,X_m$ put
+\begin{equation}\label{eq:objective}
+ F(X)=\det\left(A_0+\sum_{i=1}^m X_iA_i\right),\qquad
+ D(w)=\max_{\alpha\in\supp F} w\cdot\alpha ,
+\end{equation}
+where $w\in\Z^m$, $\supp F=\{\alpha:[X^\alpha]F\ne0\}$ and $\max\varnothing=-\infty$.
+Equivalently, $D(w)$ is the largest exponent of $t$ in the Laurent polynomial $F(t^{w_1}X_1,\ldots,t^{w_m}X_m)$. Keeping $X$ in this expression is essential. Distinct monomials of the same weight remain distinguishable. All contributions to the \emph{same} monomial must first be added in $k$.
+
+At $w=0$ this is the determinant identity problem of Edmonds~\cite{Edmonds}. For nonzero $F$, the convex hull of $\supp F$ is the Newton polytope. Our task is to maximize a linear function on this polytope when the only description we have is a matrix pencil.
+
+\begin{theorem}[Weighted determinant degree]\label{thm:main}
+For every $d\in\N$ there are a deterministic program $p_d$ and integers $c_d,b_d\ge1$ with the following properties. Over every field $k$, given $n,m,A_0,(A_i)_{i=1}^m,w$ with $\rank_k A_i\le d$ for $i>0$, the program returns $D(w)$ in at most $(n+m+2)^{c_d}$ elementary operations. Over $\Q$, every scalar operand, result and output has bit length at most $(L+2)^{b_d}$, where $L$ is the dense binary input length.
+\end{theorem}
+
+The algorithm recovers a maximizing exponent using only small changes to a compressed objective. To answer each resulting degree query, it tracks a bounded number of leading layers through successive changes of weight. Both steps avoid listing the monomials of $F$.
+
+\clearpage
+
+\subsection{Algorithm overview}\label{sec:overview}
+Write $\mathrm{Deg}(q)$ for the procedure in Section~\ref{sec:ideas} that computes $D(q)$ one binary digit at a time. We call it only on \emph{short} weights, of bit length polynomial in $n,m$ for fixed $d$. Section~\ref{sec:strong} shows how to generate all the queries without reading the digits of $w$.
+
+The search for an exponent takes place in $\{0,\ldots,d\}^m$. Indeed, in the column expansion of $F$, choosing more than $d$ columns from one $A_i$ gives zero by linear dependence.
+
+\panel{\textsf{\textbf{\color{teal}Algorithm 1\quad Weighted determinant degree}}\par\smallskip
+\textit{Input.} The matrices $A_0,\ldots,A_m$ and signed weights $w$. The bound $d$ is fixed.\par
+\textit{Output.} The largest surviving weight, or $-\infty$ for the zero determinant.
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+\item \textbf{Test for zero.} If $\mathrm{Deg}(0)=-\infty$, return $-\infty$.
+\item \textbf{Compress.} Find a short integer vector $v$ preserving the sign of $w\cdot z$ for every integer $z$ with $\|z\|_1\le 2n$. Set $C=md^2+1$ and $u=0$.
+\item \textbf{Recover an exponent.} Repeat $C$ times. Scan replacements of one coordinate of $u$ by a value in $\{0,\ldots,d\}$. Make the first change that strictly increases the score below. If none exists, leave $u$ unchanged.
+\[
+                       S(u)=2\,\mathrm{Deg}(Cv+u)-\|u\|_2^2 .
+\]
+\item \textbf{Evaluate.} Return $w\cdot u$.
+\end{enumerate}}
+
+\paragraph{Why recover an exponent?}
+Since $\deg F\le n$, two support exponents differ by a vector of $\ell_1$-norm at most $2n$. Thus compression by simultaneous approximation~\cite{FT} preserves the maximizing face of the Newton polytope but can change its supporting value. One exponent on this face suffices to recover $D(w)$.
+
+\paragraph{Why does a local improvement suffice?}
+Completing the square gives
+\[
+ S(u)=\max_{\alpha\in\supp F}\bigl(2C v\cdot\alpha+\|\alpha\|_2^2-\|u-\alpha\|_2^2\bigr).
+\]
+The last two terms together lie in $[-md^2,md^2]$, so the factor $2C$ keeps every maximizer on the desired face. If a maximizer $\alpha$ differs from $u$, setting one mismatched coordinate to $\alpha_i$ strictly increases its contribution. The integer score can rise by at most $md^2$ in total, so $u$ itself becomes a maximizing exponent (Section~\ref{sec:strong}).
+
+\paragraph{Example with large weights.}
+Take $N\ge5$ arbitrarily large and consider
+\[
+   F(X,Y)=\det\begin{pmatrix}X&X\\-X&X+Y\end{pmatrix}=2X^2+XY,
+   \qquad w=(N+1,N).
+\]
+For $d=2$ we have $C=9$. We may take $v=(6,5)$ since $N(z_1+z_2)+z_1$ has the same sign for all $N\ge5$ when $|z_1|+|z_2|\le4$. Scanning coordinates and values in increasing order gives
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Field & Successive $u$ before stabilization & Scores & $w\cdot u$\\
+\midrule
+$\operatorname{char}k\ne2$ & $(0,0)\to(1,0)\to(2,0)$ & $216\to219\to220$ & $2N+2$\\
+$\operatorname{char}k=2$ & $(0,0)\to(1,0)\to(1,1)$ & $198\to199\to200$ & $2N+1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In characteristic two the two contributions to $X^2$ cancel. The compressed objective stays the same, but the degree queries now select $XY$, giving $2N+1$ for the original weights.
+
+\clearpage
+\subsection{Mathematical ideas behind the degree computation}\label{sec:ideas}
+The rank bound has two roles. It limits how far a term can move in one weight update, and it forces algebraic relations that let us reconstruct missing coefficients.
+
+\paragraph{Keep a window of possible leading terms.}
+For a query $q$ we minimize with weights $-q$. To make this meaningful even if $F=0$, first add an independent variable to each entry of the pencil. Give these variables sufficiently low weight for maximization. A cutoff then distinguishes the zero case, and the enlarged determinant $\widetilde F$ is always nonzero. Write $M=m+n^2$ for the number of variables after this step.
+
+At a signed binary prefix $b$ of the minimization weights, write
+\[
+ \widetilde F(t^bX)=t^\mu\big(G_0(X)+tG_1(X)+t^2G_2(X)+\cdots\big),
+ \qquad G_0\ne0.
+\]
+We store $\mu$ exactly and represent the first $P$ layers of the parenthesized polynomial $G$. Keeping $G_0$ alone can fail. For instance, $1+tX$ and $1$ agree in the first layer, but replacing $X$ by $t^{-1}X$ makes their first layers different.
+
+Assume $d\ge1$, so the degree bound per variable also covers the new variables. Doubling $b$ replaces $t$ by $t^2$, so $P$ known layers give $2P$ known layers. Correcting one digit in one coordinate moves the exponents of $t$ by amounts in $[0,d]$ or $[-d,0]$. After removing the new minimum this costs at most $d$ layers. With $P=Md+1$ we have $2P-Md\ge P$. Thus the same window suffices in every round. At the last digit, $-\mu$ is the answer unless it falls below the cutoff, in which case we return $-\infty$.
+
+\paragraph{Represent a layer by local expansions.}
+Even one $G_j$ may have exponentially many terms. At a common point $c$ we keep
+\[
+      [y^\alpha]G(t,c+y)\bmod t^P
+        \quad\text{for}\quad |\supp\alpha|\le s(d).
+\]
+These are Hasse derivatives, defined by coefficient extraction in every characteristic. The table has only $O_d(P(M+1)^s)$ scalar entries, where $s=s(d)$. On $s$ variables the determinant lemma describes the full expansion with only $1+d^2s^2$ parameters. For large enough fixed $s$ this forces polynomial identities. Perturbing them and taking their first differentials gives linear equations for missing coefficients. At a suitable center, the equations determine those coefficients uniquely as one coordinate moves.
+
+\paragraph{Find a point where the local data suffice.}
+A poor choice of $c$ can hide an entire layer or make the reconstruction equations singular. We let a few coordinates vary freely and ask whether freeing more can reveal an earlier power of $t$. We measure progress by the minimum order of certain minors. Each strict drop exposes information missed by the smaller restriction. The central local-to-global argument proves that, after a finite list of additional nonvanishings is enforced, bounded enlargements suffice to detect any remaining loss. This lets us certify a center for the next weight using the old table alone.
+
+\paragraph{What changes from commutative rank?}
+The unweighted method~\cite{Matoya} also moves a common evaluation point by testing small sets of variables. Here two points can agree on the leading layer and differ on the next. The comparison must therefore work at every relevant precision. For a tuple $Y$ of observations and a polynomial test $f$, we inspect the least power of $t$ in $f(Y+t^p U)$, where $U$ consists of independent indeterminates. Changing $Y$ by a multiple of $t^p$ merely translates $U$. The comparison is thus meaningful even when only the first $p$ layers are available.
+
+\subsection{Computational model and scope}
+
+We charge one operation for a field operation or zero test, a basic integer or index operation or comparison, a branch, or a single access to an array entry. Only $0,1$ are primitive numerical constants. Integer arithmetic uses addition, subtraction, negation and multiplication. We implement bounded quotients by comparisons. Sections~\ref{sec:12} and~\ref{sec:strong} account for compound operations. Section~\ref{sec:lean} describes the formal cost semantics. The operation bound is independent of $W=\max(\{0\}\cup\{|w_i|:1\le i\le m\})$. The input length counts the dimensions, signed weights and a signed numerator and positive denominator in lowest terms for every matrix entry. In particular the rational case admits polynomial bit complexity with ordinary exact arithmetic.
+
+Bounds of the same form suffice to return an optimal exponent when $F\ne0$ (Theorem~\ref{thm:witness}). No rank restriction is placed on $A_0$. The proof uses finite choices depending on $d$ and gives large polynomial exponents. It makes no assertion of fixed-parameter tractability, nor does it require a factorization of the input matrices. The unrestricted commutative problem lies outside the theorem.
+
+\subsection{Why a rank test is insufficient}
+One obstruction is cancellation. Write $L(X)$ for the alternating matrix of order three with upper entries $X_1,X_2,X_3$. Each variable coefficient has rank two, and
+\[
+ \det(I+t^W L(X))=1+t^{2W}(X_1^2+X_2^2+X_3^2).
+\]
+The two cubic cycles cancel in every characteristic. Treating the two occurrences of each variable independently would permit weight $3W$. Even at fixed size the error of this relaxation is unbounded.
+
+A second obstruction is the representation of weights. After a common shift of exponents one can use ranks of block convolution matrices to read off a determinant valuation~\cite{Oki}. If the truncation length is $h$, repeating a rank-$r$ coefficient on a block diagonal gives rank $hr$. In particular, the coefficient of a symbol of delay zero is $I_h\otimes A_i$ in the square truncation. Here $h$ can grow with the numerical weights. Applying a fixed-coefficient-rank theorem directly to this construction loses both the rank promise and the desired size bound.
+
+A third issue arises over finite fields. For $k=\mathbb F_2$ the polynomial $\det\diag(X,1+X)$ vanishes at both field elements, although it is nonzero. We use evaluations at suitable points of an extension to recover formal coefficients. All charged operations are ultimately performed over the input field or on integers.
+
+\subsection{Related work}
+\paragraph{Commutative rank.}
+Random evaluation over a sufficiently large set gives polynomial identity testing by the bounds of Zippel and Schwartz~\cite{Zippel,Schwartz}. Deterministic algorithms for structured matrix spaces include the completion algorithms of Ivanyos, Karpinski and Saxena~\cite{IKS} and the generalized Wong sequence methods of Ivanyos, Karpinski, Qiao and Santha~\cite{IKQS}. The rank-two case and then the fixed-coefficient-rank case were treated in the author's preprints~\cite{Matoya2,Matoya}. In the latter argument a change of evaluation point can make progress by improving observations on small sets of labels even when it does not improve the current rank. We retain this use of a common point, finite Ramsey theory and order-preserving embeddings. Here a point must preserve information at several precisions simultaneously. The proof below develops the required reconstruction and search arguments independently of an unweighted rank oracle.
+
+\paragraph{Weighted special cases.}
+When $A_0=0$ and $A_i=u_iv_i^\top$, Cauchy--Binet identifies the support with the incidence vectors of common bases of the two column configurations of rank $n$. Thus computing $D$ includes weighted matroid intersection. This interpretation leads to the weighted intersection algorithm of Frank~\cite{Frank} and the determinant approach of Furue and Hirai~\cite{FH}. Another source of rank-two pencils is linear matroid parity. For pairs $(u_i,v_i)$, the Pfaffian of $\sum_i X_i(u_iv_i^\top-v_iu_i^\top)$ in even dimension expands over parity bases. Squaring doubles its weighted degree. This gives precisely the parity-basis optimization studied by Iwata and Kobayashi~\cite{IK}. For generic partitioned matrices with $2$-by-$2$ blocks, Hirai and Iwamasa~\cite{HI} computed the rank and Iwamasa~\cite{Iwa} computed the entire sequence of maximum degrees of minors. Each symbol there multiplies a single block. Our matrices $A_i$ may have overlapping row and column spaces, need not be alternating and need not be supported on individual blocks.
+
+\paragraph{Valuations and noncommutative rank.}
+Murota~\cite{Murota} developed combinatorial relaxation for determinant degrees. Oki~\cite{Oki,OkiJ} relates weighted and unweighted problems via ranks of expanded matrices. Noncommutative rank has deterministic polynomial algorithms~\cite{GGOW,IQS}. Hirai~\cite{Hirai}, Hirai and Ikeda~\cite{HIke}, and Hirai, Iwamasa, Oki and Soma~\cite{HIOS} developed discrete convex, scaling and strongly polynomial algorithms for degrees over a skew field. Hirai~\cite{Poly} compares the polytopes of subdeterminants and their blow-ups. The distinction already matters for the alternating matrix above. Substituting the two matrix units $E_{12},E_{21}$ and $I_2$ for its three upper entries gives an invertible order-six matrix. Indeed, the last two block equations eliminate the second and third unknowns, leaving a commutator with diagonal entries $1,-1$ up to sign. The commutative determinant of $L$ itself vanishes. Thus passing to blow-ups can change even feasibility under the rank bound.
+
+\subsection{Guide to the proof}
+For the reduction from arbitrary to short weights, one may read Section~\ref{sec:strong} first, taking Proposition~\ref{prop:short} as given. The rest of the proof constructs that procedure.
+\begin{itemize}
+\item Sections~\ref{sec:1}--\ref{sec:3} establish the precision bound and show how to evaluate bounded restrictions from a table at a good point (Proposition~\ref{prop:evaluate}).
+\item Sections~\ref{sec:4}--\ref{sec:5} introduce the search (Theorem~\ref{thm:search}). Sections~\ref{sec:6}--\ref{sec:8} study translations of the perturbed data and identify a set of variables on which to compare two restrictions. Sections~\ref{sec:9}--\ref{sec:10} use a second perturbation to rule out a smallest counterexample.
+\item Section~\ref{sec:11} implements a signed update and initializes the first table. Section~\ref{sec:12} proves the operation and bit bounds of Proposition~\ref{prop:short}.
+\end{itemize}
+The proof of Theorem~\ref{thm:main} ends in Section~\ref{sec:strong}. It uses no result from the formalization described in Section~\ref{sec:lean}.
+
+\Needspace{23\baselineskip}
+\subsection{Notation for the local argument}
+Two kinds of subsets of $[m]$ recur. A set $T$ specifies what to \emph{observe}, whereas $J$ specifies which coordinates of the center are \emph{free to vary}. They need not coincide. For reference we list the main objects in order of use.
+\begin{center}
+\begin{tabular}{@{}lp{.69\linewidth}@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$\mu,G,P$ & Minimum weight, normalized polynomial and number of retained layers\\
+$s,\ell$ & Number of labels in a local identity and the number $2^s$ of selected coefficient positions\\
+$H_T(X)$ & Coefficients in displacements on $T$ at the point $X$\\
+$Z_T(X)$ & Tuple obtained by adjoining the raw coordinates $X_T$ to $H_T(X)$\\
+$c+w_J$ & Point with independent displacements on $J$. In this notation $w_J$ is unrelated to the objective weight.\\
+$n_q^Y(f)$ & Valuation of a polynomial test on a tuple $Y$ with independent perturbations of order $q$\\
+$L(k')$ & Test degree for comparing nested restrictions with $|T|=k'$\\
+$\delta_T(c,J)$ & Minimum valuation of a full minor used to compare restrictions\\
+$k_j,K_*,B_*$ & Sizes in the selection argument, final observation bound and bound on a search enlargement\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\Section{1}{Precision, signed updates and augmentation}
+
+Write $[m]=\{1,\ldots,m\}$ and call its elements labels. For $\alpha\in\N^m$ write $|\alpha|=\sum_i\alpha_i$ and $\supp\alpha=\{i:\alpha_i>0\}$. Expand $F$ multilinearly in its columns. Any determinant that uses more than $d$ columns of a particular $A_i$ vanishes by linear dependence. Consequently $\deg_{X_i}F\le d$ and $\deg F\le n$. If $n=0$, the determinant is $1$. If $m=0$ or $d=0$, it is $\det A_0$ and a numerical determinant suffices. We may therefore assume $n,m,d\ge1$.
+
+We first give a subroutine for weights supplied with a bound $|w_i|<2^h$. Its operation count may depend polynomially on $h$. Section~\ref{sec:strong} uses this subroutine only on weights of bounded bit length, even when the input weights are arbitrarily long.
+
+\Sub{Starting with a nonzero polynomial}
+Let $Y$ be a matrix of $n^2$ new variables. Replace the pencil by $A_0+\sum X_i A_i+Y$, giving the new labels weight $-2nW-1$. Each new coefficient has rank one. The augmented determinant has coefficient one on the product of the diagonal variables. At $X=0$ we may prescribe the entire numerical matrix by choosing $Y$. This freedom will be used in Section~\ref{sec:11}.
+
+Here $W$ can be found by scanning the absolute weights. In a monomial involving a new variable, at most $n-1$ other factors contribute at most $W$ apiece, for a total weight at most $(-2nW-1)+(n-1)W\le -nW-1$. Every original monomial has weight at least $-nW$. The part independent of $Y$ is exactly $F$, by setting $Y=0$. Thus the augmented answer is below $-nW$ if and only if $F=0$. Otherwise the answer and any maximizing monomial solve the original problem. Until the output step we reuse $F,m,X,w$ for the enlarged instance.
+
+\Sub{A window of coefficients}
+We compute minimum exponents under weights $u$, eventually $u=-w$. Put
+\[
+ \mu(u)=\min_{\alpha\in\supp F}u\cdot\alpha,\qquad
+ G(t,X)=t^{-\mu(u)}F(t^u X),\quad (t^u X)_i=t^{u_i}X_i .
+\]
+Then $G$ has only nonnegative $t$ exponents and $G(0,X)$ is a nonzero polynomial. For a positive integer $P$, precision $P$ means knowledge modulo $t^P$. We keep $\mu(u)$ exactly. If $u$ is doubled, $\mu$ doubles and $G$ is replaced by $G(t^2,X)$, so the precision doubles too.
+
+For $\epsilon\in\{1,-1\}$ set $b_1=0,\ b_{-1}=d$. To change $u$ by $\epsilon e_i$, form
+\begin{equation}\label{eq:one}
+ L(t,X)=t^{b_\epsilon}G(t,X_1,\ldots,t^\epsilon X_i,\ldots,X_m),
+ \qquad a=\nu L ,
+\end{equation}
+where $\nu$ takes the smallest $t$ exponent over all coefficients. The shift of a term is $b_\epsilon+\epsilon\alpha_i\in[0,d]$. Terms with different $X$ exponents remain distinct, so $0\le a\le d$. The new minimum and normalized polynomial are
+\[
+            \mu'=\mu-b_\epsilon+a,\qquad G'=t^{-a}L.
+\]
+For $P>d$ the old window determines both $a$ and $G'\bmod t^{P-a}$. Indeed, the discarded part of $G$ is divisible by $t^P$ and has individual degree at most $d$. All its shifts are nonnegative, so it still vanishes modulo $t^P$ in $L$. Since $a<P$, dividing by $t^a$ leaves at least $P-d$ layers. Taking $P_0=md+1$ gives $2P_0-md\ge P_0$. Thus a doubling followed by at most one update per label suffices for one binary digit with room to spare.
+
+The window may contain exponentially many monomials in $X$. We next specify the much smaller table that will represent it.
+
+\Sub{A signed calculation}
+Consider
+\[
+ \det\begin{pmatrix}X&X\\-X&X+Y\end{pmatrix}=2X^2+XY,
+ \qquad w=(3,-6).
+\]
+To illustrate the updates we omit the auxiliary variables, since the determinant is visibly nonzero. The target for minimization is $u=(-3,6)$. Its successive signed binary prefixes are $(0,1),(-1,3),(-3,6)$. The following are the exact normalized polynomials at the ends of rounds.
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+& \multicolumn{2}{c}{$\operatorname{char} k\ne 2$} &
+\multicolumn{2}{c}{$\operatorname{char} k=2$}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+$u$ & $\mu$ & $G$ & $\mu$ & $G$\\
+\midrule
+$(0,1)$ & $0$ & $2X^2+tXY$ & $1$ & $XY$\\
+$(-1,3)$ & $-2$ & $2X^2+t^4XY$ & $2$ & $XY$\\
+$(-3,6)$ & $-6$ & $2X^2+t^9XY$ & $3$ & $XY$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The answer changes from $6$ to $-3$ in characteristic two. Here $m=d=2$, so five layers suffice at the end of each round. The term of order nine in the table above illustrates information the algorithm is allowed to discard.
+
+Even in one variable the loss bound can be tight. For $F=1+X^d$ at $u=-1$ the normalization is $t^d+X^d$. On increasing the weight to zero, the exponent shift of the first term is zero and that of the second is $d$. Dividing by $t^d$ brings the previously hidden constant to the leading layer. Precision $d$ would have missed it.
+
+\Sub{Valuation convention}
+In the proof we may extend the constant field, including to an algebraic closure. Our working field $K$ for scalar tests is $k((t^{1/e}))$ for a sufficiently divisible positive integer $e$. We normalize $\nu(t)=1$ and put $\nu(0)=+\infty$. Independent parameters have the Gauss valuation, so the value of a polynomial is the minimum of the values of its scalar coefficients. For example, for a finite sum $\sum_i t^{a_i}p_i(U)$ with distinct rational $a_i$ and $p_i\in k[U]$, the value is the smallest $a_i$ with $p_i\ne0$. On rational functions take the difference of numerator and denominator values. This is well defined because the product of the first nonzero coefficient polynomials is nonzero. For a polynomial with scalar coefficients, substituting integral polynomials for its indeterminates cannot decrease the value. If the inverse substitution is also integral then the value is unchanged. A bar denotes reduction of an integral element modulo positive value. We freely add independent variables to the residue field. Generic choices of constants in the proof may be made in an infinite extension. In the algorithm only finitely many nonvanishing witnesses have to be preserved, and we give a finite grid construction in Section~\ref{sec:12}.
+
+The algorithm only uses finite polynomials, Laurent monomials and rational functions. In the main theorem the common denominator $e$ for all the precisions to be sampled is bounded in terms of $d$. Assertions about arbitrary rational precisions are read after adjoining the required roots of $t$. An open condition here is a polynomial nonvanishing or a finite combination of such tests by conjunction and disjunction. If a nonvanishing is required over independent parameters, one nonzero coefficient suffices.
+
+\Section{2}{Local tables and universal equations}
+
+For a label set $T$ of size $k'$ let $H_T(X)$ be the coefficient vector of $G(t,X+y_T)$ as a polynomial in the displacement variables $y_i,\ i\in T$, with zero displacements elsewhere. We index it by the $(d+1)^{k'}$ vectors $\alpha$ supported in $T$ with $0\le\alpha_i\le d$. Thus the entry $H_\alpha(X)$ is the Hasse derivative $[y^\alpha]G(t,X+y)$. This definition uses no division by factorials. We identify vectors of coefficients with the corresponding polynomials. The linear operator $\tau(v)$ translates the argument of such a polynomial by $v$. In particular
+\[
+ H_T(X+v_T)=\tau(v)H_T(X),\qquad
+ (\tau(v)B)_\alpha=\sum_{\beta\ge\alpha}\binom{\beta}{\alpha}v^{\beta-\alpha}B_\beta .
+\]
+
+Here the inequalities and binomial coefficients are componentwise, with the latter multiplied over coordinates. We have $\tau(v)\tau(w)=\tau(v+w)$, by substitution.
+
+\Sub{Small parameter sets}
+At a generic point the matrix $M=A_0+\sum_i t^{u_i}X_i A_i$ is invertible. Factor $t^{u_i}A_i=U_i V_i$ with inner dimension $d$ by padding with zeros. Concatenate the $U_i$ for $i\in T$ horizontally and the $V_i$ vertically to form $U_T,V_T$. With $D(y)=\diag(y_i I_d:i\in T)$, the identity $\det(I+AB)=\det(I+BA)$ gives
+\begin{equation}\label{eq:param}
+ G(t,X+y_T)=\lambda\det(I+C D(y)),\qquad
+ \lambda=t^{-\mu}\det M,\quad C=V_T M^{-1}U_T.
+\end{equation}
+Indeed, factor $M$ out of $M+U_TD(y)V_T$ and apply the identity to $M^{-1}U_TD(y)$ and $V_T$. Each entry of $H_T$ is a polynomial of degree at most $b(k')=1+dk'$ in $p(k')=1+d^2 k'^2$ parameters. We need no integrality bound on $C$. Any polynomial identity obtained from the parametrization is valid everywhere since the left side is polynomial in $X$.
+
+Choose $s\ge2$, depending only on $d$, with $\ell=2^s$ and
+\begin{equation}\label{eq:arity}
+                  2^\ell>\binom{p(s)+b(s)\ell}{p(s)}.
+\end{equation}
+Such an $s$ exists since the binary logarithm of the right side is at most $p(s)\log_2(p(s)+b(s)2^s)$, polynomially bounded in $s$, whereas the logarithm on the left is $2^s$. For example $s=13$ works for $d=2$. For $|S|=s$ take any $\ell$ of the coefficient positions of $H_S$. Under~\eqref{eq:param}, the $2^\ell$ squarefree monomials in these positions give polynomials of degree at most $b(s)\ell$ in the parameters. The dimension bound gives a nonzero multiaffine relation. Since each substituted position has a factor $\lambda$ and the rest depends only on $C$, comparison of powers of the free parameter $\lambda$ shows that each homogeneous part is a relation. Choose a nonzero one. Its degree lies between $1$ and $\ell$. This may be done once over $\Q$, clearing denominators and dividing by the gcd of the integer coefficients. The identity in the parameters then holds over $\Z$, and the chosen polynomial remains nonzero in every characteristic. Equivalently the kernel can be computed directly over the given field.
+
+For every subset of $\ell$ positions fix one such homogeneous relation $f$. Denote the resulting finite list by $\cF$. We identify the labels of $S$ in increasing order when using this list.
+
+\Sub{Perturbing at a specified precision}
+For $0<q\le P$ use a vector $U$ of fresh independent indeterminates indexed by all coefficient positions of $H_S$ and independent displacements $v$ on $S$. Write
+\begin{align}
+ E_f(X;v,U)&=f\bigl(\tau(v)(H_S(X)+t^qU)\bigr),\nonumber\\
+ e_f(q)&=\nu E_f,\qquad
+ g_f(X;v,U)=\overline{t^{-e_f(q)}E_f(X;v,U)} .
+ \label{eq:noise}
+\end{align}
+The dependence on $S,q$ is implicit. The part of noise degree zero is identically zero since $\tau(v)H_S(X)=H_S(X+v_S)$. The highest noise degree has value $q\deg f$, since $\tau(v)$ is invertible with integral inverse. Thus $q\le e_f(q)\le q\deg f$. Setting $v=0$ leaves the value unchanged. Indeed, the change $X\mapsto X+v_S$, $U\mapsto\tau(v)U$ preserves the Gauss valuation and sends the expression at $v=0$ to the general one.
+
+In particular $g_f(X;0,U)$ is a nonconstant multiaffine polynomial in the selected coordinates of $U$. Some ordinary first derivative is nonzero, including in positive characteristic. This is the reason for the squarefree count.
+
+\begin{lemma}[Complementary cube]\label{lem:cube}
+Let $V$ be a vector space of polynomials in $h$ variables over a field, of dimension less than $2^h$. Let $\pi$ keep the coefficients of monomials that omit at least one of the variables. For independent $r=(r_1,\ldots,r_h)$, $\pi$ is injective on $\tau(r)V$ over the extended field.
+\end{lemma}
+\pf Otherwise there is a nonzero polynomial $P_r$ in the scalar extension of $V$, with coefficients rational in $r$, which vanishes whenever any coordinate equals the corresponding $r_i$. Give each coordinate two independent values, all $2h$ values independent over the starting field. For each of the $2^h$ vertices $a$ substitute $r=a$. Form the matrix with row $a$, column $b$, entry $P_a(b)$. Each row is zero except at the unique complementary vertex. There it is nonzero because the entries of $b$ are independent over the entries of $a$. Each substitution for $r$ is injective on its rational function field. The matrix therefore has rank $2^h$, but its rows lie in the evaluation space of $V$, a contradiction.\done
+
+\Sub{The regularity of a center}
+Consider all the homogeneous linear equations in a coefficient vector $B$
+\begin{equation}\label{eq:gradient}
+             \ds_U g_f(X;v,U)[B]=0,\qquad f\in\cF ,
+\end{equation}
+taking coefficients of $v,U$. Here $\ds$ is the ordinary differential. Explicitly, for each monomial $v^\beta U^\gamma$ take the row with entries $[v^\beta U^\gamma]\partial g_f/\partial U_\alpha$ indexed by $\alpha$. The vector $B$ is independent of $v,U$. Write $W_S(X,q)$ for the common kernel of these rows over $k(X)$.
+
+Its dimension is less than $\ell$. Otherwise a basis matrix for the kernel has a nonsingular $\ell$-by-$\ell$ minor, so projection onto those $\ell$ positions is surjective. Use the relation $f$ chosen for those positions. At $v=0$ the multiaffine observation above gives a nonzero row supported on those positions, contradicting surjectivity. Also, for independent $r$ on $S$,
+\[
+ g_f(X+r_S;v,\tau(r)U)=g_f(X;v+r,U),\qquad
+ W_S(X+r_S,q)=\tau(r) W_S(X,q).
+\]
+The first equality follows before reduction by composing the translations. Differentiating it in direction $B$ transforms the direction on the left to $\tau(r)B$. The substitutions $v\mapsto v+r$ and $U\mapsto\tau(r)U$ are invertible, which proves the second equality over $k(X,r)$.
+
+Identify the kernel with a space of polynomials in $s$ displacement variables. In Lemma~\ref{lem:cube} take the starting field to be $k(X)$ and $h=s$. Its hypothesis holds since $\dim W_S(X,q)<2^s$. The lemma makes $\pi$ injective on $\tau(r)W_S(X,q)=W_S(X+r_S,q)$. Applying the inverse change of variables $X\mapsto X-r_S$ shows that $\pi$ is already injective on $W_S(X,q)$. In other words, no nonzero kernel vector can be supported entirely on the positions $\supp\alpha=S$. Equivalently, in the matrix of~\eqref{eq:gradient} the $d^s$ columns indexed by $\supp\alpha=S$ are independent.
+
+\panel{A point $c$ is \emph{good to precision $P$} if $G(0,c)\ne0$ and for every $s$-set $S$ and every rational $0<q\le P$ the specialized expressions in~\eqref{eq:noise} attain $e_f(q)$ and the indicated columns of~\eqref{eq:gradient} are independent.}
+
+These are finitely many nonempty open conditions. To see finiteness, write the component of noise degree $j$ in $E_f$ as $t^{qj}R_j(t,X,v,U)$. The polynomial $R_j$ is independent of $q$. Thus $e_f(q)=\min_{j:R_j\ne0}(\nu R_j+qj)$, a minimum of lines with integer intercepts and slopes between $1$ and $\ell$. Partition $[0,P]$ at all rationals of denominator at most $\ell$. Test positive endpoints and one interior point per open interval. On each open interval the minimizing noise degree and its leading polynomial are fixed, because the denominator of a crossing is at most $\ell$. The sample list can be chosen with $O_d(P)$ entries and denominators bounded in terms of $d$, by taking midpoints in the interiors. In any specialization the value cannot decrease, and attainment and column independence are certified by nonvanishing coefficients and minors. A generic displacement of any subset of coordinates of a good point is good, by setting that displacement back to zero.
+
+There is a useful distinction between the actual table and a lift of its truncation. Replacing $H_S$ by $H_S+t^q\Delta$ for any integral vector $\Delta$ independent of $U,v$ translates $U$ by $\Delta$ in $E_f$. This preserves the value. The normalized reduction is translated by $\overline\Delta$, and the differential in direction $B$ undergoes exactly the same substitution. It therefore vanishes identically for precisely the same directions $B$. This proves invariance of the tests for every precision-$P$ lift, even at $q=P$. At a good center the global orders $e_f(q)$ at the samples can consequently be read off from the stored coefficients. At a new point one compares the orders with these fixed numbers before testing the column ranks. There is no need to expand in all the original variables.
+
+\Section{3}{Reconstructing the table at a new point}
+At a good point $c$ retain all $H_\alpha(c)\bmod t^P$ with $|\supp\alpha|\le s$. The count is $\sum_{j\le s}\binom mj d^j$, with the usual zero convention. For $m<s$ this is the full expansion. We may then interpolate directly.
+
+\Sub{One external variable}
+Fix $j\notin S$ with $|S|=s$. Set $h(z)=H_S(c+ze_j)$ and let $h^*(z)$ be its polynomial truncation to exponents $0,\ldots,P-1$ in $t$. We know $h^*(0)$ and $\pi h^*(z)$ from the table at $c$. Indeed, for every $\alpha$ supported on $S$ we have
+\[
+   [z^a]h_\alpha(z)=H_{\alpha+ae_j}(c),\qquad 0\le a\le d,
+\]
+by taking the two disjoint sets of displacement coefficients in either order. When $a=0$ or $\supp\alpha\ne S$, the right side is stored to precision $P$. The missing entries have both $a>0$ and $\supp\alpha=S$. We show how to recover these entries by solving linear systems with the same coefficient matrix for every correction.
+
+Initialize $B(z)$ by filling unknowns with zero. For
+\[
+    0\le l<P,\quad 1\le a\le d,\qquad \rho=(P-l)/a
+\]
+process pairs in decreasing order of $\rho$, breaking ties by increasing $a$. The current task is to correct the coefficient of $t^l z^a$ in all full-support positions. Substitute $z=t^\rho A$ for an independent $A$. Inductively assume that all earlier pairs are correct, a vacuous condition initially. Consider the unknown error
+\[
+      V(A)=\overline{t^{-P}\bigl(B(t^\rho A)-h^*(t^\rho A)\bigr)} .
+\]
+The reduction exists. In fact any remaining error at $(l',a')$ satisfies $l'+\rho a'\ge P$, with equality only at the same slope and $a'\ge a$. Also $\pi V=0$. Its coefficient of $A^a$ is precisely the current error.
+
+For $q=P$ let $g_f^*(v,U)$ be the reduced expression~\eqref{eq:noise} computed with $h^*(0)$. We claim
+\begin{equation}\label{eq:repair}
+ \overline{t^{-e_f(P)}
+       f\bigl(\tau(v)(B(t^\rho A)+t^P U)\bigr)}
+       =g_f^*(v,U+V(A)).
+\end{equation}
+For the verification set
+\[
+  R_f(z,v,U)=t^{-e_f(P)}f\bigl(\tau(v)(h^*(z)+t^P U)\bigr).
+\]
+With $h$ in place of $h^*$ this polynomial is integral coefficientwise in $z,v,U$, by substituting $X=c+ze_j$ in the generic bound. Translating $U$ by the integral polynomial $(h^*(z)-h(z))/t^P$ proves integrality of $R_f$. Since $\rho>0$, its specialization at $z=t^\rho A$ reduces to $g_f^*(v,U)$, the reduction at $z=0$. Now translate $U$ by the integral vector $(B(t^\rho A)-h^*(t^\rho A))/t^P$. This gives the left side of~\eqref{eq:repair} on reduction, and translates the reduced noise by $V(A)$ as claimed.
+
+The coefficient of $A^a$ on the right is just
+\[
+                      \ds_U g_f^*(v,U)[[A^a]V].
+\]
+Indeed every nonzero term of $V(A)$ has degree at least $a>0$, so a product of two errors cannot contribute. On the left, take the coefficient of $t^{e_f(P)}A^a$ in the unnormalized expression computed with the current $B$. Equate coefficients of $v,U$ on both sides for all $f$. The unknown vector $[A^a]V$ is supported on the full-support positions. Existence of a solution follows from the actual error, while uniqueness follows from goodness and its invariance under the lift $h^*(0)$. Subtract this solution from $[t^l z^a]B$ and leave all other pairs unchanged. This advances the induction. After $Pd$ corrections $B=h^*$.
+
+For clarity, the coefficient extraction on the left uses the full polynomial in the \emph{lifted} data. Reducing that computation modulo $t^P$ prematurely could lose the requested coefficient. In units of $t^{1/a}$ all exponents that occur before normalization are nonnegative integers of size $O_d(P)$, since $\rho=(P-l)/a$ and $\deg f\le\ell$. All other degrees and the number of other variables are bounded in terms of $d$. Dense convolution takes $O_d((P+1)^2)$ operations per correction. The systems have bounded dimensions and can be solved by pivoting with zero tests. The pairs can be ordered by repeated scans comparing slopes by cross multiplication. Thus the whole repair for $S,j$ takes $O_d((P+1)^3)$ scalar and index operations.
+
+To move coordinate $j$, apply this construction separately to each $s$-set missing $j$, using the same starting table. For $s$-sets containing $j$ use $\tau$ directly. Every smaller set is a projection of some $s$-set when $m\ge s$. Only the starting point must be good for this move. The new table can be evaluated even if the destination fails the rank tests.
+
+\begin{prop}[Evaluation]\label{prop:evaluate}
+From the stored table at $c$ one can deterministically compute $G$ modulo $t^P$ at any specified point over the constant field. One can also compute its restriction when a bounded number of coordinates are left free, and any bounded-size coefficient table on such a restriction. For fixed bounds the number of operations is polynomial in $n,m,P$.
+\end{prop}
+\pf If $m<s$, the complete polynomial in the displacement variables is stored and direct substitution suffices. Otherwise, consider the partial moves from $c$ to a target $b$ along the line with parameter $\theta$,
+\[
+    c^{(i)}(\theta)=c+\theta\sum_{j=1}^i (b_j-c_j)e_j,\qquad 0\le i\le m.
+\]
+Only one coordinate changes at a time. For a scalar $\theta$ try to construct the tables successively using the preceding one-coordinate calculation. Before using any table as the next starting table, check goodness against the reference orders read at $c$. Discard $\theta$ upon failure. Inductively every table tested this way is correct, since the test takes place before it is used. On success we know $G(t,c+\theta(b-c))\bmod t^P$.
+
+Here is a bound ensuring enough successful trials. Each $c^{(i)}(0)=c$ is good. For each $i<m$ take the polynomial $G(0,c^{(i)}(\theta))$. For each $s$-set and precision sample, take one coefficient witnessing attainment for each $f$ and one $d^s$-column minor witnessing independence, all nonzero at $\theta=0$. Use the true tables to bound their degrees, even though the tests on the stored lifts have identical outcomes. Each coefficient of a true table has degree at most $n$ in $\theta$. Each normalized noise coefficient and each entry of its differential matrix therefore has degree at most $n\ell$. A minor has degree at most $d^s n\ell$. With $N_P$ precision samples the product of all witnesses is nonzero of degree at most
+\[
+  m n\left(1+\binom ms N_P\ell\bigl(|\cF|+d^s\bigr)\right).
+\]
+We need not know the witnesses. Trying this bound plus $n+1$ distinct scalars leaves at least $n+1$ successful trials, by the univariate root bound. Each layer of $G(t,c+\theta(b-c))$ has degree at most $n$ in $\theta$. Evaluating its interpolation polynomial at $\theta=1$ now yields the desired value, even when a direct trial at $1$ would fail.
+
+For boundedly many free coordinates and additional displacement coordinates, evaluate on a product grid of $d+1$ distinct scalars in each. Substituting a sum of two such coordinates for a single label still leaves individual degree at most $d$ in each. Interpolation one variable at a time recovers the restriction and its requested coefficient table. All interpolation here can use the Lagrange formula, with products of differences of distinct nodes as nonzero denominators. The counts of trials, partial moves, sets, samples and scalar operations in a move are polynomial in $n,m,P$ for fixed $d$. Section~\ref{sec:12} realizes sufficiently large grids, including over finite input fields, and bounds the intermediate sizes.\done
+
+A numerical evaluation of $G$ at one arbitrary prescribed point can vanish even when $G$ is nonzero. The proposition uses a certified good center as its starting point. We now address how to find such a center for the next weight.
+
+\Section{4}{Polynomial tests at a prescribed precision}
+
+For $T\subseteq[m]$ of size $k'$ observe the entire tuple
+\[
+            Z_T(X)=(X_T,H_T(X)),\qquad r(k')=k'+(d+1)^{k'} .
+\]
+Here $X_T$ denotes the list of raw coordinates in $T$. The extra raw coordinates will let us change a weight by a polynomial map. If $Q\subseteq T$, $Z_Q$ is a coordinate projection of $Z_T$.
+
+A restriction, also called a chart, is a point $c+w_J$ with independent displacements $w_j$ for $j\in J$ and zero elsewhere. The observation labels $T$ and the free labels $J$ may differ. We must compare a chart and its extensions obtained by freeing more labels. For any integral polynomial tuple $Y$ of length $r$ on a chart, put
+\begin{equation}\label{eq:norm}
+          n_q^Y(f)=\nu f(Y+t^q U),\qquad f\in K[z_1,\ldots,z_r],
+                    \qquad 0\le q\le P ,
+\end{equation}
+using independent noise variables $U_1,\ldots,U_r$. The coefficients of a test do not involve the chart parameters or the noise. The working constant field includes all numerical grid elements and centers. For example we can use $k(\zeta)$ in place of $k$, with $\zeta$ an indeterminate distinct from the displacements. A numerical center always has $t$-independent entries. In this part an enlargement keeps the center fixed and frees more coordinates. Thus the old chart is recovered by setting the additional displacements to zero. We sometimes omit $Y$ from the notation. Nonzero tests have finite value. Extending a chart can only decrease the value. At $q=0$ an integral change of noise variables gives the ordinary coefficient valuation. Knowing $Y\bmod t^P$ suffices for all these functions, since differences of value at least $q$ can be absorbed by translating $U$. Explicitly, replacing $Y$ by $Y+t^q B$ with $B$ integral and independent of $U$ amounts to the substitution $U\mapsto U+B$. It and its inverse preserve integrality coefficientwise. They also preserve the property that the reduction of an integral expression is nonzero. These facts concern the entire polynomial in the noise, even when its noise-free term changes.
+
+\Sub{Change of precision and normalized bases}
+Write $D^\alpha$ for Hasse differentiation in the test variables. For $q'\le q$,
+\begin{equation}\label{eq:levels}
+ n_{q'}(f)=\min_\alpha\{q'|\alpha|+n_q(D^\alpha f)\},
+ \qquad n_q(t^{q|\alpha|}D^\alpha f)\ge n_q(f).
+\end{equation}
+Expand $f(Y+t^q U+t^{q'}V)$ in fresh variables $V$ and use the invertible integral substitution $V\mapsto V+t^{q-q'}U$. The inequality follows by taking $q'=q$. Also $n_q(f)$ is nondecreasing in $q$.
+
+Fix a test degree $L$. Form a matrix $M(q)$ with rows the expansions of $(Y+t^qU)^\alpha$ for $|\alpha|\le L$ and columns the monomials in the free displacements and $U$. Independent noise gives full row rank. If $j_b$ is the noise degree of column $b$, then $M(q)=M(0)\diag(t^{qj_b})$. Choose a full set $J$ of columns minimizing the valuation of its determinant. Cramer's rule makes $M_J(q)^{-1}M(q)$ integral, and the columns in $J$ are the identity. Let $f_i$ be the corresponding new polynomial tests. For scalar coefficients we have
+\begin{equation}\label{eq:basis}
+                    n_q\Big(\sum_i a_i f_i\Big)=\min_i\nu a_i .
+\end{equation}
+Indeed, integrality gives the lower bound, and the entries on the chosen columns are exactly the $a_i$, giving the opposite bound. Thus the tests of degree at most $L$ with $n_q\ge0$ have this basis over the valuation ring. It stays a basis after extending scalar coefficients by independent constants or by further roots of $t$. Any precision-$P$ lift yields a valid basis. In the algorithm use the canonical truncation of $Y$ to preserve degree and support bounds. In particular one computes determinants of the lifted matrix exactly, even when their values exceed $P$. Formula~\eqref{eq:norm} makes the resulting basis valid for the true tuple.
+
+\Sub{The residue degree}
+We first give a fact about arbitrary subalgebras of a polynomial ring. Only the choice of a numerical specialization needs sufficiently many constants.
+
+\begin{lemma}[Coordinate specialization]\label{lem:coord}
+Let $A\subseteq k[\xi]$ be a $k$-subalgebra on finitely many ambient variables. Write $b=\trdeg_k A$. There is a choice of $b$ of these variables such that specializing the rest to general constants is injective on $A$. The constants may lie in an extension field, in which case the assertion also holds on the scalar extension of $A$. No finite generation hypothesis on $A$ is required.
+\end{lemma}
+\pf It is enough to prove this over an infinite constant field. Indeed linear independence of polynomials survives field extension by the coefficient matrix criterion, and algebraic independence by applying this to finite sets of monomials. Algebraicity of the other elements over a transcendence basis persists as well. Take a transcendence basis $g_1,\ldots,g_b$ in $A$. Extend it to a basis of $k(\xi)$ by a subset $v$ of the coordinate variables. Write $x$ for the $b$ remaining coordinates. For each $x_i$ clear denominators in an algebraic equation over $k(g,v)$. Preserve a nonzero coefficient in each equation as a polynomial of $x$ after specializing $v$. This is a nonempty open condition on $v$, since before specializing the coefficient is a nonzero polynomial of $x,v$. Now the $x_i$ are algebraic over the field of the specialized $g$. Thus the specialized $g$ still have transcendence degree $b$.
+
+Every nonzero $h\in A$ satisfies an algebraic equation over $k(g)$ with nonzero constant term. Clear denominators. That constant term is a nonzero polynomial in $g$, so it remains nonzero after specialization. The equation is a polynomial identity and survives specialization. Thus $h$ cannot specialize to zero. This works for every $h$ with the same open condition.\done
+
+\begin{lemma}[Sparse specialization]\label{lem:sparse}
+Suppose $\eta=Y+t^qU$ in~\eqref{eq:norm}, with $Y$ of individual degree at most $d$ in the free coordinates. One can specialize all but at most $r$ of the free coordinates to generic constants, leaving all $U$ free, and preserve $n_q(f)$ for every $f$ simultaneously. The algebra of residues of integral tests has transcendence degree $r$. Independent residues of $r$ unit tests occur already in total degree at most
+\begin{equation}\label{eq:B}
+                                    B=r!\,d^{r-1}.
+\end{equation}
+\end{lemma}
+\pf Take the displacements and noise together as $\xi$. The reductions of all $f(\eta)$ with $n_q(f)\ge0$ form a subalgebra of $k[\xi]$. It has transcendence degree at most $r$. Indeed independent residues give algebraically independent tests in $r$ placeholders. A dependence would reduce to a nonzero relation among the residues after normalizing a coefficient of least value to one.
+
+Take the normalized basis~\eqref{eq:basis} at degree $B$. Its reductions are linearly independent and have individual degrees at most $dB$ in $\xi$. Let $b$ be the transcendence degree of the subalgebra they generate. With $v,x$ as in the proof of Lemma~\ref{lem:coord}, the variables $v$ are algebraically independent over this subalgebra. Hence the reductions stay linearly independent over $k(v)$. Indeed clearing denominators and comparing coefficients in $v$ gives relations over $k$. In particular this count holds over finite fields too. Comparing dimensions in the degree box on the $b$ variables $x$ gives
+\[
+                   (1+dB)^b\ \ge\ \binom{B+r}{r}\ \ge\
+                       \frac{(1+B)^r}{r!}\ >\ (1+dB)^{r-1}.
+\]
+The final inequality uses $1+dB\le d(1+B)$ and $1+B>r!d^{r-1}$. Hence $b=r$ and the basis contains $r$ algebraically independent residues.
+
+Apply Lemma~\ref{lem:coord} also to the full residue algebra, now of known transcendence degree $r$. Every nonzero test value can be normalized to zero valuation by a scalar power of $t$. The common injective specialization therefore preserves every test value, leaving just $r$ variables in total. If some noise variables were specialized, restore them as indeterminates. The valuation after this restoration is bounded below by the original valuation and above by the fully specialized valuation. They agree, so it too is unchanged. This argument works with any extra free coordinates restored. A retained coordinate may also be translated by a numerical constant, which is invertible on the polynomial ring and preserves its coefficient valuation. This proves both assertions.\done
+
+\Sub{One integer for a nested comparison}
+For size $k'$ fix, for example, $L(k')=\max\{B,\ell\}$. We only need $L(k')\ge\max\{B,\ell\}$ nondecreasing in $k'$, using $r=r(k')$ in~\eqref{eq:B}. This choice need not anticipate the higher auxiliary degrees in Section~\ref{sec:9}.
+
+For nested charts, equality of values for all tests of degree at most $B$ implies equality at every degree. Choose $r$ independent unit residues on the smaller chart. The same tests are integral with value zero on the larger chart. Their reductions are independent there by specialization. For any nonzero test $f$ divide by the power of $t$ corresponding to its value on the larger chart. Its residue there is nonzero and algebraic over the field of the $r$ chosen residues, by Lemma~\ref{lem:sparse}. A polynomial relation with nonzero constant term after clearing denominators still has a nonzero constant term on the smaller chart, by independence there. Hence specialization cannot kill the normalized residue. This proves equality for all tests.
+
+For $Y=Z_T(c+w_J)$ measure a chart by
+\begin{equation}\label{eq:score}
+   \delta_T(c,J)=\min_{|D|=h}\nu\det M_D(P),\qquad
+   0\le\delta_T(c,J)\le P\sum_{|\alpha|\le L}|\alpha|,
+       \qquad h=\binom{r+L}{L}.
+\end{equation}
+The upper bound uses columns of pure noise monomials $U^\alpha$. They form a triangular matrix with diagonal $t^{P|\alpha|}$. The score is integral for integer-exponent lifts. It does not increase upon extending the chart. Equality holds exactly when $n_P$ is preserved through degree $L$. In fact, use the normalized basis on the larger chart on both sides. The two scores shift by the same amount. All rows on the smaller chart are integral, and the new score there is zero exactly when their reductions remain independent, which is equivalent to~\eqref{eq:basis} on the smaller chart. This argument also proves that the score is independent of the lift, by applying the basis change in both directions.
+
+Thus equality of scores on nested charts yields equality for every test at every $0\le q\le P$, by~\eqref{eq:levels}. All these comparisons are unchanged by extension of constants. For a fixed degree, use a normalized basis of one chart. Equality on the second chart means that the same rows are integral with linearly independent reductions there. This rank condition persists after adjoining constants, so~\eqref{eq:basis} holds with coefficients in the larger field as well. The argument works degree by degree. If $Q\subseteq T$, testing $Z_Q$ is just testing $Z_T$ with polynomials ignoring the other coordinates. The unused independent noise variables have no effect on the value.
+
+\paragraph{Example of the score.}
+For the one-by-one pencil with $G=1+t^a X$, $a>0$, observe $T=\varnothing$, so the sole entry is $G$. Compare $X=0$ with a free $X$. Use the test basis $(Y-1)^j$, $0\le j\le L$, a triangular change with determinant one. The rows on the fixed chart are $t^{Pj}U^j$. On the free chart they are $(t^a X+t^P U)^j$. Their coefficient minima are $j\min(a,P)$, attained by the pure $X^j$ or $U^j$ terms. Different rows use different total degrees, so the determinant minimum is the sum of the row minima. The two scores are therefore
+\[
+             P\,L(L+1)/2 \quad\text{and}\quad \min(a,P)\,L(L+1)/2 .
+\]
+The leading term of $G$ is one on both charts. The score still detects the extra information from freeing $X$ exactly when $a<P$.
+
+\Section{5}{Sparse restrictions and a simultaneous search}
+
+We use constants $K_*\ge s+1$ and $B_*\ge\max(K_*,r(K_*))$ that depend only on $d$. They will be specified in Sections~\ref{sec:8} and~\ref{sec:9}. The current normalization has precision $P$. We start with a good point and the evaluation procedure of Proposition~\ref{prop:evaluate}.
+
+\begin{theorem}[Search]\label{thm:search}
+Given the stored table at a good point for the current normalized determinant and precision $P\ge1$, one can deterministically find a common good center $c$ and sets $J_A$ with $|J_A|\le r(|A|)$ for $|A|\le s+1$ such that
+\begin{equation}\label{eq:goal}
+          n_P^{Z_A(c+w_{J_A})}(f)=n_P^{Z_A(X)}(f)
+                \quad\text{for every polynomial test }f .
+\end{equation}
+The number of operations is polynomial in $n,m,P$ for fixed $d$. For $P>d$ and a specified signed unit update one can simultaneously impose the next weight's finite open conditions described in Section~\ref{sec:11}.
+\end{theorem}
+
+We record the elementary grid principle used below. A polynomial in $a$ variables of individual degrees below $g$ is determined by its values on a product of $g$ distinct nodes per coordinate. Induct on $a$, using the univariate root bound in the last coordinate and then applying the induction hypothesis to its coefficients. For a finite collection of conditions, each witnessed by one nonzero polynomial, a grid side exceeding the sum of the witness degrees therefore suffices to meet all of them. Indeed the product of the witnesses is nonzero. When a condition is an alternative among many nonvanishings, the search need only test whether at least one holds. The witnesses used to prove existence need not be known in advance.
+
+The right side of~\eqref{eq:goal} uses all input variables independently. They are never explicitly expanded by the search. This section gives the algorithm apart from the specification of a finite list of open conditions. We prove that the algorithm works in Sections~\ref{sec:6}--\ref{sec:10}.
+
+\Sub{Phase one}
+Keep the table at the starting good point of this signed update fixed throughout the search. It supplies the reference orders $e_f(q)$ at the required samples and every call to Proposition~\ref{prop:evaluate}, even after a candidate center changes. This prevents the evaluation cost from accumulating recursively.
+
+Maintain a single good center $c$ and a free set $J_T$ of size at most $r(|T|)$ for each $|T|\le K_*$. Start with empty free sets. Test whether some score~\eqref{eq:score} drops strictly when $J_T$ is enlarged to $J_T\cup L'$ with $|L'|\le B_*$. If so, Lemma~\ref{lem:sparse} lets us move $c$ in this union and replace $J_T$ by at most $r(|T|)$ of its labels while realizing the improvement. In fact preserving the value function preserves the score, as proved at the end of Section~\ref{sec:4}.
+
+Here is the implication for the numerical search. Write $D=J_T\cup L'$ and use displacements $z$ on $D$. For some $J'\subseteq D$ of the required size, sparse specialization keeps the score of the enlarged chart on $c+z+w_{J'}$ for generic $z$. For every $z$ the latter chart is a specialization, up to translation, of $c+w_D$. Its score cannot drop below the enlarged score. In a full minor attaining that score for generic $z$, the coefficient at this order is a nonzero polynomial in $z$. Keeping it nonzero suffices for a strict improvement. We use the true translated table truncated in $t$, so these coefficients are polynomial in $z$ even if the algorithm evaluating the table uses divisions and branches. For every other set, nonincrease of its own score with its old free indices is an open condition true at the zero move. It is a finite disjunction of nonvanishings of coefficients at orders up to and including the old score. Goodness is also open and true there. Hence these conditions are simultaneously attainable. Search the possible new free sets and a grid on the bounded number of changed coordinates. Restart phase one after an improvement. The sum of the integer scores decreases strictly. Its initial upper bound is polynomial by~\eqref{eq:score}.
+
+\Sub{Phase two}
+At a state with no improvement, freeze the reference center $c_0$ and the reference charts
+\[
+                           \theta_T=c_0+w_{J_T}.
+\]
+All normalizations, candidate lists and conditions based on these references stay fixed up to the next strict improvement. For $Q\subseteq T$, the projected chart $Z_Q(\theta_T)$ has exactly the same values as $Z_Q(\theta_Q)$ for all tests at every precision. Indeed both are compared to the common enlargement on $J_Q\cup J_T$, using the conclusion of Section~\ref{sec:4} for $T$ and $Q$. The same holds for adding any set of at most $B_*$ labels to a reference chart.
+
+Each additional condition will be assigned a set $J_T$ on which it holds generically. We require it to be open at a numerical center. It can be a nonvanishing with independent noise retained, so that at least one noise coefficient must be nonzero. Choose an unmet condition and move $c$ along its assigned $J_T$. Require the following simultaneously.
+\begin{enumerate}
+\item The condition is met, all met conditions and goodness are preserved, and no score increases.
+\item Every remaining condition continues to hold generically on its assigned translate from the new $c$.
+\end{enumerate}
+At the start of phase two, each condition assigned to $T$ is witnessed on $\theta_T$ with its own independent free displacements. A condition already satisfied at the moving center is automatically witnessed on its translate by setting the displacements to zero. The second item can be checked by retaining the free variables for each assigned set and testing a coefficient for nonvanishing. All requirements other than meeting the chosen condition hold at the zero move. The chosen condition holds generically along this move by the maintained hypothesis. A grid therefore suffices.
+
+There is a point about regularity in this procedure. At each step we have checked all bounded enlargements. For any chart $J_Q$ its enlargement by the move directions $J_T$ has the same values as the current $J_Q$. Thus a test normalized to be integral at the reference for $Q$ remains integral on that enlarged chart. Negative-power coefficients vanish identically in the displacement variables. This applies also to checking whether a condition assigned to $Q$ stays possible after a move on $J_T$, because the variables for the two moves range over $J_Q\cup J_T$. On overlapping labels their sum is just a substitution into that chart. The equality between current and reference values used here follows inductively from the next paragraph, starting with identical charts. Its residue nonvanishing is an ordinary open condition, both at the new center and with the assigned free variables retained. The same fact applies to the next-weight conditions once their common lower bounds have been established.
+
+After each move the new chart is a specialization of the checked enlargement. Its score cannot be smaller than the enlarged score, which was the old score. Nonincrease forces equality. Comparison through the common enlargement shows that the entire value function on each chart is still the reference one. Test all bounded enlargements again. If some strict improvement is possible, carry it out, restart phase one and eventually build new references and conditions. Between improvements at most one move per listed condition is needed.
+
+The termination criterion is operational. Scan all bounded enlargements. If none decreases a score and the first list of phase-two conditions has been exhausted, Sections~\ref{sec:6}--\ref{sec:10} certify~\eqref{eq:goal} at the current state without comparing to any unrestricted tuple. The desired phase-two conditions are specified in Sections~\ref{sec:7} and~\ref{sec:9}. They do not require knowing whether~\eqref{eq:goal} holds. After proving the latter at termination we will be able to continue the same phase with the next-weight tests.
+
+\Section{6}{Precision intervals and translation spaces}
+\Sub{The partition}
+To compare a chart with its reference we will increase the precision a little at a time. At each step we can reuse the normalized tests of noise degree zero from the left endpoint. To supply the other tests we will study the translations of the noise that preserve all the reduced tests. We first subdivide the precision range so that the reductions of a suitable basis are homogeneous in the noise on each open interval.
+
+Fix $T$ and put $Y=Z_T(\theta_T)$, $r=r(|T|)$, $L=L(|T|)$ and $h=\binom{r+L}{L}$. Use the integer-exponent lift obtained by truncating $Y$ modulo $t^P$. For every nonzero full minor of the matrix of Section~\ref{sec:4},
+\[
+ \nu\det M_J(q)=c_J+q\sum_{b\in J}j_b,\qquad
+ c_J=\nu\det M_J(0)\in\Z ,
+\]
+where $j_b$ counts the noise degree of the monomial in column $b$. All slopes are integers between $0$ and $hL$. Two distinct lines can change order only at a rational of denominator at most $hL$.
+
+Use one partition of $[0,P]$ for all $T$. Cut at every rational in this range with denominator at most the maximum of $\ell$ and all $hL$ for sizes up to $K_*$. The \emph{sample} of each open interval is its midpoint. The partition also refines that for the functions $e_f$ in Section~\ref{sec:2}. It has $O_d(P)$ intervals once the bound $K_*$ is fixed. The denominators of the endpoints and midpoints are bounded in terms of $d$ alone, so a common extension by a root of $t$ suffices. All assertions on interiors may be read at rational precisions.
+
+A column set $J$ minimizing at a sample minimizes throughout the closed interval, ties being allowed at the endpoints. Order its columns and denote the noise degree of its $i$th column by $j_i$. From
+$M_J(q)^{-1}=\diag(t^{-q j_i})M_J(0)^{-1}$
+the $i$th normalized polynomial test is
+\begin{equation}\label{eq:fixed}
+   f_i(q)=t^{-qj_i}F_i,
+   \qquad F_i(z)=\sum_{|\alpha|\le L}(M_J(0)^{-1})_{i,\alpha}z^\alpha .
+\end{equation}
+In particular $F_i$ has coefficients in $k(t)$. In the resulting row of $M_J(q)^{-1}M(q)$ the entry in column $b$ is a fixed scalar times $t^{q(j_b-j_i)}$. Its value is nonnegative on the closed interval. If this affine function is zero at an interior point then it is identically zero. Thus every nonzero term in the reduced row has noise degree $j_i$, and the reduced row is constant on the interior. At the endpoints we only use integrality and the basis property.
+
+We say that a comparison chart $b'=c+w_R$ \emph{dominates} at $T,q$ if
+\begin{equation}\label{eq:dom}
+         n_q^{Z_T(b')}(f)\ge n_q^{Z_T(\theta_T)}(f)
+                       \quad\text{for all }\deg f\le L(|T|).
+\end{equation}
+By~\eqref{eq:basis} this is equivalent to $n_q^{Z_T(b')}(F_i)\ge qj_i$ for all $i$. Expanding $F_i(Z_T(b')+t^qU)$ in noise monomials shows that the left side is a minimum of lines with integer intercepts and integer slopes between $0$ and $L$. Their comparisons with $qj_i$ cannot change on the open interval, by the same denominator bound. Hence dominance at the sample gives dominance throughout the open interval, and at both endpoints by continuity of each inequality. This holds even for unbounded $|R|$. The argument uses that chart centers are constants with respect to $t$. At $q=0$ the condition always holds, with equality.
+
+\Sub{A dimension calculation in arbitrary characteristic}
+\begin{lemma}[Translation space]\label{lem:translation}
+Let $k_0\subseteq K_0$ be fields. Let $\V\subset K_0[U_1,\ldots,U_r]$ be a finite-dimensional $k_0$-space with a homogeneous basis, closed under every Hasse derivative in $U$. Write $E\subseteq K_0$ for the field generated over $k_0$ by the elements of $\V$ constant in $U$ and $b=\trdeg_{k_0} E$. In an algebraically closed extension $\Omega$ of $K_0$ of sufficiently large transcendence degree, set
+\[
+       D=\{v\in\Omega^r:g(U+v)=g(U)\text{ identically for every }g\in\V\}.
+\]
+Then $D$ is a linear subspace and
+\begin{equation}\label{eq:dim}
+                             \trdeg_{k_0}k_0(\V)=b+r-\dim D .
+\end{equation}
+\end{lemma}
+\pf For a basis element of degree $a$ the coefficient of $U^\alpha$, $|\alpha|=a$, is its Hasse derivative of order $\alpha$. This constant lies in $\V$ and therefore in $E$. If $g(x)=g(y)$ for every $g\in\V$, then $g(x+Z)=g(y+Z)$ for every $g$ because all coefficients in $Z$ are values of Hasse derivatives. Equivalently, $x-y\in D$. In particular $D$ is the fiber of the origin for all these functions together. It is additive by composition of translations. If $v$ is in the fiber, then $g(\lambda v)=g(0)$ for each homogeneous basis element by homogeneity. Hence it is a linear space, even in positive characteristic.
+
+Take $u\in\Omega^r$ algebraically independent over $K_0$ and put $B=E(g(u):g\in\V)$. Choose $|J|=\dim D$ coordinates $J$ projecting $D$ bijectively onto $\Omega^{|J|}$ by taking independent rows of a basis matrix. Subtract the element of $D$ agreeing with $u$ on $J$. The remaining $r-|J|$ coordinates of the difference suffice to express all $g(u)$ over $E$. Thus $\trdeg_E B\le r-|J|$.
+
+Conversely let $\sigma$ be any self-embedding of $\Omega$ fixing $B(u_J)$. For $g\in\V$ its coefficients lie in $E$ and $g(u)\in B$, so $g(\sigma u)=\sigma(g(u))=g(u)$. Thus $\sigma u-u\in D$, with its $J$-coordinates zero. Injectivity of the projection on $D$ forces $\sigma u=u$. Hence all $u_i$ are algebraic over $B(u_J)$. Indeed a transcendental $u_i$ could be included in a transcendence basis, shifted by one in the corresponding rational function field, and the embedding extended over the algebraic extension into $\Omega$. This gives $r\le\trdeg_E B+|J|$. Evaluation at $u$ identifies $k_0(\V)$ with $B$, which proves~\eqref{eq:dim}.\done
+
+\Sub{Positions and projections}
+At a sample $q$ let $\I_q(T)$ be the $k$-space of residues of integral tests of degree at most $L$ evaluated at $Y+t^qU$. The rows in~\eqref{eq:fixed} give a homogeneous basis by~\eqref{eq:basis}. The following identity for every integral test $f$ explains closure under Hasse derivatives in the noise.
+\begin{equation}\label{eq:noisehasse}
+ D^\alpha_U\overline{f(Y+t^qU)}
+  =\overline{(t^{q|\alpha|}D^\alpha f)(Y+t^q U)} .
+\end{equation}
+Indeed, expand in an additional noise displacement and use~\eqref{eq:levels} for integrality. Here the left side is a polynomial in $U$ over the residue field $K_0=k(w_{J_T})$ of the chart parameters. Take $k_0=k$ in Lemma~\ref{lem:translation}. Denote by $b_q(T)$ the transcendence degree over $k$ of the field generated by degree-zero residues and by $D_q(T)$ the translation space. Lemma~\ref{lem:sparse} supplies $r$ independent residues in the degree bound $L$ and bounds the transcendence degree of all residues by $r$. Consequently
+\begin{equation}\label{eq:b}
+  r=\trdeg_k k(\I_q(T))=b_q(T)+r-\dim D_q(T),
+       \qquad \dim D_q(T)=b_q(T).
+\end{equation}
+
+Order the positions of $Z_T$ so that the raw coordinates and all coefficients of support size at most $s$ come first. Call these the \emph{lower} positions and the remaining ones the \emph{upper} positions. Within each group use the type, including the ordered list of positive exponents, followed by the lexicographic list of labels used. Raw coordinates have their own type. This order is compatible with restriction to subsets. On $D_q(T)$ call a position a \emph{nonpivot} if it is a linear combination of earlier positions. The other positions are pivots.
+
+\begin{prop}[Inheritance]\label{prop:inherit}
+For $Q\subseteq T$ each nonpivot of $Q$ is a nonpivot of $T$.
+\end{prop}
+\pf We first show that two charts with identical values for every test at every precision have the same ordered pivot set. Their free parameters can be different. Use the same polynomials $f_i(q)$ from the first chart on both. The basis property~\eqref{eq:basis} is a statement about values of all scalar combinations, so it holds on the second chart as well. For a chart tuple $Y'$ denote the reduction by
+$g_i^{Y'}=\overline{f_i(q)(Y'+t^qU)}$.
+Each row on either chart is homogeneous of degree $j_i$. Indeed the coefficient of each noise monomial has value affine in $q$ with slope equal to its noise degree minus $j_i$, and it is integral throughout the closed interval.
+
+For $|\alpha|=j_i$, put $A_{i,\alpha}=t^{q|\alpha|}D^\alpha f_i(q)$. By~\eqref{eq:noisehasse} its residue is $[U^\alpha]g_i^{Y'}$, a constant in $U$. Therefore for each polynomial $P_1$ over $k$ in the indicated coefficients,
+\[
+ P_1\big(([U^\alpha]g_i^{Y'})_{i,\alpha}\big)=0
+ \quad\Longleftrightarrow\quad
+ n_q^{Y'}\big(P_1((A_{i,\alpha})_{i,\alpha})\big)>0 .
+\]
+The polynomials on the right may have degree greater than $L$. Equality at all degrees identifies the two fields generated by the coefficients, by giving exactly the same kernel for the two evaluation maps on a polynomial ring over $k$.
+
+For a prefix of $l$ positions put $U_1=\cdots=U_l=0$ in all rows. The restricted space is still homogeneous and Hasse-closed in the remaining variables. Its translation space equals the original translation space with the first $l$ coordinates set to zero, viewed in the remaining coordinates. To see this, use the fiber of the origin description in Lemma~\ref{lem:translation} on both spaces. The restricted rows correspond under the coefficient field isomorphism just proved, so their degree-zero and full transcendence degrees agree on the two charts. Formula~\eqref{eq:dim} gives equal dimensions of the two restricted translation spaces. The dimension drops when position $l+1$ is set to zero precisely when it is a pivot, since this means that its coordinate functional does not vanish on the common kernel of the first $l$. This proves the claimed invariance.
+
+Now use the common enlargement of the two reference charts on $J_Q\cup J_T$ from Section~\ref{sec:5}. This preserves all test values on both observations. We can work over one common algebraically closed field containing its residue parameters. At this point $Z_Q$ is a literal projection of $Z_T$, and we use the corresponding subtuple of the same noise. As $L(|Q|)\le L(|T|)$, every integral $Q$-test in its degree bound is an integral $T$-test. The translation space for $T$ therefore projects into the one for $Q$. A dependence on earlier coordinates for $Q$ remains valid on the projection, and its earlier coordinates remain earlier in the order for $T$. Invariance transfers this nonpivot information back to the reference charts.\done
+
+\Sub{Two bounds as the sample varies}
+First, $b_q(T)$ is nondecreasing with $q$. For $q'>q$ and an integral test with a constant-in-$U$ residue, replace $U$ by $t^{q'-q}U$ in its expansion at $q$. The same test remains integral and its residue is unchanged, since the constant term stays fixed and all positive noise degrees acquire strictly larger values.
+
+Second, the ordered pivot set changes at most
+\begin{equation}\label{eq:C}
+                               C(|T|)=hL
+\end{equation}
+times among the samples for a fixed $T$. The lower envelope of the full-minor lines has integer slopes between $0$ and $hL$, strictly decreasing at each break. On the interior of each linear piece we can use a single minimizing column set. Only entries of the same noise degree as the pivot column can have nonzero residue in a normalized row, and those residues are constant on the piece. Thus $\I_q(T)$ is constant there. Partitioning further for other label sets does not increase the number of changes.
+
+\Sub{A pivot can move in characteristic two}
+For a positive integer $a$ consider
+\[
+         \det\begin{pmatrix}1&X\\-X-t^aY&1\end{pmatrix}
+                                    =G=1+X^2+t^aXY .
+\]
+The observation $(Y,G,D_YG)$ admits the invertible integral triangular change to $(Y,G-1-YD_YG,D_YG)=(Y,X^2,t^a X)$. Take its last two entries with noise,
+\[
+                        z_1=X^2+t^q U_1,\qquad z_2=t^a X+t^qU_2.
+\]
+For $0<q<a$ the reductions of $z_1,t^{-q}z_2$ are $X^2,U_2$. Their common translation space is the first coordinate axis. For $q>a$ put $\lambda=\min(2(q-a),q)$ and take $P_1=t^{-a}z_2$ and $P_2=t^{-\lambda}(P_1^2-z_1)$. In characteristic two we have
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Precision & $\overline P_1$ & $\overline P_2$ & Preserving translations\\
+\midrule
+$a<q<2a$ & $X$ & $U_2^2$ & $V_2=0$\\
+$q=2a$   & $X$ & $U_2^2-U_1$ & $V_1=V_2^2$\\
+$q>2a$   & $X$ & $-U_1$ & $V_1=0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In each pair the residues are independent and the original entries are polynomial in the tests over $K$. Indeed write any test as a polynomial in the indicated pair. After division by a scalar of minimum coefficient value, the polynomial has nonzero reduction on the pair by algebraic independence. Thus the original test has exactly that minimum value, and every integral-test residue belongs to the algebra generated by the pair. At the endpoint the translations form an additive group which need not be a linear subspace. On the adjacent open intervals the dimension stays one while the pivot changes. This is why we work with interior samples and handle endpoints by inequalities.
+
+\Section{7}{Transferring integrality to larger label sets}
+
+\Sub{An elementary transfer rule}
+Dominance asks for integrality of every normalized reference row on a comparison chart. We first reduce this to integrality of a carefully chosen list of $r$ tests, plus finitely many nonvanishings at the center. This reduction lets us assemble a certificate from smaller label sets and the preceding precision.
+
+At a fixed sample $q$ all tests below are scalar polynomials in the $r$ entries of the observed tuple. Evaluations include independent noise $t^q U$. The coefficients of the tests are fixed in $K$ and contain no displacements. Let $n$ denote the reference value function at $T,q$.
+
+\begin{lemma}[Transfer]\label{lem:transfer}
+Suppose $G_1,\ldots,G_r$ are integral tests at the reference chart and their residues are algebraically independent over $k$. For a finite list of further tests one can impose conditions on $c$ that are open on the allowed charts of Section~\ref{sec:5} and generically true on $\theta_T$, with the following consequence. On any chart $b'=c+w_R$ where all $G_i$ are integral, each further test has precisely its reference value. The degrees of the further tests may exceed $L$. The conditions on the center do not depend on $R$.
+\end{lemma}
+\pf It suffices to consider a nonzero further test $P_1$ and to put $H=t^{-n(P_1)}P_1$. Write $G=(G_1,\ldots,G_r)$ within this proof. These $r+1$ polynomials in $r$ placeholders satisfy a formal identity
+\[
+                 Q(G,H)=0,\qquad Q\in\cO_K[B_1,\ldots,B_r,D],
+                                 \quad \overline Q\ne0 .
+\]
+More explicitly, bound the degrees of $G_i,H$ by $D_0$ and take $B_0$ with
+$\binom{B_0+r+1}{r+1}>\binom{D_0 B_0+r}r$.
+Such an integer exists by comparing degrees as functions of $B_0$. Substituting $G,H$ into the monomials of degree at most $B_0$ produces more vectors than the dimension of their polynomial space in $r$ placeholders. Find a nontrivial dependence by linear algebra over $K$, then divide by a coefficient of smallest valuation to obtain $Q$.
+
+For a chart $b$ abbreviate $G_b=G(Z_T(b)+t^qU)$ and similarly for $H_b$. The reference tuple $\overline G_{\theta_T}$ has independent entries, so $\overline Q(\overline G_{\theta_T},D)$ is a nonzero polynomial in $D$. Impose at the center just
+\[
+ \overline Q(\overline G_c,D)\ne 0,\qquad \overline H_c\ne0,
+\]
+retaining independent noise $U$ in both conditions. The second condition holds generically on $\theta_T$ by normalization. To see openness along an allowed move, observe that $G,H$ are integral on the checked enlargement of the current $J_T$ by the move directions, by Section~\ref{sec:5}. The residue coefficients are then polynomials in the move parameters. Each displayed condition requires at least one such coefficient to be nonzero. This also proves openness with $J_T$ retained for subsequent moves.
+
+Now write $b'=c+w_R$ and assume $G_{b'}$ integral. In the polynomial ring in $w_R,U$ over $K$, divide by the monic polynomial $D-H_{b'}$. The formal identity makes the remainder zero, so
+\[
+ Q(G_{b'},D)=\sum_{i=0}^{a}a_iD^i
+        =(D-H_{b'})\sum_{i=0}^{a-1}b_iD^i,\quad
+ a_i=b_{i-1}-H_{b'}b_i,\qquad b_{-1}=b_a=0 .
+\]
+Every $a_i$ has nonnegative value. If $\nu H_{b'}<0$, induction from $b_{-1}=0$ gives $\nu b_i>0$ for $0\le i<a$, since $H_{b'}b_i=b_{i-1}-a_i$ is integral. The $b_i$ are polynomials, so setting $w_R=0$ preserves strict positivity. But $H_c$ has value zero, and now all the $a_i$ would have positive value at $c$. This contradicts the first nonvanishing. Thus $H_{b'}$ is integral. Its specialization $H_c$ has value zero, forcing $\nu H_{b'}=0$ and giving the claimed equality for $P_1$.\done
+
+\Sub{Universal tests control the upper positions}
+Fix $S\subseteq T$ with $|S|=s$. For displacements $x$ in $T\setminus S$, let $P_x h$ denote substitution of $x$ for the variables outside $S$ in the polynomial represented by the coefficient vector $h$ on $T$. This is a surjective linear map to the coefficient positions of $S$. For $f\in\cF$ use the individual coefficients in $x,v$ of the tests
+\begin{equation}\label{eq:univers}
+                        t^{-e_f(q)} f(\tau(v)P_x h).
+\end{equation}
+They have degree at most $\ell$ in $h$. At $h=H_T(X)+t^qU_H$ they are integral, as $P_x H_T(X)=H_S(X+x)$ and the noise becomes $P_xU_H$. To see the bound coefficientwise, first normalize~\eqref{eq:noise} at its generic value. Substitution of $X+x$ and $P_xU_H$ into this integral polynomial has integral coefficients. Its expansion in $x,v$ is therefore still integral after any integral specialization of $X$. At the reference, setting the chart displacements and $x$ to zero gives the good center $c_0$ and ordinary projection of the noise onto $S$. This certifies attainment for the whole expression. At a sample its reduction is
+\begin{equation}\label{eq:displaced}
+                         g_f(\theta_T+x;v,P_x U_H).
+\end{equation}
+It is homogeneous in $U$ of the noise degree giving the slope of $e_f$ on the interval. Here $U_H$ is the coefficient part of the noise in $Z_T$.
+
+\begin{lemma}\label{lem:upper}
+Let a linear space of translations of $U$ fix all expressions~\eqref{eq:displaced}. Its vectors are determined by their lower positions. In particular every upper position of $D_q(T)$ is a nonpivot.
+\end{lemma}
+\pf Regard the displayed expressions as identities in $x,v,U$, taking $x,v$ independent of the field containing the translations. Let $V$ be in the space, with coefficient part $V_H$. Replacing $U$ by $U+\lambda V$ preserves the identities for every scalar $\lambda$. We work over an infinite algebraically closed extension, so the coefficient of $\lambda$ in the difference vanishes. It says
+\[
+  \ds_U g_f(\theta_T+x;v,P_xU_H)[P_x V_H]=0 .
+\]
+The map $P_x$ has a right inverse, given by ignoring the variables outside $S$. Thus the same equality holds with an arbitrary noise vector in place of $P_xU_H$. These are exactly the equations~\eqref{eq:gradient} for $P_x V_H$.
+
+Suppose that the lower positions of $V$ vanish. Induct on the support size $l>s$. For a given $l$-set $A\subseteq T$ choose $S\subseteq A$ of size $s$, and set $x_i=0$ for $i\notin A\setminus S$. For an exponent $\alpha$ on $S$ the corresponding entry is now
+\[
+ (P_x V_H)_\alpha
+    =\sum_{\supp\beta\subseteq A\setminus S}(V_H)_{\alpha+\beta}x^\beta ,
+\]
+with all component exponents bounded by $d$. If $\supp\alpha\ne S$ every summand is zero by induction. The point $\theta_T+x$ is good over the field of the independent remaining displacements, since setting all displacements to zero gives $c_0$. Injectivity on the full-support columns from Section~\ref{sec:2} therefore makes $P_x V_H=0$. Comparing coefficients in $x$ gives every entry of support $A$. This proves the induction. When $|T|\le s$ the conclusion is immediate. Finally the coefficients of~\eqref{eq:displaced} belong to $\I_q(T)$ since $\ell\le L$, so the result applies to $D_q(T)$. Each upper coordinate is a linear combination of the lower coordinates because their projection is injective.\done
+
+\Sub{Propagation across an interval}
+\begin{prop}[Propagation]\label{prop:propagate}
+Let $q$ be the sample of an interval with left endpoint $a$. Suppose all lower nonpivots of $T$ come from nonpivots of members of a family $\mathcal Q$ of proper subsets. Impose the finite phase-two conditions specified below. If $b'=c+w_R$ dominates at $T,a$ and at every $Q,q$ with $Q\in\mathcal Q$, then it dominates at $T,q$.
+\end{prop}
+\pf Take the following three lists of tests in the $T$-positions, all integral at both charts at $q$.
+\begin{enumerate}
+\item Take the reference rows $f_i(q)$ of $T$ with $j_i=0$. These are $F_i=f_i(a)$ using the minimizing columns of the current interval, which also minimize at $a$. Dominance at the left endpoint makes them integral at $a$ and monotonicity gives integrality at $q$.
+\item For each $Q\in\mathcal Q$ take its entire normalized reference basis at $q$ in the corresponding positions of $T$. Projection preserves its reference values by Section~\ref{sec:5}. At the other chart use the assumed dominance on $Q$.
+\item Take all coefficients in~\eqref{eq:univers} and all their scaled Hasse derivatives $t^{q|\alpha|}D^\alpha$ in the tuple positions. Use the universal lower bound and~\eqref{eq:levels}.
+\end{enumerate}
+All degrees are bounded by $L(|T|)$. Let $\J\subseteq\I_q(T)$ be the $k$-span of their reference residues. It contains the entire degree-zero part by the first list. The second list reduces to homogeneous rows by the invariance argument of Proposition~\ref{prop:inherit}, since the projected and reference values agree on the whole interval. To check closure under derivatives, note that each scaled derivative of a $Q$-basis test is integral on its reference and thus an integral scalar combination of the $Q$-basis tests by~\eqref{eq:basis}. This identity specializes to the projected chart. Formula~\eqref{eq:noisehasse} gives Hasse closure of the reduced span, with derivatives outside $Q$ zero. The third list reduces to homogeneous polynomials~\eqref{eq:displaced} and their Hasse derivatives. Indeed $D^\beta D^\alpha=\binom{\alpha+\beta}{\alpha}D^{\alpha+\beta}$, and the scaling factors multiply. This proves Hasse closure of their span even when a binomial coefficient vanishes. Thus Lemma~\ref{lem:translation} applies to $\J$.
+
+Let $D'$ be its translation space. We have $D_q(T)\subseteq D'$. The second list forces the projection of $D'$ into the translation space on each projected $Q$-chart. Its nonpivots are precisely those of $Q$ by the proof of Proposition~\ref{prop:inherit}. Therefore every lower nonpivot of $T$ remains dependent on earlier lower coordinates on $D'$. In order along the lower positions, each inherited dependence adds zero to the dimension of the coordinate span. Thus the lower projection of $D'$ has dimension at most the number of lower pivots of $D_q(T)$. By the third list and Lemma~\ref{lem:upper}, both spaces inject into their lower projections. Consequently $D'=D_q(T)$.
+
+The first list, Lemma~\ref{lem:translation} and~\eqref{eq:b} now give
+\[
+                         \trdeg_k k(\J)=b_q(T)+r-\dim D'=r .
+\]
+The displayed field is generated by the residues of the listed tests, so a maximal algebraically independent sublist has size $r$. Since the selected tests are integral at $b'$, Lemma~\ref{lem:transfer} applied to all the $T$-rows in~\eqref{eq:fixed} gives the desired dominance.\done
+
+\Sub{Listing the open conditions without independence tests}
+For every pair $T,q$ take the three lists, allowing \emph{all} proper subsets in the second list. Try every sublist $G$ of length $r$. For each normalized $T$-row $H$ find one primitive relation $Q(G,H)=0$ as in Lemma~\ref{lem:transfer}. Check $\overline Q(\overline G,D)\ne0$ at the reference with its noise and displacements retained. If true, impose this same nonvanishing and the unit condition for $H$ at $c$, with noise retained. If false, impose nothing for this pair. A chosen sublist need not be integral on every comparison chart. Its conditions constrain the center, and the transfer conclusion for it is used only where that sublist is integral.
+
+Any sublist with independent residues passes this check for every chosen relation. In particular the sublist from the proof using only the available members of $\mathcal Q$ is covered. Any extra conditions hold generically on the required reference. We need no algorithm for determining the pivots or testing algebraic independence.
+
+We will also use the following consequence. For any fixed finite list of higher-degree auxiliary tests at $T,q$ impose the same procedure using the normalized $T$-basis as the pool for $G$ and each nonzero auxiliary test normalized at the reference as $H$. The pool contains $r$ independent residues by Lemma~\ref{lem:sparse}. Thus whenever dominance holds at $T,q$, the values of all the auxiliary tests agree exactly with their reference values. Their degrees do not affect the choice of $L$.
+
+All calculations can use any precision-$P$ lift. Translation of noise by an integral vector preserves values and the required nonvanishings. In fact $q<P$ at every sample, so for a lift error of value at least $P$ the translating vector has strictly positive value and every integral residue is unchanged. For fixed label sizes and fixed auxiliary degree, each list, the number of $r$-sublists and the dimension of the relation calculation are bounded in terms of these fixed parameters. All reference expansions use only the boundedly many chart and noise indeterminates, besides the precision parameter.
+
+\Section{8}{Selecting a label set while decreasing precision}
+The preceding proposition propagates dominance if all lower nonpivots are inherited from smaller label sets. At a sample where inheritance fails, we need a different reason for dominance. We will use minimality of a counterexample at a smaller precision. To make this possible the size bound for the observed labels in that minimality argument must be allowed to increase as precision decreases. This section constructs such a bound.
+
+For each sample $q$ let $N_q(T)$ be the set of lower nonpivots on $T$. We use only the following three properties.
+\begin{enumerate}
+\item Positions in $N_q(Q)$ are inherited by $N_q(T)$ for $Q\subseteq T$.
+\item As $q$ decreases, $|N_q(T)|$ cannot decrease. By Lemma~\ref{lem:upper} all pivots are lower, so $|N_q(T)|$ is the lower position count minus $\dim D_q(T)=b_q(T)$.
+\item The set $N_q(T)$ changes at most $C(|T|)$ times by~\eqref{eq:C}.
+\end{enumerate}
+Let $k_0=s+1$ and fix a computable increasing sequence of integers $k_{j+1}>2k_j$. Its growth will be specified in Section~\ref{sec:9}. For $|T|=k_{j+1}$ say that $T$ has an \emph{exception at stage $j$ and sample $q$} if some lower nonpivot at $q$ is not inherited from any subset of size at most $k_j$.
+
+\begin{lemma}[Selection]\label{lem:select}
+There exist computable constants $J_*,K_*=k_{J_*}$ and $B_*\ge\max\{K_*,r(K_*)\}$, depending only on the sequence and the stated bounds and types, with the following property. Given the nonpivot data there is a function $\beta(R,p)\in\{k_0,\ldots,k_{J_*}\}$ of label sets $R$ and samples $p$ such that
+\begin{enumerate}
+\item $R'\subseteq R$ and $q\le p$ imply $\beta(R',q)\ge\beta(R,p)$.
+\item If $|R|>B_*$ and $\beta(R,p)=k_j$, then $j<J_*$. There exists $T\subseteq R$ of size $k_{j+1}$ such that every exception on $T$ at stage $j$ and $q\le p$ satisfies $q<p$ and $\beta(R,q)\ge k_{j+1}$.
+\end{enumerate}
+\end{lemma}
+The function is used to choose a counterexample in a proof. It is never computed in the algorithm. The sample set can be arbitrarily long. Importantly, $C(n)=hL$ at size $n$ depends only on $n$ and $d$, irrespective of refinements of the precision partition for larger sizes. Thus we can determine the constants of this lemma before forming the common partition.
+
+\Sub{A finite tree}
+Write $U_n$ for the lower positions on an ordered set of $n$ labels. A position has one of finitely many types and uses at most $s$ labels. Record the unused label counts before, between and after the used labels. Put $x\preceq y$ when the types match and the count vector is componentwise no larger. Equivalently there is an increasing injection of the entire underlying ordered sets identifying the two positions. For each type the count vector has a fixed number of natural-number entries. An infinite sequence contains infinitely many positions of one type. An infinite sequence of natural numbers has an infinite nondecreasing subsequence, by taking either a repeated value or a strictly increasing subsequence. Passing to such a subsequence successively in each entry gives a comparable pair $x_i\preceq x_j$, $i<j$. This is the instance of Dickson's lemma~\cite{Dickson} that we need.
+
+Construct a tree of finite records. We intend $E_j(n)$ to describe the nonpivots on an ordered $n$-set at a precision cutoff, and $c_j(n)$ to count changes of that set of nonpivots from the largest sample down to the cutoff. For now these are just abstract records. At stage $j$ choose, for each $0\le n\le k_{j+1}$,
+\[
+                 c_j(n)\in\{0,\ldots,C(n)\},\qquad E_j(n)\subseteq U_n .
+\]
+In a transition from stage $j$ to $j+1$, both $c_j(n)$ and $|E_j(n)|$ must be nondecreasing on the common sizes. If the counts $c$ agree then the sets $E$ must also agree. Form the inherited set
+\[
+ L_j=\{y\in U_{k_{j+1}}:\exists n\le k_j,\ c_j(n)=c_{j+1}(n),\
+                         \exists x\in E_j(n),\ x\preceq y\}.
+\]
+Impose one further condition on this transition,
+\begin{equation}\label{eq:strict}
+                              |L_j|<|E_{j+1}(k_{j+1})|.
+\end{equation}
+
+On an infinite branch, for each fixed size the bounded counts would stabilize and hence so would the position sets. By monotonicity of the cardinalities and~\eqref{eq:strict} we could take $y_j$ from the eventual set at size $k_{j+1}$ outside $L_j$. For every sufficiently late $i>j$ the size $k_{j+1}$ has stabilized at both $i$ and $i+1$. Thus $y_j\preceq y_i$ would imply $y_i\in L_i$. Pick successively a subsequence, waiting at each step until all previously used sizes have stabilized. It has no comparable pair in increasing order, a contradiction. The absence of an infinite branch makes this finitely branching tree finite. Otherwise one could start at a record admitting infinitely many descendants and repeatedly choose a child with infinitely many descendants. All records and transitions at each finite stage can be enumerated and checked. Enumerate levels until the first empty level to obtain a positive $J_*$ for which no $J_*$ consecutive transitions from stage zero are possible.
+
+\Sub{Thresholds and homogeneous subsets}
+For each $R$ take $p_0(R)$ to be the largest sample and append a sentinel $0$ below all samples. Given $p_j=p_j(R)$ and $T\subseteq R$ of size $k_{j+1}$, let $b_j(T)$ be the largest sample at most $p_j$ where $T$ has an exception at stage $j$, or zero if none exists. Define
+\[
+             p_{j+1}(R)=\min\bigl(\{p_j(R)\}\cup
+                  \{b_j(T):T\subseteq R,\ |T|=k_{j+1}\}\bigr).
+\]
+Inductively $R'\subseteq R$ implies $p_j(R')\ge p_j(R)$. There are fewer candidates in the minimum, and each $b_j(T)$ is nondecreasing in the cutoff.
+
+We claim $p_{J_*}(R)=0$ for all sufficiently large $R$. If positive, color each $n$-subset, $n\le K_*$, by its position sets and the numbers of changes from the largest sample down to each $p_j(R)$, $0\le j\le J_*$. The number of colors is at most
+\[
+                         ((C(n)+1)2^{|U_n|})^{J_*+1}.
+\]
+By applying the finite Ramsey theorem~\cite{Ramsey} successively, a sufficiently large $R$ has a $K_*$-subset on which each size has a common color. This gives records $E_j(n),c_j(n)$ as above, filling unused sizes above $K_*$ at the final stage by empty sets and zeros. The sizes used in the last transition are at most $k_{J_*}=K_*$. The size-zero case has one subset and needs no Ramsey bound. To specify the bound for the other sizes, let $a_n$ denote the displayed number of colors and $R_n(a,u)$ a finite Ramsey number guaranteeing $u$ points homogeneous for $a$ colors of $n$-sets. Starting with $m_{K_*}=K_*$, set $m_{n-1}=R_n(a_n,m_n)$ for decreasing $n$. A set of size at least $m_0$ can be thinned successively for sizes $1,\ldots,K_*$, retaining all earlier homogeneities. Each Ramsey number is computable, for example by exhaustive testing of finite colorings in order of increasing ground-set size and the finite Ramsey theorem.
+
+For completeness the finiteness assertion used here follows by induction on the subset size $n$. For $n=1$ use the pigeonhole principle. For $n>1$ put $l=R_{n-1}(a,u)$. Select $l$ points successively, retaining after each selection a nonempty reserve of later points. Each time an $(n-1)$-set of selected points is completed, thin the reserve to a largest class on which adding one point of the reserve to that set gives a fixed color. There are at most $\binom{l}{n-1}$ such thinnings, each retaining at least a $1/a$ fraction. Starting with $(l+1)a^{\binom{l}{n-1}}$ points suffices even after removing the $l$ selected points. The resulting colors of the $(n-1)$-sets have a homogeneous $u$-subset by induction. Each $n$-set in it has the color of its first $n-1$ points in selection order. This gives the bound required above.
+
+The records satisfy the monotonicity requirements because one traverses the samples in decreasing order, counting every change, including a change of set with unchanged cardinality. For any $k_{j+1}$-subset $T$ of this homogeneous set, positivity of $p_{j+1}$ gives $b_j(T)\ge p_{j+1}>0$. Thus there is an exception at $q=b_j(T)$ with $p_{j+1}\le q\le p_j$. On a smaller size where the counts agree there have been no changes between the endpoints. Every position in $L_j$ is therefore inherited on $T$ at $q$, using the increasing injection in the definition of $\preceq$. An exceptional position is outside this set. Consequently
+\[
+                         |L_j|<|N_q(T)|\le |E_{j+1}(k_{j+1})|.
+\]
+This realizes $J_*$ transitions and contradicts the choice of $J_*$. Take $B_*$ at least the resulting computable Ramsey bound and the lower bounds of the lemma.
+
+Finally put $\beta(R,p)=k_j$ for the greatest $j\le J_*$ with $p\le p_j(R)$. The monotonicity follows from the cutoffs. If $|R|>B_*$, we have $j<J_*$ and $p_{j+1}(R)<p$. Since $p_j(R)\ge p$, the minimum defining $p_{j+1}(R)$ must be attained by $b_j(T)$ for some $k_{j+1}$-subset $T$ of $R$. Each exception at $q\le p$ lies at $q\le p_{j+1}(R)$, giving precisely the conclusion of Lemma~\ref{lem:select}.\done
+
+\Section{9}{Distributions and a second cube}
+
+Why does a large free set add no new information? In a minimal
+counterexample we will find a set $I$ of free labels and a nonzero
+residue that vanishes on each coordinate hyperplane of $I$. We will
+also place that residue in a space of dimension less than $2^{|I|}$.
+Dimension alone does not preclude such vanishing. The key is to prove
+that the space satisfies the conclusion of Lemma~\ref{lem:cube}
+\emph{without} translating it first.
+
+Fix $T$, put $k'=|T|$, $N=(d+1)^{k'}$, and use just the coefficient
+part of $Z_T$. For a sample $q>0$ write
+\[
+       y=H_T(\theta_T)+t^q U,\qquad n(f)=\nu f(y),
+                       \qquad f\in K[Y_1,\ldots,Y_N].
+\]
+Here $Y$ consists of formal coordinates and $U$ of $N$ fresh noise
+variables. We use a valued field $\Omega$ obtained from $K$ by
+adjoining independent displacements and noise with their Gauss
+valuation. Its valuation ring and residue field are $\cO_\Omega$ and
+$\kappa$, respectively. In applications to another point $z$ we can
+adjoin the variables for both points independently. A scalar test
+always has coefficients in $K$.
+
+\Sub{Integral polynomial spaces and linear functionals}
+Let $\B_i\subset\Omega[Y]$ be the $\cO_\Omega$-span of the scalar tests
+of degree at most $i$ with $n(f)\ge0$. The normalized scalar basis
+from Section~\ref{sec:4} is a basis of $\B_i$ by~\eqref{eq:basis}.
+This order of operations matters. Deciding integrality before extending
+coefficients excludes cancellations using the particular parameters of
+$y$. By multiplication and~\eqref{eq:levels}, first on the scalar
+generators and then by linearity,
+\begin{equation}\label{eq:alg}
+        \B_i\B_j\subseteq\B_{i+j},\qquad
+        t^{q|\alpha|}D^\alpha\B_i\subseteq\B_{i-|\alpha|}
+                  \quad (|\alpha|\le i).
+\end{equation}
+Every monomial in $Y$ of degree at most $i$ belongs to $\B_i$.
+
+Fix a positive integer $D$ and put $M=\max(D,N^{D+1})$. Suppose
+$z\in\Omega^N$ satisfies $F(z)\in\cO_\Omega$ for all $F\in\B_M$.
+In particular $z$ is integral. Allow linear functionals on $\Omega[Y]$
+of the following form and record their action on the coordinates.
+\begin{align}
+ \lambda(F)&=\sum_{1\le|\beta|\le D}a_\beta D^\beta F(z),\qquad
+          a_\beta\in\Omega,\quad \lambda(\B_M)\subseteq\cO_\Omega,\nonumber\\
+ \Lambda_z&=\{(\lambda(Y_i))_{i=1}^N:\lambda\text{ as above}\}.
+ \label{eq:dist}
+\end{align}
+In this section a distribution means such a linear combination of
+positive-order Hasse derivatives. Each $a_\beta$ is integral, as is
+seen by testing $(Y-z)^\beta\in\B_M$. Conversely, each $t^qD^{e_i}$
+evaluated at $z$ is allowed by~\eqref{eq:alg}. Thus
+\[
+           t^q\cO_\Omega^N\subseteq\Lambda_z\subseteq\cO_\Omega^N .
+\]
+
+Here is the application of these functionals. Suppose
+$z=H_T(b')+t^q U$ satisfies the integrality hypothesis, where
+$b'=c+w_{R'}$. For extra displacements $x$ on any subset of $R'$,
+and $1\le|\alpha|\le D$, consider
+\[
+                F\longmapsto [x^\alpha]F(H_T(b'+x)+t^q U).
+\]
+Indeed, putting $\Delta=H_T(b'+x)-H_T(b')$, the Hasse expansion gives
+$a_\beta=[x^\alpha]\Delta^\beta$, which vanishes for $|\beta|>|\alpha|$
+because $\Delta(0)=0$. There is no order-zero term. On every scalar
+basis element of $\B_M$, the substitution replaces some $w_i$ by
+$w_i+x_i$ in an integral polynomial in the free variables and noise.
+Every coefficient stays integral. Extending by linearity to $\B_M$
+holds the coefficients of the linear combination fixed. Hence the
+map belongs to~\eqref{eq:dist}, even for displacements outside $T$.
+
+\Sub{Reducing the dimension of representatives}
+Recall $p(k')=1+d^2 k'^2$ and $b(k')=1+dk'$. Put
+\[
+                 R(k')=p(k')\bigl(p(k')+b(k')+k'(d+1)\bigr).
+\]
+\begin{lemma}[Representatives]\label{lem:reps}
+There is a single $\Omega$-linear subspace of dimension at most
+$\binom{R(k')+D}{D}-1$ containing a representative of every vector of
+$\Lambda_y$ modulo $t^q\cO_\Omega^N$.
+\end{lemma}
+\pf Write $R=R(k')$, $p_0=p(k')$ and $b_0=b(k')$. If $R\ge N$ use
+the entire space. Otherwise every $R+1$ positions satisfy a nonzero
+multiaffine relation under~\eqref{eq:param}. Indeed, if $l\le N$ and
+$2^l\le\binom{p_0+b_0l}{p_0}$, then
+$2^l\le((p_0+b_0)N)^{p_0}$. Taking binary logarithms and using
+$\log_2 N=k'\log_2(d+1)$ gives $l\le R$. Thus the squarefree count
+of Section~\ref{sec:2} applies to $l=R+1$.
+
+For each such subset normalize a relation $f$ by a power of $t$ so that
+$n(f)=0$. The reduction of $f(y)$ is a nonconstant multiaffine
+polynomial of the selected $U$'s over the field of reduced
+displacements. Its constant term is zero by the relation on the
+noise-free table. Accordingly $\overline{t^q\ds f(y)}$, the row of
+its first derivatives in $U$, is nonzero and supported in the chosen
+positions. The common kernel of these rows over $\kappa$ has dimension
+at most $R$. Otherwise it projects onto some $R+1$ positions
+surjectively, contradicting the corresponding equation.
+
+Choose $h\ge N-R$ rows forming a basis of the row space, and denote
+the column of their tests by $f$. Choose $h$ positions $J_0$ at which
+the square submatrix of $t^q\ds f(y)$ has unit determinant. Inverting
+this submatrix and multiplying by $t^q$ gives a matrix
+$V\in t^q\cO_\Omega^{N\times h}$, zero off the rows $J_0$, with
+$\ds f(y)V=I_h$. Define
+\[
+           \Phi(Y)=Y-V\big(f(Y)-f(y)\big),\qquad \Psi=\Phi^{\circ D}.
+\]
+We use two properties of this correction. First, it eliminates the
+dependence on the input coordinates in $J_0$ through degree $D$ at
+$y$. Second, its total change after division by $t^q$ lies in the
+module on which the functionals are integral.
+
+For the first property let $\mathfrak m=(Y_i-y_i:1\le i\le N)$.
+Inductively $Y'=\Phi^{\circ j}(Y)$ fixes $y$ and
+$E=f(Y')-f(y)\in(\mathfrak m^{j+1})^h$. This holds for $j=0$.
+Modulo $\mathfrak m^{j+2}$ we have
+\[
+ f(Y'-VE)-f(y)\equiv E-\ds f(Y')VE
+             \equiv E-\ds f(y)VE=0 .
+\]
+Terms quadratic or higher in $E$ have order at least $2(j+1)$
+and the change in the differential has order at least one. This uses
+no division by factorials. Now $\Psi_i=Y_i$ for $i\notin J_0$.
+In degree $l=1,\ldots,D$, the equation $f(\Psi)=f(y)$ modulo
+$\mathfrak m^{D+1}$ determines the degree-$l$ parts of
+$(\Psi_i-y_i)_{i\in J_0}$ from the unselected coordinates and lower
+degrees. The coefficient matrix is the invertible submatrix of
+$\ds f(y)$ on $J_0$. By induction only the $N-h$ unselected
+differences occur through degree $D$.
+
+For the second property, every component of $f$ belongs to $\B_N$.
+If $P_1\in\B_N$, $e\ge1$ and $A\in\B_e^N$, then
+$P_1(Y+t^q A)\in\B_{Ne}$, since a term of Hasse order $l$ lies
+in $\B_{N-l+el}$ by~\eqref{eq:alg}. Starting with $A_0=0$, we have
+\[
+ \Phi^{\circ j}(Y)=Y+t^q A_j,\qquad
+ A_{j+1}=A_j-(V/t^q)\big(f(Y+t^q A_j)-f(y)\big).
+\]
+As $V/t^q$ and $f(y)$ are integral, $A_j\in\B_{N^j}^N$ by induction.
+In particular $A_D\in\B_M^N$. Applying any allowed $\lambda$ at $y$
+componentwise gives
+$\lambda(\Psi)\equiv\lambda(Y)\pmod{t^q\cO_\Omega^N}$.
+The vectors $\lambda(\Psi)$ lie in the span of the coefficient vectors
+of the positive degrees through $D$ in $\Psi(y+X)$. By the first
+property there are at most $\binom{N-h+D}{D}-1$ such monomials.
+This proves the lemma.\done
+
+\Sub{Residues independent of a second perturbation}
+For $I\subseteq T$ let $E_Iu(Z)$ be the polynomial with coefficient
+vector $u$, setting all variables outside $I$ to zero. Here $Z$ is a
+list of independent variables on $I$. Choose a finite generating list
+$u_1,\ldots,u_e$ of $\cO_\Omega z+\Lambda_z$ over $\cO_\Omega$.
+An explicit list will be given below. Introduce a second group of
+independent noise variables $W_1,\ldots,W_e$. For a positive integer
+$B$ consider
+\begin{equation}\label{eq:rob}
+ \phi\big((E_Iu_j(Z)+t^q W_j)_{j=1}^e\big),\qquad
+                 \phi\in\Omega[L_1,\ldots,L_e],\quad\deg\phi\le B .
+\end{equation}
+Reduce the integral expressions coefficientwise in $Z,W$ and take the
+subspace of reductions independent of $W$. Denote this $\kappa$-space
+in $\kappa[Z]$ by $\V_z$. The first noise $U$ may occur in the
+coefficient field. The second noise $W$ is always external to it.
+
+Two invariances will be useful.
+\begin{enumerate}
+\item Any finite list in the module gives residues in $\V_z$. Indeed,
+write $u'_i=\sum_j a_{ij}u_j$ with integral coefficients. In the
+expression for the new list substitute $W'_i=\sum_j a_{ij}W_j$.
+This preserves integrality and any residue independent of $W'$,
+and amounts to a linear substitution in $\phi$ without increasing its degree.
+Applying this in both directions shows independence of the generators.
+\item In a fixed list one may replace $u_j$ by $u_j+t^q v_j$ with
+integral $v_j$ without changing the space of residues. This uses the
+invertible integral translation $W_j\mapsto W_j+E_Iv_j(Z)$.
+It does not require the changed list to generate the module.
+\end{enumerate}
+
+At $y$ use $y$ itself and generators of $\Lambda_y$. Replace the latter
+by their representatives from Lemma~\ref{lem:reps}. On setting $W=0$
+in the integral expressions, their residues are unchanged. The
+specialized polynomials over $\Omega$ belong to the span of products
+of $B$ elements of the space generated by $1$, $E_Iy$ and the image
+under $E_I$ of the representative subspace. Independent residues have
+independent lifts, since one could normalize any dependence to have
+integral coefficients with at least one unit, then reduce. We obtain
+the convenient upper bound
+\begin{equation}\label{eq:bound}
+               \dim\V_y\le\left(2+\binom{R(k')+D}{D}\right)^B .
+\end{equation}
+For fixed $D,B$ this is polynomial in $k'$.
+
+\Sub{Two minimum-minor tests}
+Let $\pi_I$ retain coefficients of monomials omitting at least one
+variable of $I$. We show that injectivity of $\pi_I$ on $\V_z$
+is determined by the values of finitely many scalar polynomials at
+$z$. This converts the dimension argument into conditions that the
+search can enforce.
+
+Put $J=\binom{N+D}{D}-1$. From a normalized scalar basis $F_i$ of
+$\B_M$ form the $J$-column matrix
+\[
+              A(z)=(D^\beta F_i(z))_{i,\,1\le|\beta|\le D}
+\]
+and append the identity as extra rows, still calling the result $A(z)$.
+The last rows impose precisely the already necessary integrality of
+the column $a=(a_\beta)$ in~\eqref{eq:dist}. Hence the allowed columns
+are those for which $A(z)a$ is integral. Choose a square submatrix
+$C$ of $J$ rows of minimum determinant valuation, breaking ties by a
+fixed order. Its determinant is nonzero by the identity rows.
+Cramer's rule gives integrality of $A(z)C^{-1}$. Thus
+\[
+               A(z)a\text{ integral}\quad\Longleftrightarrow\quad
+                              a\in C^{-1}\cO_\Omega^J .
+\]
+Since $\lambda(Y_i)=a_{e_i}$, the first-order parts of the $J$
+columns of $C^{-1}$ generate $\Lambda_z$. Adjoin $z$ to obtain
+the list used in~\eqref{eq:rob}.
+
+For this list of length $J+1$ let $S$ have a row for each monomial
+$\phi$ of degree at most $B$, recording the coefficients in $Z,W$ of
+its expression~\eqref{eq:rob}. It has full row rank by the independent
+$W$'s, as can also be seen by setting $Z=0$. Normalize the rows with a
+full minor of minimum valuation as in Section~\ref{sec:4}. Their
+reductions are independent and span all residues of integral
+expressions, since the chosen columns become the identity.
+Keep precisely the columns containing $W$ or missing some variable
+of $I$. A nonzero reduced row combination vanishing on all kept columns
+is exactly a nonzero residue independent of $W$ killed by $\pi_I$.
+Consequently injectivity holds precisely when the kept columns
+contain a full minor of the original $S$ attaining the unrestricted
+minimum valuation. Indeed normalization divides every full determinant
+by a common determinant of minimum valuation.
+
+Here is how to use these tests at a second point. The scalar tests
+in the first step include the basis $F_i$ and all full determinants
+of $A$, viewed as polynomials in the placeholder $Y$. Fix the row
+indices of $C$ at the reference and thereafter use the same indices
+to write $C(Y)$. Clear the denominators in $S$ by multiplying
+\emph{all} entries by $(\det C(Y))^B$. This scalar multiplication
+does not affect the comparison of minors. The second list consists
+of all full determinants of this cleared matrix. With $a_0=J(M-1)$,
+the first determinants have degree at most $a_0$ and the cleared
+entries have degree at most $B(a_0+1)$ by the cofactor formula.
+The second determinants thus have degree at most
+\[
+                     E(k',D,B)=\binom{J+1+B}{B}B(a_0+1).
+\]
+No coefficient involves displacements or noise. Exact agreement of the
+listed values ensures integrality on $\B_M$, the same minimizing
+indices for $C$, and the same injectivity decision.
+
+These calculations also justify extension by independent parameters.
+All nonzero minors retain their values. The displayed column generators
+therefore still generate the extended module. The normalized rows of
+$S$ still give a basis of the full residue space. To impose independence
+of $W$ one takes the kernel of the projection onto columns involving
+$W$ over the residue field. This kernel extends by scalars, as is seen
+by row reduction. Hence $\V_z$ itself extends by scalars.
+
+\Sub{Covariance under translation}
+Construct $\V_y$ first, then adjoin independent $v$ on $I$ with the
+Gauss valuation. The identity $H_T(\theta_T+v)=\tau(v)H_T(\theta_T)$
+and the invertible integral change of noise $U\mapsto\tau(v)U$ give
+\[
+           \nu f(\tau(v)y)=\nu f(y)
+                         \qquad\text{for every scalar test }f .
+\]
+Indeed, a displacement already free in $\theta_T$ is just translated,
+and the others enlarge $J_T$ by a subset of $I$. The checked
+enlargement $J_T\cup I$ preserves the reference values since
+$|I|\le K_*\le B_*$.
+
+Substitution $Y\mapsto\tau(v)Y$ preserves $\B_M$ over the extended
+valuation ring. For each scalar basis element, expand the substitution
+in $v$. Its coefficients are scalar tests of degree at most $M$.
+Each is integral at $y$ by the displayed equality and independence of
+$v$, so each belongs to $\B_M$. The inverse uses $-v$. Composing a
+functional $\lambda$ at $y$ with this substitution gives an allowed
+functional at $\tau(v)y$, since a linear substitution in the Hasse
+expansion preserves positive orders through $D$. Its vector of values
+on the coordinates is $\tau(v)\lambda(Y)$. Applying the inverse and
+then using $E_I\tau(v)=\tau_I(v)E_I$ in~\eqref{eq:rob} gives
+\begin{equation}\label{eq:cov}
+           \Lambda_{\tau(v)y}=\tau(v)\Lambda_y,\qquad
+           \V_{\tau(v)y}=\tau_I(\bar v)\V_y ,
+\end{equation}
+where $\tau_I$ translates polynomials in the $I$ variables and
+the right sides use scalar extension.
+
+If $2^{|I|}$ exceeds the bound in~\eqref{eq:bound}, Lemma~\ref{lem:cube}
+gives injectivity of $\pi_I$ on $\tau_I(\bar v)\V_y$ because the
+residues $\bar v_i$ are independent over the original $\kappa$.
+By~\eqref{eq:cov} this is injectivity at $\tau(v)y$. The scalar
+determinant tests have exactly the same values there as at $y$.
+This proves injectivity at $y$ itself.
+
+\Sub{Choice of constants and the remaining open conditions}
+Choose $L(k')$ as in Section~\ref{sec:4}. Given $k_j$, put
+$D=dk_j$ and $B=L(k_j)$. Choose $k'=k_{j+1}>2k_j$ satisfying
+\begin{equation}\label{eq:growth}
+                        2^{k'-k_j}>
+                         \left(2+\binom{R(k')+D}{D}\right)^B .
+\end{equation}
+The right side is polynomial in $k'$ at this step. This defines the
+sequence, hence $K_*,B_*$ by Lemma~\ref{lem:select}, and finally the
+precision partition.
+
+For every $j<J_*$, $|T|=k_{j+1}$, $I\subseteq T$ with
+$|I|\ge k_{j+1}-k_j$ and sample $q$, take both lists of tests above,
+including the scalar basis of $\B_M$. Regard them as tests on $Z_T$
+ignoring the raw coordinates. A test of infinite value is identically
+zero by the independent noise and may be omitted. The last procedure
+of Section~\ref{sec:7} imposes the phase-two conditions ensuring
+agreement of all these values whenever a chart dominates at $T,q$.
+In particular we have proved the implication
+\begin{equation}\label{eq:secondcube}
+\begin{split}
+ b'\text{ dominates at }T,q,\quad z=H_T(b')+t^q U_T
+ \quad\Longrightarrow\quad
+ &F(z)\in\cO_\Omega\quad(F\in\B_M),\\[-2pt]
+ &\ker(\pi_I|_{\V_z})=0 .
+\end{split}
+\end{equation}
+Here $U_T$ is fresh noise. The larger degrees $M,E$ enter only in
+auxiliary tests, so their use is independent of the earlier choice
+of $L$ and the recurrence for the sizes.
+
+\Section{10}{From local comparisons to global equality}
+
+\Sub{A minimal set of free labels}
+Assume the two search phases of Section~\ref{sec:5} have terminated
+with the conditions from Sections~\ref{sec:7} and~\ref{sec:9} in force.
+We will show that the frozen reference values on small observation
+sets are global. By the invariant of phase two the current charts have
+the same values as the frozen references.
+
+Suppose~\eqref{eq:goal} fails. The chart with all labels free extends
+every reference up to translation of the free coordinates. The nested
+comparison of Section~\ref{sec:4} then gives a strict drop already
+through degree $L(|A|)$ at $P$ for some $|A|\le s+1=k_0$.
+Dominance at the last sample would imply dominance at $P$ by endpoint
+continuity in Section~\ref{sec:6}. We therefore have a failure at a
+sample with $R=[m]$.
+
+Among all sets $R\subseteq[m]$ and samples $p$ admitting a witness
+\begin{equation}\label{eq:drop}
+       \xi=n_p^{Z_A(c+w_R)}(f)<n_p^{Z_A(\theta_A)}(f),\qquad
+       A\subseteq R,\quad |A|\le\beta(R,p),\quad\deg f\le L(|A|),
+\end{equation}
+minimize first $|R|$, then $p$. Here $\beta$ is from Lemma~\ref{lem:select}.
+If $|R|\le B_*$, enlarging the current $J_A$ by $R$ preserves all
+reference values. Specializing the additional displacements outside
+$R$ to zero can only increase the value, contradicting~\eqref{eq:drop}.
+Thus $|R|>B_*$.
+
+Put $\beta(R,p)=k_j$ and choose $T\subseteq R$ of size $k_{j+1}$ by
+Lemma~\ref{lem:select}. Define
+\[
+                  I=T\setminus A,\qquad b'=c+w_{R\setminus I}.
+\]
+In particular $|I|\ge k_{j+1}-k_j>k_j$, and every label in $A$
+remains free on $b'$. We need dominance on $T$ at $b'$, although
+$T$ is too large for direct application of minimality at $p$.
+
+For $Q\subseteq T$ of size at most $k_j$, put $R'=(R\setminus I)\cup Q$.
+Since $|Q|<|I|$, this is a proper subset of $R$ containing $Q$.
+For each sample $q\le p$, monotonicity gives $\beta(R',q)\ge k_j$.
+Minimality of $|R|$ therefore gives dominance on $Q$ at $c+w_{R'}$
+and hence at $b'$ by specialization.
+
+Now check $T$ on $b'$ at the successive samples $q\le p$ in increasing
+order. At the first left endpoint $0$ dominance is automatic.
+At subsequent left endpoints it follows from the preceding sample.
+\begin{itemize}
+\item At an exception, Lemma~\ref{lem:select} gives $q<p$ and
+$\beta(R,q)\ge |T|$. Since $T\subseteq R$, minimality of $p$ for
+this cardinality gives dominance at $T,q$ on $c+w_R$. Specializing
+the $I$-displacements to zero gives it on $b'$.
+\item In the absence of an exception, every lower nonpivot of $T$
+is inherited from some $Q\subseteq T$ of size at most $k_j$.
+Apply Proposition~\ref{prop:propagate} with the family of all these
+small subsets, using the preceding paragraph and dominance at the
+left endpoint.
+\end{itemize}
+In both cases dominance extends to the right endpoint. In particular
+we have dominance at $T,p$ on $b'$, so~\eqref{eq:secondcube} applies.
+
+\Sub{A witness surviving additional noise}
+Write $Y_A=Z_A(c+w_R)$ and expand
+\[
+             f(Y_A+t^p U)=\sum_\alpha t^{p|\alpha|}D^\alpha f(Y_A)U^\alpha .
+\]
+By~\eqref{eq:drop} the expression after multiplication by $t^{-\xi}$
+is integral with nonzero residue. Among its monomials with nonzero
+residue choose $U^\gamma$ of largest total degree. Define
+\[
+                    f_* = t^{p|\gamma|-\xi}D^\gamma f .
+\]
+The Hasse differentiation identity
+\[
+ f_*(Y_A+t^p U)=D_U^\gamma\!\left(t^{-\xi} f(Y_A+t^p U)\right)
+\]
+shows that this polynomial is integral and has a nonzero residue
+$\rho(w_R)$ independent of $U$. Indeed, among the surviving exponents,
+only $\gamma$ is componentwise at least $\gamma$. Its contribution
+has coefficient multiplier one in every characteristic. Consequently
+any integral substitution for $U$ preserves this residue.
+
+For any $i\in I$, setting $w_i=0$ leaves a smaller free set still
+containing $A$. The monotonicity of $\beta$ and minimality of $|R|$
+imply that the specialized value of the original $f$ is at least
+$n_p^{Z_A(\theta_A)}(f)>\xi$. Thus the normalized polynomial on
+the right before differentiation reduces to zero there. Specialization,
+Hasse differentiation in $U$ and coefficientwise reduction commute.
+It follows that
+\[
+                     \rho(w_R)|_{w_i=0}=0 \qquad (i\in I).
+\]
+
+\Sub{Using the second cube}
+Put $z=H_T(b')+t^p U_T$ with fresh noise. Use as $\Omega$ the valued
+coefficient field containing the displacements outside $I$ and
+$U_T$, leaving $w_I$ independent over it. We regard $\rho(w_R)$
+as a polynomial in $w_I$ over its residue field. It is still nonzero
+by independence of the other displacements.
+
+For extra displacements $x$ on $A$ put
+\[
+              u_\alpha=[x^\alpha]\big(H_T(b'+x)+t^p U_T\big),
+                \qquad \alpha\in\{0,\ldots,d\}^A.
+\]
+Here $u_0=z$. For $\alpha\ne0$, $|\alpha|\le d k_j=D$ and the
+coefficient functional of Section~\ref{sec:9} puts $u_\alpha$ in
+$\Lambda_z$, since $A$ is free at $b'$ and~\eqref{eq:secondcube}
+gives integrality. The two sets $A,I$ are disjoint. Taking coefficients
+in $x$ and substituting the $I$-displacements commute, giving
+\[
+\begin{aligned}
+ E_Iu_\alpha(w_I)
+   &=[x^\alpha]G(t,b'+x+w_I)
+                  +\mathbf 1_{\alpha=0}\,t^p E_IU_T(w_I)\\
+   &= H_\alpha(c+w_R)
+                  +\mathbf 1_{\alpha=0}\,t^p E_IU_T(w_I).
+\end{aligned}
+\]
+This argument requires no inclusion $A\subseteq T$.
+
+The raw coordinates $(b')_A$ are independent of $w_I$. Insert them
+into the raw slots of $f_*$, obtaining a polynomial $\phi$ over
+$\Omega$ of degree at most $L(|A|)\le L(k_j)=B$. Evaluate it on
+the list $(E_Iu_\alpha(w_I)+t^p W_\alpha)_\alpha$ with fresh
+independent $W_\alpha$. This equals $f_*(Y_A+t^p U)$ with the
+raw noise set to zero and the coefficient noise set to
+$W_\alpha+\mathbf 1_{\alpha=0}E_IU_T(w_I)$. These are integral
+substitutions. The residue is therefore $\rho(w_R)$, independent
+of $W$. The generating-list property of~\eqref{eq:rob} shows that
+$\rho(w_R)\in\V_z$ in the variables $Z=w_I$.
+
+Every monomial of $\rho$ contains every $w_i$ with $i\in I$, since
+setting any of these variables to zero gives the zero polynomial.
+Thus $\pi_I\rho=0$, contradicting~\eqref{eq:secondcube}. This proves
+\eqref{eq:goal}.
+
+The minimal free set, the witness $f$ and the polynomial $\rho$ occur
+only in this correctness proof. The search uses bounded restrictions,
+normalized bases, polynomial identities and finite lists of minors.
+The number of subsets of the specified sizes is polynomial in $m$
+for fixed $d$. This proves the main assertion of Theorem~\ref{thm:search}.
+We next give the additional conditions for the new weight and detail
+the running time.
+
+\Section{11}{Changing weights, initialization and termination}
+\Sub{Numerical conditions for a signed change}
+We complete the proof of Theorem~\ref{thm:search} and give the transition from one stored table to the next. Write $G'$ for the new normalized polynomial. First run both phases of Section~\ref{sec:5} through the conditions of Sections~\ref{sec:7} and~\ref{sec:9}. The resulting charts have~\eqref{eq:goal}. In particular they give access to global valuations by evaluating on boundedly many free coordinates. This conclusion was proved without any next-weight conditions.
+
+Return to~\eqref{eq:one}, with $P>d$. For $|S|=s$ let $A=S\cup\{i\}$. The table of $L(t,X+y_S)$ is a polynomial map with integral coefficients of $Z_A(X)$. Indeed in the table $H_A$ substitute $Z-X_i$ for the displacement at $i$. Multiply the coefficient of $Z^j$ by $t^{b_\epsilon+\epsilon j}$. Substitute $Z=X_i+y_i$ if $i\in S$ and $Z=X_i$ otherwise. The raw coordinate $X_i$ is available for both substitutions. Before the last substitution the resulting polynomial is
+\[
+ \sum_{j=0}^d t^{b_\epsilon+\epsilon j} Z^j
+  [D^j]\,G\bigl(t,X+(D-X_i)e_i+y_{S\setminus\{i\}}\bigr).
+\]
+Here $D$ is a dummy variable. All powers of $t$ in this operation are nonnegative. The same construction with $A=\{i\}$ gives the value of $L$ itself. Since $a=\nu L\le d<P$, equality~\eqref{eq:goal} reads $a$ exactly from the corresponding chart. Independent noise of value $P$ does not affect this minimum.
+
+More generally, for an integral polynomial map $\Phi$, assume $Y'=t^{-a}\Phi(Y)$ is integral and put $P'=P-a$. Then
+\begin{equation}\label{eq:change}
+      \nu f(Y'+t^{P'}V)=\nu f\big(t^{-a}\Phi(Y+t^P U)+t^{P'}V\big).
+\end{equation}
+Indeed
+\[
+ B=t^{-P}\bigl(\Phi(Y+t^P U)-\Phi(Y)\bigr)
+\]
+is integral and independent of $V$. The substitution $V\mapsto V+B$ has integral inverse. On the right of~\eqref{eq:change} each coefficient of a monomial in $V$ is an old test evaluated on $Y+t^P U$. The minimum of those values is the desired value. This proves equality of all value functions at precision $P'$ for the new normalized table $H'_S$ on its assigned old chart $J_{S\cup\{i\}}$ and on the unrestricted tuple. The same holds for $G'$ on $J_{\{i\}}$. It is enough to evaluate the new tables modulo $t^{P'}$ since the input error of order $P$ loses at most $a$ orders under this map.
+
+\paragraph{Computing the new conditions.}
+All reference values are computed on the indicated small charts. Fix $S$ and a positive endpoint or interior sample $q$ of the good-point test at precision $P'$. Form~\eqref{eq:noise} on $H'_S$ in place of $H_S$ and take its valuation in the chart variables, $v$ and $U$. The result is the global $e'_f(q)$. To verify this, insert $H'_S+t^{P'}V$ instead. This simply translates $U$ by $t^{P'-q}V$, so it does not change the valuation. Each coefficient in $v,U$ after the insertion is a polynomial test on the perturbed new table. Their individual valuations agree globally and on the chart by~\eqref{eq:change}. Taking the minimum proves the assertion.
+
+Divide the expressions by $t^{e'_f(q)}$ before taking differentials in $U$. The polynomial coefficients and hence all the minors of their differential coefficient matrix are integral globally. Inserting the extra $V$ again effects an invertible integral change of the coefficient rows, also after reduction. Indeed differentiation commutes with translation by a vector independent of $U$, and translation by the negative vector gives the inverse on polynomials of the same degree bound. At the unrestricted tuple a full column minor on the full-support positions has value zero, by Section~\ref{sec:2} applied to $G'$. At least one such minor therefore has value zero after the insertion. Each such minor before reduction is itself a polynomial test on $H'_S+t^{P'}V$ with scalar coefficients. Its valuation transfers to the assigned chart. Undoing the translation gives the required rank there, including when $q=P'$. The same argument for the valuation of $G'$ shows $G'(0,c)\ne0$ generically on its assigned chart.
+
+Thus append the numerical goodness tests of Section~\ref{sec:2} with the computed orders. They are open, since lower powers vanish identically by the global bounds. They hold generically on their assigned translates. Continue phase two of Section~\ref{sec:5}, checking bounded enlargements after every move. Equality with the frozen reference on each chart persists up to a strict improvement. In that case restart with the original input table and the improved state, recomputing the references when phase one stops. The same decreasing sum of scores bounds these restarts. At termination the center is good for $G'$ and all original conditions are still met. Evaluate the old table on each needed set $S\cup\{i\}$ there using Proposition~\ref{prop:evaluate}, apply the displayed map and truncate. This completes the proof of Theorem~\ref{thm:search}, subject to the cost analysis below.
+
+If $m<s$, one can instead update the full coefficient vector directly. A grid of side $2d+1$ suffices for the two leading forms by the degree bound on their product. To obtain charts as well, apply Lemma~\ref{lem:sparse} separately to each unrestricted observation. Preserve the attaining score minors together with the two nonvanishings by a grid search of bounded dimension, trying all free sets and using the sum of witness degrees to size the grid.
+
+\Sub{The state of a signed update}
+Here is the order of the calculations, with $G$ denoting the old normalization throughout the search. This makes explicit which table answers each query.
+\begin{enumerate}
+\item Keep the old center and table for all calls to Proposition~\ref{prop:evaluate}. Read the old orders from this table. Initialize the moving center there and all free sets to the empty set.
+\item Scan for strict improvements in the old scores. On exhausting them freeze the references. Form the transfer conditions of Section~\ref{sec:7} and the auxiliary conditions of Section~\ref{sec:9}. Meet these by phase two, checking all bounded enlargements after each move.
+\item Once these conditions hold, use~\eqref{eq:goal} to read $a$ and the new reference orders on the assigned charts. Add the new goodness conditions and continue phase two. At either stage, on a strict improvement carry it out and return to step 2 with the improved center and free sets.
+\item When the scans terminate, set $\mu'=\mu-b_\epsilon+a$, $P'=P-a$ and store the new table at the final center. Discard the old table and references.
+\end{enumerate}
+At no point is the unknown table of $G'$ used to reconstruct the old one. Each call in steps 2 and 3 starts with the same certified data from step 1.
+
+\Sub{Initializing by a free inverse}
+At $u=0$ the augmented determinant has $\mu=0$ and no $t$ dependence. Set the original variables to zero and prescribe an invertible matrix $R$ as the inverse of the numerical pencil by setting the matrix of added variables to $R^{-1}-A_0$. Factoring each variable coefficient as $U_iV_i$, including the added ones, gives
+\begin{equation}\label{eq:start}
+       H_S=\det(R)^{-1}\Coeff_{y_S}\det(I+V_S R U_S D(y)).
+\end{equation}
+Here $\Coeff$ denotes the full coefficient vector. To see why this gives the generic tests, regard the entries of $Y$ as indeterminates. For each $X$ the affine change from $Y$ to the whole pencil is invertible, and matrix inversion is its own rational inverse on invertible matrices. Thus the entries of the generic $R$ are algebraically independent over $k(X)$. Since $H_S$ depends on $(X,Y)$ only through $R$, a test vanishes identically on generic pencils exactly when it vanishes as a rational expression in $R$. We may search with $X=0$.
+
+At this step each $e_f(q)$ is $q$ times the least noise degree $j$ having nonzero coefficient. Multiplying the whole table by a nonzero scalar multiplies the component at noise degree $j$ by its $(\deg f-j)$th power, by homogeneity of $f$. Differentiating that component with respect to $U$ preserves its scaling factor. Thus the coefficient rows of the differential matrix are rescaled by nonzero factors depending on the relation and its leading degree. Consequently we may omit the factor $\det(R)^{-1}$ in testing attainment and column independence, and one positive $q$ suffices.
+
+For each $S$ find a basis of the linear image of $R\mapsto V_S R U_S$, of dimension at most $(ds)^2$. On this image choose, for each relation, one nonzero coefficient at the generic least noise degree. Choose one nonzero column-rank minor at that generic leading matrix. These exist by Section~\ref{sec:2} and~\eqref{eq:start}. They are polynomials of bounded degree on the image.
+
+Fix the entries of $R$ one at a time, preserving nonzero restriction of each chosen polynomial to the remaining affine image. Check this by coefficient comparison on the bounded-dimensional image, recomputed by linear algebra. Indeed, let the unfixed entries be $x,x_2,\ldots$ and let $x$ be next. For each polynomial, some coefficient as a polynomial in $x_2,\ldots$ is a nonzero univariate polynomial of $x$. At most its degree many values of $x$ lose this witness. A grid larger than the sum of the degrees suffices. To check a trial value do not expand in all the remaining entries. Their unit matrices have known images, and substituting independent coordinates on a basis of their span tests the whole affine image. The image dimension is bounded even if the number of unfixed entries is large. The resulting $R_0$ need not be invertible. On $I+z(R_0-I)$ the chosen conditions hold at $z=1$ and the determinant is nonzero at $z=0$. A univariate grid realizes all simultaneously. This constructs a good center. At zero weights the initial table is obtained by direct evaluation and interpolation.
+
+\Sub{Reading the binary weights}
+Use $P_0=md+1$ after augmentation. Begin at weight zero and precision $P_0$. Write the absolute values of the target weights $-w_i$ in binary, padding on the left and multiplying each bit by its sign. At every digit, from most to least significant, perform the following.
+\begin{enumerate}
+\item Double $u,\mu$ and the precision. Substitute $t^2$ for $t$ in the table. The old center remains good since~\eqref{eq:noise} at $q$ becomes the old expression at $q/2$ with that substitution, doubling its value with identical reduction.
+\item For each nonzero signed bit $\epsilon$ at label $i$, apply the search and~\eqref{eq:one}. Update $\mu$, the center and the table. Precision decreases by at most $d$.
+\item Lower the precision to $P_0$. Goodness is preserved.
+\end{enumerate}
+Before a signed update $P>d$ and after it $P\ge P_0$. Every table replaces the preceding one. Evaluation never recursively calls earlier weight stages. At the end $u=-w$, so use $-\mu$ and the augmentation cutoff to recover $D(w)$ or report $-\infty$.
+
+\Section{12}{Realizing the short-weight algorithm}
+
+\begin{prop}[Short weights]\label{prop:short}
+For each fixed $d$ there is one deterministic procedure over all input fields which, given also an integer $h\ge1$ with $|w_i|<2^h$, returns $D(w)$ in $\operatorname{poly}_d(n,m,h)$ elementary operations. Over $\Q$, scalar bit lengths throughout are bounded by $\operatorname{poly}_d(L+h+1)$.
+\end{prop}
+\noindent We prove the proposition in this section. The proof uses the single-center algorithm just given. We construct the program and bound its operations and intermediate sizes together.
+
+\Sub{Counting the searches}
+Here $m$ is again the original number of variables and $M=m+n^2$ is the enlarged number. For the nontrivial cases of Section~\ref{sec:1}, the auxiliary weight $-2nW-1$ has magnitude less than $2^{h+n+2}$. We can therefore use $h+n+2$ rounds without first computing a binary length. Form the powers of two by doubling. To obtain the digits of an absolute weight, scan the powers from largest to smallest, comparing with the remainder and subtracting whenever possible. After the comparison at $2^i$ the remainder is below $2^i$, by induction. This takes $O(M(h+n+2))$ basic operations for all labels. There are at most $M$ signed changes per round and $P\le 2(Md+1)$. The value $\mu$ and all intermediate weights have magnitude bounded by $(n+1)2^{h+n+3}$, by the total degree bound and the signed digit rule. These large signed integers are used for offsets and comparisons. They are never lengths of coefficient arrays.
+
+For fixed $d$ all the constants in the local construction are finite and independent of the field. In particular, the sequence in~\eqref{eq:growth} is generated as needed in the finite tree of Lemma~\ref{lem:select}, before any Ramsey bound is used. Let
+\[
+ N_0=\sum_{i=0}^{K_*}\binom Mi,\qquad
+ N_1=\sum_{i=0}^{B_*}\binom Mi,\qquad
+ C_0=\max_{0\le i\le K_*}\sum_{\substack{\alpha\in\N^{r(i)}\\|\alpha|\le L(i)}}|\alpha|.
+\]
+We can enumerate subsets of size $i$ by scanning ordered $i$-tuples and keeping strictly increasing tuples. Thus the counts above and the enumeration costs are polynomial in $M$. Lists of labels can be united, compared or restricted by scanning their entries, for example in $O((M+1)^2)$ operations. A pass through all bounded enlargements makes at most $N_0 N_1$ comparisons of scores. A strict improvement decreases the nonnegative integer sum of scores, initially at most $C_0PN_0$ by~\eqref{eq:score}. Even a restart caused by a move for the next weight is charged to this sum.
+
+In one period with fixed references there are $O_d((P+1)N_0)$ conditions. Indeed each observation set uses $O_d(P+1)$ samples, and per sample all lists in Sections~\ref{sec:7} and~\ref{sec:9} have bounded size, including the lists over subsets of a fixed observation set. Each of the two phase-two lists requires at most one move per condition. Thus the number of passes and attempted moves, counting a whole grid scan as one attempt, is bounded by
+\[
+ O_d\big((1+C_0PN_0)(1+(P+1)N_0)\big).
+\]
+At each strict improvement there are only boundedly many choices of the replacement free set within the enlarged set. No scan over subsets of unbounded size or over possible pivot profiles occurs.
+
+For a grid scan the number of changed coordinates is at most $r(K_*)+B_*$. Keep the references fixed, including all choices of normalized rows, relations and minors used to define the conditions. A coefficient of a true table at a moved center has degree at most $n$ in the move parameters. Taking a coefficient in any further independent displacements or noise does not increase this bound. Every score witness, order witness and minor in the conditions has bounded degree in such entries, with scalar coefficients fixed before the move. Indeed each expression uses bounded multiplicative depth and products of bounded arity. Extracting a coefficient in $t$ may require sums of length growing with $P$, but taking a sum does not increase the maximum degree in the move parameters. This remains true after clearing the fixed denominators of scalar tests. For the next-weight conditions use Section~\ref{sec:11}. Hence the witness degree per condition is at most $C_d(n+1)$ for a constant obtained by multiplying the degree bounds of these fixed polynomial maps. The same bound holds for witnesses that a remaining condition is generically feasible on a translate. By the grid principle, a side of $1+C'_d(n+1)(P+1)N_0$ suffices, increasing the constant to cover the conditions on all scores and on goodness. Since the dimension is bounded, testing every grid point is polynomial work provided each check is polynomial. The search in the initial matrix $R$ has separate one-coordinate scans as described in Section~\ref{sec:11}, with $n^2$ entries and a last univariate determinant of degree at most $n$.
+
+\Sub{What a check computes}
+First count operations over the working constant field. An array of $b$ entries can be written or copied by a loop with $O(b+1)$ reads, writes, index and control operations. A dot product of length $b$ has the same order of cost including the multiplications and additions. A matrix product of sizes $a$ by $b$ and $b$ by $c$ uses $ac$ such loops and $O(ac+a+1)$ further operations. Choices among rows, minors, list entries and nodes use fixed-order scans and scalar comparisons or zero tests. In an individual local check all coefficient arrays have boundedly many variables of bounded degree except for the precision variable, the grid field representation below and the univariate interpolation in Proposition~\ref{prop:evaluate}.
+
+Let $e$ be a common multiple of the denominators of both sample lists and of $1,\ldots,d$. Such an $e$ independent of $P$ exists by the midpoint rules. One can scan the integer positions in $[0,eP]$, marking endpoints and midpoints by scaled integer arithmetic. Use $T=t^{1/e}$ as a formal variable. No root in the input field is needed. Read only the polynomial truncations in $t$ supplied by Proposition~\ref{prop:evaluate}. When a score or a normalized residue involves an order higher than $P$, compute on a chosen lift exactly, as justified in Section~\ref{sec:4}.
+
+\begin{enumerate}
+\item Record a rational function of $T$ as a pair of polynomials, with nonzero denominator. For a nonzero numerator, scanning for the first nonzero coefficients in both arrays gives the difference of their indices, hence $e$ times the valuation. Their ratio gives the residue after normalizing the order. Zero is detected by scanning the whole numerator. Negative powers go in the denominator.
+\item Initial lifted entries have degrees $O_d(P+1)$. For a degree bound $b$ addition and multiplication by cross products give degrees at most $2b$ and cost $O((b+1)^2)$ by the two nested coefficient loops. Division by a nonzero fraction interchanges its entries before multiplication. Each normalized basis uses a bounded-size minimum minor and cofactors. The relation search in Lemma~\ref{lem:transfer} is a bounded-size homogeneous linear system over these fractions. To obtain a nonzero kernel vector, choose a largest nonzero minor, take one outside column and solve for its dependence on the selected columns by cofactors. The rank ensures the dependence holds in every row. At rank zero use a coordinate vector.
+\item Each auxiliary matrix of Section~\ref{sec:9} uses just such a basis, bounded-degree substitutions, differentiation by the binomial formula and bounded-size minors. For a test with rational function coefficients one can take a common denominator across its bounded number of monomials, then scan coefficients of each independent monomial separately.
+\end{enumerate}
+In each individual check the number of successive fraction operations on any dependency path in these steps is bounded in terms of $d$. Normalizations for a new sample or a new reference are rebuilt from the truncated table. Each nonzero test therefore has order of magnitude $O_d(P+1)$ in absolute value, since its numerator and denominator degrees stay of that order. No division of power series is needed.
+
+For the underlying table evaluations, Proposition~\ref{prop:evaluate} gives a polynomial number of line trials, each with at most $M$ coordinate changes and at most $\binom Ms$ local systems of repairs per change when $M\ge s$. All trials start from the fixed input table of this signed step. Interpolation at a single point from $b$ successful nodes by the Lagrange formula uses $O((b+1)^2)$ operations by forming each product separately. For several bounded-degree variables one can interpolate one axis at a time by expanding the bounded-degree Lagrange polynomials. If $M<s$ the entire coefficient list per layer is bounded. This proves the polynomial count over the working field.
+
+\Sub{One program over all fields}
+The relations of Section~\ref{sec:2} have primitive integer coefficients. Encode their finite lists for fixed $d$ using $0,1$, repeated addition and subtraction. Reduction in the input field preserves each identity and leaves each chosen relation nonzero. Form all coefficients of translations and Hasse derivatives using integer binomial coefficients in the same way. Retain zero entries in the coefficient arrays. Pivots and nonvanishing witnesses are always tested in the working field, so a coefficient disappearing in small characteristic needs no prior exceptional-prime list.
+
+Use $k(\zeta)$ with $\zeta$ an indeterminate independent of all variables in the proof. For node index $j\ge0$ use $j\cdot 1$ if $i\cdot 1\ne0$ for every $1\le i\le j$, and $\zeta^j$ otherwise. Repeated addition and a flag for the first zero generate these choices. Before the first zero the nodes are distinct by subtraction, and the later nodes are nonconstant of distinct degrees. The number of requested nodes is polynomial by the preceding counts. All are scalars in $k$ in characteristic zero. The embedding into $k(\zeta)$ preserves every zero or nonzero coefficient of the determinant.
+
+Represent a fraction in $\zeta$ by reduced dense numerator and denominator arrays with monic denominator, using a scalar tag for constants. Test zero on the numerator. An operation on two constants takes place directly in $k$. For other operations form the usual cross products, divide by their polynomial gcd and normalize the denominator, returning a scalar when possible. If the reduced input degrees are at most $b$, the unreduced degrees are at most $2b$. A long division of degree at most $2b$ takes at most $2b+1$ cancellations with a linear scan and subtraction each. The Euclidean algorithm has at most $2b+2$ divisions by degree decrease after the first step. This costs $O((b+1)^3)$ input-field and index operations including array access. We next bound $b$ throughout the computation and, separately, the bit lengths on rational inputs.
+
+\Sub{Heights throughout the computation}
+For the extension-field calculation let the height of a reduced fraction be two plus the larger degree of numerator and denominator, counting the zero numerator as degree zero. For $k=\Q$ the program uses only the scalar branch. In this case use two plus the larger binary length of the absolute numerator and positive denominator in lowest terms. This controls the sum of the signed lengths up to a constant factor. We use the same estimates for both heights. Inversion of a nonzero scalar preserves height. A product or sum has height at most the sum of the input heights plus one, by forming a common denominator. These inequalities alone do not suffice under repeated squaring. The following bounds control where long chains of arithmetic can occur.
+
+\paragraph{Linear algebra.}
+For a $b$ by $b$ matrix of entries of height at most $H$, multiply through by the product of its denominators. All resulting entries are integers or polynomials of size $O(1+b^2H)$ in the corresponding measure. Every minor of order $a\le b$ then has size $O(1+a b^2H+b^2)$ by the determinant expansion, using $\log_2(b!)\le b^2$ for integers. Dividing by the clearing factor to power $a$ gives polynomial height for every original minor as well. The expansion serves only to bound heights.
+
+Here is an elimination procedure with the same type of bound for temporary entries. At each step scan the remaining block for a nonzero entry, move it to the corner by row and column swaps, and update every other entry of the remaining block by $x_{ij}-x_{i1}x_{1j}/x_{11}$. If the whole block is zero, stop. After $a$ pivots let $B$ be the invertible submatrix on the selected rows and columns of the original matrix, in pivot order. Every active entry is
+\[
+ x-u B^{-1}v=\det\begin{pmatrix} B&v\\u&x\end{pmatrix}/\det B
+\]
+with the corresponding original border. Indeed eliminating the first $a$ columns from this row subtracts the unique linear combination with multipliers $uB^{-1}$. The single-pivot update effects just this elimination in sequence. The identity follows by the same subtraction in the bordered determinant. Each pivot therefore increases the order of an invertible minor by one. A zero remaining block proves that all remaining rows are combinations of the chosen rows. Determinants are obtained by multiplying pivots with the swap signs, or returning zero on early termination. Each step uses $O((b+1)^2)$ operations and $O((b+1)^3)$ suffice in total. The minor estimates bound each active entry anew and hence also the temporary products and partial pivot products. Inverses, when needed, may use $b^2$ additional cofactor computations. For a rectangular matrix use the same procedure with $b$ the larger dimension.
+
+In particular a rank factorization needed for initialization is computed as follows. With pivot row and column lists $I,J$ and $B=A[I,J]$, use
+\[
+               A=A[:,J]\,B^{-1}A[I,:].
+\]
+The chosen columns span, and restricting to $I$ determines their coordinates. For rank zero use zero factors, and pad with zeros up to the promised rank in all cases. Linear images in the construction of $R$ use original pivot columns as a basis. This controls both the dimensions and heights involved in finding the starting center.
+
+\paragraph{Centers and trial points.}
+All nodes used in the grids have polynomial height. The preceding estimates bound $R^{-1}-A_0$ at initialization because the entries of $R$ are obtained from grid values by one affine interpolation. During the entire binary procedure, updating a numerical center adds a grid displacement to each changed coordinate. There are polynomially many moves, including moves followed by a restart. Height therefore grows additively by at most a polynomial amount at each move. The search never promotes a point obtained by a long interpolation calculation to be the next center. For a trial evaluation, choosing free coordinates on a product grid, adding displacements and forming the partial line points in Proposition~\ref{prop:evaluate} requires only boundedly many more scalar operations per coordinate. Thus these auxiliary points too have polynomial height.
+
+\paragraph{True tables.}
+At any such point $c$, clear all matrix entries and coordinates by one common denominator $z$. Its size is polynomial since their number and heights are. For any weight vector $u$, any $t$-layer and any displacement monomial, multiplication by $z^{2n}$ clears the corresponding coefficient of
+\[
+ t^{-\mu}\det\left(A_0+\sum_{i=1}^{M}t^{u_i}(c_i+y_i)A_i\right).
+\]
+There are at most $n!(1+2M)^n$ terms before collection, and each cleared term is a product of at most $2n$ cleared factors or copies of $z$. In the rational case the logarithm of the number of terms is polynomial. In the polynomial case summation cannot increase the maximum degree. Selection of a layer only removes terms. Thus each reduced coefficient has polynomial height independently of how many previous updates were made.
+
+\paragraph{Temporary calculations.}
+At the beginning of a local repair every known position is a true translated coefficient and the other positions are zero. After each correction the corrected positions are again true coefficients by~\eqref{eq:repair}. The other positions remain unchanged. Consequently the preceding bound applies afresh before each of the $Pd$ corrections, including inside a trial that later fails. A correction uses boundedly many polynomial products and linear solves of bounded dimension. In a coefficient convolution of length $b$ each partial sum has at most $b$ products, so input height $H$ gives height $O((b+1)(H+1))$. Applying this estimate a bounded number of times to the $T$-arrays gives polynomial height, also for the exact computations on lifted data and the cleared minor tests. Solving for the error has bounded dimension, and substituting the numerical displacement has degree at most $d$. The numerical line interpolation is a sum of polynomially many products and quotients of polynomial length, each built directly from nodes and sampled values. The same height inequality applies to all partial results.
+
+These arguments bound every reduced $\zeta$-degree, so the cost of simulating the working field is polynomial. On rational inputs they bound all intermediate rational sizes. Offsets and weights have the bit bounds from the beginning of the section. Other integers are loop bounds, indices, counts, scaled precision orders or fixed constants and have polynomial bit length. The choices of the finite lists, degree bounds and grid sizes use only $d$ and the displayed size parameters. Each search takes the first passing choice in a fixed enumeration. Neither algebraic independence tests nor nondeterministic specialization occurs in the program. This constructs a single deterministic procedure over all fields, proving Proposition~\ref{prop:short}.\done
+
+\section{Strongly polynomial optimization}\label{sec:strong}
+
+Return to the original $m$ variables, before augmentation. Proposition~\ref{prop:short} allows a polynomial dependence on a supplied bound for the bit length of the weights. We use this procedure only with bounds computed from $m,n,d$. The first step preserves the whole ordering of the support by replacing the objective. The second recovers an exponent, so that we can evaluate the original objective exactly.
+
+If $n=0$, $m=0$ or $d=0$, the polynomial is constant. Compute the numerical determinant of $A_0$ with the empty determinant equal to $1$. A zero determinant gives $-\infty$, and a nonzero determinant gives degree zero with sole exponent $0$ and exposing vector $0$. This is also the constant case of Proposition~\ref{prop:short} with zero weights. In what follows $m,n,d\ge1$.
+
+\Sub{Compressing the weights by integer arithmetic}
+We give the Frank--Tardos step~\cite{FT} in detail to account for simultaneous approximation and rounding. Set
+\[
+ R=2n+1,\qquad H=m+1,\qquad T=(2R\,2^{\lceil m/4\rceil})^H.
+\]
+We will construct $v\in\Z^m$ satisfying
+\begin{equation}\label{eq:shortweights}
+ \operatorname{sign}(w\cdot z)=\operatorname{sign}(v\cdot z)
+ \qquad(z\in\Z^m,\ \|z\|_1<R).
+\end{equation}
+Indeed, for any two support exponents $\alpha,\beta$ we have $\|\alpha-\beta\|_1\le |\alpha|+|\beta|\le 2n$. Thus~\eqref{eq:shortweights} preserves their comparison, including a tie.
+
+Start with $v=0$ and $r=w$. Perform $m$ rounds, leaving the state unchanged if $r=0$. Otherwise put $M=\|r\|_\infty$ and construct $1\le q\le T$ and $y\in\Z^m$ with
+\begin{equation}\label{eq:smallapprox}
+ \|y\|_\infty\le q,\qquad R\|qr-My\|_\infty<M .
+\end{equation}
+We give the construction below. Using the old state on both right sides, set
+\[
+       r'=qr-My,\qquad v'=(2n\|y\|_\infty+1)v+y.
+\]
+For every $z$ in~\eqref{eq:shortweights}, the first nonzero sign in $(v\cdot z,r\cdot z)$ equals the sign of $w\cdot z$, with zero if both entries vanish. This holds initially. If $v\cdot z\ne0$, its absolute value is at least one, so $|y\cdot z|\le 2n\|y\|_\infty$ implies that $v'\cdot z$ retains its sign. If $v\cdot z=0$, we have $v'\cdot z=y\cdot z$ and
+\[
+ q(r\cdot z)=M(y\cdot z)+r'\cdot z,\qquad
+ |r'\cdot z|\le \|r'\|_\infty\|z\|_1<M.
+\]
+For $y\cdot z\ne0$ the first summand determines the sign. Otherwise $r'\cdot z$ gives the sign, proving the invariant in all cases.
+
+Every coordinate with $r_i=0$ or $|r_i|=M$ has $r'_i=0$, since $r'_i$ is divisible by $M$ and has magnitude less than $M$. The number of nonzero coordinates therefore decreases at every active round. After $m$ rounds $r=0$, giving~\eqref{eq:shortweights}. Also $\|v\|_\infty<(RT+1)^j$ after $j$ rounds, since the initial norm is zero and
+\[
+ \|v'\|_\infty\le (2nT+1)\|v\|_\infty+T
+       < (2nT+1)(RT+1)^j+T\le (RT+1)^{j+1}.
+\]
+The signs and the test vectors $z$ are used only in the proof. Each maximum and each vector update is a scan of the $m$ coordinates.
+
+\paragraph{The small lattice.}
+Round $Tr_i/M$ to the nearest integer $a_i$, with ties upward. Write $a=(a_1,\ldots,a_m)^\top$. Use the lattice generated by the rows of
+\[
+ \begin{pmatrix}1&a^\top\\0&T I_m\end{pmatrix}.
+\]
+Each row has entries of magnitude at most $T$. Suppose we have a nonzero lattice vector $(q,(qa-Tb)^\top)$ with every coordinate of magnitude at most $T/(2R)$, where $q\in\Z$ and $b\in\Z^m$. If $q=0$, divisibility by $T$ forces all coordinates to vanish, a contradiction. Negate the vector if needed to have $q>0$. Then
+\[
+ T|qr_i-Mb_i|
+ \le q|Tr_i-Ma_i|+M|qa_i-Tb_i|
+ \le \frac{T}{2R}\frac M2+\frac{TM}{2R}
+ =\frac{3TM}{4R}.
+\]
+Choose $y_i$ by rounding $qr_i/M$ to the nearest integer with ties upward. This can only reduce the left side with $y_i$ in place of $b_i$, and $|y_i|\le q$ since $|r_i|\le M$. This proves~\eqref{eq:smallapprox}. The procedure needs only the first coordinate of the short vector.
+
+\paragraph{A bounded reduction schedule.}
+We use a variant of the lattice reduction argument of Lenstra, Lenstra and Lov\'asz~\cite{LLL}. For a current basis $b_1,\dots,b_H$ of rows write $D_i$ for the determinant of the Gram matrix $(b_j\cdot b_l)_{j,l\le i}$ and $D_0=1$. All $D_i$ are positive integers. Put $\lambda_i=D_i/D_{i-1}$. Orthogonalizing the rows by subtracting projections on the preceding rows is a triangular transformation of determinant one on every prefix. Its Gram matrix is diagonal, so $\lambda_i$ is the squared length of the $i$th orthogonalized row. These Euclidean quantities are used for the analysis.
+
+For each $1\le i<H$ make a trial starting from the same current basis. Compute the coefficients $c_1,\ldots,c_i$ of the orthogonal projection of $b_{i+1}$ onto the first $i$ rows by solving
+\[
+ \sum_{l=1}^i (b_j\cdot b_l)c_l=b_j\cdot b_{i+1},\qquad 1\le j\le i.
+\]
+Round each $c_l$ to $u_l$ with ties upward. Subtract $\sum_{l\le i}u_l b_l$ from $b_{i+1}$, then exchange rows $i,i+1$. These integral operations are invertible over $\Z$ and preserve the row lattice. Prefixes of length less than $i$ are unchanged. On prefixes of length at least $i+1$ the operations have determinant $-1$, preserving the Gram determinant. Thus only $D_i$ can change. With $\eta=c_i-u_i$, its trial value satisfies
+\[
+ D_i'=D_{i-1}\bigl(\lambda_{i+1}+\eta^2\lambda_i\bigr)
+      =D_{i-1}D_{i+1}/D_i+\eta^2D_i,\qquad |\eta|\le 1/2.
+\]
+Indeed, after orthogonal projection away from rows $1,\dots,i-1$, the new $i$th row is the sum of the old orthogonalized row $i+1$ and $\eta$ times the old orthogonalized row $i$. The two are perpendicular.
+
+In each iteration accept the first trial in increasing $i$ for which $4D_i'<3D_i$. If no such trial exists the state is stable and remains unchanged. One acceptance multiplies the positive integer $\prod_{i=1}^H D_i$ by less than $3/4$. Take
+\[
+ B=(n+m+6)H+1,\qquad E=(H+2B)H^2,\qquad N=3(E+1).
+\]
+Here $T<2^B$ since $2R=4n+2<2^{n+3}$ and $\lceil m/4\rceil\le m$. Initially $D_i\le(HT^2)^i$ by the product formula for orthogonalized lengths. Hence the potential is at most $2^E$. Since $(3/4)^3<1/2$, a run with $N$ acceptances would leave the potential below one. Thus $N$ iterations suffice.
+
+At stability $\frac34 D_i\le D_i'\le D_{i-1}D_{i+1}/D_i+\frac14D_i$, whence $\lambda_i\le 2\lambda_{i+1}$. Multiplication of $\lambda_i\ge 2^{-(i-1)}D_1$ for $1\le i\le H$ gives
+\[
+ D_1^H\le 2^{H(H-1)/2}D_H=2^{mH/2}T^{2m},
+\]
+since the determinant of the full basis has absolute value $T^m$. By construction $T^{2/H}\ge (2R)^2 2^{m/2}$. Thus $D_1\le (T/(2R))^2$. The first basis row is nonzero and every coordinate has magnitude at most its length $\sqrt{D_1}$. This supplies the required vector without any square root computation.
+
+\paragraph{Bounds for the exact computations.}
+We give explicit sizes so that no loop in the construction needs the length of a supplied weight. To compute $\lceil m/4\rceil$, scan $j=0,\ldots,m$ for the first $4j\ge m$. Form powers by successive multiplications. The number of such steps for $T$ is $O(m+H)$. The reduction uses the integer bounds
+\[
+ B_1=B+(H+1)(N+1),\quad B_2=2B_1+H+1,\quad
+ B_3=H(B_2+1+H)+1 .
+\]
+If the maximum basis entry magnitude is $A$, the orthogonal residual of row $i+1$ has length at most $\sqrt H A$. The rounded correction adds errors of magnitude at most $iA/2$ per coordinate to this residual. Thus even in a trial basis every entry has magnitude at most $2HA$. Since $2H\le 2^{H+1}$, every stored or trial basis entry has magnitude less than $2^{B_1}$. All dot products used above have magnitude below $H 2^{2B_1}<2^{B_2}$, including partial sums.
+
+Compute each projection coefficient by Cramer's rule. Its numerator is a Gram determinant with one column replaced by the right side, and its denominator is $D_i$. The order is at most $H$. In any of these determinant computations, minors of a matrix whose columns are input columns, sums of two input columns, or unit vectors have absolute value at most
+\[
+     H!\,2^{H(B_2+1)}<2^{B_3}.
+\]
+This follows by expanding a minor and using $H!\le 2^{H^2}$. Consequently the rounded projection coefficients have magnitude at most $2^{B_3}$, since the denominator is a positive integer. Intermediate partial sums in the basis correction are bounded by $(H+1)2^{B_1+B_3}$ even before the cancellation that gives the bound $2^{B_1}$.
+
+\paragraph{Integer determinants with bounded division.}
+For completeness let $A$ now denote an integer matrix of order $p\le H$ with entries of magnitude below $2^{B_2}$. Start with $S=I_p$, its determinant $\delta=1$ and its adjugate $U=I_p$. At stage $i$ the first $i-1$ columns of $S$ have been installed and the remaining columns are unit vectors. Replacing column $i$ by $x$ gives determinant $\delta'=(Ux)_i$ by cofactor expansion. Try $x=A_i$ and then $x=A_i+A_j$ for $j>i$, writing $A_j$ for column $j$. Use the first nonzero $\delta'$. At each stage the matrix consisting of the installed prefix and the remaining original columns has determinant $\det A$, because additions use a later column that is still present. If every trial fails, the nonzero row $e_i^\top U$ annihilates $A_i,\dots,A_p$ by the trials and all installed columns by $US=\delta I_p$. Thus $\det A=0$.
+
+When a trial succeeds, install $x$ and use the update
+\[
+ \delta'=(Ux)_i,\qquad
+ U'=\bigl(\delta' U-(Ux-\delta e_i)e_i^\top U\bigr)/\delta .
+\]
+Indeed $S'=S+(x-e_i)e_i^\top$ and $Ue_i=\delta e_i$ because the old $i$th column is $e_i$. Hence $US'=\delta I_p+(Ux-\delta e_i)e_i^\top$ and $e_i^\top US'=\delta'e_i^\top$. Multiplying the numerator by $S'$ gives $\delta\delta'I_p$. Thus the quotient is the adjugate of $S'$, so entrywise division is exact and the minor bound applies afresh. Each dot product or update numerator has magnitude bounded by $4(H+1)^2 2^{3B_3}$ by the displayed formulas. At the end $\delta=\det A$.
+
+\paragraph{Implementing every quotient.}
+Normalize the denominator sign to make it positive. For an integer numerator $u$ and denominator $s>0$ with $|\lfloor u/s\rfloor|<2^b$, start at $v_0=-2^b$. For $j=b,b-1,\ldots,0$, replace the current $v_0$ by $v_0+2^j$ if $s(v_0+2^j)\le u$. The current value stays at most the floor. The gap to the floor starts below $2^{b+1}$ and after the test at $j$ is below $2^j$, so the last value equals the floor. The powers can be tabulated in $O(b+1)$ operations. Nearest rounding with ties upward uses $\lfloor (2u+s)/(2s)\rfloor$.
+
+One may use $b=B+B_3+3$ for all such calls. The exact adjugate quotients satisfy the minor bound. The projection rounding bound was proved above. The remaining two calls, rounding $Tr_i/M$ and $qr_i/M$, have answers of magnitude at most $T$ even for arbitrarily large $M$. In particular the comparisons use only products with integers of controlled bit length. Since $M\le\|w\|_\infty$, every intermediate integer involving the original weights has bit length at most their maximum bit length plus a polynomial in $m,n$. This also follows directly for $qr-My$ from $|q|,\|y\|_\infty\le T$.
+
+\paragraph{Operation count.}
+A determinant of order at most $H$ needs at most $H$ stages, each with at most $H$ trials. Forming a trial column and its product with $U$ costs $O(H^2)$ by the coordinate formulas. An accepted update takes $O(H^2(b+1))$ including all floor computations. Thus $O(H^4+H^3(b+1))$ operations suffice for one determinant. A reduction trial computes $O(H^2)$ dot products of length $H$, uses at most $H+3$ determinants for the projection and the two Gram determinants being compared, and takes $O(H^2+H(b+1))$ further operations to round and update the basis. Copying a trial basis takes $O(H^2)$ single-entry accesses. There are at most $NH$ trials per active compression round and at most $m$ such rounds. All bounds are polynomial in $m,n$, including the steps to construct and scan the arrays. The potential and orthogonal lengths are needed only to prove the bounds.
+
+\Sub{Recovering the original optimum}
+Compression preserves the maximizing face, but the new optimum need not determine the old objective value. We now recover a point on that face. The argument applies to any nonempty finite support in the indicated integer box.
+
+\begin{theorem}[Exponent recovery]\label{thm:witness}
+Under the assumptions of Theorem~\ref{thm:main} one can, within bounds of the same form, return in the nonzero case an exponent $\alpha$ attaining $D(w)$ and a vector $q$ of polynomial bit length in $m,n$ whose unique maximizer on $\supp F$ is $\alpha$.
+\end{theorem}
+\pf First query the zero weight by Proposition~\ref{prop:short} to detect empty support. Assume henceforth that the support is nonempty, and use the short vector $v$ from~\eqref{eq:shortweights}. Put $C=md^2+1$. For $u\in\{0,\ldots,d\}^m$ define
+\[
+ S(u)=2D(Cv+u)-\|u\|_2^2
+ =\max_{\alpha\in\supp F}
+ \left(2C v\cdot\alpha+\|\alpha\|_2^2-\|u-\alpha\|_2^2\right).
+\]
+The identity follows by expanding the square. Every maximizer on the right maximizes $v\cdot\alpha$, since the secondary term lies between $-md^2$ and $md^2$ and the primary gap between distinct values is at least $2C>2md^2$.
+
+Start at $u=0$. Scan the pairs $(i,j)$ with $1\le i\le m$ and $0\le j\le d$ in order. If replacing $u_i$ by $j$ increases $S$, make the first such change and start a new round. Otherwise keep $u$ unchanged. The integer score starts at $2C D(v)$ and never exceeds $2C D(v)+md^2$. At most $md^2$ rounds can make a change. Thus among $C$ rounds there is one with no improvement, after which $u$ stays fixed.
+
+Fix any maximizing $\alpha$ in the formula for $S(u)$ at that point. If $u_i\ne\alpha_i$, replacing $u_i$ by $\alpha_i$ increases the contribution of this same $\alpha$ by $(u_i-\alpha_i)^2>0$. The maximum would increase as well, a contradiction. Thus every maximizer equals $u$. In particular $u$ belongs to the support and is the unique maximizer for $q=Cv+u$. It maximizes $v$ and therefore $w$ by~\eqref{eq:shortweights}.
+
+Each round uses at most $2m(d+1)+1$ degree queries, allowing recomputation of the current score. Each candidate vector and its squared norm require $O(m)$ operations in addition to those queries. For all queries and for the final $q$ use the common bound
+\[
+ h_*=m(B+n+3)+C+d+1,\qquad
+ \|Cv+u\|_\infty\le C(RT+1)^m+d<2^{h_*},
+\]
+since $RT+1<2^{B+n+3}$ and $C+d<2^{C+d+1}$. Thus Proposition~\ref{prop:short} gives the required operation and height bounds for every query. Every finite degree returned in these queries has absolute value at most $n2^{h_*}$, so the scores have polynomial bit length as well.\done
+
+\Sub{Putting the bounds together}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+First handle the constant cases as described at the start of this section. Otherwise let $\mathrm{Deg}$ denote Proposition~\ref{prop:short} on the original pencil, including the independent augmentation for the argument of each call. The outer program has four steps.
+\begin{enumerate}
+\item If $\mathrm{Deg}(0)=-\infty$, return $-\infty$.
+\item Compute $v$ by the $m$ compression rounds. Set $u=0$, $C=md^2+1$.
+\item Repeat $C$ times. Scan the single-coordinate replacements $u'$ in the box until
+\[
+  2\,\mathrm{Deg}(Cv+u')-\sum_i(u'_i)^2
+       > 2\,\mathrm{Deg}(Cv+u)-\sum_i u_i^2 .
+\]
+If found, set $u\gets u'$. Otherwise retain $u$.
+\item Return $\sum_i w_i u_i$.
+\end{enumerate}
+The first step is valid since at zero weights the determinant is $F$ itself. If it is nonzero, changing the weights leaves each monomial distinct in the commuting labels, so all subsequent calls have finite answers. The proof of Theorem~\ref{thm:witness} shows that the final sum is $D(w)$.
+
+The zero query can use bit bound one. For the remaining calls supply $h_*$, computed by integer operations on $n,m,d$ alone. Its value is polynomial in $n,m$ for fixed $d$. If the signed digits are needed, form powers of two up to this bound by multiplication and scan them from high to low, comparing with the remaining absolute value and subtracting when appropriate. Thus the algorithm never needs to determine the bit length of an original input weight. Scalar comparisons and individual array accesses suffice throughout. The compression bound, the polynomial number of short queries and Proposition~\ref{prop:short} give a polynomial operation count independent of $W$.
+
+Over $\Q$ each query uses the original matrices and weights of bit length at most $h_*+2$ per coordinate. Its dense input length is polynomial in the original input length $L$, which bounds $m,n$ for these dense instances. The height bound of Proposition~\ref{prop:short} therefore applies afresh on every call. The bounds on compression and scores cover the intervening steps. Each partial sum in the final dot product has magnitude at most $mdW$. All loops and branch tests described above are deterministic and the same program applies to every field. Since $n+m+2,L+2\ge 2$, all fixed multiplicative constants in the two polynomial bounds can be absorbed by increasing the exponents $c_d,b_d$.
+\end{proof}
+
+\Needspace{19\baselineskip}
+\Sub{A consequence for minors}
+For an $a$-by-$b$ pencil $M$ and $0\le h\le\min(a,b)$ form the square pencil of order $a+b-h$
+\[
+ \begin{pmatrix}M&Y\\Z&0\end{pmatrix},\qquad
+ Y\in k[\mathbf y]^{a\times(a-h)},\quad Z\in k[\mathbf z]^{(b-h)\times b}.
+\]
+Give every entry of $Y,Z$ a distinct new variable of weight zero. Each new coefficient has rank one. In a determinant term each of the last $a-h$ columns must be paired with a distinct top row and each of the last $b-h$ rows with a distinct left column. Their variables specify both matchings uniquely. The remaining $h$ rows and $h$ columns contribute the corresponding minor of $M$ up to an overall sign, by expansion along the specified entries. Conversely any such minor occurs by choosing matchings on its complements. Distinct matching monomials cannot cancel one another. Applying Theorem~\ref{thm:main} with bound $\max(1,d)$ computes the maximum degree of a minor of each prescribed size. The largest size with finite answer gives commutative rank. This corollary uses only the determinant algorithm of Theorem~\ref{thm:main}.
+
+\Sub{Summary of the bounds}
+The following counts refer to a single square input. As in the proof, $M=m+n^2$ counts the variables after augmentation, and $C=md^2+1$. The quantities $C_0,N_0,N_1$ are defined in Section~\ref{sec:12}. For one invocation with query bit bound $h$, the counts nest as follows.
+\begin{center}\small
+\begin{tabular}{@{}p{.43\linewidth}p{.49\linewidth}@{}}
+\toprule
+Part of the algorithm & Upper bound\\
+\midrule
+Active compression rounds & $m$, with at most $NH$ reduction trials per round\\
+Degree calls, including the zero query & $1+C(2m(d+1)+1)$\\
+Bit bound supplied to any call & $\max(1,h_*)$\\
+Signed changes per call & $M(h+n+2)$\\
+Layers needed at a signed change & $P\le 2(Md+1)$\\
+Strict score improvements per change & $C_0PN_0$\\
+Moves for fixed references & $O_d((P+1)N_0)$\\
+Score comparisons per enlargement scan & $N_0N_1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, both the precision within a call and the number of calls are bounded before any lattice trial is made. Even a long sequence of cancellations of high-weight terms does not cause an iteration over the intervening integer weights. The potentially large exponents in the polynomial operation bound come from the fixed label sizes and grid dimensions used in the search.
+
+\clearpage
+\section{Formalization and verification}\label{sec:lean}
+The main Lean declaration is \texttt{WeightedEdmonds.strong\_degree}. The Lean development proves the theorem for an explicitly specified language of programs. Its order of quantifiers is
+\[
+ \forall d\ \exists p,c,b\quad
+ \bigl(\forall k\ \forall x\in\mathcal I_d(k),\ \mathcal C(p,c,b,x)\bigr)
+ \ \land\
+ \bigl(\forall x\in\mathcal I_d(\Q),\ \mathcal H(p,b,x)\bigr).
+\]
+Here $\mathcal I_d(k)$ consists of dense matrices and signed weights satisfying the rank promise. The field has type \texttt{Type} with a \texttt{Field} instance. In the code \texttt{x.n} counts labels and \texttt{x.m} is the matrix order, the reverse of the paper's convention. The rank proof belongs to the specification. The program receives the two dimensions, the weights and the matrix entries. In particular it receives neither a bound on their heights nor a characteristic or a rank factorization.
+
+\Sub{What is counted}
+There are six program constructors. An atom applies a primitive operation, sequential composition passes a result, pairing runs both components, a conditional evaluates its test and the selected branch, tabulation creates an array one cell at a time, and bounded iteration passes a state. The 28 primitive operation codes carry no data. There is no constructor for an arbitrary function, an oracle, or a cost supplied by the programmer. Compound values are handled by references. The execution function \texttt{Cost.Trace.execute} returns an output and a chronological list of events. The length of this very list is the running time in $\mathcal C$.
+
+\begin{center}
+\begin{tabular}{@{}lp{.55\linewidth}@{}}
+\toprule
+Operation & Events in addition to evaluating its inputs\\
+\midrule
+Binary field multiplication & Two projections and one scalar multiplication\\
+Field inversion & Zero test, branch, inverse or zero\\
+Array lookup & Two projections, length, test, branch, read or default\\
+Tabulation of length $r$ & $4+6r$ events plus the $r$ body executions\\
+Iteration of length $r$ & $4+8r$ events plus the $r$ body executions\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two counts include the final comparison and exit branch. The safety predicate requires that every actual inverse have nonzero operand and every read have a valid index. The only observations of arrays are through their length and individual entries. For example a scalar product uses a loop of scalar multiplications and additions with indexed reads. Tabulating these products gives the matrix product. Pivot selection scans candidates and the elimination update builds the new entries individually.
+
+The analysis uses a second, compositional interpreter with a scalar height function $H$. The theorem \texttt{Cost.Trace.exact\_run} proves agreement of the result and time for every program, input and $H$. The measured trace bound controls the maximum scalar height in each event's arguments and result and in the final output. Heights of pairs and arrays take a maximum, including array lengths. No program may branch on $H$. Over $\Q$ the external measure adds the signed numerator length to the denominator length. These facts give $\mathcal H$ for the same $p$ as in $\mathcal C$. The success flag separates $-\infty$ from a finite negative degree.
+
+\Sub{Relationships between the two proofs}
+The mathematical presentation uses one comparison point with a list of open conditions. The formal implementation realizes the simultaneous comparison using a finite array of points and tests of mixed minors. To explain the difference, suppose at most $b$ auxiliary tests have to hold and the relevant coefficient matrices have at most $H$ rows. The array has more than $bH$ slots. For $h\le H$ rows the controller tests full minors with columns assigned to distinct slots or retained on a reference chart. It preserves the reference minimum valuation. If a normalized scalar test lost its value at $h$ distinct slots, its nonzero reduced row combination would vanish on all columns from those slots. A full minor attaining the reference value on them rules this out. Thus each test excludes fewer than $h$ slots, so some slot works for all the auxiliary tests. This is a proof of existence inside the comparison argument. The program need not identify that slot by computing global test values. The numerical search, center consolidation and field representation are included in the formal cost proof.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Mathematical task & Selected files under \texttt{WeightedEdmonds/}\\
+\midrule
+Normalization and local recovery & \texttt{Scaling/Pencils}, \texttt{Tables/Reconstruction}\\
+Simultaneous comparisons & \texttt{Search/Cover}, \texttt{Search/Certificates}\\
+Choice of label sets & \texttt{Cube/Selection}, \texttt{Valuation/Ramsey}\\
+Signed digits and realization & \texttt{Algorithm/Binary}, \texttt{Model/Realization}\\
+Compression & \texttt{Compression/Weights}, \texttt{Compression/Reduction}\\
+Recovery and composition & \texttt{Algorithm/Recovery}, \texttt{Algorithm/Composition}\\
+Events and bit lengths & \texttt{Model/Trace}, \texttt{Model/BitLengths}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The supplementary \texttt{Audit.lean} identifies the output predicate with the Mathlib Laurent degree, the usual polynomial degree for nonnegative weights and the maximum in~\eqref{eq:objective}. The separate \texttt{Witness.lean} proves the exponent and exposing-weight result as \texttt{Isolation.Expose.chronological}. It proves nonvanishing of the selected coefficient, without requiring the program to output its value. The formal statement is an existence result for a finite program for each fixed $d$. We do not extract executable code or a practical exponent from the classical choices.
+
+\paragraph{Reproducibility.}
+The accompanying project directory is \texttt{weighted-edmonds}. The author's code repository is \url{https://github.com/tomabou/math}. The development uses Lean~4.28.0 and Mathlib~v4.28.0~\cite{Lean,Mathlib}. The source package pins the dependencies. From its root, \texttt{lake build} builds the 120 modules of the main proof. The command \texttt{lake env lean WeightedEdmonds.lean} prints the axiom dependencies of the main theorem. They are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. We also checked the declarations by kernel replay, including a run from an empty environment with imports. The formal result concerns the specified program semantics. Kernel checking does not certify the exposition or any claim of priority.
+
+\paragraph{Use of AI.}
+OpenAI Codex was used extensively to develop the mathematical arguments, construct and check the Lean formalization, search for relevant literature, and draft and revise the manuscript.
+
+\clearpage
+\begingroup\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{6pt}
+\bibitem{Dickson}
+L.~E.~Dickson.
+Finiteness of the odd perfect and primitive abundant numbers with
+$n$ distinct prime factors.
+\emph{American Journal of Mathematics} \textbf{35}(4) (1913), 413--422.
+\doi{10.2307/2370405}.
+\bibitem{Edmonds}
+J.~Edmonds.
+Systems of distinct representatives and linear algebra.
+\emph{Journal of Research of the National Bureau of Standards, Section B}
+\textbf{71B}(4) (1967), 241--245.
+\doi{10.6028/jres.071B.033}.
+\bibitem{Frank} A.~Frank. A weighted matroid intersection algorithm. \emph{J. Algorithms} \textbf{2} (1981), 328--336. \doi{10.1016/0196-6774(81)90032-8}.
+\bibitem{FT} A.~Frank and \'{E}.~Tardos. An application of simultaneous Diophantine approximation in combinatorial optimization. \emph{Combinatorica} \textbf{7} (1987), 49--65. \doi{10.1007/BF02579200}.
+\bibitem{FH} H.~Furue and H.~Hirai. On a weighted linear matroid intersection algorithm by deg-det computation. \emph{Japan J. Indust. Appl. Math.} \textbf{37} (2020), 677--696. \doi{10.1007/s13160-020-00413-3}.
+\bibitem{GGOW}
+A.~Garg, L.~Gurvits, R.~Oliveira and A.~Wigderson.
+Operator scaling\textup{:} theory and applications.
+\emph{Foundations of Computational Mathematics}
+\textbf{20} (2020), 223--290.
+\doi{10.1007/s10208-019-09417-z}.
+\bibitem{Hirai} H.~Hirai. Computing the degree of determinants via discrete convex optimization on Euclidean buildings. \emph{SIAM J. Appl. Algebra Geom.} \textbf{3} (2019), 523--557. \doi{10.1137/18M1190823}.
+\bibitem{Poly} H.~Hirai. On integral polytopes related to Edmonds' problem. \href{https://arxiv.org/abs/2609.19703}{arXiv:2609.19703}, 2026.
+\bibitem{HIke} H.~Hirai and M.~Ikeda. A cost-scaling algorithm for computing the degree of determinants. \emph{Comput. Complexity} \textbf{31} (2022), article 10. \doi{10.1007/s00037-022-00227-4}.
+\bibitem{HI}
+H.~Hirai and Y.~Iwamasa.
+A combinatorial algorithm for computing the rank of a generic
+partitioned matrix with $2\times 2$ submatrices.
+\emph{Mathematical Programming} \textbf{195} (2022), 1--37.
+\doi{10.1007/s10107-021-01676-5}.
+\bibitem{HIOS} H.~Hirai, Y.~Iwamasa, T.~Oki and T.~Soma. Algebraic combinatorial optimization on the degree of determinants of noncommutative symbolic matrices. \emph{Math. Program.} \textbf{213} (2025), 941--984. \doi{10.1007/s10107-024-02158-0}.
+\bibitem{IKS}
+G.~Ivanyos, M.~Karpinski and N.~Saxena.
+Deterministic polynomial time algorithms for matrix completion problems.
+\emph{SIAM Journal on Computing} \textbf{39}(8) (2010), 3736--3751.
+\doi{10.1137/090781231}.
+\bibitem{IKQS}
+G.~Ivanyos, M.~Karpinski, Y.~Qiao and M.~Santha.
+Generalized Wong sequences and their applications to Edmonds' problems.
+\emph{Journal of Computer and System Sciences}
+\textbf{81}(7) (2015), 1373--1386.
+\doi{10.1016/j.jcss.2015.04.006}.
+\bibitem{IQS}
+G.~Ivanyos, Y.~Qiao and K.~V.~Subrahmanyam.
+Constructive non-commutative rank computation is in deterministic
+polynomial time.
+\emph{Computational Complexity} \textbf{27}(4) (2018), 561--593.
+\doi{10.1007/s00037-018-0165-7}.
+\bibitem{Iwa} Y.~Iwamasa. A combinatorial algorithm for computing the entire sequence of the maximum degree of minors of a generic partitioned polynomial matrix with $2\times2$ submatrices. \emph{Math. Program.} \textbf{204} (2024), 27--79. \doi{10.1007/s10107-023-01949-1}.
+\bibitem{IK} S.~Iwata and Y.~Kobayashi. A weighted linear matroid parity algorithm. \emph{SIAM J. Comput.} \textbf{51} (2022), STOC17-238--STOC17-280. \doi{10.1137/17M1141709}.
+\bibitem{LLL} A.~K.~Lenstra, H.~W.~Lenstra, Jr.\ and L.~Lov\'asz. Factoring polynomials with rational coefficients. \emph{Math. Ann.} \textbf{261} (1982), 515--534. \doi{10.1007/BF01457454}.
+\bibitem{Mathlib} The mathlib Community. The Lean mathematical library. In \emph{CPP 2020}, 367--381. \doi{10.1145/3372885.3373824}.
+\bibitem{Matoya2} K.~Matoya. A deterministic algorithm for Edmonds' problem with coefficients of rank at most two. \href{https://hexagonmath.org/2612.09001v2}{Hexagon 2612.09001v2}, 2026.
+\bibitem{Matoya} K.~Matoya. A deterministic polynomial-time algorithm for Edmonds' problem with bounded coefficient rank. \href{https://hexagonmath.org/2612.09187v2}{Hexagon 2612.09187v2}, 2026.
+\bibitem{Lean} L.~de Moura and S.~Ullrich. The Lean 4 theorem prover and programming language. In \emph{CADE 28}, Lecture Notes in Computer Science \textbf{12699}, 2021, 625--635. \doi{10.1007/978-3-030-79876-5_37}.
+\bibitem{Murota} K.~Murota. Computing the degree of determinants via combinatorial relaxation. \emph{SIAM J. Comput.} \textbf{24} (1995), 765--796. \doi{10.1137/S0097539791201897}.
+\bibitem{Oki} T.~Oki. On solving (non)commutative weighted Edmonds' problem. In \emph{ICALP 2020}, LIPIcs \textbf{168}, 89:1--89:14. \doi{10.4230/LIPIcs.ICALP.2020.89}.
+\bibitem{OkiJ} T.~Oki. Computing valuations of the Dieudonn\'e determinants. \emph{J. Symbolic Comput.} \textbf{116} (2023), 284--323. \doi{10.1016/j.jsc.2022.10.010}.
+\bibitem{Ramsey}
+F.~P.~Ramsey.
+On a problem of formal logic.
+\emph{Proceedings of the London Mathematical Society}
+(2) \textbf{30} (1930), 264--286.
+\doi{10.1112/plms/s2-30.1.264}.
+\bibitem{Schwartz}
+J.~T.~Schwartz.
+Fast probabilistic algorithms for verification of polynomial identities.
+\emph{Journal of the ACM} \textbf{27}(4) (1980), 701--717.
+\doi{10.1145/322217.322225}.
+\bibitem{Zippel}
+R.~Zippel.
+Probabilistic algorithms for sparse polynomials.
+In \emph{Symbolic and Algebraic Computation}, Lecture Notes in
+Computer Science \textbf{72}, Springer, 1979, 216--226.
+\doi{10.1007/3-540-09519-5_73}.
+\end{thebibliography}
+\endgroup
+\end{document}
