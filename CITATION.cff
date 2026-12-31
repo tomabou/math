@@ -1,21 +1,28 @@
 cff-version: 1.2.0
-message: "Please cite the accompanying manuscript and record the revision of the proof that you checked."
-title: "Weighted bipartite matching by binary isolation in Lean 4"
+message: Please cite the paper and specify the exact revision of the Lean sources used.
+title: Strongly Polynomial Weighted Bipartite Matching in O_epsilon(m^(1+epsilon)) Operations by Binary
+  Isolation
 type: software
 authors:
-  - family-names: Matoya
-    given-names: Kazuki
-repository-code: "https://github.com/tomabou/weighted_bipartite_matching_near_linear"
+- family-names: Matoya
+  given-names: Kazuki
+  orcid: https://orcid.org/0009-0003-6714-827X
+repository-code: https://github.com/tomabou/weighted_bipartite_matching_near_linear
 keywords:
-  - weighted bipartite matching
-  - assignment problem
-  - deterministic isolation
-  - strongly polynomial algorithms
-  - Lean 4
-  - formal verification
+- weighted bipartite matching
+- assignment problem
+- deterministic isolation
+- strongly polynomial algorithms
+- Lean 4
+- formal verification
 preferred-citation:
   type: unpublished
-  title: "Strongly Polynomial Weighted Bipartite Matching in O_epsilon(m^(1+epsilon)) Operations by Binary Isolation"
+  title: Strongly Polynomial Weighted Bipartite Matching in O_epsilon(m^(1+epsilon)) Operations by Binary
+    Isolation
   authors:
-    - family-names: Matoya
-      given-names: Kazuki
+  - family-names: Matoya
+    given-names: Kazuki
+    orcid: https://orcid.org/0009-0003-6714-827X
+  year: 2026
+  url: https://hexagonmath.org/2612.06996
+  notes: Hexagon preprint 2612.06996. Lean source revision 1c6e41980bf1ffa188b5c19cb06f74e883855f9b.

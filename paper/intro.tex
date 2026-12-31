@@ -9,8 +9,12 @@ In earlier work \cite{Matoya}, the weighted step on a feasible simple
 graph of \(s\) edges takes \(O((s+1)^{5/4})\) operations. Finding a
 perfect matching before this step and another afterwards leaves
 the classical \(O(m\sqrt n)\) bound for cardinality matching \cite{HK}
-in the analysis. We remove both searches and reduce the exponent
-of the weighted step to any fixed number greater than one.
+in the analysis. We remove both searches. Initializing the vertex
+demands directly replaces the first search. Repeated filtering at
+binary costs leaves a forest from which we recover a matching,
+replacing the second search. Increasing the fixed recursion depth
+reduces the exponent of the weighted step to any prescribed value
+greater than one.
 
 \begin{theorem}[Main result]\label{thm:main}
 For every \(\varepsilon>0\) there are a deterministic program and a
@@ -65,9 +69,11 @@ change the unique unrestricted optimum.
 The quantifiers in Theorem~\ref{thm:main} are important. The constants
 and the program depend on \(\varepsilon\). We do not obtain a single
 \(m^{1+o(1)}\) bound or a linear bound up to logarithmic factors.
-The result is asymptotic. In the verified program even a simple
-subproblem with \(2^{7600}\) edges takes the elementary augmenting
-path branch (Section~\ref{sec:time}).
+The result is asymptotic. In the verified program every feasible
+simple subproblem with at most \(2^{7600}\) edges takes the elementary
+augmenting path branch (Section~\ref{sec:time}). This is a sufficient
+condition for choosing that branch. It does not predict the input
+size at which the dynamic procedure would run faster.
 
 \subsection{Exact matching and minimum-cost flow}
 
@@ -187,9 +193,18 @@ the size-dependent choice of branch. Related formal work in Isabelle/HOL
 includes primal--dual analysis of the Hungarian method \cite{PD} and
 capacity scaling for minimum-cost flows \cite{Capacity}.
 
+\paragraph{Use in general graphs.}
+The general-graph algorithm of~\cite{General} uses this library's
+price and direction routines and adapts binary isolation to
+transportation with integral balances. Odd sets are maintained in
+the original graph. The resulting Las Vegas algorithm has separate
+expected and worst-case costs. The deterministic operation bound of
+Theorem~\ref{thm:main} applies to bipartite graphs.
+
+\paragraph{Organization.}
 Section~\ref{sec:model} states the filter specification.
 Section~\ref{sec:isolation} gives the reduction using binary costs.
 Section~\ref{sec:filter} derives the filter from the earlier dynamic
 procedure. Section~\ref{sec:time} combines the costs and handles general
 inputs. Sections~\ref{sec:bits} and~\ref{sec:formal} give the size
-bounds and describe the Lean proof.
+bounds and describe the Lean proof.\par

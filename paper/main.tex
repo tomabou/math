@@ -1,4 +1,4 @@
-\documentclass[11pt,letterpaper]{article}
+\documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[sc]{mathpazo}
@@ -6,7 +6,7 @@
 
 \renewcommand{\ttdefault}{lmtt}
 \usepackage{microtype}
-\usepackage[letterpaper,textwidth=6.43in,top=1.36in,textheight=8.30in,headheight=15pt,headsep=12pt,footskip=21pt]{geometry}
+\usepackage{geometry}
 \usepackage{booktabs,array,tabularx,enumitem,fancyhdr}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc}
@@ -19,12 +19,6 @@
  pdfauthor={Kazuki Matoya},pdfsubject={Algorithms and data structures},
  pdfkeywords={weighted bipartite matching, assignment problem, deterministic isolation, strongly polynomial algorithms, Lean 4}]{hyperref}
 \usepackage{bookmark}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\itshape\color{ink}Binary isolation for weighted bipartite matching}
-\fancyhead[R]{\small\color{ink}Kazuki Matoya}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{.35pt}
 \renewcommand{\arraystretch}{1.16}
 \setlist{nosep,leftmargin=1.65em,topsep=4pt}
 \setlength{\emergencystretch}{1.6em}
@@ -59,25 +53,46 @@
 \newcommand{\Opt}{\operatorname{Opt}}
 \newcommand{\Filter}{\mathsf{Filter}}
 \newcommand{\Ready}{\mathsf{Ready}}
-\newcommand{\titletext}{Strongly Polynomial Weighted Bipartite Matching\\[4pt]in \(O_\varepsilon(m^{1+\varepsilon})\) Operations by Binary Isolation}
-\title{\vspace{-3em}\Large\bfseries\color{ink}\titletext\par\vspace{-10pt}}
-\author{\large Kazuki Matoya}
-\date{\vspace{-8pt}\small
-  \href{\repo}{Lean 4\enspace\textperiodcentered\enspace
-    \texttt{github.com/tomabou/weighted\_bipartite\_matching\_near\_linear}}}
+
+% Manuscript metadata. The date is the preparation date of this revision.
+\newcommand{\MSTitle}{Strongly Polynomial Weighted Bipartite Matching in $O_\varepsilon(m^{1+\varepsilon})$ Operations by Binary Isolation}
+\newcommand{\MSPaperTitle}{Strongly Polynomial Weighted Bipartite Matching in O\string_epsilon(m\string^(1+epsilon)) Operations by Binary Isolation}
+\newcommand{\MSDisplayTitle}{Strongly Polynomial Weighted Bipartite Matching\\in $O_\varepsilon(m^{1+\varepsilon})$ Operations by Binary Isolation}
+\newcommand{\MSShortTitle}{Weighted Bipartite Matching by Binary Isolation}
+\newcommand{\MSRecord}{Hexagon 2612.06996}
+\newcommand{\MSRecordLink}{https://hexagonmath.org/2612.06996}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.06996v1}{v1}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:formal}
+\newcommand{\MSProofURL}{https://github.com/tomabou/weighted_bipartite_matching_near_linear/tree/1c6e41980bf1ffa188b5c19cb06f74e883855f9b}
+\newcommand{\MSProofID}{1c6e41980bf1}
+\newcommand{\MSDeclaration}{WM.weighted\_bipartite\_matching\_strong}
+\newcommand{\MSProofFile}{https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/BinaryNear/Main.lean\#L312}
+\newcommand{\MSTextWidth}{163.33mm}
+\input{matoya-series}
+
 \begin{document}
 \maketitle
-\vspace{-2.8em}
 \begin{abstract}
 \input{abstract}
 \end{abstract}
+\MSGuide{Section~\ref{sec:isolation} explains binary isolation, Section~\ref{sec:time} treats the size test and Section~\ref{sec:formal} gives the verification procedure.}
+
 \input{intro}
+
 \input{model}
+
 \input{isolation}
+
 \input{filter}
+
 \input{time}
+
 \input{bits}
+
 \input{formal}
 \clearpage
+
 \input{references}
 \end{document}

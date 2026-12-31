@@ -8,7 +8,7 @@
 
 ## Build the PDF
 
-Use a TeX Live installation with pdfLaTeX, AMS packages, Palatino (mathpazo), Latin Modern, TikZ, microtype, enumitem, booktabs, fancyhdr, tabularx, caption, hyperref and bookmark. The bibliography is included in [references.tex](references.tex). Figures are drawn in TeX. No shell escape or external data files are required.
+Use a TeX Live installation with pdfLaTeX, AMS packages, Palatino (mathpazo), Latin Modern, TikZ, microtype, enumitem, booktabs, fancyhdr, tabularx, caption, hyperref, bookmark, geometry, titlesec and etoolbox. The bibliography is included in [references.tex](references.tex). Figures are drawn in TeX. No shell escape or external data files are required.
 
 From the repository root, run
 
@@ -20,7 +20,7 @@ The script runs three passes and writes `paper/build/main.pdf`. Check the result
 
 ## Package the arXiv and Hexagon source
 
-With Python 3, run `python3 scripts/arxiv.py` in the repository root. It creates `dist/weighted-matching-tex.zip` with a single top-level document `main.tex` and its included TeX files. The submission source excludes the proof archive, PDF, logs, repository metadata and this README. The article uses the standard `article` class. The title and author appear in [main.tex](main.tex) and the abstract is in [abstract.tex](abstract.tex).
+With Python 3, run `python3 scripts/arxiv.py` in the repository root. It creates `dist/weighted-matching-tex.zip` with a single top-level document `main.tex` and its included TeX files. The submission source excludes the proof archive, PDF, logs, repository metadata and this README. The article uses the standard `article` class. [main.tex](main.tex) loads the shared [style and author settings](matoya-series.tex) and the [abstract](abstract.tex). The [reader’s guide](RECORD.md) compares the results and links the published paper and proof revision.
 
 ## Match a manuscript to the proof
 

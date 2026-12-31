@@ -4,7 +4,7 @@ The accompanying
 \href{\repo}{Lean 4 development} uses Lean and Mathlib v4.24.0.
 The main theorem is
 \begin{center}
-\href{\repo/blob/main/BinaryNear/Main.lean\#L312}{%
+\href{\repo/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/BinaryNear/Main.lean\#L312}{%
 \texttt{WM.weighted\_bipartite\_matching\_strong}}.
 \end{center}
 It quantifies over \(\varepsilon\), then chooses a plan and a constant,
@@ -59,6 +59,7 @@ Trace and bit lengths &
 \end{center}
 
 \paragraph{Checking the artifact.}
+Use the \href{\repo/tree/1c6e41980bf1ffa188b5c19cb06f74e883855f9b}{proof snapshot at commit \code{1c6e41980bf1}}.
 The earlier libraries come from
 \href{https://github.com/tomabou/bi_matching_strong/tree/d7a60450574ab857397865a1bceada6787fdeb0a}{%
 \texttt{tomabou/bi\_matching\_strong} at \texttt{d7a6045}}.
@@ -66,20 +67,25 @@ The proof input manifest \code{PROOF-SHA256SUMS} has SHA-256 digest
 \begin{center}
 {\footnotesize\ttfamily b589983d26454af1565366421910d7dad295b4f7742255157ced688878223372}.
 \end{center}
-The \href{\repo/tree/main/verification/near}{verification guide}
-records the checks. The command
-\code{bash verify-binary.sh} checks the main library, the interface
-and auxiliary corollaries, and then replays the project's logical
-declarations through the Lean kernel. Of 19,596 replayed declarations,
+From the repository root, run \code{bash scripts/cache.sh} to fetch
+the mathlib cache, then \code{bash verify-binary.sh} to check the
+main library, interface and auxiliary corollaries and replay the
+logical declarations. The separate script \code{verify.sh} checks
+the earlier algorithm. The \href{\repo/tree/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/verification/near}{verification guide}
+records the checks. Of 19,596 declarations in the recorded replay,
 15,439 in 664 project modules are reachable from the integrated theorem.
 \par The reported axioms are \code{propext}, \code{Classical.choice} and
 \code{Quot.sound}. The replay reuses the external environment and
 the same Lean kernel. It does not certify the compiler or the
 translation of the mathematics into the definitions.
 
+\paragraph{Small-instance checks.}
+Run \code{bash verify-examples.sh} separately to reproduce the tests.
 The small-instance checks compare 3,144 rational evaluations with
 exhaustive optima, using 786 instances, \(k=1,3\) and two initial
-stores. For example, on the cost matrix
+stores. The test at \(k=1\) exercises a smaller plan. The integrated
+theorem chooses \(k\ge3\) and \(4k\varepsilon\ge1\).
+For example, on the cost matrix
 \(\left(\begin{smallmatrix}5&3\\1/2&-1/2\end{smallmatrix}\right)\)
 the cheapest perfect matching uses the off-diagonal entries and
 costs \(7/2\). The heaviest unrestricted matching uses just the edge
@@ -124,4 +130,6 @@ comparison on the input costs and prices.
 \paragraph{AI assistance.}
 OpenAI tools, including Codex, assisted with mathematical reasoning,
 the Lean formalization, literature searches, drafting and verification
-of the manuscript and accompanying files.
+of the manuscript and accompanying files. OpenAI Codex also assisted
+with the editorial revision, including the explanation of the size
+test, the comparison with general graphs and the replay instructions.\par
