@@ -1,0 +1,2492 @@
+% Main file for pdfLaTeX. Compile three times. No external inputs.
+% Title: A deterministic O_epsilon(m n^(5/2+epsilon)) algorithm for weighted linear matroid parity
+% Author: Kazuki Matoya
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\newcommand{\runningtitle}{Weighted linear matroid parity}
+\newcommand{\metatitle}{\detokenize{A deterministic O_epsilon(m n^(5/2 + epsilon)) algorithm for weighted linear matroid parity}}
+\newcommand{\thname}{Theorem}
+\newcommand{\lmname}{Lemma}
+\newcommand{\prname}{Proposition}
+\newcommand{\crname}{Corollary}
+\usepackage[margin=27mm,top=27mm,bottom=26mm,headheight=16pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx,enumitem}
+\usepackage{tikz,fancyhdr,xcolor,titlesec,needspace,xurl}
+\usetikzlibrary{calc,fit,positioning,backgrounds}
+\definecolor{ink}{HTML}{132F47}
+\definecolor{sea}{HTML}{00675F}
+\definecolor{tint}{HTML}{E1F0EF}
+\definecolor{mist}{HTML}{F0F4F7}
+\definecolor{rust}{HTML}{9E482B}
+\definecolor{silver}{HTML}{B7C7D1}
+\usepackage[unicode,colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea]{hyperref}
+\hypersetup{pdftitle={\metatitle},pdfauthor={Kazuki Matoya},
+ pdfsubject={Minimum-weight parity bases over a field},
+ pdfkeywords={linear matroid parity, matroid matching, blossoms, rectangular matrix multiplication, deterministic algorithms, Lean 4}}
+\usepackage{bookmark}
+\usepackage[font=small,labelfont={bf,color=ink},labelsep=period]{caption}
+\linespread{1.025}
+  \newtheoremstyle{statement}{8pt}{8pt}{\itshape}{}{\bfseries\color{ink}}{.}{.55em}{}
+\theoremstyle{statement}
+\newtheorem{theorem}{\thname}[section]
+\newtheorem{lemma}[theorem]{\lmname}
+\newtheorem{proposition}[theorem]{\prname}
+\newtheorem{corollary}[theorem]{\crname}
+\numberwithin{equation}{section}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\softO}{\widetilde O}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\code}[1]{\texttt{#1}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Kazuki Matoya}
+\fancyhead[R]{\small\sffamily\color{ink}\runningtitle}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.65em}{}
+\titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{3.1ex plus .5ex minus .4ex}{1.6ex}
+\titlespacing*{\subsection}{0pt}{2.6ex plus .4ex minus .4ex}{1.1ex}
+\titlespacing*{\paragraph}{0pt}{1.85ex plus .3ex minus .3ex}{.6em}
+\newenvironment{procedure}[1]{\par\medskip\noindent
+ \begin{minipage}{\linewidth}
+ \color{sea}\hrule height .9pt\vspace{5pt}%
+ \textsf{\bfseries #1}\par\vspace{4pt}\hrule height .35pt
+ \vspace{2pt}\normalcolor\small
+ \begin{enumerate}[label=\textsf{\bfseries\color{sea}\arabic*.},leftmargin=2.2em,itemsep=3pt,topsep=4pt]}
+ {\end{enumerate}\vspace{3pt}\color{sea}\hrule height .6pt\end{minipage}\par\medskip}
+\setlist{topsep=.45em,itemsep=.32em,parsep=0pt}
+\setlength{\intextsep}{10pt}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\emergencystretch}{1.35em}
+\widowpenalty=8000\clubpenalty=8000
+\raggedbottom
+\allowdisplaybreaks[2]
+% All figures are vector drawings in the TeX source.
+\newcommand{\ExampleFigure}{%
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  vertex/.style={circle,draw=ink,fill=white,text=ink,inner sep=0pt,minimum size=5.6mm},
+  rest/.style={draw=silver,line width=.75pt},
+  chosen/.style={draw=sea,line width=2.2pt},
+  el/.style={fill=white,inner sep=1.2pt,font=\footnotesize}]
+\foreach \i in {0,1}{
+\begin{scope}[xshift=\i*7.25cm]
+ \draw[rounded corners=5pt,draw=silver] (-3.3,-1.94) rectangle (3.3,1.84);
+ \node[font=\small\sffamily\bfseries,text=ink] at (0,1.46)
+  {\ifnum\i=0 Keeping $A$
+   \else Exchanging $A$\fi};
+ \node[vertex] (a) at (-1.75,.75) {$1$};
+ \node[vertex] (b) at (1.75,.75) {$2$};
+ \node[vertex] (c) at (-1.75,-.83) {$3$};
+ \node[vertex] (d) at (1.75,-.83) {$4$};
+ \ifnum\i=0
+   \tikzset{hor/.style={chosen},vert/.style={rest}}
+ \else
+   \tikzset{hor/.style={rest},vert/.style={chosen}}
+ \fi
+ \draw[hor] (a)--node[el] {$A\ (-5)$}(b);
+ \draw[hor] (c)--node[el] {$C\ (4)$}(d);
+ \draw[vert] (a)--node[el,left=2pt] {$B\ (-4)$}(c);
+ \draw[vert] (b)--node[el,right=2pt] {$D\ (1)$}(d);
+ \node[text=sea] at (0,-1.52)
+  {\ifnum\i=0 $-5+4=-1$\else $-4+1=\mathbf{-3}$\fi};
+\end{scope}}
+\end{tikzpicture}
+\caption{Heavy edges are the selected pairs. The exchange along
+$3,1,2,4$ adds $B,D$ and removes $A$, at incremental cost $2$.}
+\label{fig:example}
+\end{figure}}
+
+\newcommand{\RingsFigure}{%
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+ pt/.style={circle,draw=ink,fill=white,text=ink,inner sep=.5pt,minimum size=6.6mm},
+ tip/.style={pt,draw=sea,fill=tint},
+ stop/.style={pt,draw=rust,fill=rust!9,text=rust,line width=1pt},
+ link/.style={draw=ink,line width=.9pt},leg/.style={draw=sea,line width=1.35pt,dashed},
+ box/.style={draw=silver,fill=mist,rounded corners=6pt}]
+\foreach \i in {0,1}{
+\begin{scope}[xshift=\i*7.25cm]
+ \node[font=\sffamily\bfseries,text=ink] at (0,2.58)
+  {\ifnum\i=0 (S) Simple
+   \else (F) Forked\fi};
+ \draw[box] (-2.52,-1.91) rectangle (-1.32,.21);
+ \draw[box] (1.32,-1.91) rectangle (2.52,.21);
+ \node[tip] (t) at (0,1.94) {$t$};
+ \node[pt] (b) at (-1.92,-1.41) {$b_1$};
+ \node[pt] (a2) at (1.92,-1.41) {$a_2$};
+ \node[pt] (b2) at (1.92,-.27) {$b_2$};
+ \ifnum\i=0
+    \node[stop] (a) at (-1.92,-.27) {$a_1$};
+    \draw[link] (t) -- (a);
+    \draw[link] (t) -- (b2);
+ \else
+    \node[pt] (a) at (-1.92,-.27) {$a_1$};
+    \draw[box] (-1.5,.29) rectangle (1.5,1.42);
+    \node[stop] (d) at (0,.87) {$d_0$};
+    \node[pt] (A) at (-1,.87) {$A$};
+    \node[pt] (B) at (1,.87) {$B$};
+    \draw[link] (t)--(d);
+    \draw[leg] (d)--(A);
+    \draw[leg] (d)--(B);
+    \draw[link] (A)--(a);
+    \draw[link] (B)--(b2);
+ \fi
+ \draw[leg] (a)--(b);
+ \draw[leg] (a2)--(b2);
+ \draw[link] (b)--(a2);
+\end{scope}}
+\end{tikzpicture}
+\caption{Solid edges are tight links. Dashed edges are legs inside
+the shaded children. Site $a_1$ on the left and site $d_0$ on
+the right are blocked. In the fork, either $A$ or $B$ can be
+taken from $d_0$.}
+\label{fig:rings}
+\end{figure}}
+
+\newcommand{\RenewFigure}{%
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.6cm,y=1cm,font=\small,
+ pt/.style={circle,draw=ink,fill=white,text=ink,inner sep=.5pt,minimum size=7.6mm},
+ tip/.style={pt,draw=sea,fill=tint},stop/.style={pt,draw=rust,fill=rust!9,
+ text=rust,line width=1.05pt},link/.style={draw=ink,line width=1pt},
+ leg/.style={draw=sea,line width=1.3pt,dashed},
+ box/.style={draw=silver,fill=mist,rounded corners=6pt},
+ rowname/.style={font=\sffamily\small\bfseries,anchor=east,text=ink}]
+\foreach \i in {0,1}{
+ \begin{scope}[yshift=-1.5cm*\i]
+  \foreach \a in {1,3,5}
+    {\draw[box] (\a-.36,-.54) rectangle (\a+1.36,.54);}
+  \ifnum\i=0
+   \node[rowname] at (-.47,0) {Before};
+   \node[tip] (s0) at (0,0) {$t_H$};
+   \node[stop] (s1) at (1,0) {$a_1$};
+   \node[pt] (s2) at (2,0) {$b_1$};
+   \node[pt] (s3) at (3,0) {$a_2$};
+   \node[pt] (s4) at (4,0) {$b_2$};
+   \node[pt] (s5) at (5,0) {$a_3$};
+   \node[pt] (s6) at (6,0) {$b_3$};
+   \node[tip] (s7) at (7,0) {$t_H$};
+   \node[text=sea,font=\footnotesize] at (4,.81) {$x=b_2$};
+  \else
+   \node[rowname] at (-.47,0) {After};
+   \node[tip] (s0) at (0,0) {$T_H$};
+   \node[stop] (s1) at (1,0) {$b_2'$};
+   \node[pt] (s2) at (2,0) {$a_2'$};
+   \node[pt] (s3) at (3,0) {$b_1'$};
+   \node[pt] (s4) at (4,0) {$a_1'$};
+   \node[pt] (s5) at (5,0) {$b_3$};
+   \node[pt] (s6) at (6,0) {$a_3$};
+   \node[tip] (s7) at (7,0) {$T_H$};
+   \node[text=sea,font=\footnotesize] at (4,-.82) {$z_H=a_1'$};
+  \fi
+  \foreach \a/\b in {0/1,2/3,4/5,6/7}{\draw[link] (s\a)--(s\b);}
+  \foreach \a/\b in {1/2,3/4,5/6}{\draw[leg] (s\a)--(s\b);}
+ \end{scope}}
+\end{tikzpicture}
+\caption{Renewal of a simple ring with three children, exiting at $x=b_2$.
+The two ends of each row denote the same tip. The blocked site
+moves from $a_1$ to $b_2'$. Solid edges are tight links and
+dashed edges inside the boxes are legs.}
+\label{fig:renew}
+\end{figure}}
+\begin{document}
+\thispagestyle{plain}
+\pdfbookmark[1]{Title and abstract}{start}
+\begin{center}
+{\color{ink}\bfseries\fontsize{19}{23}\selectfont
+ A deterministic $O_\eps(mn^{5/2+\eps})$ algorithm for\\[3pt]
+ weighted linear matroid parity\par}
+\vspace{10pt}
+{\large Kazuki Matoya\par}
+\vspace{2pt}
+{\small\href{https://github.com/tomabou}{github.com/tomabou}\par}
+\end{center}
+\begin{abstract}
+Given a full-row-rank $m\times n$ matrix over a field, with columns
+partitioned into weighted pairs, we find a minimum-weight basis
+made of whole pairs or report infeasibility. For every fixed
+$\eps>0$, a deterministic algorithm uses
+$O_\eps(mn^{5/2+\eps})$ arithmetic RAM instructions for $m>0$.
+Weights belong to a separate linearly ordered abelian group with exact
+halving and a positive unit. Over a fixed finite field and for
+polynomially bounded signed integer weights we obtain the same
+exponent on a logarithmic-word RAM. The algorithm makes $m/2$
+augmentations in even rank. We bound the work within one
+augmentation by ordering prospective contacts before probing the
+matrix, maintaining repeated changes of basis sparsely, and
+batching the remaining updates into rectangular products.
+An explicit account of the passages through nested blossoms
+handles cancellations at a simultaneous contact and release.
+Block Gram matrices implement the tie-breaking comparisons
+deterministically on short words.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A graph edge $ij$ can be written as a pair of unit vectors
+$(e_i,e_j)$. A matching is then a collection of pairs whose
+vectors are jointly independent. A perfect matching uses a basis.
+More generally, take a matrix $A$ over a field $F$, with $m$
+independent rows and $n=2g$ columns partitioned into $g$ pairs.
+For a set $J$ of pairs let $V(J)$ denote its columns. Given one
+cost $w_e$ per pair, the problem is to find
+\begin{equation}\label{eq:problem}
+       \min_{J}\ \sum_{e\in J} w_e
+       \quad\text{subject to}\quad
+       2|J|=m,\quad A_{:,V(J)}\text{ nonsingular},
+\end{equation}
+or decide that no such $J$ exists. Full row rank supplies an
+ordinary basis but says nothing about whether its columns can
+be taken in pairs. For example the two pairs $(e_1,e_1)$ and
+$(e_2,e_2)$ span a plane, yet neither is a basis.
+
+The difficulty already differs from graph matching in a small
+example. Over any field the array
+$\left(\begin{smallmatrix}1&1\\1&1\end{smallmatrix}\right)$
+admits two perfect matchings in its support, and its determinant
+vanishes. In a basis exchange the entries of such an array are
+actual coefficients. A search that just identifies an alternating
+sequence of nonzero entries can therefore suggest a dependent
+set. We must both find an exchange that survives cancellation
+and leave the next search a valid basis representation.
+
+\subsection{Results and computational models}
+
+\begin{theorem}[Arithmetic RAM]\label{thm:arith}
+Fix $\eps>0$. There is one deterministic finite program which,
+for every full-row-rank input in \eqref{eq:problem} with
+$0<m\le n$, returns a minimum-weight paired basis or correctly
+reports infeasibility in
+\[
+                   O_\eps(mn^{5/2+\eps})
+\]
+arithmetic RAM instructions. The field may have any characteristic.
+Prices may belong to any linearly ordered abelian group equipped
+with a positive unit and exact halving.
+\end{theorem}
+Field arithmetic, inversion of nonzero elements, equality,
+price addition, negation, comparison and halving, and elementary
+indexed memory and control instructions have unit cost. The
+positive unit is any distinguished positive group element.
+Only prices are halved. In particular the theorem applies to
+rational prices and matrices over a field of characteristic two.
+It gives no bound on the bit cost of intermediate field elements
+over $\mathbb Q$.
+
+\begin{theorem}[Word RAM]\label{thm:word}
+Fix a finite field $F$, an integer $d\ge0$ and $\eps>0$.
+For signed integer weights satisfying $|w_e|\le(n+2)^d$,
+problem~\eqref{eq:problem} admits a deterministic algorithm on
+a RAM with $\Theta_{F,d,\eps}(\log(n+2))$-bit words taking
+\[
+        O_{F,d,\eps}\bigl(\max(1,m)\max(1,n)^{5/2+\eps}\bigr)
+\]
+instructions, including input accesses and output.
+\end{theorem}
+We use loads, stores, branches, comparison, addition, subtraction,
+multiplication and shifts on integers that fit, and a fixed
+encoding of $F$. There is no unit-cost comparison of arbitrarily
+long auxiliary labels. Neither theorem needs a supplied basis.
+Odd $m$ is immediately infeasible. For $m=0$ the empty selection
+is optimal. Throughout, $n$ is the number of \emph{columns}, so there are $n/2$ pairs.
+For $m=\Theta(n)$ the time bound reads $O(n^{7/2+\eps})$
+with the corresponding parameter dependence. The program and its
+constant may depend on $\eps$. Neither theorem asserts the endpoint
+$\eps=0$.
+
+\subsection{Related work}\label{sec:related}
+
+\paragraph{From matching to linear representations.}
+Matroid parity, also called matroid matching, unifies matching
+and matroid intersection~\cite{Lawler,Applications}. For the
+latter, given columns $a_e,b_e$ for the same element in two
+representations over a common field, pair $(a_e,0)$ with
+$(0,b_e)$. A collection is independent precisely when it is
+independent in both representations. In general matroids an
+independence oracle can require exponentially many calls even for
+the unweighted problem~\cite{Applications,JK}. The linear
+representation changes what an algorithm can observe.
+Lov\'asz gave a min--max theorem and a polynomial algorithm
+for the represented case~\cite{Applications,Lovasz}.
+Gabow and Stallmann~\cite{GS} made augmenting paths effective
+by working with basis coordinates. Their running time with
+fast matrix multiplication is $O(nm^\omega)$, writing $\omega$
+for an admissible square multiplication exponent. Orlin and Vande Vate~\cite{OV}
+and Orlin~\cite{Orlin} developed an approach via a sequence of
+matroid intersections. Geelen and Iwata~\cite{GI} studied
+matching through mixed skew-symmetric matrices.
+
+\paragraph{Weights and integrality.}
+The skew-symmetric matrix formulation of Lov\'asz~\cite{Det}
+assigns an indeterminate to each pair. The corresponding
+coefficient is $a_e b_e^{\mathsf T}-b_e a_e^{\mathsf T}$.
+Substituting random values turns a question about a symbolic
+matrix into a numerical rank computation. For unweighted inputs
+and a sufficiently large sampling field Cheung, Lau and
+Leung~\cite{CLL} obtain $O(nm^{\omega-1})$ randomized time.
+Encoding integer weights by additional polynomial degrees gives
+randomized pseudopolynomial algorithms for the weighted problem,
+due to Camerini, Galbiati and Maffioli~\cite{CGM} and Cheung,
+Lau and Leung~\cite{CLL}. In this approach large gaps between
+weights can be expensive even if comparison is cheap.
+The fractional matching polytope of Vande Vate~\cite{VV}
+offers another approach. Gijswijt and Pap~\cite{GP} gave an
+algorithm for weighted fractional matching. Oki and Soma~\cite{OS}
+connected fractional linear parity to noncommutative rank.
+Half-integrality permits a fractional optimum. For example
+half of each edge of a triangle has total size $3/2$, whereas
+an integral matching has size at most one.
+
+\paragraph{The direct weighted comparison.}
+Iwata~\cite{Iw13} and Pap~\cite{Pap} independently announced
+deterministic polynomial algorithms for the integral weighted
+problem in 2013. Iwata and Kobayashi~\cite{IK} developed a
+primal--dual search with the matrix transformations of the
+augmenting-path approach. Theorem~11.1 of their
+preprint~\cite{IKpre} gives $O(mn^3)$ arithmetic operations
+over the representation field, including the infeasibility test.
+They also treat the finite-field and rational cases separately.
+Their positive cut lengths, tip and bud indices and tight exchanges
+are the starting point of the present search.
+
+The analysis in Section~11 of~\cite{IKpre} identifies two costs.
+During one augmentation there can be $O(n)$ searches and dual
+updates, each charged $O(n^2)$. Updating the matrix and its
+support after the augmentation also has a cubic bound. Both
+costs must be addressed to reduce the overall exponent.
+For an application in which weights carry genuine distance
+information, Yamaguchi~\cite{Yam} reduces shortest disjoint
+$S$-paths to weighted linear matroid parity.
+
+\paragraph{Nearby faster bounds.}
+Hamada and Iwata~\cite[Theorem 1.1]{HI} find shortest
+augmenting paths for the unweighted problem, obtaining
+$O(nm^2\log m)$ time and $O(nm^2)$ with fast matrix
+multiplication. Matoya~\cite{UMP} groups exchanges of the same
+shortest length, giving
+$O_{F,\eps}(n(m^{3/2+\eps}+\sqrt m\log(n+2)))$ over an arbitrary
+field, and $O_{F,\eps}(nm^{3/2+\eps})$ over a fixed finite field.
+In a weighted search a tight exchange can be long even when
+a much shorter exchange exists in the full support. Here we
+allow a separate search for every gain of one whole pair.
+For the special case of weighted linear matroid intersection,
+a scaling algorithm with batched exchange tests gives a
+deterministic word bound of $O_{F,d,\eps}(nm^{3/2+\eps})$
+when $m,n$ denote the common rank and ground-set size~\cite{WMI}.
+That reduction into parity has a prescribed two-summand structure.
+Weighted linear delta-matroid intersection also supports a
+primal--dual blossom formulation~\cite{LDMI}. We exploit the
+specific one-matrix pair structure in \eqref{eq:problem}.
+
+\begin{table}[t]
+\centering\small
+\caption{Selected bounds in common dimension notation.
+The first two rows concern maximum cardinality. The last three
+return a minimum-weight paired basis or detect infeasibility.}
+\label{tab:bounds}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xll@{}}
+\toprule
+Algorithm & Setting & Bound for $m>0$\\
+\midrule
+Hamada--Iwata~\cite{HI} & unweighted, fast products & $O(nm^2)$\\
+Matoya~\cite{UMP} & unweighted, fixed finite $F$ &
+$O_{F,\eps}(nm^{3/2+\eps})$\\
+\midrule
+Iwata--Kobayashi~\cite{IKpre} & weighted, field operations & $O(mn^3)$\\
+Theorem~\ref{thm:arith} & weighted, arithmetic RAM & $O_\eps(mn^{5/2+\eps})$\\
+Theorem~\ref{thm:word} & bounded integers, fixed finite $F$ &
+$O_{F,d,\eps}(mn^{5/2+\eps})$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Where the saving enters.}
+For each augmentation we bound the number of entry probes by
+$O(n^2)$, including failed tests in matrices whose support changes.
+We distinguish repeated projections sharing a donor from the
+$O(n)$ genuinely new low-rank terms. This distinction permits a
+square-root batch size and uses precisely the rectangular regime
+$\omega_F(1,\tfrac12,1)=2$ of
+\cite{Uz,AVZ,OAI}. The proof also accounts for exact tie breaking
+in the word model. For $\eps<1/2$ the exponent of $n$ is smaller
+than in the $O(mn^3)$ arithmetic analysis. The different cost
+models in Table~\ref{tab:bounds} matter when interpreting this
+comparison.
+
+Section~\ref{sec:overview} can be read independently of the proofs.
+Sections~\ref{sec:state}--\ref{sec:renew} establish the search
+and exchange rules. Sections~\ref{sec:cost} and~\ref{sec:word}
+prove the two bounds. Section~\ref{sec:scope} records a reduction
+to \eqref{eq:problem} and the precise relation to the accompanying
+Lean developments.
+\clearpage
+\section{Concepts and overview}\label{sec:overview}
+
+\subsection{Why the cheapest pair can leave the basis}
+
+Consider the following instance over $\mathbb F_3$, where the
+integers in the last row are ordinary costs. The pairs appear in
+the order $A,B,C,D$.
+\[
+\begin{array}{c|cc|cc|cc|cc}
+       &\multicolumn{2}{c|}{A}&\multicolumn{2}{c|}{B}
+       &\multicolumn{2}{c|}{C}&\multicolumn{2}{c}{D}\\ \hline
+ 1 &1&0&1&0&0&0&0&0\\
+ 2 &0&1&0&0&0&0&1&0\\
+ 3 &0&0&0&1&1&0&0&0\\
+ 4 &0&0&0&0&0&1&0&1\\ \hline
+ w&\multicolumn{2}{c|}{-5}&\multicolumn{2}{c|}{-4}
+       &\multicolumn{2}{c|}{4}&\multicolumn{2}{c}{1}
+\end{array}
+\]
+The only paired bases are $A,C$ of cost $-1$ and $B,D$ of cost
+$-3$. The cheapest individual pair $A$ belongs to the worse one.
+In Figure~\ref{fig:example} every column is a coordinate vector,
+so we can draw the entire exchange as a graph.
+
+\ExampleFigure
+
+Start with one temporary basis column at each of $1,2,3,4$.
+The first augmentation takes $A$, retiring the temporary
+columns at $1,2$. The next search starts at $3,4$. One way to
+finish is to add $C$ for $4$. Another is to enter through $B$,
+leave $A$ and add $D$. The latter change costs
+$-4-(-5)+1=2$. It gains one pair, just as adding $C$ would,
+but saves two units.
+
+The search clock explains the choice. Measure primary time $t$
+from the common initial price of the temporary columns. Each such
+column has price $-t$. Each pair starts with half its cost at
+each end. A nonzero entry in this example becomes usable when
+the two prices sum to zero. The first augmentation takes $A$ at $t=-5/2$,
+negating its endpoint prices to $5/2$.
+
+The branch from $3$ enters $B$ at $t=-2$. From then on the
+entry price rises at unit rate and the exit price falls at unit
+rate, so the price at the other end of $B$ is $-4-t$.
+It meets $A$ when $-4-t+5/2=0$, at $t=-3/2$. The exit from
+$A$ now has price $5/2-(t+3/2)=1-t$. The branch from $4$
+enters $D$ at $t=1/2$ and its exit also has price $1-t$.
+The two exits meet at $t=1$. Adding $C$ directly would have
+to wait until $t=2$. Auxiliary labels settle ties within
+a primary time and preserve this strict comparison.
+
+\subsection{The information on which the algorithm acts}
+
+\paragraph{An ordinary basis that is always available.}
+The temporary columns are called roots. Every augmentation
+removes two of them. A different set of extra columns, taken
+in expensive pairs, ensures that the enlarged problem always
+has a feasible completion. At the end a remaining expensive
+pair certifies infeasibility of the input. The distinction lets
+us use a progress argument even on a negative instance.
+
+\paragraph{A price for an obstruction.}
+Before any contraction, a nonzero entry of the basis coordinates
+permits a single exchange. Contractions extend this matrix by
+auxiliary rows and columns. The search uses a nonzero entry when
+its two endpoint prices exactly pay for the cuts it crosses.
+Such an entry is called tight. When two branches of the same tree
+meet, they describe an obstruction to simply continuing the
+search. Contract the affected part into a blossom. One new
+matrix row and column remember how to pass through it. The
+blossom also has a nonnegative price, the length of an edge of
+a tree. A search that enters from the opposite direction can
+spend that price and reopen the blossom when it reaches zero.
+
+This accounting explains why the answer is optimal. Compare
+the final basis to any competitor. Their difference gives
+a nonsingular exchange minor. One nonzero determinant term
+pairs up the sites of this minor. Each blossom encloses an odd
+number of them, so some matched entry must pay for that cut.
+After canceling these payments the competitor's cost is at
+least the returned cost.
+
+\paragraph{Why the matrix still matters.}
+When branches from two different roots meet, the algorithm
+retraces their passages through the blossoms. Each passage
+chooses whole pairs. An auxiliary label on each pair makes
+the exits of a blossom distinguishable by price. The internal
+structure is a chain closed at a tip, sometimes with a fork
+at one child. It records which links must survive a matrix
+pivot. On the two outer branches, the tight entries on the
+selected sites have only one perfect matching. These facts
+supply pivots that cannot cancel, including over $\mathbb F_2$.
+The next search can reuse the nested blossoms.
+
+\begin{procedure}{From one augmentation to the next}
+\item Start one tree at each remaining root. On first reaching
+one end of a pair, continue from the other.
+A blossom has a similar rule with several possible exits.
+\item Use tight links to extend the trees. At a meeting in
+one tree, contract the obstruction or clear a redundant link.
+At a meeting of two trees, go to step 4.
+\item When the trees cannot grow, advance the clock until
+a new link becomes tight or a blossom runs out of price.
+Open any expiring blossom first, then return to step 2.
+\item Trace the two branches back to their roots. Exchange
+whole pairs, remove both roots and rebuild the passages through
+the affected blossoms. Repeat until no roots remain.
+\end{procedure}
+
+\subsection{Where the exponent comes from}
+
+To avoid a full matrix scan at every search event, we have
+to predict which cells will matter. To avoid spending cubic
+time on the exchange itself, we also need to change those
+cells cheaply. These are the two costs in the comparison of
+Section~\ref{sec:related}.
+
+Imagine updating an $n$ by $n$ table by an outer product every
+time a blossom changes. Even $n$ changes would cost $n^3$ per
+augmentation. Instead, keep each new outer product as two
+vectors. With at most $b$ pending terms a query inspects one
+old cell and computes a dot product of length at most $b$.
+After $b$ insertions one rectangular product incorporates the
+entire batch. Three facts make this useful.
+
+\begin{enumerate}
+\item \textbf{Probe entries in time order.} For each sending
+site, potential partners can be sorted by the time when they
+would become tight. Try them in this order and stop at the first
+actual link. A failed probe that the clock passes can no longer
+have a positive waiting time while the source keeps sending.
+This pays for the zeros even when the matrix later changes.
+\item \textbf{Identify a repeated donor.} The search clears
+certain entries before moving its clock. It may do so many times
+for the same unit. The target rows can all refer back to one
+donor, with one accumulated coefficient per target. Only when
+this arrangement ends do we need to turn it into ordinary
+outer products.
+\item \textbf{Balance reads and rebuilds.} There are $O(n^2)$
+probes and $O(n)$ new outer products per augmentation. Up to
+logarithmic factors the two costs are
+\[
+  \underbrace{n^2 b}_{\text{individual reads}}
+      \qquad\text{and}\qquad
+  \underbrace{(1+n/b)\,R(n,b)}_{\text{rectangular products}},
+\]
+where $R(n,b)$ multiplies an $n\times b$ matrix by a $b\times n$
+matrix. At $b\asymp\sqrt n$ the multiplication costs
+$O_\eta(n^{2+\eta})$ for any fixed $\eta>0$. Both terms now fit
+within $O_\eps(n^{5/2+\eps})$ for a suitable $\eta<\eps$.
+There are $m/2$ augmentations in even rank.
+\end{enumerate}
+
+The word bound needs a second use of the square root. A tie may
+depend on the last place at which two long labels differ. Split
+the label into blocks of about $\sqrt n$ coordinates. For each
+block store inner products of a small collection of vectors.
+The squared norm of a difference tells us exactly which blocks
+are zero. We check at most $\sqrt n$ blocks up to constants,
+then read at most one block in detail. Section~\ref{sec:word}
+explains how to maintain this information cheaply, even when a
+clock step changes many prices at once.
+
+\subsection{How the proof fits together}\label{sec:guide}
+
+Two invariants govern the search. First, the matrix represents
+the possible bases of the original columns together with the
+remaining auxiliary columns. A determinant test expresses this
+invariant. Second, each nonzero entry meets a price inequality.
+The inequality is allowed to be strict. This matters because
+many entries created by a pivot are irrelevant to the current
+search, yet can participate in a later one.
+
+To see the connection, consider a single exchange with no
+blossoms. If a basis column $i$ can be replaced by $j$, their
+matrix entry is nonzero. The price test gives $p_i+p_j\ge0$.
+A whole pair contributes its cost if added and the negative
+of its cost if removed. Summing over the entries of a matching
+therefore compares two paired bases. A blossom adds both a
+charge for crossing its boundary and a pair of dummy indices.
+The parity of the interior makes these two changes cancel
+in the comparison. The main work is preserving both invariants
+through all the changes of the search.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+Notation & What to keep track of & Reference\\
+\midrule
+$c_e,\sigma_e,\tau$ & Refined costs, signs and signed sums & \eqref{eq:tag}\\
+$B,B^\circ,R$ & The basis, its complete lines and remaining roots & \S\ref{sec:matrix}\\
+$M,D$ & The exchange matrix and all dummy sites & \eqref{eq:minor}\\
+$t_H,d_H,q_H$ & Tip, bud and length of a blossom & \S\ref{sec:tree}\\
+$p_i,h_K(i)$ & Price and height measured at a tree node & \eqref{eq:height}\\
+$P_H,S(x)$ & Available ports and the lines on a route & \S\ref{sec:rings}\\
+$T,\gamma_i$ & Global time and a sender's constant key & \eqref{eq:key}\\
+$T_H,D_H$ & The two fresh indices for renewal & \eqref{eq:newprices}\\
+$N,b$ & Matrix capacity and batch width & \S\ref{sec:buffer}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+For the algebra of the exchange, read the minor test,
+Lemma~\ref{lem:local} and Proposition~\ref{prop:exchange} together.
+For the running time, the key combinatorial bounds are
+Lemma~\ref{lem:count} on changes of the search and
+Lemma~\ref{lem:probes} on unsuccessful probes. These are
+separate counts. A single change can affect many matrix entries.
+\clearpage
+\section{The matrix and the optimality argument}\label{sec:state}
+
+From now on $m$ is even and positive. All order comparisons are
+exact. A \emph{line} is one of the prescribed pairs, and a
+\emph{site} is an individual matrix index. Real sites represent
+columns, including auxiliary input columns. Dummy sites will be
+used only inside the algorithm.
+
+\subsection{Two sets of extra columns}\label{sec:labels}
+
+Write $u>0$ for the price unit and $L_0=\sum_i|w_i|$. Adjoin a copy
+of $I_m$, with consecutive columns paired and each line of cost
+$2L_0+u$. These \emph{penalty lines} give a paired basis, and any
+basis using one costs at least $L_0+u$. Any all-original paired
+basis costs at most $L_0$. Call the original and penalty lines
+together the ordinary lines. In addition, adjoin a second copy of
+$I_m$ as $m$ individual \emph{roots}. These constitute the initial
+basis. They will leave two at a time and cannot return.
+
+We refine costs by auxiliary labels. For the moment append to
+each price a vector of dyadic rational coordinates ordered
+lexicographically, with the highest numbered coordinate most
+significant. Compare the original component first. Use different
+coordinate unit vectors for all ordinary lines and roots. Write
+$c_e$ for a refined line cost, and $b_r$ for the label of root
+$r$, with common primary value $u+\sum_e|c_e^{\rm prim}|$.
+For a set $S$ of lines put $c(S)=\sum_{e\in S}c_e$.
+At any time a whole line has sign $\sigma_e=-1$ in the basis
+and $+1$ outside it. During one search these signs are fixed. Write
+\begin{equation}\label{eq:tag}
+       \tau(S)=\sum_{e\in S}\sigma_e c_e .
+\end{equation}
+In the auxiliary coordinates the signs in this sum are known,
+and the support is exactly $S$. We use this fact also for sums
+of a few such labels, counting multiplicities.
+
+For the arithmetic model we can instead use one extra price
+component, assigning label $32^i u$ to position $i$. We require
+only the following equality test in the proofs. After common
+terms have been canceled, a relation with integer coefficients
+in $[-31,31]$ on these labels forces every coefficient to vanish.
+Indeed all lower terms have magnitude at most $(32^i-1)u$
+at the highest nonzero position $i$. This works in any of the
+price groups of Theorem~\ref{thm:arith}. We will track which
+relations use this test. In particular we need no bound on the
+coefficients in an arbitrary stored price to \emph{compare} two
+such scalars using the arithmetic model.
+
+\subsection{An exchange matrix}\label{sec:matrix}
+
+We use an alternating matrix $M$, meaning $M^{\mathsf T}=-M$
+and zero diagonal, with entries only between two sides. It is a
+convenient way to refer to either orientation of a rectangular
+array. For the real sites the row side is the current ordinary
+column basis $B$ and the column side is its complement. The basis
+consists of complete lines $B^\circ$ and the remaining roots $R$.
+Let $D$ contain all current dummy sites. With $M[I]$ denoting a
+principal submatrix, the representation condition is
+\begin{equation}\label{eq:minor}
+ M[(B\mathbin{\triangle} C)\cup D]\ \text{is nonsingular}
+   \quad\Longleftrightarrow\quad C\ \text{is a column basis}.
+\end{equation}
+It holds for every subset $C$ of the remaining real sites.
+Initially $D$ is empty and the rectangular array is the padded
+input in the identity basis. In general for basis coordinates
+$K=A_B^{-1}A_{\bar B}$, the determinant test for $C$ reduces
+by the common basis columns to the block $K[B\setminus C,C\setminus B]$.
+The alternating array with this off-diagonal block is nonsingular
+exactly when the block is square and invertible. This also covers
+empty blocks, and proves the initial condition.
+
+We record the matrix operations we will use.
+\begin{enumerate}[label=(\roman*)]
+\item Adding a multiple of a dummy index to another index on
+the same side means making the addition to the row and to the
+column. This preserves all tests containing the donor by an
+invertible change on the tested indices. We call this a shear.
+\item Eliminating a dummy pair with invertible principal block
+$Q$ replaces the complement $E$ in
+$\left(\begin{smallmatrix}Q&U\\V&E\end{smallmatrix}\right)$
+by $E-VQ^{-1}U$. Block elimination proves preservation of
+every test containing the pair. The reverse operation adds a pair.
+\item On a nonsingular principal block indexed by $P$ use the
+principal pivot transform
+\begin{equation}\label{eq:ppt}
+     M*P=
+    \begin{pmatrix}Q^{-1}&-Q^{-1}U\\ VQ^{-1}&E-VQ^{-1}U\end{pmatrix}.
+\end{equation}
+This exchanges input and output variables on $P$ in $y=Mx$.
+Consequently
+\begin{equation}\label{eq:pptminor}
+        (M*P)[I]\ \text{is nonsingular}
+       \quad\Longleftrightarrow\quad
+        M[I\mathbin{\triangle}P]\ \text{is nonsingular}.
+\end{equation}
+Indeed singularity on a set $J$ means there is a nonzero
+solution $(x,y)$ with $x$ zero off $J$ and $y$ zero on $J$.
+The exchange toggles these conditions on exactly $P$.
+Successive pivots on disjoint sets equal the pivot on their
+union by the same variable exchange. On a two-site link the
+transform preserves alternation and switches the two sides of
+these sites, directly by \eqref{eq:ppt}.
+\end{enumerate}
+All identities hold in characteristic two.
+
+\subsection{The tree of cuts and its prices}\label{sec:tree}
+
+The inclusion tree has a top node $o$ and one node $H$ for
+each contraction, called a blossom. The edge from $H$ to its
+parent has length $q_H\ge0$. Roots are at $o$. Each ordinary
+line has both sites at a single node. Each $H$ contributes a
+dummy pair on opposite sides, the \emph{tip} $t_H$ at $H$ and
+the \emph{bud} $d_H$ at its parent. The \emph{interior} of $H$
+is the subtree rooted at $H$, containing $t_H$ and excluding
+$d_H$. Its block is the interior together with $d_H$.
+A gate is this pair of dummy sites. We require
+\begin{equation}\label{eq:gate}
+ M_{t_H d_H}\ne0,\qquad
+ \begin{cases}
+ t_H\text{ has no exterior neighbor except }d_H,\\
+ d_H\text{ has no interior neighbor except }t_H.
+ \end{cases}
+\end{equation}
+Here neighbors have a nonzero matrix entry. In particular $M[D]$
+is nonsingular. The tip of an innermost remaining cut has just
+its bud as a neighbor among remaining dummies, so expanding in
+its row and column removes that pair with a nonzero factor.
+
+Write $\dist$ for tree distance, identifying a site with its
+location when taking distances. A single global time $T$ starts
+at zero. Site prices satisfy
+\begin{align}
+ p_r&=b_r-T &&(r\in R),\notag\\
+ p_i+p_j&=\sigma_e c_e &&(e=\{i,j\}\text{ an ordinary line}),\notag\\
+ p_{t_H}+p_{d_H}&=q_H &&(H\text{ a blossom}),\label{eq:dual}\\
+ p_i+p_j&\ge\dist(i,j) &&(M_{ij}\ne0).\notag
+\end{align}
+The last inequality defines slack by subtracting its right-hand
+side. A \emph{link} will mean a nonzero entry. It is \emph{tight}
+at zero slack. For any node $K$ put
+\begin{equation}\label{eq:height}
+          h_K(i)=p_i-\dist(i,K),\qquad h(i)=h_o(i).
+\end{equation}
+When the path from $i$ to $j$ passes through $K$, the slack
+is $h_K(i)+h_K(j)$. At the start there are no cuts, and each
+site of line $e$ gets $c_e/2$. Every link goes from a root to
+an ordinary site. The choice of $b_r$ makes its slack positive.
+
+\begin{lemma}[Comparison with a paired basis]\label{lem:compare}
+For any paired basis $J$ on the ordinary lines,
+\begin{equation}\label{eq:comparison}
+               0\le c(J)-c(B^\circ)+\sum_{r\in R}(b_r-T).
+\end{equation}
+Thus if $R=\varnothing$ the current paired basis is optimal.
+If $R\ne\varnothing$, the same basis and remaining roots cannot
+obey \eqref{eq:dual} for arbitrarily large $T$.
+\end{lemma}
+\begin{proof}
+Use $C=V(J)$ in \eqref{eq:minor}. A nonzero determinant term
+of the square off-diagonal block gives a matching of all tested
+sites by links. In each cut interior, the real sites in the test
+are whole lines and every strictly lower dummy pair contributes
+two sites. Its own tip adds one. The count is odd, so at least
+one matched link crosses that cut. Summing the last inequality
+of \eqref{eq:dual} over the matching gives
+\[
+      \sum_H q_H
+         \le c(J)-c(B^\circ)+\sum_{r\in R}p_r
+                    +\sum_H (p_{t_H}+p_{d_H}).
+\]
+The last sum cancels the left side. The penalty lines supply a
+fixed $J$ even for an infeasible original instance. In a group
+with no Archimedean assumption one may choose a single increase
+of $T$ larger than the nonnegative right side of
+\eqref{eq:comparison}, using the positive unit. This violates
+the inequality if a root remains.
+\end{proof}
+\section{What a contraction remembers}\label{sec:rings}
+
+The next invariant describes a contraction by a short list of
+children and a few distinguished sites. We call the list with
+its links a \emph{ring}. Its purpose is to specify all usable
+passages through a blossom, including the passages needed when
+it is later opened in the reverse direction.
+
+\subsection{Units and legs}
+
+At a node $K$, a child unit is either a plain line at $K$ or the
+block of a child blossom $H$. A plain line offers its two sites.
+The block of $H$ offers its bud and a set $P_H$ of interior
+\emph{ports}. Its tip is private. The only possible links from
+a block to other units are through the offered sites.
+A \emph{leg} uses both sites of a plain line, or the bud and
+one port of a block. Either direction is allowed. It specifies
+a passage in the search and need not be a matrix link. We write
+$\sim$ for a leg and $--$ for a tight link.
+
+Each blossom $H$ has one of the following forms. All references
+to children here mean direct child units at $H$.
+\begin{description}[leftmargin=1.8em,style=nextline]
+\item[Simple ring (S).]
+Its children $1,\ldots,k$ have through legs $a_i\sim b_i$.
+Writing $t=t_H$, we require the links in
+\begin{equation}\label{eq:S}
+        t\,--\,a_1\sim b_1\,--\,a_2\sim b_2\,--\,\cdots
+                      \,--\,a_k\sim b_k\,--\,t .
+\end{equation}
+One of $a_1,b_k$ is designated as blocked. For $k=1$ the
+only child must be a plain line.
+\item[Forked ring (F).]
+One additional child $0$ is a composite. Its bud $d_0$ is
+blocked, and two distinct ports $A,B$ of child $0$ occur in
+\begin{equation}\label{eq:F}
+       t\,--\,d_0,\qquad
+       A\,--\,a_1\sim b_1\,--\,\cdots\,--\,a_k\sim b_k\,--\,B,
+                 \qquad k\ge1.
+\end{equation}
+The children $1,\ldots,k$ have the displayed through legs.
+\end{description}
+The blocked site must have no link to the exterior of $H$.
+The ports $P_H$ are \emph{all} sites offered by the children
+except that one. Together with \eqref{eq:gate} this proves the
+external visibility rule by induction. A designation is part of
+the data, even when additional sites happen to have no exterior
+link. The two shapes are drawn in Figure~\ref{fig:rings}.
+
+\RingsFigure
+
+\subsection{Determining a passage from its exit}
+
+A route starts at $t$, alternates a tight link and a leg, and
+stops after a leg. It visits no child twice. For (S), start
+at either end of the chain. Follow through legs until the last
+visited child. There one may take any leg out of the site entered.
+For example an entry at a bud allows any port as exit. For (F),
+first enter $d_0$. Stop at a port of child $0$, or leave through
+$A$ or $B$ and proceed along the chain as above. For each
+child on the route interpret its chosen leg recursively down to
+the plain lines. This selects a set of lines in that child.
+
+\begin{lemma}[Port labels]\label{lem:tags}
+Put $s=p_{t_H}$ and $W=-2s$. Every $x\in P_H$ has a specified
+unique route of the above kind. Its selected set $S(x)$ is
+nonempty. With $K$ the parent of $H$ and $S_x=\tau(S(x))$,
+\begin{equation}\label{eq:ports}
+       h_H(x)=s+S_x,\qquad
+       h_K(d_H)+h_K(x)=S_x .
+\end{equation}
+Different ports have different selected sets and heights.
+The only tight links between different children, or between
+the tip and a child, are the displayed ones.
+If $L_i$ is the signed sum on the through leg of child $i$, then
+\begin{equation}\label{eq:W}
+       W=\sum_{i=1}^k L_i
+       +\begin{cases}0&\text{in (S)},\\
+                 L_A+L_B&\text{in (F)},\end{cases}
+\end{equation}
+where $L_A,L_B$ are the signed sums on the two legs of child $0$.
+In the auxiliary labels $W$ has an odd coefficient in every
+child, and no coefficient of magnitude greater than two.
+\end{lemma}
+
+\begin{proof}
+Induct on the tree. The sum of the two heights at the ends of
+a child leg, viewed at $H$, is its signed sum, by induction or
+the line equation. A tight link between units negates height.
+Thus after the first leg the height is $s$ plus the first signed
+sum, and subsequent legs add their sums. Each leg uses a nonempty
+set of lines and the children have disjoint supports. This proves
+the first equality of \eqref{eq:ports}, even for the blocked end
+in (S). Since $p_{d_H}=q_H-s$ and $h_K(x)=h_H(x)-q_H$, the
+second follows. Summing around (S) gives \eqref{eq:W}. In (F)
+the two ports of child $0$ have heights $s+L_A,s+L_B$, giving
+the stated extra term. Each chain child contributes a nonempty
+set once. The two sets in child $0$ differ by induction, so their
+symmetric difference supplies an odd coordinate there.
+
+For clarity assign a tag $h_H(y)-s$ to \emph{every} site offered
+by a child. On a chain child $i$, arrival at $a_i$ offers as
+exits one end of a plain line, or one side of the partition
+into bud and ports. Arrival at $b_i$ offers exactly the
+complement. Thus each site has one description, either from the
+left or from the right. Its tag is a nonempty prefix or suffix
+sum, with a freely chosen last leg compatible with the entry.
+In (F) include $L_A$ on the left and $L_B$ on the right.
+The ports of child $0$ have their own one-leg tags. Its bud has
+tag $W$.
+
+Two left descriptions agree only with the same last child and
+leg, by disjointness and induction. The same holds on the right.
+Left and right descriptions can agree only if both cover the
+entire chain. In (F) they then differ on child $0$. In (S)
+with $k>1$ each last leg must equal its through leg because the
+opposite description uses it as a through leg. Thus the only
+duplication is $a_1,b_k$, both tagged $W$. For $k=1$ in (S)
+this is immediate for a plain line. In (F) a chain tag cannot
+equal $W$ because it includes only one of the two nonempty
+contributions on child $0$, without cancellation. Nor can it
+equal a single port tag of that child. Removing the blocked site
+now gives uniqueness.
+
+Finally a tight link to $t$ requires tag $W$. A tight link between
+two children requires tags summing to $W$. For chain positions
+$i<j$, two prefixes would exceed the required multiplicities in
+child $i$, and two suffixes would do so in child $j$. A suffix
+at $i$ and prefix at $j$ likewise overlap. A prefix at $i$ and
+suffix at $j$ must leave no gap, so $j=i+1$ and both terminal
+choices must be the through legs. In (F), pairing with child $0$
+requires a full chain from one side and the complementary port
+$B$ or $A$. These arguments compare multiplicities after factoring
+out each fixed sign $\sigma_e$. All coefficients tested here have
+magnitude at most four after subtraction, so they apply equally
+to the scalar labels.
+\end{proof}
+
+In particular a leg of a composite has a nonzero signed sum.
+Neither this assertion nor port uniqueness requires positivity
+of its own length. The price of a newly formed gate can therefore
+start at zero.
+\section{The search forest and contractions}\label{sec:forest}
+
+\subsection{Orientation and the order of events}
+
+A phase starts with every remaining root sending, and all ordinary
+top units idle. The search forest is separate from the tree of
+cuts. Its vertices are the roots and the reached top units.
+An edge records an actual tight link from a sending site $r$
+of a parent to a site $g$ of a child. We call $g$ its entry.
+A discovery reaches an idle unit by such a link and chooses the
+following roles.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Unit and entry & Senders & Receivers\\
+\midrule
+Plain line entered at $g$ & mate of $g$ & $g$\\
+Forward blossom entered at $d$ & all ports & $d$\\
+Reverse blossom entered at a port $g$ & $d$ & all ports\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus every chosen exit makes a leg with the entry. Only offered
+sites participate. A root is considered a separate unit.
+
+\begin{procedure}{One search phase}
+\item If a reverse length has just reached zero, perform the
+release of Section~\ref{sec:release}, including its possible
+immediate contraction.
+\item Look for a tight link between senders of different units
+(a \emph{collision}). If the roots are distinct, augment as in
+Section~\ref{sec:renew} and end this phase. Otherwise apply
+Section~\ref{sec:fold} and start the tests again.
+\item If there is a tight link from a sender to an idle site,
+make that discovery and repeat the tests.
+\item Clear the indicated entries of forward units. Advance time
+to the first positive event as in Section~\ref{sec:clock}, then
+return to the first test.
+\end{procedure}
+
+Use fixed orders of site names for any choices left open.
+At every positive time step a sender height falls by the step
+size, a receiver height rises by it and idle heights stay fixed.
+We verify the full price rule below.
+
+\subsection{The arithmetic of a tree path}
+
+Give each sender $i$ the key
+\begin{equation}\label{eq:key}
+            \gamma_i=h(i)+T
+             =b_{\rho(i)}+\sum_{U\text{ on the path to }i}
+                               \tau(S_U).
+\end{equation}
+Here $\rho(i)$ is its root. The sum takes one leg in each
+nonroot unit on the path, including the last, with $S_U$
+its selected lines. Indeed a tight parent link negates height
+and the next leg adds its signed sum, by \eqref{eq:ports}.
+The formula follows along the current forest without any
+assumption about its history. In the auxiliary coordinates a
+path uses each root or line at most once, with fixed sign.
+
+\begin{lemma}[Sender keys]\label{lem:sender}
+In any such forest the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item Senders have different keys. A sum of two keys of senders
+in different units determines the unordered pair among all such
+pairs.
+\item If a sum of two sender keys in the same nonroot unit $U$
+equals a sum for senders in different units, the latter pair
+consists of a sender in $U$ and its parent sender.
+\item A tight link from a sender to a receiver of another unit
+must be the recorded parent link.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+A path has a nonempty private signature in its last unit, namely
+the selected set of the last leg, or the root coordinate. Only
+paths ending there or below can use it. For a fixed entry this
+signature distinguishes the exits by Lemma~\ref{lem:tags}.
+In an equality of keys, or of sums as in (i), take a deepest
+terminal unit on either side of the equality. On its coordinates
+only paths ending in that unit can contribute. Such a path
+must occur on each side and occurs at most once there. This
+identifies one sender. Cancel its key and repeat if needed.
+
+For (ii), on every coordinate outside $U$ the first sum is twice
+the signature of the parent sender. Since the only possible
+multiplicities are zero and one on each path, the two paths on
+the other side must separately agree with this signature off $U$.
+No strict descendant or different branch is possible. At least
+one path ends at $U$, since there is no cancellation on $U$.
+The other ends at the parent with exactly the prescribed exit.
+
+For (iii), a link to the entry determines its sender by (i).
+Only a reverse unit could have another receiver $z$. Write $r$
+for its parent sender and $g$ for its chosen port. If $i$ sends
+to $z$ tightly, then
+$\gamma_i=\gamma_r+S_g-S_z$ by \eqref{eq:ports}.
+On the coordinates of the unit, the path of $i$ uses either
+nothing or exactly the leg for $g$, since the only exit there
+is the bud. The first case requires $z=g$, and the second would
+force $S_z=0$, impossible since $S(z)$ is nonempty.
+All these comparisons involve at most four
+signed signatures.
+\end{proof}
+
+In particular a collision requires $\gamma_i+\gamma_j=2T$.
+There is at most one such pair in distinct units, even if many
+matrix entries vanish. We will also use this observation after
+an edit, when two equally priced senders may now lie in one unit.
+
+\subsection{Folding two branches of one tree}\label{sec:fold}
+
+We maintain one extra zero condition. For colliding senders $i,j$
+and entries $g,e$ of any two distinct forest children attached to
+$i,j$, respectively, require
+\begin{equation}\label{eq:corner}
+                             M_{ge}=0.
+\end{equation}
+It is initially vacuous. A discovery made in the absence of
+collisions can create only a collision involving a sender with
+no children. Section~\ref{sec:clock} will prove the condition for
+a positive step. The exceptional contact at a release is handled
+separately.
+
+Trace the paths of a same-root collision back to their last
+common unit.
+\begin{itemize}
+\item If the paths leave it by the same sender $r$, keep this
+unit outside. The two remaining branches, joined by the
+collision and with one read backwards, give a chain whose ends
+both touch $r$. Either branch may be empty, but their union is
+nonempty. Start with a nonempty branch and call its first entry
+$g$. This is form (S) with $r$ temporarily in place of the tip.
+\item If the two exits differ, their common unit has to be a
+forward composite. Include it as child $0$ of (F). Take its
+parent sender as $r$ and its bud as $g$. The two exits play the
+roles $A,B$. The remaining branches joined by the collision
+give the nonempty chain of (F).
+\end{itemize}
+The branches after the common unit have disjoint units. Thus
+every through leg is an actual entry and exit of a unit, in
+one order or the other. The case of (S) with a single composite
+child will be treated by a projection below.
+
+\paragraph{The border for a new blossom.}
+Let $I$ contain all sites of the units being folded, including
+their dummies, and $O$ all other old sites. Orient the rectangular
+array with $r$ a row and $g$ a column, interchanging the two
+sides if necessary. Call it $K$ temporarily. Set
+\[
+ u_i=\begin{cases}K_{ig}& i\in O,\\0&i\in I,\end{cases}
+ \qquad v_j=\begin{cases}K_{rj}/K_{rg}& j\in I,\\0&j\in O.\end{cases}
+\]
+Add a tip row $t$ and a bud column $d$, replacing the array by
+\begin{equation}\label{eq:border}
+                \begin{pmatrix}K-uv&u\\ v&-1\end{pmatrix}.
+\end{equation}
+Here $u$ is a column and $v$ a row. Set $q_H=0$,
+$p_t=h(r)$ and $p_d=-h(r)$. Mark $g$ blocked.
+The new unit is forward, entered at $d$ from $r$.
+Keep all forest children outside the fold attached to their
+same sending sites, now using the new owner where necessary.
+
+\begin{lemma}[Border and attachment]\label{lem:border}
+This fold preserves the tests and all prices and links required
+by the search invariants. It produces no collision, even after
+further discoveries at the same time.
+\end{lemma}
+\begin{proof}
+The Schur complement of $-1$ in \eqref{eq:border} is $K$.
+The old interior and exterior submatrices have not changed.
+The new row copies the required internal neighbors of $r$,
+including $g$. The column of $g$ vanishes against the old
+exterior, and the row of $r$ vanishes against the old interior.
+The new gate obeys \eqref{eq:gate}, and $rd$ is tight and nonzero.
+An older hidden site cannot acquire an exterior link across its
+block. Such a link in the correction would require an old exterior
+link at that site, to $r$ or to $g$. The same argument applies
+to the copies. The new ring therefore has the required shields.
+The heights of all old sites are unchanged. The slacks of the
+copies are those of the copied links since $h(r)+h(g)=0$.
+For a correction to an $O$ by $I$ entry the new slack is
+\[
+          h(i)+h(j)=(h(i)+h(g))+(h(r)+h(j)).
+\]
+Both terms are nonnegative whenever the correction is nonzero.
+
+Every old sender in the fold still sends, because only a receiver
+was blocked. A recorded parent link to a retained child could
+change only if its sender $j$ is inside and its entry $i$ is
+outside, with $ig$ and $rj$ present. The displayed equality
+would make both tight. Now $r,j$ collide and $g,i$ are entries
+of their distinct children, contrary to \eqref{eq:corner}.
+Thus the links persist. Contracting a connected part of the
+tree and retaining its one incoming link gives a forest.
+
+The two colliding sites still send and have height sum zero.
+Either they are in the same new unit or one is $r$ and the
+other belongs to that unit. In the first case Lemma~\ref{lem:sender}(ii)
+puts every possible distinct-unit collision between $r$ and
+that unit. In the second case part (i) fixes the pair itself.
+The row of $r$ was cleared there. Further discoveries cannot
+alter this argument, since it applies to the enlarged forest
+and the same two senders remain.
+\end{proof}
+
+\paragraph{A single composite child.}
+When the chain in (S) has just one composite, its bud $d$ and
+some port $y$ both meet $r$ tightly. In particular they have
+the same side and $h(d)=h(y)$. Make the shear
+\begin{equation}\label{eq:shear}
+            y\ \gets\ y-\frac{M_{ry}}{M_{rd}}d
+\end{equation}
+and use the forward orientation entered at $d$. In the reverse
+case transfer all children formerly attached to $d$ to $y$.
+This operation avoids creating a chain of single-child composites.
+
+\begin{lemma}[Direct projection]\label{lem:project}
+The direct projection is valid whenever the child's length
+is positive. It again excludes collisions at the same time,
+even after discoveries.
+\end{lemma}
+\begin{proof}
+The donor is a dummy. Against the exterior the two heights agree,
+so all supported entries after the edit are feasible. Inside
+the block only the entry with the tip can change by \eqref{eq:gate}.
+Its slack at equality of the heights is $2q_H>0$ because
+$h(y)+q_H+p_t=2q_H$. Older shields hold because the receiving
+site $y$ is an offered port and the donor has no other interior
+neighbor. In the forward case a child entry $e$ of $y$ has
+$M_{de}=0$ by \eqref{eq:corner} applied to $r,y$.
+In the reverse case a child entry $e$ of $d$ has $M_{ye}=0$
+by the same argument for $r,d$. Thus the first kind of child
+link survives and the second transfers with a nonzero factor.
+Their heights give tightness in either case. After the edit
+$r,y$ send with height sum zero, but $M_{ry}=0$.
+Lemma~\ref{lem:sender}(i) proves the exclusion.
+\end{proof}
+
+\subsection{Clearing before the clock moves}\label{sec:clock}
+
+When there is no collision or discovery, process forward units
+in increasing forest depth. For each, use \eqref{eq:shear} for
+every port $y$ on the required side with $M_{ry}\ne0$, using
+its parent sender $r$ and bud $d$. In this case
+$h(y)>h(d)$ by absence of a collision. Every correction against
+the exterior is strictly slack, and the potential correction
+against the tip has slack $h(y)-h(d)+2q_H>0$. Thus no tight
+entry changes. The same shielding argument applies as in
+Lemma~\ref{lem:project}. Once a cell $ry$ has been cleared it
+cannot be recreated in this sweep. The only other way to edit
+it is to edit $r$, which belongs to an earlier depth.
+After the sweep a forward unit cannot collide directly with
+its own parent at the next clock step without an intervening
+structural operation.
+
+Increase $T$ by $\delta$. Change the prices of roots and sending
+plain sites by $-\delta$ and of receiving plain sites by $+\delta$.
+In a forward composite increase both $p_d$ and $q_H$ by $\delta$.
+In a reverse composite decrease both by $\delta$. All other
+prices and lengths stay fixed. This is the advertised height
+change on every offered site. Within a top unit all slacks stay
+fixed. For the bud the only interior link is its gate. Across
+distinct units only sender--sender and sender--idle slacks can
+decrease. Hence we take the minimum over links between different units
+and over reverse units, using the applicable expression in
+\begin{equation}\label{eq:step}
+  \frac{h(i)+h(j)}{2}\quad(i,j\text{ sending}),\qquad
+  h(i)+h(j)\quad(i\text{ sending},\ j\text{ idle}),\qquad
+  q_H\quad(H\text{ reverse}).
+\end{equation}
+With no pending release these are positive. If the list were
+empty, every positive increase would be possible, contradicting
+Lemma~\ref{lem:compare}. All parent links remain tight. For
+colliding senders after the step, their two child entries
+have height sum zero and have both risen. Their previous sum
+was negative and therefore they could have no link. This proves
+\eqref{eq:corner} before any release.
+
+\section{A release, including a simultaneous contact}\label{sec:release}
+
+This section treats a possible tie in \eqref{eq:step}. Deleting
+a zero-length blossom changes the matrix, so the order in which
+we process the events matters.
+
+\subsection{Opening a reverse unit}
+
+Let $H$ be reverse with parent sender $r$, entry port $g$, and
+sending bud $d$. At expiry $q_H=0$. Write $t=t_H$, $s=p_t$.
+By the formulas for a leg and a sending bud,
+\begin{equation}\label{eq:expiry}
+       2T=2\gamma_d-W=2\gamma_r+2S_g-W .
+\end{equation}
+Here $p_d=-s$ and $\gamma_d=\gamma_r+S_g$. Only one reverse
+unit can expire at a time. For two of them the odd coefficients
+of $W$ on one unit's lines would face only even coefficients
+there in the other expression. Disjointness and
+Lemma~\ref{lem:tags} give the contradiction.
+
+Eliminate $t,d$ by the Schur complement, writing $\widehat M$
+for the result. Apart from the deletions, only entries between
+the old inside and outside can change by \eqref{eq:gate}.
+With $i$ inside and $j$ outside, the correction is a fixed
+nonzero scalar times $M_{it} M_{dj}$. Its slack is the sum of
+the two slacks since $q_H=0$. All remaining gates, rings and
+shields are respected, because every site with a new link to
+the other side already touched $t$ or $d$. The top heights of
+the surviving sites are unchanged.
+
+Take the route from $t$ to $g$ and let $a$ be the site immediately
+after $t$. Denote by $e$ an entry of any forest child formerly
+attached to $d$. We have $h(a)=-s$ and $h(e)=s$. Both rose in
+the preceding positive step, one in the reverse interior and
+one as a receiver. Thus $M_{ae}=0$ before elimination and
+$\widehat M_{ae}\ne0$ afterwards. This applies to every tight
+interior neighbor of $t$.
+
+\begin{enumerate}[label=(\roman*)]
+\item If $\widehat M_{rg}\ne0$, enter at $g$ and take the
+route backwards to $a$, activating its children in that order.
+Attach the former children of $d$ to $a$. Make the other newly
+exposed units idle.
+\item Suppose $\widehat M_{rg}=0$. The old nonzero $rg$
+has been canceled. Both $tg$ and $rd$ must have been tight by
+the slack equation. By Lemma~\ref{lem:tags}, $H$ was simple,
+$g$ the visible terminal and $a$ the blocked one. In particular
+$S_g=W$. Since $M_{ra}=0$, now $\widehat M_{ra}\ne0$.
+Enter at $a$, traverse the whole chain to $g$ and attach
+the former children of $d$ to $g$. Here $\widehat M_{ge}\ne0$
+by the same two-rising-sites argument.
+\end{enumerate}
+These are genuine forest paths of tight links. Orientation of a
+child is determined by its new entry. All other old forest links
+outside the opened unit persist. In the second case we may
+interchange the names of the two terminals in the description of
+the new path. Thus write $g_*$ for its first site and $a_*$
+for its last sender. In both cases $h(g_*)=h(g)$.
+
+\paragraph{Cancellation in characteristic two.}
+Over $\mathbb F_2$, consider rows $r,t$ and columns $g,a,d$
+immediately before release. Eliminating $td$ can give
+\[
+ \begin{array}{c|ccc}
+       & g&a&d\\ \hline
+ r &1&0&1\\
+ t &1&1&1
+ \end{array}
+ \qquad\longrightarrow\qquad
+ \begin{array}{c|cc}
+      &g&a\\ \hline
+ r&0&1
+ \end{array}
+\]
+because the first two entries in row $t$ are added to those
+in row $r$. The old entry at $g$ disappears by $1+1=0$.
+The other entry becomes $0+1=1$, so case (ii) can enter at $a$.
+
+\subsection{Which collision could survive?}
+
+\begin{lemma}[At expiry]\label{lem:expire}
+After the opening, the only possible collision is between $r$
+and $a_*$, and it requires a simple ring traversed in full.
+If the original entry link was canceled, there is no collision.
+\end{lemma}
+
+\begin{proof}
+Suppose two senders in different units have height sum zero.
+Add their new signatures \eqref{eq:key} and compare with
+\eqref{eq:expiry}. Off the lines of $H$ each must agree with
+$\gamma_r$, since their sum is twice that signature there.
+Consequently each is either $r$ itself or a sender of the
+activated chain. Indeed a path not passing through the opened
+part would have to duplicate the old sender $r$, and a path
+going on to an old child of $d$ would use additional private
+coordinates. On $H$ the required sum is $2S_g-W$.
+Every direct child of $H$ has an odd coefficient in this
+expression. Thus together the two paths must visit every child.
+The paths in the chain use prefixes, so one of them reaches
+the last child.
+
+They cannot both visit the first child. For a one-child
+chain this follows from their distinct units. Otherwise one
+path continues out of the first child using precisely the
+reversed route leg. If entry there is at a port or on a
+plain line, both paths must use the same leg, giving only
+even coefficients there. If entry is at a bud, the old route
+left by that bud and therefore used the prescribed through
+leg of this child. In this case the restriction of $S_g$ to
+that child equals the restriction of $W$. The continuing path
+already supplies all of $2S_g-W$ there, leaving nothing for the
+other path. In the canceled case the same computation uses
+$S_g=W$ and the full through leg in either direction.
+
+It follows that the other sender is $r$. The last sender must
+have height $-h(r)=h(g_*)$. These two different sites are
+among the sites offered by the former children of $H$.
+The only repeated height among them is that of the two
+terminals in (S). The route must therefore use the entire chain,
+and the other terminal is $a_*$. In case (ii) the possible
+link is exactly the canceled $rg$. The comparison used at most
+two path signatures, two copies of $\gamma_r$, two of $S_g$
+and one $W$. In particular the scalar test in
+Section~\ref{sec:labels} still applies.
+\end{proof}
+
+If the remaining possibility in case (i) occurs, immediately
+fold this entire simple chain at $r$ with first entry $g$.
+This is either a multi-child fold or a one-plain-child fold.
+There is a detail here. The old children of $d$ now have $a$ as their parent sender. The usual zero \eqref{eq:corner}
+for $g,e$ need not hold in $\widehat M$. Nevertheless their
+links survive the fold. Orient $r,e$ on one side and $g,a$
+on the other. In these coordinates
+\begin{equation}\label{eq:detcorner}
+  \widehat M_{rg}\widehat M_{ea}
+    -\widehat M_{ra}\widehat M_{eg}
+             = M_{rg}\widehat M_{ea}\ne0 .
+\end{equation}
+Indeed $M_{ra}=0$ by the old block, and $M_{eg}=M_{ea}=0$
+by the positive step. The change to these four entries has
+rank at most one, so its determinant vanishes. Dividing
+\eqref{eq:detcorner} by $\widehat M_{rg}$ gives exactly the
+new $ea$ entry in \eqref{eq:border}. These are all attachments
+at risk, since $r,a$ are the only possible colliding pair.
+The rest of Lemma~\ref{lem:border} applies, including the
+exclusion of subsequent collisions at the same time.
+If the immediate fold is unnecessary, there is no collision
+and condition~\eqref{eq:corner} holds vacuously.
+
+\subsection{Why there are only linearly many events}
+
+\begin{lemma}\label{lem:count}
+A phase has $O(n)$ discoveries, structural changes and positive
+time steps in total and ends with a distinct-root collision.
+Every cut at that collision has positive length.
+\end{lemma}
+\begin{proof}
+Use induction starting with positive lengths at the beginning
+of a phase, vacuously at initialization. A newborn zero-length
+unit is forward. Lemma~\ref{lem:border} excludes all collisions
+until a positive step, even after discoveries. At that step its
+length becomes positive. Only a reverse length can fall to zero,
+and it is released before any collision is used. Thus every
+direct projection has the positive length it requires and
+every cut at augmentation has positive length.
+
+Call a unit old if present somewhere in the inclusion tree at
+phase start. With $l$ ordinary lines, a forest of such rings
+has at most $l-1$ branching nodes, and at most $l$ unary nodes
+because only a plain child admits one. An old unit can be
+exposed and reached at most once. Indeed once reached it can
+be released, can change from reverse to forward, or can be
+included in a new ring. A new ring stays forward as long as
+it is on top, and if buried it is buried in another new ring.
+Thus nothing buried anew is exposed again in the phase.
+The same argument bounds the total births by the size of the
+resulting forest in any prefix. It also bounds the total
+number of child incidences in all openings and folds by $O(n)$.
+
+It remains to count projections of a child already forward.
+After one, no further collision is possible until a positive
+step. At that step the preliminary sweep clears all such direct
+entries. Consequently two such projections require an intervening
+discovery, opening, change of orientation or birth. These were
+all counted above. There are linearly many steps because each
+step brings a release, a collision or a discovery and a release
+takes priority over ties. All nonterminal operations have now
+been bounded for every finite prefix. Whenever no such operation
+is available, the price argument guarantees a next event.
+Hence the search reaches a distinct-root collision.
+\end{proof}
+\section{Augmentation and the next phase}\label{sec:renew}
+
+When the two trees are different, follow the two branches from their
+roots to the collision. They use disjoint top units. In each traversed
+unit take the leg from the entry site to the chosen sender. Inside a
+composite use the route of Lemma~\ref{lem:tags}, read in the required
+direction, and recurse. The resulting list specifies which lines to
+toggle. Every visited composite $H$ has one port $x_H$ paired by a
+link with the exterior, one bud used at its parent level, and an
+internal route from $t_H$ to $x_H$. We call it \emph{visited} even
+when that route skips some children.
+
+A matching in the support of a matrix can have a zero determinant.
+There is a second issue here. We have to leave a usable representation
+for every surviving cut. We give a local elimination proof of both
+facts. It uses two fresh indices at each visited node, and processes
+the nodes from the bottom up. All cuts have strictly positive length
+during this operation by Lemma~\ref{lem:count}.
+
+\subsection{Tight entries under a pivot}
+
+Use the principal pivot of Section~\ref{sec:matrix}, always on two
+opposite sites $u,v$ at the \emph{same} tree node $K$, with
+$M_{uv}\ne0$ and $p_u+p_v=0$. Negate their prices and switch their
+sides. On other sites the Schur correction is a sum of products on
+the paths $i,u,v,j$ and $i,v,u,j$, divided by a nonzero pivot.
+Entries incident to a pivot site are obtained from the opposite one by
+scaling, with the pivot itself inverted up to sign.
+
+\begin{lemma}[Local calculation]\label{lem:local}
+The price inequalities persist. For entries $ij$ whose tree path
+passes through $K$, keep $M_{ij}$ if $h_K(i)+h_K(j)=0$ and put zero
+otherwise. In this table of tight entries, the calculation at $K$
+is just a principal pivot. Entries whose path avoids $K$ have
+unchanged tight part.
+\end{lemma}
+
+\begin{proof}
+Each product just described pays at least
+$\dist(i,K)+\dist(K,j)$, since the two pivot prices cancel.
+This dominates $\dist(i,j)$, strictly if the path avoids $K$.
+Equality requires both factors tight. For an incident entry the
+negated price is the price of the opposite pivot, at the same
+location. This proves all three assertions, including preservation
+of zeros at equality when the tight calculation gives zero.
+In using the table we need only entries between different components
+after removing $K$, and entries incident to sites at $K$. No product
+uses an ignored entry.
+\end{proof}
+
+Throughout the tight calculation a nonzero scaling of an index means
+scaling its row and column by the same factor. Under a pivot the
+factor is inverted on pivoted indices, as follows by substituting in
+\eqref{eq:ppt}. In particular the support statements below are
+independent of such scalings.
+
+\subsection{The two indices passed to the parent}\label{sec:pass}
+
+Here is the precise interface between levels. Just before a visited
+child $C$ is processed at its parent, there are two indices at the
+parent in the positions of the old leg $d_C,x_C$. They are the
+old bud $d_C$ and a fresh index $D_C$. In the tight table against
+the exterior of $C$ (excluding these indices), they have the old
+contacts of $d_C,x_C$, respectively, at the old heights measured
+at the parent. They have no mutual tight entry. At this stage $D_C$
+has yet to be pivoted. Inside $C$ there are the following sites.
+\begin{enumerate}[label=(\roman*)]
+\item A new tip $T_C$ has across the cut a nonzero scalar multiple
+of the tight row of $D_C$ against the exterior, with zero tight entries
+to $d_C,D_C$ themselves. Its height at the parent equals $p_{D_C}$.
+\item A port $z_C$ has the single tight exterior entry to $d_C$,
+which is nonzero. Its height at the parent is $-p_{d_C}$.
+\item For every old port $w\ne x_C$ there is a port with the old
+exterior height and tight row of $w$ up to nonzero scaling, and
+no tight entry to $d_C,D_C$. Together with $z_C$ these are all
+new ports. All other interior sites have zero tight part across
+the cut.
+\end{enumerate}
+Old contacts are read with the substitutions
+already made on other branches. A copy rule applies to
+the \emph{whole} opposite row, including other copies. Thus copying
+on both sides multiplies an old entry by both factors.
+
+\begin{lemma}[Using a child]\label{lem:proxy}
+In a tight calculation at $K$, replace the leg of each visited
+child by $d_C,D_C$. Pivot both of these indices, each on its
+designated link at $K$. Then delete the old $d_C$. For purposes of
+links at $K$ the result is exactly the reduced calculation with
+the pivoted $d_C$ renamed $z_C$, up to scaling. The pivoted $D_C$
+is the new bud, and $T_C$ has just the tight exterior contact with
+this bud. The bud has no other tight interior contact.
+\end{lemma}
+
+\begin{proof}
+Write $P$ for the pivot sites at $K$, and write $Q=M[P]$,
+$U=M[P,\bar P]$ in the tight calculation. The pivot sites
+are at $K$, so every entry incident to one is in the table.
+Invertibility of $Q$ in each application will be proved below.
+For a surviving interior site $i$ of $C$ put $v_i=M[i,P]Q^{-1}$.
+Equation~\eqref{eq:ppt} reads
+\[
+       M'[i,P]=v_i,\qquad M'_{ij}=M_{ij}-v_i U_{:,j}
+                       \quad (j\notin P,\ j\text{ exterior to }C).
+\]
+The old row of $z_C$ on $P$ is $\alpha e_{d_C}^{\mathsf T}$
+with $\alpha\ne0$, and $M_{z_C j}=0$ for these $j$. Thus both
+formulas give $\alpha$ times the new $d_C$ row. In particular
+a link between two substitutes has the corresponding entry
+of $Q^{-1}$ multiplied by both factors. This proves the
+renaming rule even when both ends were old buds.
+
+On $P$ the row of $T_C$ is $\lambda e_{D_C}^{\mathsf T}Q$
+with $\lambda\ne0$. On the remaining exterior sites it is
+$\lambda$ times the corresponding row of $U$. Thus
+$v_{T_C}=\lambda e_{D_C}^{\mathsf T}$, and the second formula
+gives zero at every remaining exterior site.
+A different retained port of $C$ cannot meet the new bud tightly,
+since its old height at $K$ differs from that of $x_C$. Nor can
+$z_C$, since $p_{d_C}+h_K(x_C)$ is a nonempty signed sum.
+Other interior sites have zero tight part on $Q$. This proves the
+assertions. Only entries across the cut were used, so the ignored
+part of the table in Lemma~\ref{lem:local} never enters this argument.
+\end{proof}
+
+\subsection{One node, including a change of fork}\label{sec:rotation}
+
+We prove that this interface can always be built. At a visited $H$
+use the reduced table with the replacements in Lemma~\ref{lem:proxy}.
+In particular the exit $x=x_H$ is represented at $H$, even if it
+originated several levels deeper. Put $s=p_{t_H}$ and
+$\xi=h_H(x_H)$ before the replacements, so the representative has
+price $\xi$. Introduce $T_H$ at $H$ and $D_H$ at its parent with
+initial prices
+\begin{equation}\label{eq:newprices}
+             p_{T_H}=-\xi,\qquad p_{D_H}=\xi-q_H.
+\end{equation}
+Give $D_H$ the side of $x$ and copy the row of $x$ against the
+exterior of $H$, putting zero elsewhere. Give $T_H$ the opposite
+side and a single link to $x$, of value $1$ in its row. If
+$x=D_C$ is a child copy, put the same proportion of that link at
+$T_C$ as required by (i), extending its row as a copy. This factor
+is known from the pivot that made $T_C$ below. Set all remaining
+new entries to zero and impose skew symmetry. The copied row travels
+exactly $q_H$ towards the exterior and loses that much price, so
+these operations respect the metric inequalities. The extra link
+in (i) is tight because $h_H(T_C)=p_{D_C}$.
+
+Write the internal route as
+\[
+ t_H\,--\,u_1\ \sim\ v_1\,--\,u_2\ \sim\ v_2
+ \ \cdots\ --\,u_\ell\ \sim\ v_\ell=x,
+\]
+where $\sim$ is a leg. In the reduced table pivot in order on
+\begin{equation}\label{eq:localpiv}
+ (t_H,u_1),\quad (v_i,u_{i+1})\ (1\le i<\ell),\quad (x,T_H).
+\end{equation}
+Use these same pivots in the full matrix. Delete $t_H$ and the old
+buds of the visited children. The old $d_H$ is still needed one
+level up. Primes on the remaining sites of pivoted legs denote
+their images under Lemma~\ref{lem:proxy}. Thus a used plain line
+stays a plain line, and a used composite leg has its two kinds of
+end interchanged. The chosen port is now represented by the new bud $D_C$,
+and the old bud by the port $z_C$. The other ports remain available.
+
+\begin{lemma}[Renewal of a ring]\label{lem:rotation}
+All pivots in \eqref{eq:localpiv} are legal. They give a ring on
+the same children, with tip $T_H$ and blocked site $x'$, and
+establish (i)--(iii) for $H$ with $z_H=u_1'$.
+\end{lemma}
+
+\begin{proof}
+The only possible extra tight edge on the pivot sites is
+$t_H x$ when a simple ring is traversed in full. Indeed the ring
+links are those of Lemma~\ref{lem:tags}, and a single leg has no
+tight link between its two sites at this level. In the full
+traversal $u_1$ is the blocked terminal. The first pivot is safe
+even in this case and the other indicated pivots remain nonzero.
+This proves legality by Lemma~\ref{lem:local}.
+
+Here are the elementary rules for reading the result. A pivot
+on a tight link leaves the inverse link. Each pivoted end receives
+the old links of its partner up to scaling. When a pivot with ends
+$u,v$ has the two additional links $i u$ and $v j$, it joins
+$i$ to $j$ through the Schur term if there was no $ij$ term.
+For the internal links in the reduced table these rules give
+the following complete description.
+\begin{enumerate}[label=(\alph*)]
+\item The reversed used path starts at $T_H$, goes to $x'$,
+and follows the used legs and the inverse links backwards to $u_1'$.
+\item In a simple ring let $f$ be the other old neighbor of $t_H$.
+It is joined to $u_1'$ by the first pivot. If $f=x$, the last
+pivot turns this into the link $u_1'T_H$. In a fork there was
+no second neighbor of the tip.
+\item Any unused continuation link at $x$ now ends at $T_H$.
+All unused links away from the two ends remain. Each transfer
+has just one nonzero term. In particular the first pivot cannot
+cancel a link between two other children, since its leg entry
+$u_1$ has no other internal link at this level.
+\end{enumerate}
+
+To see the shape explicitly, first take a simple ring and orient
+the chain so the route starts with $a_1$. If it leaves the last
+visited child $j$ by $b_j$, the new order after the tip is
+\[
+                    j,j-1,\ldots,1,k,k-1,\ldots,j+1 .
+\]
+The suffix is empty for $j=k$. In Figure~\ref{fig:renew}
+the pivots are $(t_H,a_1),(b_1,a_2),(b_2,T_H)$. The first
+moves the link $t_H b_3$ to $a_1'b_3$ and the last moves
+$b_2a_3$ to $T_Ha_3$. The middle pivot retains its link
+inverted. Reading from the new tip gives the order $2,1,3$.
+
+\RenewFigure
+
+If the route leaves by a different port,
+the entry at $j$ was its bud. Now $x'$ is the bud at $j$, and
+the sites corresponding to $a_j$ and $b_j$ are two different
+ports there. Child $j$ is the new fork, with the other children
+in the displayed cyclic order. The chain is nonempty since a
+one-child ring can only have a plain child.
+
+In an old fork call the two ports $A,B$. If the route stays
+in the fork child, it leaves by $x$. For $x\notin\{A,B\}$
+the fork persists with ports $A,B$. For $x=A$ the new tip
+links the new bud and the start of the chain, and the new bud
+forms a leg with the retained $B$. This gives a simple ring.
+The case $x=B$ is the reversal. If the route continues from $A$
+into the chain, the new bud corresponding to $A$ and the retained
+port $B$ form a through leg. Insert this leg between the reversed
+prefix and the remaining suffix, using (c) if the suffix is empty.
+The same two possibilities at the last child give a simple ring
+or a fork there. This exhausts the shapes.
+
+It remains to check the rows going outside $H$. The only old
+exterior contact of $t_H$ was $d_H$, so $u_1'$ receives exactly
+that contact. Its height at $H$ is $s$, as required. Every middle
+pivot interchanges the two exterior rows up to scaling, retaining
+their respective heights on the opposite sites. The last pivot
+gives $x'$ no tight exterior contact and transfers the old row of
+$x$ to $T_H$, with height $\xi$ at $H$. In fact,
+$M_{T_H x}=1$ before this pivot, so \eqref{eq:ppt} makes the
+new $T_H$ row against the exterior exactly the incoming $x$
+row. This is the factor one used to extend a copy one level up.
+To check that the initial row was preserved, observe that if the
+first pivot has a second terminal $f$, its exterior row also receives
+a nonzero multiple of that of $u_1$. Exactly one of the two old
+terminals was blocked. Thus one copy of the visible terminal row
+survives, with the same height. If $f=x$, the blocked one was
+$u_1$ and the transfer to $T_H$ is unchanged.
+The row of the new $D_H$ was zero on the pivot sites. Moreover,
+a path between two exterior sites through $H$ backtracks over
+the positive edge of $H$, so no exterior tight entry changes there.
+These facts give (i)--(iii), including the claimed correspondence
+for every port other than $x$. The child substitutions are justified
+by Lemma~\ref{lem:proxy}. The interior of any unvisited child keeps
+its tight links, and an interior site with no tight exterior entry
+cannot acquire one by a pivot outside the child. This completes the
+induction from plain children.
+\end{proof}
+
+\subsection{The top calculation}
+
+At the top use the child substitutions once more. Suppose $l$ top
+units other than roots occur on the two branches. The selected
+indices consist of $l$ entry sites and $l+2$ senders including
+the two roots. A tight perfect matching of these sites must contain
+a sender--sender link. There is at most one such link by
+Lemma~\ref{lem:sender}, since only one sender per used unit occurs.
+It is the collision. The remaining links must connect senders to
+entries. Each is forced by the parent assertion in the same lemma,
+and two sites of a single used leg cannot have height sum zero.
+Thus the displayed matching is unique in the tight table.
+
+For a bipartite matrix with a unique supported perfect matching,
+there is a row with just one neighbor. Otherwise, following a
+nonmatching edge and then the matched edge back from each row
+produces an alternating cycle and hence a second matching.
+Pivot on the forced edge. The still unprocessed tight submatrix
+is unchanged, because the row has no second entry there.
+Iteration and Lemma~\ref{lem:local} solve the entire top calculation.
+Discard the two roots and the old buds of visited top units.
+Equation~\eqref{eq:newprices} after both sign changes gives
+$p_{T_H}+p_{D_H}=q_H$. Every traversed real line has changed both
+sides and price signs. The links and shielding conditions at this
+point are proved for the tight part of the matrix.
+
+\subsection{Removing strict entries}\label{sec:clean}
+
+The strict entries left over by a pivot matter for the next phase.
+We give the cleanup, now writing $t,d$ for the current tip and bud
+at each $H$ and $b$ for its designated blocked site. Each removal
+of $M_{iy}$ by a donor $j$ means adding
+$-M_{iy}/M_{ij}$ times index $j$ to index $y$, on both axes.
+Only sites on the same side are combined.
+
+\begin{enumerate}[label=\arabic*.]
+\item In child-first order clear $t$ against the exterior except
+$d$, using $d$. For a nonzero entry removed at $y$,
+$p_y>p_d+\dist(d,y)$ by strictness and the gate identity.
+\item In parent-first order clear $d$ against the interior except
+$t$, using $t$. Now $p_y>p_t+\dist(t,y)$.
+\item In child-first order clear $b$ against the exterior except
+$d$, using $t$. Since $p_b+p_t=\dist(b,t)$,
+again $p_y>p_t+\dist(t,y)$. The entry $bd$ is already zero.
+\end{enumerate}
+In each pass the triangle inequality gives strict slack on every
+correction term. All tight entries, including each denominator,
+remain unchanged. Each donor is a dummy.
+
+Here are details of the ordering. In the first pass a previously
+cleared tip has zero entry to both indices of the gate now in use,
+since that gate is outside its cut and distinct from its own bud.
+In the second pass the first shield makes the changes local to
+$H$ and its bud. An inner tip is never edited, since it already
+misses $d$. An ancestor or disjoint gate keeps its shields.
+For the last pass the donor sees only the interior and $d$.
+An already blocked descendant misses this donor, and a disjoint
+blocked site cannot be edited because it misses $b$. A disjoint
+tip likewise misses $b$ and a disjoint bud can acquire no entry
+in its own interior. An ancestor bud misses $b$, and an ancestor
+tip, if edited, receives only entries inside that ancestor. The
+inner gates keep their shields since their tips miss the donor
+and none of their interior sites is edited. This also explains
+why the last pass works when $b$ itself is a child bud.
+
+\begin{proposition}[Exchange]\label{prop:exchange}
+The resulting matrix satisfies the representation invariant with
+the indicated lines toggled and the two roots removed. The
+new ordinary basis has two fewer roots. The resulting rings and
+prices start another phase, or certify optimality.
+\end{proposition}
+
+\begin{proof}
+Fix any test set $C$ of the real sites still present after deletion.
+Track the test minor in \eqref{eq:minor} from the beginning of
+the exchange. A fresh index is initially outside this minor.
+Every pivot toggles membership of its two indices by
+\eqref{eq:pptminor}. All fresh gate indices are pivoted once and
+end up in the minor. Every discarded old gate index and each of
+the two roots belonged to the minor and has been pivoted out.
+The real toggles are exactly the selected whole lines. Thus the
+new test is precisely the one required, and the cleanup preserves
+it. Testing the new $B$ itself leaves the dummy minor, which is
+nonsingular by the innermost-tip argument of Section~\ref{sec:state}.
+Hence $B$ really is a basis. All the remaining conditions follow
+from the preceding calculations and Lemma~\ref{lem:tags}, applied
+with the new signs.
+\end{proof}
+
+Starting with the $m$ roots, repeat. Lemma~\ref{lem:count} and
+Proposition~\ref{prop:exchange} give exactly $m/2$ augmentations
+when $m$ is positive and even. Lemma~\ref{lem:compare} and the
+penalty test prove correctness.
+
+\section{How to spend only a quadratic number of probes}\label{sec:cost}
+
+Let $N$ be a sufficiently large constant times $n$. It bounds the
+number of used site names in a phase, allowing a fresh name for
+every insertion and replacement. Renumber at a phase boundary.
+We write $\softO$ for a bound suppressing powers of $\log(n+2)$.
+We count field and price operations separately. An entry probe asks
+for the current field value, including all pending corrections.
+
+\subsection{Representing the two trees}
+
+Keep the inclusion tree by parent links and ordered lists of direct
+children, with a constant number of site names per child to specify
+the ring. Store the blocked site. For every physical site one top
+owner and a visibility bit suffice at search time. In a traversal
+of the inclusion tree, the marks to suppress are the tips and
+the blocked sites of all nodes, and a top unit's own bud is kept
+separate. Equivalently, expose the sites of the children, delete
+the blocked site, and add the bud. This can be done with one
+flat list of sites, by setting bits for the suppressed names.
+Subtree intervals give constant-time containment queries.
+At an event one may rebuild this information, the forest of
+reached units, its depths and the lists of senders and receivers
+in $O(N)$ operations. A contraction reads at most two parent
+chains. A release reads the one ring that is opened, locates
+the incoming site in a child and follows the dictated segment.
+The total number of direct children opened during a phase is $O(N)$.
+
+Even for the final exchange it suffices to spend $O(N^2)$ such
+operations. For each visited node, a pass over the sites will find
+the representatives needed in Section~\ref{sec:pass}. Store a
+pointer from an old port to its image, updating it by the row
+transfers in Lemma~\ref{lem:rotation}. Ring lists can also be
+rewritten explicitly. The top pivot order can be found from one
+table of tight entries on the chosen indices. Maintain degrees and
+a queue of rows of degree one, deleting each matched column from
+all remaining rows. This costs $O(N^2)$ including the initial
+table. No test for a nonsingular minor is used in finding a route.
+
+\subsection{Finding the next contact}\label{sec:probes}
+
+For zero slack, sort the senders by height. They are distinct by
+Lemma~\ref{lem:sender}. For each sender or idle site look up the
+negative of its height. At most one matrix probe results. Check the
+unit and side restrictions and give collisions priority as in the
+search. Even repeating this scan at each event costs only $O(N^2)$
+probes and $O(N^2\log N)$ comparisons per phase.
+
+For a positive step, first do the clearing sweep. Read the least
+reverse length, if any, as a cap. For each sender $i$ create
+two sorted streams, one with the other senders $j$ in different
+units and one with idle sites $j$. Use only opposite sides. The
+keys are
+\begin{equation}\label{eq:streams}
+            (h(i)+h(j))/2 \qquad\text{and}\qquad h(i)+h(j),
+\end{equation}
+respectively. Start each stream strictly above zero by binary
+search. Use a heap to merge the streams, stopping at the cap
+\emph{before} probing any equal key. For a zero matrix entry advance
+just that stream. For the first nonzero entry stop at its key.
+We are free to rescan at zero slack after moving.
+
+These streams do not require quadratic initialization. Sort once
+per step for each target class and side. On the sender lists
+keep the end of the run of equal owner at each position, computed
+by one backwards pass. A forbidden run can thus be skipped in
+constant time, even if a single unit supplies most senders.
+Heap operations cost $O(\log N)$ comparisons each.
+
+\begin{lemma}[Failed probes]\label{lem:probes}
+The sum of the numbers of popped stream entries is $O(N^2)$ in
+a phase, even though the matrix is edited between steps.
+\end{lemma}
+
+\begin{proof}
+Fix a source $i$ during a continuous period in which it sends.
+For every still existing $j$, $h(i)$ decreases at rate one and
+$h(j)$ increases at rate at most one, including at hidden sites.
+Structural changes without time advance leave these heights
+unchanged on surviving names. Thus $h(i)+h(j)$ never increases
+during this period. Every popped entry has nonpositive sum by
+the end of that step, including a zero entry tied with the winner.
+It cannot be popped again with this source in the same period.
+
+The total number of sending periods is linear. A contraction
+retains the old senders. A release removes just the sending bud.
+Changing a reverse unit to forward can stop only its bud from
+sending. These are all possible losses before augmentation,
+and there are $O(N)$ of them by Lemma~\ref{lem:count}. Add the
+final sender count. Charging at most $N$ targets to each period
+proves the claim.
+\end{proof}
+
+With $O(N)$ heap initializations, this costs
+$O(N^2\log N)$ comparisons and $O(N^2)$ field probes. The
+strict clearing sweeps and the control passes cost a further
+$O(N^2)$ probes and elementary operations. We next account for
+applying the changes these passes specify.
+
+\subsection{Moving the cost of a dense change into a batch}\label{sec:buffer}
+
+Let $b=\lceil\sqrt N\rceil$, and let $R(N)$ suffice for an
+$N\times b$ by $b\times N$ product, including packing and
+unpacking. Store the full alternating matrix, filling unused
+positions with zeros. Keep a representation
+\begin{equation}\label{eq:buffer}
+       M=L M_0 L^{\mathsf T} + U V^{\mathsf T},
+       \qquad U,V\in F^{N\times f},\quad f<b.
+\end{equation}
+The sparse factor $L$ has a diagonal one and at most one extra
+entry in each row. With at most four base entries and one dot
+product a probe costs $O(b)$. Append rank-one terms until the
+width reaches $b$, then materialize the two summands, and reset
+$L=I$, $f=0$. A materialization costs $O(N^2+R(N))$.
+
+A border uses one outer product on the old rectangle and one
+new row and column, with their skew counterparts. Deleting a gate
+by a Schur complement, copying an index, a two-site pivot, and
+clearing an entire list by a single donor each cost $O(1)$ rank-one
+terms. Indeed for a simultaneous shear $I+a e_d^{\mathsf T}$ the
+quadratic term vanishes since $M_{dd}=0$, leaving two outer
+products. A pivot has a rank-two correction on the complement
+and changes two rows and columns. In each case the factors are
+obtained by $O(N)$ probes and scalar operations, taking the
+needed snapshots before any append. A retired index can be
+ignored until renumbering. All these changes, including the
+three passes in Section~\ref{sec:clean}, cost $O(N)$ terms per
+phase, with one qualification concerning the repeated sweeps.
+
+\paragraph{Repeated projections.}
+The pre-step sweep can use $\Theta(N)$ different donors in a
+single step. Charging a new outer product to each would be too
+expensive. For a forward unit reserve its bud $d$ as donor for
+its ports. For the shear $y\gets y+\alpha d$, add $\alpha$ in
+position $(y,d)$ of $L$ and add $\alpha$ times row $d$ to row
+$y$ in \emph{both} $U$ and $V$. This takes $O(b)$, and gives
+exactly the congruence in \eqref{eq:buffer}. Indeed a donor row
+of $L$ is an identity row and its targets have no other donor.
+The reservations of distinct active units are disjoint.
+
+Before a unit with such a reservation is absorbed, retire it.
+If its column of extra coefficients is $a$, write
+$L=L'+a e_d^{\mathsf T}$. Keep $L'$ and append the two terms
+\[
+     a(e_d^{\mathsf T}M_0 L'^{\mathsf T})
+          +(L'M_0 e_d)a^{\mathsf T}.
+\]
+Again the quadratic term is zero. Both vectors are available by
+a sparse pass. Now the sites can participate in another reservation.
+A materialization simply clears all extra coefficients. Each
+reservation begins at a forward activation or creation and ends
+at most once. Retire the remaining reservations before the final
+exchange, or materialize once. This proves the $O(N)$ bound on
+the number of appended terms, while $O(N^2)$ elementary shears
+in the sweeps take $O(N^2b)$ work including their probes.
+
+\begin{proposition}[Cost of the field operations]\label{prop:cost}
+The field and storage cost per phase is
+\begin{equation}\label{eq:tariff}
+             O\bigl(N^2 b+(1+N/b)(N^2+R(N))\bigr).
+\end{equation}
+In addition there are $O(N^2\log N)$ comparisons, elementary
+price operations and index operations, apart from possible
+logarithmic overhead for index arithmetic.
+\end{proposition}
+\begin{proof}
+Use Lemma~\ref{lem:probes} and the preceding count of scans,
+probes, shears and factors. Every full materialization consumes
+$b$ appends. The initial setup and final compaction allow a
+constant number of extra dense passes or partial batches.
+\end{proof}
+
+\subsection{A finite rectangular multiplication program}\label{sec:rect}
+
+The external algebraic result used here is
+$\omega_F(1,\tfrac12,1)=2$ over every field, in the sense of
+tensor rank~\cite[Theorem 1.2 and Corollary 4.17]{AVZ}.
+See also Uzna\'nski~\cite{Uz}. We spell out why this supplies
+the uniformity in Theorem~\ref{thm:arith}.
+
+\begin{lemma}\label{lem:kernel}
+For every $\eta>0$ there is one finite program over the input field,
+using only field operations, equality and ordinary control and
+addressing, with $R(N)=O_\eta(N^{2+\eta})$.
+\end{lemma}
+
+\begin{proof}
+Over $\mathbb Q$ choose an integer $a\ge2$ and a fixed rank
+decomposition for dimensions $(a^2,a,a^2)$ of rank
+$r<(a^2)^{2+\eta/2}$. Such a choice follows by using a strictly
+smaller exponent allowance in the tensor-rank estimate and then
+taking $a$ large. A decomposition is a list of $r$ pairs of
+linear forms in the two inputs and a linear recombination of the
+$r$ products for each output. All coefficients lie in
+$\mathbb Z[1/D]$ for one positive integer $D$. Comparing the
+bilinear coefficients proves the identities in this ring, so they
+hold in any field where $D\cdot1\ne0$.
+
+For each prime divisor $p$ of $D$ choose once and for all such a
+decomposition over $\mathbb F_p$, allowing its own $a,r$.
+It works over every extension of $\mathbb F_p$. Testing the finitely
+many $p\cdot1$ for zero selects a valid list. All constants can
+be made from zero and one, with inversion only after the test.
+Thus the program and its cost constant can be chosen before the field.
+
+Pad the outer size to the next power $s$ of $a^2$ and the inner
+size to $\sqrt{s}$. The result fits since $s\ge N$ and $\sqrt{s}$
+is an integer. Recursively use the list on blocks. Bilinearity with
+the left input always multiplied on the left justifies the block
+identity. The recurrence is
+$R_0(s)\le r R_0(s/a^2)+O_{a,r}(s^2)$, counting linear
+combinations and copies. Summing the geometric series gives the
+claim, with room for logarithmic addressing costs. For each of the finitely many lists the padding factor
+$s/N$ is bounded by its constant $a^2$. The list is chosen
+independently of the input dimension.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:arith}]
+Give each line and root a different power of $32$ times the price
+unit as its auxiliary label, as justified in Section~\ref{sec:labels}.
+The powers require $O(N)$ additions by repeated doubling.
+Each price operation on the two components now takes constant
+arithmetic work. Use Lemma~\ref{lem:kernel} with $\eta=\eps/2$.
+Substitution into \eqref{eq:tariff} gives
+$O_\eps(N^{5/2+\eps/2})$ per phase before logarithmic overhead.
+Indices for arrays, heaps, paths and recursion frames have
+$O_\eps(\log(N+2))$ bits. Even if implemented by elementary
+operations on their binary digits, addressing and loop control
+cost at most a fixed polynomial in that logarithm per operation.
+Absorb it into $O_\eps(N^{\eps/2})$. Initialization and output
+fit within one phase allowance. The $m/2$ exchanges and the
+odd-rank test prove the stated bound.
+\end{proof}
+\section{Exact comparisons on logarithmic words}\label{sec:word}
+
+In this section all primary costs are integers, and the auxiliary
+labels are the actual coordinate vectors of
+Section~\ref{sec:labels}. No exponentially large power is stored.
+There are $O(N)$ auxiliary coordinates. An entry of a vector
+may be negative. We first bound the size of each entry and then
+bound the work needed to compare whole vectors.
+
+\subsection{Why prices do not grow too large}
+
+\begin{lemma}\label{lem:size}
+In each coordinate, primary or auxiliary, twice every price, cut
+length, height and event time is an integer of magnitude
+$(n+2)^{O_d(1)}$ at every event.
+\end{lemma}
+\begin{proof}
+For the coordinate being considered let $L\ge1$ be one plus the sum
+of the absolute coordinates of all line costs and root labels
+after padding. It is polynomial in $n+2$ for fixed $d$. Every
+sender key $\gamma$ in \eqref{eq:key} has integral coordinate
+bounded in magnitude by $L$. In every ring $W$ is integral and
+bounded by $2L$, whence $s=-W/2$ is half-integral with magnitude
+at most $L$.
+
+Call a time at a collision or release a boundary for this argument.
+At such a time,
+\[
+             2T=\gamma_i+\gamma_j
+       \quad\text{or}\quad
+             2T=2\gamma_d-W
+\]
+by \eqref{eq:expiry}. Hence $T$ at a boundary is half-integral
+of magnitude at most $2L$, independently of the preceding history.
+For an active plain unit the sending price is $\gamma-T$ and the
+other price follows from their sum. For an active forward composite
+$p_d=T-\gamma_r$ where $r$ is the parent sender, and in reverse
+$p_d=\gamma_d-T$. In both cases $q=p_d+s$.
+
+We claim that at the start and at all boundaries the individual
+site prices and lengths are half-integral and bounded by $6L$.
+Initially this is immediate. Between boundaries only roots and
+active top units move, and their moving values satisfy the
+preceding formulas. A unit that ceases to be active or top does
+so at a boundary. All other frozen values keep their bound.
+A new ring is born at zero length. An exchange flips signs of
+used real prices and keeps the lengths. A renewed tip has price
+$s+S_x$ from the old ring, where $S_x$ is a signed subset sum.
+Equivalently, it is half the negative of the new $W$. The renewed
+bud is $q-s_{\rm new}$. To see the bound without accumulating one
+extra $L$ at each renewal, note that a frozen $q$ was last zero
+or set by one of the two active formulas, so $|q|\le4L$ at a
+boundary. This proves the claim by induction.
+
+It remains to handle chains of discoveries. A site $j$ of an idle
+unit has a height made from a frozen price minus at most $N$
+frozen lengths. Even after an exposure by release, the component
+data of an idle unit were last frozen at a boundary or at initialization.
+At a discovery from $i$ we have $T=\gamma_i+h(j)$, half-integral
+of magnitude $O(NL)$. The active formulas bound all current prices
+and lengths by $O(NL)$ and summation gives the asserted polynomial
+bound for heights. For a candidate sender--sender time the numerator
+is $\gamma_i+\gamma_j$, so halving always leaves a half-integer.
+The other candidates use only addition and subtraction of
+half-integers. This reasoning is coordinatewise. Monotonicity in
+lexicographic order alone would give no such bound on a lower
+coordinate.
+\end{proof}
+
+\subsection{Few changes of the vectors that we store}\label{sec:reg}
+
+A \emph{registered vector} is a stored vector of doubled
+coordinates. A short expression is a linear combination of
+a bounded number of registered vectors with bounded integer
+coefficients and, when needed, a common denominator of two.
+Comparison clears denominators first. A new vector may be
+registered from any short expression whose result has integral
+doubled coordinates. A reference to the new vector then costs one
+term. We count the registrations, including ones that involve many
+sites at once.
+
+\begin{lemma}\label{lem:register}
+One can perform all the price tests of a phase on short expressions
+with $O(N)$ registrations, keeping $O(N)$ vectors at any time.
+\end{lemma}
+\begin{proof}
+At the start of a phase register the physical prices and lengths,
+and the top heights $h^0$ of \emph{all} old sites. Computing all
+depths by one tree traversal takes one addition per tree edge.
+Initially the input labels are coordinate vectors, and the primary
+penalty and root offset are computed separately. At later starts
+we retain the vectors from the preceding calculation as described
+below. Register each new clock time once, using the winning
+expression, and keep its identifier. There are $O(N)$ of these.
+
+During a search a top height has slope $-1,0$ or $1$ as a
+function of $T$. When a whole list of sites has a common shift
+from the phase-start heights, store their heights as
+\begin{equation}\label{eq:affine}
+                h^0(i)+a+\lambda T
+            \quad(\lambda\in\{-1,0,1\}).
+\end{equation}
+A simultaneous change from $\lambda$ to $\mu$ costs one
+registration of $a+(\lambda-\mu)T$, and ordinary pointer changes.
+A singleton or a newly created site can use its own intercept.
+In particular a top bud and the length of its cut can be maintained
+separately. The following details ensure the number of shifts
+is linear, even when a large ring changes owner many times.
+
+\begin{itemize}
+\item Until an old composite is exposed, its internal prices and
+lengths are unchanged. Any movement of an enclosing cut translates
+the heights of its entire interior by the same amount. At exposure
+give each direct child the inherited shift. An idle or reverse old
+composite has just one interior shift. In reverse its interior
+heights all rise together. Releasing it splits this list among
+its direct children, costing a constant number of registrations
+per child, including the new slopes for children on the route.
+The same rule starts a newly reached unit.
+\item A forward unit, once formed, is never released in this
+phase. Its sending ports can keep different intercepts. If it
+is included in a larger ring, all these senders keep sending
+with unchanged intercepts. Its one bud can be handled singly.
+A reverse unit that changes to forward or is included in a
+ring has only one old list of receiving ports. Their common
+change of slope costs one registration. The possible suppressed
+site needs no further search tests while hidden. A plain line and
+the two sites of a new gate take only constant work of this kind.
+\item During a search the only changing physical prices are at
+roots, active plain lines and active top buds. Record them and
+the active lengths by singleton affine expressions, freezing them
+when necessary. The number of starts, stops, inclusions and
+exposures, counting all processed children, is linear by
+Lemma~\ref{lem:count}. Repeated clearing does not change prices.
+\end{itemize}
+
+Thus every search test uses only a bounded number of terms.
+During augmentation produce the local prices \eqref{eq:newprices}
+from the current representative at the node, negate the necessary
+prices, and compute the next depths and heights in two tree passes.
+Each step creates a constant number of vectors per site or edge.
+No test needs the explicit sum of a path of unbounded length.
+For example the top tight table uses top heights, and the ring
+rotation uses its recorded order and the field entries.
+After preparing the new registers, discard the obsolete ones.
+Keeping both generations during this pass changes the capacity
+by only a constant factor.
+\end{proof}
+
+\subsection{Skipping blocks of equal digits}
+
+Split the auxiliary coordinates into $O(b)$ consecutive blocks of
+size at most $b$, most significant first. For each block $J$ and
+registered pair $v_i,v_j$ keep the integer
+\[
+              G^J_{ij}=\sum_{a\in J} v_i(a)v_j(a).
+\]
+When the primary components tie, write the cleared difference
+as $z=\sum_{i\in I}\alpha_i v_i$ with $|I|=O(1)$. Then
+\begin{equation}\label{eq:gram}
+        \sum_{i,j\in I}\alpha_i\alpha_j G^J_{ij}
+                   =\sum_{a\in J} z(a)^2 .
+\end{equation}
+This calculation is over the \emph{integers}, also when the
+matrix has characteristic two. A zero answer skips an entire
+block. In the first nonzero block read digits explicitly until
+the leading nonzero one determines the sign. If all blocks vanish
+the prices agree. This costs $O(b)$ per test.
+
+Registering a new vector costs $O(N)$ for the digits and
+$O(Nb)$ for all new Gram entries. Use linearity for a new row
+against the stored vectors and the same formula twice for the
+diagonal. All divisions after clearing a denominator are exact.
+The initial coordinate vectors have known inner products in
+each block, so $O(N^2b)$ writes suffice to start. At subsequent
+phase boundaries copy or retain the submatrices on the surviving
+registers. Recomputing them from scratch by dense inner products
+would exceed the desired bound.
+
+\begin{proof}[Proof of Theorem~\ref{thm:word}]
+The integers in \eqref{eq:gram}, their partial sums and all
+registration intermediates are polynomially bounded by
+Lemma~\ref{lem:size}. In \eqref{eq:affine} an intercept is a
+difference of two heights and at most one time. All addresses
+also have polynomial magnitude. A sufficiently large constant
+times $\log_2(n+2)$ bits therefore suffices, including signs,
+products and offsets. The table can use flat row-major addresses.
+For fixed $F$ field operations and inversion of nonzero elements
+use finite tables. Exact division by small powers of two uses
+shifts of magnitudes with the sign restored.
+
+Lemmas~\ref{lem:probes} and~\ref{lem:register} give
+$O(N^2 b\log N)$ work for price comparisons and registrations.
+Combining this with Proposition~\ref{prop:cost} and
+Lemma~\ref{lem:kernel}, with $\eta=\eps/2$, and absorbing logarithms
+gives the bound. Zero rows require only the empty selection.
+The field tables are fixed when interpreting this as a flat
+word RAM. We make no bit-cost assertion for fields of growing size.
+\end{proof}
+\section{Variants and scope of verification}\label{sec:scope}
+
+\subsection{Independent pairs without a spanning requirement}
+
+\begin{corollary}\label{cor:ind}
+Under the respective hypotheses of Theorems~\ref{thm:arith}
+and~\ref{thm:word}, the same asymptotic bounds apply to finding
+a maximum-weight collection of jointly independent pairs.
+\end{corollary}
+\begin{proof}
+Form $A\oplus A$. Give the first copy of each line cost $-w_e$
+and the second cost zero. For each row $i$ add the line
+$((e_i,0),(0,e_i))$ at zero cost. A feasible independent
+collection can be repeated in the two copies. Take coordinate
+vectors whose images form a basis of the quotient by the span
+of its columns. Such a subset exists since the coordinate
+vectors span. The corresponding added lines complete a paired
+basis. Conversely, the original lines selected in the first
+copy of any paired basis are independent and their weight
+is the negative of the cost. The dimensions become $2m$ by
+$2n+2m$, so both claims follow.
+\end{proof}
+The full-row-rank condition is a representation promise. If
+redundant rows are supplied, an independent spanning set of rows
+can first be extracted, with its own preprocessing cost.
+
+\subsection{What the formal proofs establish}\label{sec:formal}
+
+The two Lean~4 developments accompanying this paper prove
+correctness and cost for executions of specified machines.
+Their statements do not depend on a reader accepting the
+informal data structure analysis above. Conversely, the proof
+in Sections~\ref{sec:state}--\ref{sec:word} uses only ordinary
+mathematics and the cited rectangular multiplication theorem.
+See \href{https://github.com/tomabou/math}{\texttt{tomabou/math}},
+directory \texttt{weighted-linear-matroid-parity}. The Lean
+files match the original project's revision
+\path{0c5c9c4c16132c5a461b80d050204c52478350e8}.
+
+\paragraph{Arithmetic machine.}
+The entry file is \texttt{PortEpochWeightedParityMain.lean}. Its theorem
+\path{WeightedLinearMatroidParity.timeBound} proves
+\texttt{FiveMachine.Goal}. For each integer $k\ge1$ one program
+and a constant $C_k$ work before the choice of field, price
+structure, dimensions and legal input. The returned answer and
+the instruction count $t$ of the same run satisfy correctness and
+\[
+                t^{2k}\le(C_k m)^{2k}n^{5k+2}.
+\]
+Taking roots gives $5/2+1/k$ in the column count. The program
+reads its own input. The output predicate requires infeasibility
+against every selection for a negative answer.
+
+\paragraph{Word machine.}
+In \texttt{WordCPUMain.lean}, the declaration
+\texttt{deterministic\_word\_ram} in namespace
+\path{WordAudit.Clock.Agenda.Send.High.Grid} proves
+\texttt{EpsilonUniform}. The integer-exponent version uses
+\[
+        t^{2k}\le (C_{k,d}\max(1,m))^{2k}\max(1,n)^{5k+1}.
+\]
+The machine starts from its input memory and empty work
+storage. It charges control steps as well as field and integer
+operations. Its ordinary index and price widths are logarithmic.
+The formal program is uniform in the finite field, with a
+separate field encoding and primitives. Fixing the field gives
+the ordinary logarithmic-word interpretation. On a flat RAM,
+a bank number and a fixed number of logarithmic indices fit in
+one suitably enlarged word. A formal exact quotient can be
+implemented by binary long division in $O(\log(n+2))$ steps.
+As in Section~\ref{sec:word}, such a simulation cost is absorbed
+by using a smaller positive exponent allowance.
+
+\paragraph{Relation between the constructions.}
+The formal programs use a pair consisting of a coordinate
+column and a zero column for each initial root, and specialize
+the first augmentation. Here we omit the unusable zero columns
+and apply the same search from the start. The formal exchange
+installs copies for a block pivot and normalizes the gates.
+Section~\ref{sec:renew} gives a local, child-first construction
+using the freedom to introduce new indices outside the current
+test minor. The word proof here uses vector labels directly.
+The formal program compares bounded combinations representing
+radix-$32$ labels. The formal rectangular kernel uses the
+integral coefficient witness of~\cite{OAI}, which can be
+interpreted over any input field. The verification concerns
+the two machine statements above. The ring presentation, the
+flat-machine interpretation and Corollary~\ref{cor:ind} are
+mathematical arguments in this paper. No equivalence of individual
+instruction traces is needed or claimed.
+
+\paragraph{Reproducing the examples.}
+The accompanying directory \texttt{reference} contains a small
+prime-field implementation of Sections~\ref{sec:state}--\ref{sec:renew}.
+The script \texttt{parity.py} prints the events of the four-pair
+example in Section~\ref{sec:overview}. On that instance and three
+others, including the release with cancellation,
+\texttt{minors.py} tests \eqref{eq:minor} at search states by
+enumerating every size-$m$ subset of the current real columns.
+The script \texttt{check.py} compares solutions with enumeration
+of whole pairs. These checks use direct scans and unbounded
+integers. They test the search on finite examples and do not
+measure the asymptotic running time.
+
+\paragraph{Methodology.}
+The original arithmetic algorithm and its Lean proof were
+developed with AI assistance. OpenAI Codex was used to examine
+the two formal developments and related literature, develop and
+check the mathematical arguments in this exposition, draft the
+English and Japanese texts, write and run the example checks,
+and rebuild and replay both Lean projects. The formal checks
+apply to the Lean statements specified above.
+\clearpage
+\begingroup
+\small
+\phantomsection\pdfbookmark[1]{\refname}{refs}
+\begin{thebibliography}{99}
+\raggedright\setlength{\itemsep}{5pt}
+\bibitem{AVZ}
+A.~Amanov, M.~van den Berg, and J.~Zuiddam.
+Multiplying matrices via polynomials: exposition and barriers.
+\href{https://arxiv.org/abs/2610.30054v1}{arXiv:2610.30054v1}, 2026.
+
+\bibitem{CGM}
+P.~M. Camerini, G.~Galbiati, and F.~Maffioli.
+Random pseudo-polynomial algorithms for exact matroid problems.
+\emph{Journal of Algorithms} 13(2), 258--273, 1992.
+\href{https://doi.org/10.1016/0196-6774(92)90018-8}{doi:10.1016/0196-6774(92)90018-8}.
+
+\bibitem{CLL}
+H.~Y. Cheung, L.~C. Lau, and K.~M. Leung.
+Algebraic algorithms for linear matroid parity problems.
+\emph{ACM Transactions on Algorithms} 10(3), 1--26, 2014.
+\href{https://doi.org/10.1145/2601066}{doi:10.1145/2601066}.
+
+\bibitem{GS}
+H.~N. Gabow and M.~Stallmann.
+An augmenting path algorithm for linear matroid parity.
+\emph{Combinatorica} 6(2), 123--150, 1986.
+\href{https://doi.org/10.1007/BF02579169}{doi:10.1007/BF02579169}.
+
+\bibitem{GI}
+J.~Geelen and S.~Iwata.
+Matroid matching via mixed skew-symmetric matrices.
+\emph{Combinatorica} 25(2), 187--215, 2005.
+\href{https://doi.org/10.1007/s00493-005-0013-7}{doi:10.1007/s00493-005-0013-7}.
+
+\bibitem{GP}
+D.~Gijswijt and G.~Pap.
+An algorithm for weighted fractional matroid matching.
+\emph{Journal of Combinatorial Theory, Series B} 103(4), 509--520, 2013.
+\href{https://doi.org/10.1016/j.jctb.2013.05.004}{doi:10.1016/j.jctb.2013.05.004}.
+
+\bibitem{HI}
+K.~Hamada and S.~Iwata.
+A shortest augmenting path algorithm for linear matroid parity.
+\href{https://arxiv.org/abs/2610.03030v2}{arXiv:2610.03030v2}, 2026.
+
+\bibitem{Iw13}
+S.~Iwata.
+A weighted linear matroid parity algorithm.
+In \emph{Proceedings of the 8th Japanese--Hungarian Symposium
+on Discrete Mathematics and Its Applications}, 251--259, 2013.
+
+\bibitem{IK}
+S.~Iwata and Y.~Kobayashi.
+A weighted linear matroid parity algorithm.
+\emph{SIAM Journal on Computing} 51(2), STOC17-238--STOC17-280, 2022.
+\href{https://doi.org/10.1137/17M1141709}{doi:10.1137/17M1141709}.
+Conference version in \emph{STOC 2017}, 264--276,
+\href{https://doi.org/10.1145/3055399.3055436}{doi:10.1145/3055399.3055436}.
+
+\bibitem{IKpre}
+S.~Iwata and Y.~Kobayashi.
+A weighted linear matroid parity algorithm.
+\href{https://arxiv.org/abs/1905.13371v1}{arXiv:1905.13371v1}, 2019.
+See in particular Sections~5 and~11.
+
+\bibitem{JK}
+P.~M. Jensen and B.~Korte.
+Complexity of matroid property algorithms.
+\emph{SIAM Journal on Computing} 11(1), 184--190, 1982.
+\href{https://doi.org/10.1137/0211014}{doi:10.1137/0211014}.
+
+\bibitem{Lawler}
+E.~L. Lawler.
+\emph{Combinatorial Optimization: Networks and Matroids}.
+Holt, Rinehart and Winston, 1976.
+
+\bibitem{Det}
+L.~Lov\'asz.
+On determinants, matchings, and random algorithms.
+In L.~Budach, ed., \emph{Fundamentals of Computation Theory},
+565--574. Akademie-Verlag, 1979.
+
+\bibitem{Applications}
+L.~Lov\'asz.
+Matroid matching and some applications.
+\emph{Journal of Combinatorial Theory, Series B} 28(2), 208--236, 1980.
+\href{https://doi.org/10.1016/0095-8956(80)90066-0}{doi:10.1016/0095-8956(80)90066-0}.
+
+\bibitem{Lovasz}
+L.~Lov\'asz.
+The matroid matching problem.
+In \emph{Algebraic Methods in Graph Theory}, Vol.~II,
+Colloquia Mathematica Societatis J\'anos Bolyai 25,
+495--517. North-Holland, 1981.
+
+\newpage
+\bibitem{WMI}
+K.~Matoya.
+Deterministic weighted linear matroid intersection on a word RAM.
+\href{https://hexagonmath.org/2612.04348v2}{Hexagon 2612.04348v2}, 2026.
+
+\bibitem{LDMI}
+K.~Matoya.
+A deterministic strongly polynomial algorithm for weighted linear
+delta-matroid intersection.
+\href{https://hexagonmath.org/2612.04675v2}{Hexagon 2612.04675v2}, 2026.
+
+\bibitem{UMP}
+K.~Matoya.
+Improved deterministic time bounds for linear matroid parity
+over arbitrary fields.
+\href{https://hexagonmath.org/2612.04817v1}{Hexagon 2612.04817v1}, 2026.
+
+\bibitem{OS}
+T.~Oki and T.~Soma.
+Algebraic algorithms for fractional linear matroid parity
+via noncommutative rank.
+\emph{SIAM Journal on Computing} 54(1), 134--162, 2025.
+\href{https://doi.org/10.1137/22M1537096}{doi:10.1137/22M1537096}.
+
+\bibitem{OAI}
+OpenAI.
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/107.md}{Exact square and rectangular matrix multiplication exponents over every field}.
+Lean formalization,
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/LinearAlgebra/MatrixExponent/Integral/UpperBound.lean\#L307}{\code{Integral.witness}},
+\code{openai/math} at revision
+\code{0a7d702ba75db81ba09de7600adeefcd637588c1}, 2026.
+
+\bibitem{Orlin}
+J.~B. Orlin.
+A fast, simpler algorithm for the matroid parity problem.
+In \emph{IPCO 2008}, LNCS 5035, 240--258. Springer, 2008.
+\href{https://doi.org/10.1007/978-3-540-68891-4_17}{doi:10.1007/978-3-540-68891-4\_17}.
+
+\bibitem{OV}
+J.~B. Orlin and J.~H. Vande Vate.
+Solving the linear matroid parity problem as a sequence of matroid
+intersection problems. \emph{Mathematical Programming} 47, 81--106, 1990.
+\href{https://doi.org/10.1007/BF01580854}{doi:10.1007/BF01580854}.
+
+\bibitem{Pap}
+G.~Pap.
+Weighted linear matroid matching.
+In \emph{Proceedings of the 8th Japanese--Hungarian Symposium
+on Discrete Mathematics and Its Applications}, 411--413, 2013.
+
+\bibitem{Uz}
+P.~Uzna\'nski.
+Rectangular matrix multiplication from polynomial products.
+\href{https://arxiv.org/abs/2610.10494v2}{arXiv:2610.10494v2}, 2026.
+
+\bibitem{VV}
+J.~H. Vande Vate.
+Fractional matroid matchings.
+\emph{Journal of Combinatorial Theory, Series B} 55(1), 133--145, 1992.
+\href{https://doi.org/10.1016/0095-8956(92)90037-X}{doi:10.1016/0095-8956(92)90037-X}.
+
+\bibitem{Yam}
+Y.~Yamaguchi.
+Shortest disjoint $S$-paths via weighted linear matroid parity.
+In \emph{ISAAC 2016}, LIPIcs 64, 63:1--63:13, 2016.
+\href{https://doi.org/10.4230/LIPIcs.ISAAC.2016.63}{doi:10.4230/LIPIcs.ISAAC.2016.63}.
+\end{thebibliography}
+\endgroup
+\end{document}
