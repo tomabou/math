@@ -1,16 +1,28 @@
 cff-version: 1.2.0
-message: "Please cite the accompanying paper and identify the revision of the Lean project you checked."
+message: Please cite the paper and specify the exact revision of the Lean sources used.
 type: software
-title: "A Deterministic Algorithm for Graphic Matroid Parity"
-repository-code: "https://github.com/tomabou/math/tree/main/graphic-matroid-parity"
-version: "0.1.0"
+title: A Deterministic Algorithm for Graphic Matroid Parity
+repository-code: https://github.com/tomabou/math
+version: 0.1.0
 authors:
+- family-names: Matoya
+  given-names: Kazuki
+  orcid: https://orcid.org/0009-0003-6714-827X
+keywords:
+- graphic matroid parity
+- matroid matching
+- shortest augmenting paths
+- combinatorial optimization
+- deterministic algorithms
+- Lean 4
+url: https://github.com/tomabou/math/tree/main/graphic-matroid-parity
+preferred-citation:
+  type: unpublished
+  title: A Deterministic Algorithm for Graphic Matroid Parity
+  authors:
   - family-names: Matoya
     given-names: Kazuki
-keywords:
-  - graphic matroid parity
-  - matroid matching
-  - shortest augmenting paths
-  - combinatorial optimization
-  - deterministic algorithms
-  - Lean 4
+    orcid: https://orcid.org/0009-0003-6714-827X
+  year: 2026
+  url: https://hexagonmath.org/2612.10384
+  notes: Hexagon preprint 2612.10384. Lean source revision a9c74f3ff31b340994f0bbb70b8bc4939671ff82.

@@ -1,10 +1,10 @@
 # Reading the proof of fixed coefficient rank
 
-The [English paper](../paper/main.pdf#page=7) introduces the notation and strategy on pp. 7–8. The [Japanese translation](../paper/main-ja.pdf#page=8) covers the same material on pp. 8–9. Both papers use the same section, theorem and equation numbers. The [Japanese correspondence table](Lean-map-ja.md) links to individual declarations.
+The [English paper](../paper/main.pdf#page=7) introduces the notation and strategy on pp. 7–9. The [Japanese translation](../paper/main-ja.pdf#page=8) of [version 2](https://hexagonmath.org/2612.09187v2) covers the same material on pp. 8–9. Both papers use the same section, theorem and equation numbers. The [Japanese correspondence table](Lean-map-ja.md) links to individual declarations.
 
 Start with [`BoundedRank.fixed_coefficient_rank`](../Main.lean#L59-L77). The fixed parameter $d$ bounds the rank of each variable coefficient. Lean uses $r,c,n$ for the row count, column count and number of variables. The paper uses $m$ for the number of variables and $n=md$ for the internal dimension.
 
-The test budget, support threshold, time polynomials and three program families are chosen before the field, dimensions and entries. The preliminary programs [compute the score budget, grid size and scalar capacity](../AlgorithmPlan.lean#L21-L50) from the dimensions and, for binary input, the word width. The time bounds include this preparation and hold on all inputs. The rank promise enters the proof of the returned value. The theorem gives existence for each fixed $d$ and leaves the size of the preparation as a function of $d$ open.
+The test budget, support threshold, time polynomials and three program families are chosen before the field, dimensions and entries. The preliminary programs [compute the score budget, grid size and scalar capacity](../AlgorithmPlan.lean#L21-L50) from the dimensions and, for binary input, the word width. The time bounds include this preparation and hold on all inputs. The rank promise enters the proof of the returned value. [Section 7.6](../paper/main.pdf#page=17) describes a finite search for the tests. The theorem fixes these tests in advance and gives no bound on their preparation cost as a function of $d$.
 
 ## From the answer back to one rank increase
 

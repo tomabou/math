@@ -68,4 +68,4 @@ python3 scripts/build-paper.py --japanese
 
 Outputs go to `build/paper/`. The tracked copies in `paper/` are unchanged. The archive `hexagon.zip` contains exactly the English `main.tex` at its root. The Japanese source is for LuaLaTeX and is distributed separately in this repository.
 
-The [English PDF](../paper/main.pdf) has 30 pages and the [Japanese PDF](../paper/main-ja.pdf) has 33 in the checked builds. Changes to TeX packages or fonts can affect page breaks. If the layout changes, update the [page index](Lean-map-ja.md) as well. The separate [Japanese Markdown exposition](Proof-ja.md) follows its own section numbering.
+The [English PDF](../paper/main.pdf) has 32 pages in this revision. The [Japanese PDF](../paper/main-ja.pdf) accompanying [version 2](https://hexagonmath.org/2612.09187v2) has 33 pages. Changes to TeX packages or fonts can affect page breaks. If the layout changes, update the [page index](Lean-map-ja.md) as well. The separate [Japanese Markdown exposition](Proof-ja.md) follows its own section numbering.

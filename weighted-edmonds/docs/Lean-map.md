@@ -1,6 +1,6 @@
 # From the paper to the Lean proof
 
-Start at [Theorem 1.1 in Lean](../WeightedEdmonds.lean#L20). The outer quantifier fixes the rank bound. The program and both exponents are chosen before the field, dimensions or entries are given. The two conjuncts concern that same program. In particular the rational bit bound cannot be met by switching to a different algorithm.
+Start with Theorem 1.1 in the [paper](../paper/main.pdf) and its [Lean statement](../WeightedEdmonds.lean#L20). The outer quantifier fixes the rank bound. The program and both exponents are chosen before the field, dimensions or entries are given. The two conjuncts concern that same program. In particular the rational bit bound cannot be met by switching to a different algorithm.
 
 | Paper | Lean |
 | --- | --- |

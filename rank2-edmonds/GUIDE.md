@@ -1,6 +1,6 @@
 # Reading the formal proof / 形式証明の読み方
 
-[Main theorem](Rank2/Compiled.lean) · [Verification](VERIFY.md) · [Dependency paths](checks/Routes.md) · [日本語での詳細](DETAILS.ja.md)
+[Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Main theorem](Rank2/Compiled.lean) · [Verification](VERIFY.md) · [Dependency paths](checks/Routes.md) · [日本語での詳細](DETAILS.ja.md)
 
 The paper is self-contained with respect to the Lean development. This guide identifies the main formal results and the modules that implement the corresponding parts of the algorithm. It is a reading order. The scripts and the paper have different implementations of some subroutines.
 

@@ -1,0 +1,59 @@
+% Reusable example for an English-language preprint.
+% Compile with pdfLaTeX until references stabilize. No shell escape required.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[unicode]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newcommand{\MSTitle}{An Upper Bound on the Size of a Matching}
+\newcommand{\MSShortTitle}{The Size of a Matching}
+% For a title containing mathematics, give \MSPaperTitle in plain text as well.
+% Use \MSDisplayTitle for line breaks on the opening page only.
+\newcommand{\MSRecord}{Template example}
+\newcommand{\MSDate}{31 December 2026}
+% For an existing article, use its stable identifier and actual version history.
+% \newcommand{\MSRecordLink}{https://hexagonmath.org/...}
+% \newcommand{\MSBeforeDate}{Revision of v1\enspace\textperiodcentered\enspace}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:verification}
+\newcommand{\MSProofHeading}{Checks and scope}
+% For a formalized article, remove the previous line. Fill in all four fields
+% below using a specific revision, a file at that revision and a declaration.
+% \newcommand{\MSProofURL}{https://github.com/.../tree/...}
+% \newcommand{\MSProofID}{...}
+% \newcommand{\MSProofFile}{https://github.com/.../blob/...}
+% \newcommand{\MSDeclaration}{...}
+\input{matoya-series}
+\begin{document}
+\maketitle
+\begin{abstract}
+A matching in an undirected graph on $n$ vertices contains at most
+$\lfloor n/2\rfloor$ edges. We give a counting proof and a family of graphs
+attaining the bound. This example illustrates the layout of a manuscript
+and its internal links.
+\end{abstract}
+\MSGuide{Section~\ref{sec:bound} gives the counting argument.
+Section~\ref{sec:verification} explains the assumptions.}
+
+\section{A counting bound}\label{sec:bound}
+Let $G=(V,E)$ be a finite undirected graph with no loops.
+A matching is a set of edges in which no two edges share a vertex.
+\begin{theorem}\label{thm:main}
+For $n=|V|$, every matching $M$ has $|M|\leq\lfloor n/2\rfloor$.
+\end{theorem}
+\begin{proof}
+Each edge of $M$ has two distinct endpoints and the endpoint sets are
+pairwise disjoint. Their union has size $2|M|\leq n$.
+The result follows because $|M|$ is an integer.
+\end{proof}
+For a sharp example take $\lfloor n/2\rfloor$ disjoint edges and add one
+isolated vertex when $n$ is odd.
+
+\section{Checks and scope}\label{sec:verification}
+The argument uses the absence of loops when counting the endpoints of an
+edge. The cases $n=0$ and $n=1$ both give the empty matching.
+The proof is given in full above. No formalization accompanies this example.
+
+\section*{Preparation}
+OpenAI Codex assisted with the layout and the illustrative text.
+\end{document}

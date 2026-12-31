@@ -1,14 +1,25 @@
 cff-version: 1.2.0
-message: "Please cite the accompanying paper or this Lean 4 formalization."
+message: Please cite the paper and specify the exact revision of the Lean sources used.
 type: software
-title: "A deterministic subcubic algorithm for Edmonds' problem with rank-two coefficients (Lean 4 formalization)"
+title: A Deterministic Subcubic Algorithm for Edmonds' Problem with Rank-Two Coefficients
 authors:
-  - family-names: "Matoya"
-    given-names: "Kazuki"
-repository-code: "https://github.com/tomabou/math"
-url: "https://github.com/tomabou/math/tree/main/rank2-edmonds"
+- family-names: Matoya
+  given-names: Kazuki
+  orcid: https://orcid.org/0009-0003-6714-827X
+repository-code: https://github.com/tomabou/math
+url: https://github.com/tomabou/math/tree/main/rank2-edmonds
 keywords:
-  - "Edmonds' problem"
-  - "symbolic rank"
-  - "Lean 4"
-  - "formal verification"
+- Edmonds' problem
+- symbolic rank
+- Lean 4
+- formal verification
+preferred-citation:
+  type: unpublished
+  title: A Deterministic Subcubic Algorithm for Edmonds' Problem with Rank-Two Coefficients
+  authors:
+  - family-names: Matoya
+    given-names: Kazuki
+    orcid: https://orcid.org/0009-0003-6714-827X
+  year: 2026
+  url: https://hexagonmath.org/2612.12918
+  notes: Hexagon preprint 2612.12918. Lean source revision a9c74f3ff31b340994f0bbb70b8bc4939671ff82.

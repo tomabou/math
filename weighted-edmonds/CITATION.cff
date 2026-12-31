@@ -1,17 +1,28 @@
 cff-version: 1.2.0
-message: "Please cite the accompanying paper and this Lean formalization if you use them."
+message: Please cite the paper and specify the exact revision of the Lean sources used.
 type: software
-title: "A Strongly Polynomial Algorithm for Weighted Edmonds' Problem with Bounded Coefficient Rank"
+title: A Strongly Polynomial Algorithm for Weighted Edmonds' Problem with Bounded Coefficient Rank
 authors:
+- family-names: Matoya
+  given-names: Kazuki
+  orcid: https://orcid.org/0009-0003-6714-827X
+version: 1.0.0
+repository-code: https://github.com/tomabou/math
+url: https://github.com/tomabou/math/tree/main/weighted-edmonds
+keywords:
+- Edmonds' problem
+- weighted determinants
+- commutative rank
+- strongly polynomial algorithms
+- Lean 4
+- formal verification
+preferred-citation:
+  type: unpublished
+  title: A Strongly Polynomial Algorithm for Weighted Edmonds' Problem with Bounded Coefficient Rank
+  authors:
   - family-names: Matoya
     given-names: Kazuki
-version: "1.0.0"
-repository-code: "https://github.com/tomabou/math"
-url: "https://github.com/tomabou/math/tree/main/weighted-edmonds"
-keywords:
-  - Edmonds' problem
-  - weighted determinants
-  - commutative rank
-  - strongly polynomial algorithms
-  - Lean 4
-  - formal verification
+    orcid: https://orcid.org/0009-0003-6714-827X
+  year: 2026
+  url: https://hexagonmath.org/2612.10471
+  notes: Hexagon preprint 2612.10471. Lean source revision a9c74f3ff31b340994f0bbb70b8bc4939671ff82.

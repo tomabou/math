@@ -2,6 +2,8 @@
 
 **Kazuki Matoya** · [英語論文](paper/paper.pdf) · [単独で組版できる TeX](paper/paper.tex) · [要旨](paper/abstract.txt) · [主定理](GMP.lean#L70) · [解と費用を結ぶ証明](docs/Inspect.ja.md) · [検証手順](VERIFICATION.md) · [English](README.md) · [日本語の証明解説](docs/guide-ja.md) · [図入り PDF](docs/guide-ja.pdf)
 
+[Hexagon 2612.10384](https://hexagonmath.org/2612.10384) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [13本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+
 論文 *A Deterministic Algorithm for Graphic Matroid Parity* に対応する Lean 4 の証明です。GitHub 上の配置先は [tomabou/math の graphic-matroid-parity ディレクトリ](https://github.com/tomabou/math/tree/main/graphic-matroid-parity) です。
 
 [証明の参照経路をたどる日英対訳のページ](docs/proof-paths.html) を保存し、JavaScript が使えるブラウザで開くと、オフラインで読めます。最初に `GMP.main` から時間の総和を抑える補題までの 7 段階を表示します。各段階を選ぶと、その宣言の Lean 原文を読めます。[同じ経路を Lean で確かめる手順](docs/Referee.md#trace-the-stored-proof-terms) もあります。
@@ -71,7 +73,7 @@ python3 -B .github/fetch_pins.py
 LEAN_NUM_THREADS=2 bash replay.sh
 ```
 
-Python の行は、固定したコミットごとに履歴を 1 段だけ取得します。この行を省くと、Lake が通常の方法で依存ライブラリを取得します。容量の実測値と GitHub Actions の手順は [再現ガイド（英語）](docs/Reproduce.md) にあります。
+Python の行は、固定したコミットごとに履歴を 1 段だけ取得します。この行を省くと、Lake が通常の方法で依存ライブラリを取得します。容量の実測値とローカルでの再検証手順は [再現ガイド（英語）](docs/Reproduce.md) にあります。
 
 初回は依存ライブラリの取得にネットワーク接続が必要です。所要時間と空き容量には余裕を持たせてください。[検証手順](VERIFICATION.md) に各段階の説明があります。`bash replay.sh --check-files` でファイルの照合だけを行えます。`bash replay.sh --fresh` では、最後に空のカーネル環境から依存ライブラリを含めて再検査します。通常の `bash replay.sh` は、同名の定理に複数の証明項がある場合に追加の証明項も個別に検査します。両範囲を確認するには二つのコマンドを実行します。
 

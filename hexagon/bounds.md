@@ -1,0 +1,199 @@
+# Comparing input assumptions, guarantees and cost models
+
+[Reading paths](README.md) · [日本語](README.ja.md)
+
+Notation is local to each paper. The models count different operations. Read the input and output rows before comparing exponents. Expected work is listed only where the result uses an expectation. The verification guides link each formal statement and its scope.
+
+## Linear matroid intersection
+
+### [2612.04348](https://hexagonmath.org/2612.04348) · Weighted Linear Matroid Intersection on a Word RAM
+
+| Question | Result |
+|---|---|
+| Input representation | Two full-row-rank $r\times N$ matrices with $1\le r\le N$ |
+| Field and weights | Fixed finite field $F$. Signed integer weights of magnitude at most $(N+2)^d$ for a fixed nonnegative integer $d$ |
+| Output | A heaviest common basis in the original labels or a report of infeasibility |
+| Randomness and guarantee | Deterministic |
+| Cost model | Scalar word RAM including movement, retries and control flow |
+| Worst-case work | $O_{F,d,\varepsilon}(Nr^{3/2+\varepsilon})$ instructions for fixed $\varepsilon>0$ |
+| Bit lengths and space | Logarithmic word length |
+
+[Theorem 1 and verification scope](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/paper/RECORD.md) · [`WMI.deterministic_word_ram`](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/8cd450e01a02f2328b3f5060ef1c69c02cdb700a/WMI/DeterministicWordRAM.lean#L18)
+
+### [2612.05444](https://hexagonmath.org/2612.05444) · Las Vegas Weighted Linear Matroid Intersection
+
+| Question | Result |
+|---|---|
+| Input representation | Two $r\times n$ matrices on common column labels |
+| Field and weights | Any common field with exact zero tests. Signed real weights |
+| Output | A heaviest common basis of size $r$ or infeasibility, a heaviest maximum-size common independent set, and a heaviest unrestricted one |
+| Randomness and guarantee | Las Vegas. All answers are exact on every tape. Ties may be resolved differently |
+| Cost model | Unit-cost arithmetic, comparisons and indexing |
+| Worst-case work | $O(nr^3)$ for $n,r>0$ |
+| Expected work | $O(nr^{3/2}\log^{O(1)}(2r))$ for $n,r>0$ |
+| Bit lengths and space | Polynomial intermediate bit lengths for rational matrices and weights on every tape, including rejected trials (Theorem 1.2) |
+
+[Theorems 1.1 and 1.2 and verification scope](https://github.com/tomabou/WMI_strong_nr32/blob/main/paper/RECORD.md) · [`WLMI.uniform_rational`](https://github.com/tomabou/WMI_strong_nr32/blob/d7cf401f7be6f7259050771471047ce02cb5deed/WLMI.lean#L120)
+
+## Weighted matching
+
+### [2612.05948](https://hexagonmath.org/2612.05948) · Weighted Bipartite Matching
+
+| Question | Result |
+|---|---|
+| Input representation | Bipartite graph with $n$ vertices and $m$ edge records |
+| Field and weights | Arbitrary real weights |
+| Output | A minimum-cost perfect matching or infeasibility, plus a maximum-weight matching of unrestricted size |
+| Randomness and guarantee | Deterministic |
+| Cost model | Unit-cost arithmetic and comparisons |
+| Worst-case work | $O(1+m\sqrt n)$ |
+| Bit lengths and space | Polynomial rational bit lengths with initially blank working memory |
+
+[Theorem 1 and verification scope](https://github.com/tomabou/bi_matching_strong/blob/main/paper/RECORD.md) · [`WM.weighted_bipartite_matching_full`](https://github.com/tomabou/bi_matching_strong/blob/d7a60450574ab857397865a1bceada6787fdeb0a/BitBound/Main.lean#L42)
+
+### [2612.06996](https://hexagonmath.org/2612.06996) · Weighted Bipartite Matching by Binary Isolation
+
+| Question | Result |
+|---|---|
+| Input representation | Bipartite graph given by $m$ edge records |
+| Field and weights | Arbitrary real weights |
+| Output | A minimum-cost perfect matching or infeasibility, plus a maximum-weight matching of unrestricted size |
+| Randomness and guarantee | Deterministic. A program for each fixed $\varepsilon>0$ |
+| Cost model | Unit-cost arithmetic, comparisons and data access |
+| Worst-case work | $O_\varepsilon(1+m^{1+\varepsilon})$. The choice of program depends on $\varepsilon$ |
+| Bit lengths and space | For rational input of length $B$, $O_\varepsilon((B+1)^{10})$ bits per trace entry, $O_\varepsilon((B+1)^{11})$ in total, with repetitions |
+
+[Theorem 1 and verification scope](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/main/paper/RECORD.md) · [`WM.weighted_bipartite_matching_strong`](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/BinaryNear/Main.lean#L312)
+
+### [2612.09194](https://hexagonmath.org/2612.09194) · Weighted Matching in General Graphs
+
+| Question | Result |
+|---|---|
+| Input representation | General graph with $n$ vertices and $m$ edge records |
+| Field and weights | Arbitrary real weights |
+| Output | A maximum-weight matching and a minimum-cost perfect matching or a report that no perfect matching exists |
+| Randomness and guarantee | Las Vegas. Every random tape gives correct answers. Fix $\varepsilon>0$ |
+| Cost model | Unit-cost arithmetic and comparisons |
+| Worst-case work | $O_\varepsilon(1+mn^{1+\varepsilon})$ on every tape |
+| Expected work | $O_\varepsilon(1+mn^{1/2+\varepsilon})$ |
+| Bit lengths and space | For rational input of length $B$, $O_\varepsilon((B+1)^{19})$ bits per trace entry, $O_\varepsilon((B+1)^{21})$ in total, with repetitions |
+
+[Theorem 1 and verification scope](https://github.com/tomabou/weighted-matching/blob/main/paper/RECORD.md) · [`GM.main`](https://github.com/tomabou/weighted-matching/blob/6953bc2c1e196ed761f5c06e2924056fe3f61ad1/GeneralMatching/Main.lean#L37)
+
+## Matroid parity
+
+### [2612.04817](https://hexagonmath.org/2612.04817) · Linear Matroid Parity over Arbitrary Fields
+
+| Question | Result |
+|---|---|
+| Input representation | A full-row-rank $r\times M$ matrix, $r\ge1$, with $M=2n$ paired columns |
+| Field and weights | A fixed field $F$. Unweighted |
+| Output | A largest collection of pairs whose columns are jointly independent |
+| Randomness and guarantee | Deterministic for fixed $\varepsilon>0$ |
+| Cost model | Exact unit-cost field arithmetic, equality tests and data access |
+| Worst-case work | $O_{F,\varepsilon}(Mr^{3/2+\varepsilon}+M\sqrt r\log_2 n)$. For a fixed finite field with an enumeration (Theorem 1.2), $O_{F,\varepsilon}(Mr^{3/2+\varepsilon})$ for all widths |
+| Bit lengths and space | The operation bounds do not give a bit or total workspace bound |
+
+[Theorem 1.1 and verification scope](https://github.com/tomabou/linear_matroid_parity_nr32/blob/main/paper/RECORD.md) · [`UMP.any_field_core`](https://github.com/tomabou/linear_matroid_parity_nr32/blob/e239aabf281d5200566e0c545d35a6824c868acb/UMP/UnitDeterministic.lean#L118)
+
+### [2612.10384](https://hexagonmath.org/2612.10384) · Graphic Matroid Parity
+
+| Question | Result |
+|---|---|
+| Input representation | Endpoints of $m$ edge pairs on $n\ge1$ vertices of an undirected multigraph |
+| Field and weights | Unweighted graph. No matrix input |
+| Output | A maximum number of pairs whose union is a forest |
+| Randomness and guarantee | Deterministic |
+| Cost model | Unit-cost arithmetic and comparisons |
+| Worst-case work | $O(n+m\sqrt n\log(2n))$ for all densities |
+| Bit lengths and space | The bound counts scalar operations |
+
+[Theorem 1.1 and verification scope](../graphic-matroid-parity/paper/RECORD.md) · [`GMP.main`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity/GMP.lean#L70)
+
+## Delta-matroid intersection
+
+### [2612.04675](https://hexagonmath.org/2612.04675) · Deterministic Weighted Linear Delta-Matroid Intersection
+
+| Question | Result |
+|---|---|
+| Input representation | Two twisted projections of alternating matrices. $N=1+n+x+y$ counts the public and both private dimensions plus one |
+| Field and weights | One common field, including characteristic two. Weights in a possibly different ordered field |
+| Output | A heaviest common feasible set with both projection witnesses or infeasibility |
+| Randomness and guarantee | Deterministic |
+| Cost model | Unit-cost arithmetic, comparisons and array operations |
+| Worst-case work | $O(N^5)$ independently of weight magnitudes |
+| Bit lengths and space | $O(N^3)$ words including the input. General bit complexity is outside the claim |
+
+[Theorem 1.1 and verification scope](https://github.com/tomabou/WeightedLDMI/blob/main/paper/RECORD.md) · [`LDMI.weighted_ldmi`](https://github.com/tomabou/WeightedLDMI/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/LDMI/Main.lean#L22)
+
+### [2612.09200](https://hexagonmath.org/2612.09200) · Witness Recovery for Linear Delta-Matroid Intersection
+
+| Question | Result |
+|---|---|
+| Input representation | Two linear delta-matroids on $N>0$ elements. For projections include both private dimensions and the additional index |
+| Field and weights | Any common field. Signed integer weights |
+| Output | An optimal common feasible set with high probability when one exists, with both witnesses for projections |
+| Randomness and guarantee | Every returned set is feasible. A single failure leaves feasibility undecided |
+| Cost model | Nonuniform unit-cost arithmetic and comparisons. Square multiplication costs $O(b^\omega)$, $\omega\ge2$ |
+| Worst-case work | $\widetilde O(N^{\omega-1}(N+\sum_e \lvert w_e\rvert))$ per tape |
+| Bit lengths and space | The cost depends on weight magnitudes. No general bit bound is inferred |
+
+[Theorem 1 and verification scope](https://github.com/tomabou/deltamatroid-intersection/blob/main/paper/RECORD.md) · [`Delta.weighted_delta_intersection`](https://github.com/tomabou/deltamatroid-intersection/blob/9b5e57bc60f285f3674bad76a0fd12a35676eee5/Delta/Main.lean#L50)
+
+## Edmonds' problem
+
+### [2612.09001](https://hexagonmath.org/2612.09001) · Edmonds' Problem with Coefficient Rank at Most Two
+
+| Question | Result |
+|---|---|
+| Input representation | Explicit $n\times p$ affine matrix with $m$ variables. Variable coefficients have rank at most two. $N=1+n+p+m$ |
+| Field and weights | Any field. The constant matrix is unrestricted |
+| Output | Commutative rank, a minor of that order and an assignment making it nonzero, over an extension if needed |
+| Randomness and guarantee | Deterministic |
+| Cost model | Instruction count for the specified commands |
+| Worst-case work | $O(N^{14})$ with a grid of $32(m+2)^3$ distinct elements or over the rationals. $O(N^{155})$ over arbitrary fields without a grid |
+| Bit lengths and space | Intermediate sizes for the rational command are formalized. The Turing-machine analysis is separate |
+
+[Theorem 1 and verification scope](https://github.com/tomabou/edmonds-2r/blob/main/paper/RECORD.md) · [`SymbolicRank.edmonds_rank_two`](https://github.com/tomabou/edmonds-2r/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/lean/Edmonds.lean#L75)
+
+### [2612.09187](https://hexagonmath.org/2612.09187) · Edmonds' Problem with Bounded Coefficient Rank
+
+| Question | Result |
+|---|---|
+| Input representation | Rectangular affine matrix. Variable coefficients have rank at most a fixed $d$ |
+| Field and weights | Any field. The constant matrix is unrestricted |
+| Output | Commutative rank, hence also a determinant identity test for square matrices |
+| Randomness and guarantee | Deterministic. Both the test family and the polynomial can depend on $d$ |
+| Cost model | Arithmetic operations, indexing and array access. A separate binary model covers rational inputs |
+| Worst-case work | Polynomial for fixed $d$. The local search from the chosen center changes fewer than $L(d)$ coordinates |
+| Bit lengths and space | Polynomial intermediate lengths and binary arithmetic cost over the rationals for fixed $d$ |
+
+[Theorem 1 and verification scope](../edmonds-coefficient-rank/paper/RECORD.md) · [`BoundedRank.fixed_coefficient_rank`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/edmonds-coefficient-rank/Main.lean#L59)
+
+### [2612.10471](https://hexagonmath.org/2612.10471) · Weighted Edmonds' Problem
+
+| Question | Result |
+|---|---|
+| Input representation | $n\times n$ affine matrix with $m$ variables. Variable coefficients have rank at most a fixed $d$ |
+| Field and weights | Any field. Signed integer variable weights. The constant matrix is unrestricted |
+| Output | Maximum weight of a nonzero determinant monomial or a separate flag if the determinant is identically zero. A separate theorem recovers an optimal exponent and an exposing vector |
+| Randomness and guarantee | Deterministic. Existence of a finite program for each fixed $d$ |
+| Cost model | Elementary operations independent of the weight magnitudes |
+| Worst-case work | At most $(n+m+2)^{c_d}$ for the degree problem |
+| Bit lengths and space | Polynomial rational intermediate bit lengths. The formalization gives no practical exponent or extracted solver |
+
+[Theorem 1.1 and verification scope](../weighted-edmonds/paper/RECORD.md) · [`WeightedEdmonds.strong_degree`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-edmonds/WeightedEdmonds.lean#L20)
+
+### [2612.12918](https://hexagonmath.org/2612.12918) · A Subcubic Algorithm for Edmonds' Problem
+
+| Question | Result |
+|---|---|
+| Input representation | $n\times p$ affine matrix with $m$ rank-at-most-two variable coefficients in factored form. $N=1+n+p+m$ |
+| Field and weights | Any field. The constant matrix is unrestricted |
+| Output | Theorem 1.1(i) returns rank, a maximizing assignment and a minor. Part (ii) finds the lexicographically least rank-preserving support and can recover the assignment, minor, exponents and coefficient of a corresponding nonzero term. The uniform Lean theorem covers rank and support |
+| Randomness and guarantee | Deterministic for fixed $\varepsilon>0$. No supplied grid |
+| Cost model | Unit-cost arithmetic, comparisons, indexing and array operations |
+| Worst-case work | Part (i) $O_\varepsilon(N^{2.995+\varepsilon})$, subcubic for $0<\varepsilon<0.005$. Part (ii) $O_\varepsilon(N^{3.5+\varepsilon})$. Dense input adds $O((1+m)np+N)$ and can require cubic work |
+| Bit lengths and space | Polynomial intermediate bit lengths over the rationals for both uniform modes |
+
+[Theorem 1.1 and verification scope](../rank2-edmonds/paper/RECORD.md) · [`Rank2.compiled`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/rank2-edmonds/Rank2/Compiled.lean#L24)

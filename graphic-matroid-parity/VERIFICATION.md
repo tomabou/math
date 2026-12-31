@@ -37,7 +37,7 @@ commits in the lockfile. Omit that line to let Lake clone dependencies
 normally. The launcher checks the source inventory and the Git revisions,
 obtains the mathlib cache for imported modules, and runs all the checks
 below. See [Reproducing the verification](docs/Reproduce.md) for resource
-measurements, cache behavior and GitHub runner selection.
+measurements, cache behavior and local replay instructions.
 
 Provision space for the Lean installation, dependency checkouts, caches
 and generated files. A working budget for a fresh build is at least
@@ -231,11 +231,7 @@ After the review, `bash replay.sh --record` updates `sources.sha256` and exits
 without running any proof check. Include the resulting file and run the
 verification again before release.
 
-The [GitHub workflow](https://github.com/tomabou/math/blob/main/.github/workflows/graphic-matroid-parity.yml)
-at the root of `tomabou/math` checks the inventory on pushes and pull
-requests that affect the project or its workflow. Start the full proof job manually with
-**Run workflow** on a trusted release ref. Choose **project** or **fresh**
-and supply the label of a Linux x86-64 runner with sufficient RAM, disk
-and execution time. The workflow verifies and extracts the pinned Linux
-toolchain in the runner's temporary directory. The workflow and bootstrap
-helper are outside the proof inventory.
+For a local release check, run `bash replay.sh --check-files`, then
+`bash replay.sh` and `bash replay.sh --fresh`. Record each result
+with the commit and manifest digest. The optional bootstrap helper
+is outside the proof inventory.

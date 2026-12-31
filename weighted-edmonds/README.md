@@ -1,8 +1,10 @@
-# Weighted Edmonds' problem with bounded coefficient rank
+# A Strongly Polynomial Algorithm for Weighted Edmonds' Problem with Bounded Coefficient Rank
 
 **Kazuki Matoya** · [日本語](README.ja.md) · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Proof guide](docs/Lean-map.md) · [Verification](docs/Verification.md)
 
-This is the Lean 4 formalization accompanying *A Strongly Polynomial Algorithm for Weighted Edmonds' Problem with Bounded Coefficient Rank*.
+[Hexagon 2612.10471](https://hexagonmath.org/2612.10471) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+
+The main Lean 4 theorem gives the weighted degree (Theorem 1.1). For a nonzero determinant, a [separate theorem](checks/Witness.lean#L358) also recovers a maximizing exponent and a short weight vector that makes it the unique maximizer (Theorem 14.1).
 
 ## The result
 

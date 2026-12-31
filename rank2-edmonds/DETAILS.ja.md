@@ -1,6 +1,6 @@
 # 形式証明の詳細案内
 
-[概要](README.ja.md) · [検証](VERIFY.md) · [English guide](GUIDE.md) · [主定理からの参照経路](checks/Routes.md)
+[概要](README.ja.md) · [論文（PDF）](paper/main.pdf) · [LaTeX](paper/main.tex) · [検証](VERIFY.md) · [English guide](GUIDE.md) · [主定理からの参照経路](checks/Routes.md)
 
 一様な主定理の実際の依存関係は [参照経路の表](checks/Routes.md) からたどれる。例えば [`Device.searches`](Rank2/Device/Main/Search.lean#L32) は[一括削減](Rank2/Device/Batch/Compiler.lean#L60)、[局所探索](Rank2/Device/Local/Compiler.lean#L45)、[終盤の森](Rank2/Device/Phase/Done.lean#L88)の計算量を合成する。以下では、同じ数学的内容を別の方法で実装した寸法別の補足定理も取り上げる。
 

@@ -1,8 +1,8 @@
 # Reproducing the verification
 
 [Verification](../VERIFICATION.md) describes the mathematical checks. This
-guide covers obtaining the inputs, planning a build and repeating it on
-GitHub Actions. Use a trusted checkout of [tomabou/math](https://github.com/tomabou/math)
+guide covers obtaining the inputs, planning a build and replaying the
+proof locally. Use a trusted checkout of [tomabou/math](https://github.com/tomabou/math)
 or an extracted GitHub archive. From its root run
 
 ```sh
@@ -11,8 +11,7 @@ cd graphic-matroid-parity
 
 This is the project root for all the commands below. Keep the original
 line endings and the hidden `.github` directory here, which contains
-the dependency helper. The workflow for Actions lives separately under
-`.github/workflows` at the repository root. Review the scripts before execution.
+the dependency helper. Review the scripts before execution.
 The SHA-256 inventory compares proof sources with the included list. Its
 scope excludes the documentation and GitHub infrastructure, including the
 optional bootstrap script.
@@ -115,32 +114,10 @@ This disables Lake's shared artifact cache. The pinned mathlib download
 still runs unless `--no-cache` is given. Independently, add `--fresh` to
 replay the entire import closure from an empty kernel environment.
 
-## GitHub Actions
+## Recording a local replay
 
-The [workflow](https://github.com/tomabou/math/blob/main/.github/workflows/graphic-matroid-parity.yml)
-checks the inventory on pushes and pull requests that change
-`graphic-matroid-parity/` or the workflow itself. Each job checks out
-`tomabou/math` and runs shell commands inside `graphic-matroid-parity/`.
-Run the proof job manually on a trusted release ref. In **Actions**,
-select **Verify graphic matroid parity**, then
-**Run workflow**. Supply the label of an isolated Linux x86-64 runner,
-choose **project** or **fresh**, and set the Lean thread count. Use a
-current Actions runner supporting Node.js 24 and the system tools above,
-including `sha256sum`. The job checks the SHA-256 digest of the Linux
-Lean archive and installs it in the runner's temporary directory. It needs
-no preinstalled elan or administrator privileges.
-
-If the temporary directory and checkout use different filesystems, check
-both before starting. The workflow runs Lean from `$RUNNER_TEMP`, so that
-filesystem must allow execution. As a starting estimate, allow 5 GiB
-there for the download, toolchain and cache. Allow another 20 GiB on
-the `$GITHUB_WORKSPACE` filesystem for sources, builds and working space.
-
-Consult the current [runner specifications](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
-and [job limits](https://docs.github.com/en/actions/reference/limits).
-The standard `ubuntu-24.04` runner advertises a 14 GB disk. GitHub-hosted
-jobs have a six-hour limit even on larger machines. For long runs use an
-ephemeral self-hosted runner with adequate resources. The manual proof
-job sets a 24-hour timeout, subject to the platform limit. Keep untrusted
-branches and pull requests away from any runner that has access to secrets
-or persistent private data.
+Record the commit, `sha256sum sources.sha256`, the output of `lean --version`
+and the exact replay command. A successful `bash replay.sh --check-files`
+only checks the inventory and metadata. Use `bash replay.sh` for the project
+replay and `bash replay.sh --fresh` for the full import closure. Keep the
+two logs separate so readers can tell which checks ran.

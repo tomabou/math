@@ -1,10 +1,12 @@
 # 重み付き可換行列式の次数の強多項式時間計算
 
+[Hexagon 2612.10471](https://hexagonmath.org/2612.10471) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [13本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+
 Kazuki Matoya · [English](README.md) · [論文との対応](docs/Lean-map.md) · [検証の詳細](docs/Verification.md)
 
-論文 *A Strongly Polynomial Algorithm for Weighted Edmonds' Problem with Bounded Coefficient Rank* の形式化です。リポジトリ版の論文は `paper/main.pdf` と `paper/main.tex` です。論文は行列の次数を $n$、変数の数を $m$ と書きます。以下では Lean の記号に合わせて逆にしています。
+論文 [*A Strongly Polynomial Algorithm for Weighted Edmonds' Problem with Bounded Coefficient Rank*](paper/main.pdf)（[LaTeX ソース](paper/main.tex)）の形式化です。論文は行列の次数を $n$、変数の数を $m$ と書きます。以下では Lean の記号に合わせて逆にしています。
 
-主定理は [`WeightedEdmonds.strong_degree`](WeightedEdmonds.lean) です。Lean 4.28.0 と Mathlib v4.28.0 を使います。
+定理 1.1 に対応する [`WeightedEdmonds.strong_degree`](WeightedEdmonds.lean#L20) は重み付き次数を求めます。行列式が非零の場合、[定理 14.1 に対応する補足定理](checks/Witness.lean#L358) では、最適な指数ベクトルと、それを一意の最適解にする短い重みベクトルも求めます。Lean 4.28.0 と Mathlib v4.28.0 を使います。
 
 論文では第2〜14節で数学的証明を完結させ、第15節で形式化との対応を説明します。短い重みへの帰着は命題13.1と第14節、符号付き更新の構成は第4・6・12節を参照してください。
 

@@ -1,6 +1,6 @@
 # Auditing the computation
 
-Sections 8–9 of the [English paper](../paper/main.pdf#page=19) and [Japanese paper](../paper/main-ja.pdf#page=21) derive the time and height estimates. The [correspondence table](Lean-map-ja.md) links the numerical bounds to their Lean definitions.
+The English paper derives the operation bounds in [Section 8](../paper/main.pdf#page=19) and the scalar height bounds in [Section 9](../paper/main.pdf#page=22). The corresponding [Japanese discussion](../paper/main-ja.pdf#page=21) starts on p. 21. The [correspondence table](Lean-map-ja.md) links the numerical bounds to their Lean definitions.
 
 In [`fixed_coefficient_rank`](../Main.lean#L59), the rank hypothesis appears inside the implication about the returned value. The time bound applies to every input of the specified shape. The Lean parameters $r,c,n$ count rows, columns and variables.
 

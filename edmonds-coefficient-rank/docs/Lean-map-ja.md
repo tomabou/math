@@ -1,38 +1,38 @@
 # 係数行列のランクに上限がある Edmonds 問題と Lean 形式化の対応
 
-[英語論文](../paper/main.pdf)と[日本語論文](../paper/main-ja.pdf)は、[Hexagon 第1版](https://hexagonmath.org/2612.09187v1)の節、定理・補題・命題、数式の番号を引き継いだ。ページ番号はそれぞれ異なる。以下では主定理の根拠となる宣言を[初版と同じソース](https://github.com/tomabou/math/tree/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank)にリンクし、新しく加えた例は[この版のファイル](../ReadingExamples.lean)にリンクした。`OI` 名前空間を除いて、宣言名の先頭の `BoundedRank.` を省略する。型の一覧は [scripts/CheckNames.lean](../scripts/CheckNames.lean) で確認できる。
+[英語論文](../paper/main.pdf)と[日本語論文](../paper/main-ja.pdf)は、[Hexagon 第1版](https://hexagonmath.org/2612.09187v1)の節、定理・補題・命題、数式の番号を引き継いだ。日本語訳は[Hexagon 第2版](https://hexagonmath.org/2612.09187v2)に対応する。英語版のページと行番号は今回の改訂原稿に対応する。以下では主定理の根拠となる宣言を[初版と同じソース](https://github.com/tomabou/math/tree/9325268728b256f685cb7a8e74f48358892503de/edmonds-coefficient-rank)にリンクし、新しく加えた例は[この版のファイル](../ReadingExamples.lean)にリンクした。`OI` 名前空間を除いて、宣言名の先頭の `BoundedRank.` を省略する。型の一覧は [scripts/CheckNames.lean](../scripts/CheckNames.lean) で確認できる。
 
 **証明をたどる順序**　補題5が有限個の検査多項式を与え、補題6と7が探索を小さな変位の格子に絞る。定理3が一つの中心をすべての目的多項式に使えることを保証し、補題2と命題4がこれを可換ランクの計算に適用する。
 
 ## 読みたい箇所を探す
 
-数字は各 PDF の開始ページを示す。GitHub のプレビューで指定ページに移動しない場合は、PDF のページ番号を使う。第1版にない見出しは第1版の欄を空欄とした。補題の行は主張が現れるページを指す。補題5の証明は第7.6節にある。
+ページ欄は各 PDF での開始ページを示す。英語原稿の行番号を開くと、対応する LaTeX ソースを確認できる。GitHub のプレビューで指定ページに移動しない場合は、PDF のページ番号を使う。第1版にない見出しは第1版の欄を空欄とした。補題の行は主張が現れるページを指す。補題5の証明は第7.6節にある。
 
-| 内容 | 日本語版 | 英語版 | 第1版 |
-|---|---:|---:|---:|
-| 主定理 | [1](../paper/main-ja.pdf#page=1) | [1](../paper/main.pdf#page=1) | 1 |
-| 第2節　探索の中心を移す動機 | [2](../paper/main-ja.pdf#page=2) | [2](../paper/main.pdf#page=2) | 2 |
-| 補題2　ランク増加の判定 | [4](../paper/main-ja.pdf#page=4) | [4](../paper/main.pdf#page=4) | 4 |
-| 定理3　共通中心定理 | [7](../paper/main-ja.pdf#page=7) | [6](../paper/main.pdf#page=6) | 5 |
-| 命題4　アルゴリズムの正しさ | [8](../paper/main-ja.pdf#page=8) | [7](../paper/main.pdf#page=7) | 6 |
-| 記号と量化の順序 | [8](../paper/main-ja.pdf#page=8) | [7](../paper/main.pdf#page=7) |  |
-| 第6〜7節の見取り図 | [9](../paper/main-ja.pdf#page=9) | [8](../paper/main.pdf#page=8) |  |
-| 第6節　安定な変更 | [10](../paper/main-ja.pdf#page=10) | [9](../paper/main.pdf#page=9) | 6 |
-| 補題5　有限個の観測による保証 | [11](../paper/main-ja.pdf#page=11) | [9](../paper/main.pdf#page=9) | 7 |
-| 補題6　台の縮小 | [11](../paper/main-ja.pdf#page=11) | [10](../paper/main.pdf#page=10) | 7 |
-| 補題7　直線上で除外される値 | [12](../paper/main-ja.pdf#page=12) | [11](../paper/main.pdf#page=11) | 8 |
-| 第7節　列空間による判定 | [13](../paper/main-ja.pdf#page=13) | [12](../paper/main.pdf#page=12) | 8 |
-| 補題8　ピボットの比較 | [15](../paper/main-ja.pdf#page=15) | [14](../paper/main.pdf#page=14) | 10 |
-| 第7.3節　次数を選び直す理由 | [16](../paper/main-ja.pdf#page=16) | [14](../paper/main.pdf#page=14) |  |
-| 第7.4節　先頭単項式の比較 | [16](../paper/main-ja.pdf#page=16) | [15](../paper/main.pdf#page=15) |  |
-| 補題9　方程式の有限個の候補 | [17](../paper/main-ja.pdf#page=17) | [16](../paper/main.pdf#page=16) | 11 |
-| 第7.6節　有限の木と抽出 | [18](../paper/main-ja.pdf#page=18) | [16](../paper/main.pdf#page=16) |  |
-| Higman の補題と有限 Ramsey の定理の証明 | [20](../paper/main-ja.pdf#page=20) | [18](../paper/main.pdf#page=18) |  |
-| 第8節　基本操作と探索の計算量 | [21](../paper/main-ja.pdf#page=21) | [19](../paper/main.pdf#page=19) | 12 |
-| 第9節　高さとスカラーの表現 | [24](../paper/main-ja.pdf#page=24) | [22](../paper/main.pdf#page=22) | 15 |
-| 第10節　形式化した定理 | [30](../paper/main-ja.pdf#page=30) | [27](../paper/main.pdf#page=27) | 20 |
-| 形式化の対応表と追加例の別証明 | [31](../paper/main-ja.pdf#page=31) | [28](../paper/main.pdf#page=28) |  |
-| 第11節　係数のランクと計算時間 | [32](../paper/main-ja.pdf#page=32) | [29](../paper/main.pdf#page=29) | 21 |
+| 内容 | 日本語訳のページ | 英語版のページ | 英語原稿の行 | 第1版のページ |
+|---|---:|---:|---:|---:|
+| 主定理 | [1](../paper/main-ja.pdf#page=1) | [1](../paper/main.pdf#page=1) | [197](../paper/main.tex#L197) | 1 |
+| 第2節　探索の中心を移す動機 | [2](../paper/main-ja.pdf#page=2) | [2](../paper/main.pdf#page=2) | [232](../paper/main.tex#L232) | 2 |
+| 補題2　ランク増加の判定 | [4](../paper/main-ja.pdf#page=4) | [4](../paper/main.pdf#page=4) | [449](../paper/main.tex#L449) | 4 |
+| 定理3　共通中心定理 | [7](../paper/main-ja.pdf#page=7) | [6](../paper/main.pdf#page=6) | [578](../paper/main.tex#L578) | 5 |
+| 命題4　アルゴリズムの正しさ | [8](../paper/main-ja.pdf#page=8) | [7](../paper/main.pdf#page=7) | [640](../paper/main.tex#L640) | 6 |
+| 記号と量化の順序 | [8](../paper/main-ja.pdf#page=8) | [7](../paper/main.pdf#page=7) | [681](../paper/main.tex#L681) |  |
+| 第6〜7節の見取り図 | [9](../paper/main-ja.pdf#page=9) | [9](../paper/main.pdf#page=9) | [725](../paper/main.tex#L725) |  |
+| 第6節　安定な変更 | [10](../paper/main-ja.pdf#page=10) | [10](../paper/main.pdf#page=10) | [795](../paper/main.tex#L795) | 6 |
+| 補題5　有限個の観測による保証 | [11](../paper/main-ja.pdf#page=11) | [10](../paper/main.pdf#page=10) | [862](../paper/main.tex#L862) | 7 |
+| 補題6　台の縮小 | [11](../paper/main-ja.pdf#page=11) | [11](../paper/main.pdf#page=11) | [889](../paper/main.tex#L889) | 7 |
+| 補題7　直線上で除外される値 | [12](../paper/main-ja.pdf#page=12) | [12](../paper/main.pdf#page=12) | [961](../paper/main.tex#L961) | 8 |
+| 第7節　列空間による判定 | [13](../paper/main-ja.pdf#page=13) | [12](../paper/main.pdf#page=12) | [1012](../paper/main.tex#L1012) | 8 |
+| 補題8　ピボットの比較 | [15](../paper/main-ja.pdf#page=15) | [15](../paper/main.pdf#page=15) | [1204](../paper/main.tex#L1204) | 10 |
+| 第7.3節　次数を選び直す理由 | [16](../paper/main-ja.pdf#page=16) | [15](../paper/main.pdf#page=15) | [1226](../paper/main.tex#L1226) |  |
+| 第7.4節　先頭単項式の比較 | [16](../paper/main-ja.pdf#page=16) | [15](../paper/main.pdf#page=15) | [1246](../paper/main.tex#L1246) |  |
+| 補題9　方程式の有限個の候補 | [17](../paper/main-ja.pdf#page=17) | [16](../paper/main.pdf#page=16) | [1324](../paper/main.tex#L1324) | 11 |
+| 第7.6節　有限の木と抽出 | [18](../paper/main-ja.pdf#page=18) | [17](../paper/main.pdf#page=17) | [1392](../paper/main.tex#L1392) |  |
+| Higman の補題と有限 Ramsey の定理の証明 | [20](../paper/main-ja.pdf#page=20) | [18](../paper/main.pdf#page=18) | [1490](../paper/main.tex#L1490) |  |
+| 第8節　基本操作と探索の計算量 | [21](../paper/main-ja.pdf#page=21) | [19](../paper/main.pdf#page=19) | [1546](../paper/main.tex#L1546) | 12 |
+| 第9節　高さとスカラーの表現 | [24](../paper/main-ja.pdf#page=24) | [22](../paper/main.pdf#page=22) | [1774](../paper/main.tex#L1774) | 15 |
+| 第10節　形式化した定理 | [30](../paper/main-ja.pdf#page=30) | [27](../paper/main.pdf#page=27) | [2154](../paper/main.tex#L2154) | 20 |
+| 形式化の対応表と追加例の別証明 | [31](../paper/main-ja.pdf#page=31) | [29](../paper/main.pdf#page=29) | [2216](../paper/main.tex#L2216) |  |
+| 第11節　係数のランクと計算時間 | [32](../paper/main-ja.pdf#page=32) | [30](../paper/main.pdf#page=30) | [2294](../paper/main.tex#L2294) | 21 |
 
 ## 第1〜3節　問題設定と動機
 

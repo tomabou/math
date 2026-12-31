@@ -1,8 +1,10 @@
-# Graphic matroid parity in Lean
+# A Deterministic Algorithm for Graphic Matroid Parity
 
 **Kazuki Matoya** · [Paper](paper/paper.pdf) · [Standalone TeX](paper/paper.tex) · [Abstract](paper/abstract.txt) · [Main theorem](GMP.lean#L70) · [Verification](VERIFICATION.md) · [日本語](README.ja.md) · [日本語の証明解説](docs/guide-ja.md) · [図入り PDF](docs/guide-ja.pdf)
 
-This [Lean project in tomabou/math](https://github.com/tomabou/math/tree/main/graphic-matroid-parity) accompanies *A Deterministic Algorithm for Graphic Matroid Parity*.
+[Hexagon 2612.10384](https://hexagonmath.org/2612.10384) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+
+Section 16 identifies the [Lean proof inputs](https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity) in `tomabou/math` at commit `a9c74f3ff31b`.
 
 To follow the proof offline, download the [English and Japanese proof navigator](docs/proof-paths.html) and open the file in a browser with JavaScript enabled. Start with the seven steps from `GMP.main` to the total time estimate. The [referee guide](docs/Referee.md#trace-the-stored-proof-terms) explains how to check a path in Lean.
 

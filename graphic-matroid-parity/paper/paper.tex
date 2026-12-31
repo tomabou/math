@@ -9,7 +9,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype}
-\usepackage[margin=28mm,top=27mm,bottom=27mm,headheight=15pt,headsep=8mm]{geometry}
+\usepackage{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx,enumitem}
 \usepackage{tikz,fancyhdr,xcolor,titlesec,needspace,xurl}
 \definecolor{ink}{HTML}{16314A}
@@ -25,15 +25,8 @@
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{example}[theorem]{Example}
 \newtheorem{remark}[theorem]{Remark}
-\newcommand{\shortTitle}{A deterministic algorithm for graphic matroid parity}
 \linespread{1.023}
-\newcommand{\AuthorName}{Kazuki Matoya}
 
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\color{ink}\sffamily\small\AuthorName}
-\fancyhead[R]{\color{ink}\sffamily\small\shortTitle}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
 \numberwithin{equation}{section}
 \setlist{topsep=4pt,itemsep=2.5pt,parsep=0pt,leftmargin=*}
 \setlength{\parindent}{1.25em}
@@ -55,46 +48,115 @@
 \makeatother
 \hypersetup{pdfsubject={Maximum forest of edge pairs in the unit-cost arithmetic and comparison model},
  pdfkeywords={graphic matroid parity, matroid matching, shortest augmenting paths, deterministic algorithms, Lean 4}}
-\titleformat{\section}{\normalfont\large\bfseries\color{ink}}{\thesection}{.7em}{}
-\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{ink}}{\thesubsection}{.7em}{}
 
-\renewenvironment{abstract}{\small\begin{list}{}{\setlength{\leftmargin}{1.3em}\setlength{\rightmargin}{1.3em}\setlength{\topsep}{3pt}}\item[]\textbf{Abstract.}\enspace}{\end{list}}
-\title{A Deterministic Algorithm for Graphic Matroid Parity}
-\author{Kazuki Matoya}
-\date{}
+% Manuscript metadata. The date is the preparation date of this revision.
+\newcommand{\MSTitle}{A Deterministic Algorithm for Graphic Matroid Parity}
+\newcommand{\MSPaperTitle}{A Deterministic Algorithm for Graphic Matroid Parity}
+\newcommand{\MSDisplayTitle}{A Deterministic Algorithm for\\Graphic Matroid Parity}
+\newcommand{\MSShortTitle}{Graphic Matroid Parity}
+\newcommand{\MSRecord}{Hexagon 2612.10384}
+\newcommand{\MSRecordLink}{https://hexagonmath.org/2612.10384}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.10384v1}{v1}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:lean}
+\newcommand{\MSProofURL}{https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity}
+\newcommand{\MSProofID}{a9c74f3ff31b}
+\newcommand{\MSDeclaration}{GMP.main}
+\newcommand{\MSProofFile}{https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity/GMP.lean\#L70}
+\newcommand{\MSTextWidth}{154mm}
+
+% BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% The single-file editions contain this block verbatim for offline compilation.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{Formal verification}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={en},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\fontfamily{lmr}\selectfont}
+\newcommand{\MSSans}{\fontfamily{lmss}\selectfont}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{Title and abstract}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{Contact}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}Abstract.}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{Theorem~\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{Proof sources \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+
 \begin{document}
-\thispagestyle{plain}
-\pdfbookmark[1]{Title and abstract}{title}
-\begin{center}
-{\fontsize{18.5}{22.5}\selectfont\bfseries\color{ink}A Deterministic Algorithm for\\[3pt]Graphic Matroid Parity\par}
-\vspace{9pt}
-{\large\AuthorName\par}
-\vspace{4pt}
-{\small\textcolor{ink}{Lean formalization}\enspace
-\url{https://github.com/tomabou/math/tree/main/graphic-matroid-parity}\par}
-\end{center}
-
+\maketitle
 \begin{abstract}
-We give a deterministic algorithm for finding a maximum number
-of pairs of edges whose union is a forest. For an undirected
-multigraph with $n\ge1$ vertices and $m$ prescribed pairs, given
-by their endpoints, the running time is
-$O(n+m\sqrt n\log(2n))$ in the unit-cost arithmetic and comparison
-model. The algorithm reuses one shortest augmenting path search
-for several gains. Two disjoint changes that are feasible separately
-can create a cycle together. We test compatibility by extending
-a nonsingular minor at each level of the search. We show that
-a cofactor at a positive blossom cut, projected to its crossing
-level and expressed in original edge coordinates, has support
-of size at most two. This lets us evaluate the changing entries
-by tree queries. To bound the number of new searches, we charge
-all subsequent gains at the same length to blossoms closed
-in an exhausted table. Near $\sqrt n$ we group lengths into
-geometric intervals and bound the total cost of rebuilding
-the tables without losing a second logarithm.
-A Lean~4 proof establishes termination, optimality and the
-operation bound for the same procedure on every valid input.
+We find a maximum number of prescribed edge pairs whose union is a forest. Given an undirected multigraph by the endpoints of $m$ pairs on $n\ge1$ vertices, our deterministic algorithm takes $O(n+m\sqrt n\log(2n))$ time in the unit-cost arithmetic and comparison model. For $m=\Theta(n)$ this is $O(n^{3/2}\log(2n))$. The bound holds at every density, although some randomized bounds are smaller on very dense inputs. Two disjoint exchanges can create a cycle together. To reuse a shortest augmenting path search for several gains, we test cumulative minors. At each positive blossom cut, projection to the crossing level leaves a cofactor supported on at most two original edge labels. This permits tree queries in place of a dense matrix. We bound the cost of restarting a search by counting closed blossoms and grouping lengths near $\sqrt n$. A Lean 4 proof establishes termination, optimality and the operation bound for the same procedure.
 \end{abstract}
+\MSGuide{Start with Figure~\ref{fig:cycle} and Algorithm~\ref{alg:main}, then see Section~\ref{sec:total} for the time bound and Section~\ref{sec:lean} for the Lean proof.}
 
 \section{Introduction}\label{sec:intro}
 
@@ -242,9 +304,12 @@ $O(\log(2m))=O(\log n)$ changes per element in a search.
 \begin{table}[t]
 \centering
 \caption{Maximum graphic matroid parity on $n$ vertices and
-$m$ pairs. The first five rows take a graph. The last two
-use its binary incidence matrix with dependent rows removed.
-Each bound uses the cost model of the cited paper.}
+$m$ pairs \emph{after simplification}. Preparing the reduced input
+and restoring the answer cost $O(n_{\rm in}+m_{\rm in})$ extra.
+See \eqref{eq:simplified} for the variant that simplifies first.
+The first five rows take a graph. The last two use its binary
+incidence matrix with dependent rows removed. Each bound uses the
+cost model of the cited paper.}
 \label{tab:comparison}
 \par\smallskip
 \small
@@ -349,13 +414,31 @@ least half the gains obtained at this length from the start
 of the batch onward. Section~\ref{subsec:rebuild} explains
 why we also stop some tables early, before this argument applies.
 
-Three questions guide the proof. Which changes can share a
-search? When can we afford to discard its table? How can we
-locate the next change when the algebraic description is dense?
-We address them in turn, then give the algorithm in full in
-Section~\ref{subsec:driver}. The proof of the total bound is in
-Section~\ref{sec:total}, and the precise statement verified in
-Lean is in Section~\ref{sec:lean}.
+\paragraph{How to read the proof.}%
+\proofbookmark{3}{How to read the proof}%
+Figure~\ref{fig:cycle} illustrates the obstruction.
+Algorithm~\ref{alg:main} and Table~\ref{tab:policy} in
+Section~\ref{subsec:driver} give the procedure and its parameters.
+The following questions separate the correctness argument from
+the data structures and the cost analysis.
+\begin{itemize}
+\item \emph{Which changes can share a search?}
+Sections~\ref{sec:distance}--\ref{sec:exits} characterize tight
+exchanges. Sections~\ref{sec:short-support}--\ref{sec:compare}
+explain how to extend and decode a cumulative selection.
+\item \emph{When may we discard a table?}
+Lemma~\ref{lem:restart} in Section~\ref{sec:restart} bounds the
+remaining gains after exhaustion. Section~\ref{sec:total} combines
+this estimate with the cost of batches that reach their cap.
+\item \emph{How do we avoid a dense matrix?}
+Sections~\ref{sec:tree}--\ref{sec:local} evaluate entries by tree
+queries and local corrections. The implementations for short,
+intermediate and near-square-root lengths are in
+Sections~\ref{sec:short}, \ref{sec:walk} and \ref{sec:near},
+respectively. Section~\ref{sec:search} implements the search itself.
+\end{itemize}
+Section~\ref{sec:lean} states the formal result, identifies the
+execution whose operations it counts and gives replay instructions.
 
 \subsection{Why test a cumulative minor?}
 
@@ -9406,8 +9489,8 @@ scan, since its forest connects each star.
 
 The companion development uses Lean~4.34.1~\cite{Lean}, Mathlib~\cite{Mathlib} and the
 formalization of \cite{M}. The main theorem is
-\href{https://github.com/tomabou/math/blob/main/graphic-matroid-parity/GMP.lean#L70}{\code{GMP.main : GMP.MainStatement}} in \code{GMP.lean}.
-The \href{https://github.com/tomabou/math/blob/main/graphic-matroid-parity/GMP/Solver/Main.lean#L19}{statement}
+\href{https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity/GMP.lean#L70}{\code{GMP.main : GMP.MainStatement}} in \code{GMP.lean}.
+The \href{https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity/GMP/Solver/Main.lean#L19}{statement}
 quantifies over programs before it quantifies over graph sizes.
 There exist a single deterministic procedure $P$ and a constant
 $C\ge0$ with the following property. For all $n,m$ and every
@@ -10745,11 +10828,13 @@ directory of \code{tomabou/math}.
 \small\url{https://github.com/tomabou/math/tree/main/graphic-matroid-parity}
 \end{center}
 \noindent
-Run the commands below from that directory. The link follows
-the \code{main} branch. The inventory digest below identifies
-the proof inputs for this article. The project pins Mathlib to
+The link above follows the \code{main} branch. For the proof inputs,
+check out \href{https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity}{commit \code{a9c74f3ff31b}}
+and run the commands in its \code{graphic-matroid-parity} directory.
+Use \code{bash replay.sh -{}-check-files} for the inventory check alone.
+The project pins Mathlib to
 \code{d13f23b723b8a846827a245b89c10fc7d3f11612}
-and the formalization of \cite{M} to the revision listed below.
+and the formalization of \cite{M} to commit \code{e239aabf281d}.
 Run \code{bash replay.sh -{}-fresh}.
 This checks the manifest, builds the library, audits the local
 declarations, verifies a restatement of the theorem, runs the
@@ -10761,10 +10846,12 @@ submits the displaced local proofs under a fresh name.
 Both commands use the Lean kernel. The script
 \code{scripts/Exclusions.lean} checks that no local declaration
 skipped by replay as unsafe or partial is reachable from
-\code{GMP.main}. See \code{docs/Verification.md} for the
-transcripts, \code{docs/Referee.md} for the numbered statements
-and \code{docs/PaperIndex.md} for links from the printed names
-to the Lean source.
+\code{GMP.main}. See \href{https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity/docs/Verification.md}{\code{docs/Verification.md}} for the
+transcripts and \href{https://github.com/tomabou/math/blob/main/graphic-matroid-parity/docs/Referee.md}{\code{docs/Referee.md}}
+for the numbered statements.
+The \href{https://github.com/tomabou/math/blob/main/graphic-matroid-parity/docs/PaperIndex.md}{source index} links
+printed names to Lean declarations. Its page and line numbers
+refer to the corresponding manuscript in the repository.
 The axiom dependencies of \code{GMP.main} are \code{propext},
 \code{Classical.choice} and \code{Quot.sound}.
 The following SHA-256 digest identifies \code{sources.sha256},
@@ -10779,7 +10866,9 @@ build artifacts are outside this inventory.
 OpenAI Codex was used extensively in developing and checking the
 mathematical arguments, refining the algorithm and its cost
 analysis, preparing the Lean proofs, and drafting and revising
-this manuscript. We adapted the typesetting from the
+this manuscript. It also assisted with this editorial revision,
+including the reading guide and comparison of input sizes.
+We adapted the typesetting from the
 \href{https://hexagonmath.org/src/2612.04817v1}{\TeX{} source of
 Matoya's paper}~\cite{M} under
 \href{https://creativecommons.org/licenses/by/4.0/}{CC BY~4.0}.

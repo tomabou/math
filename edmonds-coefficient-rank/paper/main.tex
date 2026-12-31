@@ -1,14 +1,14 @@
 % Single-file pdfLaTeX source. The references are included below.
 % All diagrams are drawn with TikZ. The source compiles without shell escape.
-% Kazuki Matoya. Revision of Hexagon 2612.09187v1 (CC BY 4.0).
-% https://hexagonmath.org/2612.09187v1   https://creativecommons.org/licenses/by/4.0/
+% Kazuki Matoya. Revised from Hexagon 2612.09187v2 (CC BY 4.0).
+% https://hexagonmath.org/2612.09187v2   https://creativecommons.org/licenses/by/4.0/
 % English manuscript. Expanded proofs and examples, especially in Sections 6 and 7.
 % The original Lean proof is pinned to tomabou/math at commit 9325268728b256f685cb7a8e74f48358892503de.
 \newcommand{\DoNotLoadEpstopdf}{}
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=27mm,top=26mm,bottom=26mm,headheight=17pt,headsep=12pt]{geometry}
+\usepackage{geometry}
 \usepackage{amsmath,amsthm,amssymb,mathtools,booktabs,array,enumitem,tabularx}
 \usepackage{microtype,xcolor,fancyhdr,titlesec,needspace,tikz}
 \usetikzlibrary{arrows.meta,positioning}
@@ -23,15 +23,6 @@
   pdfauthor={Kazuki Matoya},
   pdftitle={A Deterministic Polynomial-Time Algorithm for Edmonds’ Problem with Bounded Coefficient Rank},
   pdfsubject={Edmonds’ problem, commutative rank and polynomial identity testing}}
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\sffamily\color{ink}Kazuki Matoya}
-\fancyhead[R]{\small\sffamily\color{sea}Edmonds' problem with bounded coefficient rank}
-\fancyfoot[C]{\small\sffamily\thepage}
-\renewcommand{\headrulewidth}{0.35pt}
-\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.65em}{}
-\titleformat{\subsection}{\normalsize\bfseries\color{sea}}{\thesubsection}{.65em}{}
-\titlespacing*{\section}{0pt}{13pt plus 3pt minus 2pt}{6pt}
-\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 2pt}{4pt}
 \titlespacing*{\paragraph}{0pt}{7pt plus 2pt minus 1pt}{.65em}
 \setlength{\parindent}{1.1em}
 \setlength{\parskip}{1.7pt plus .4pt}
@@ -79,38 +70,114 @@
 \end{tikzpicture}
 \end{center}}
 
+% Manuscript metadata. The date is the preparation date of this revision.
+\newcommand{\MSTitle}{A Deterministic Polynomial-Time Algorithm for Edmonds' Problem with Bounded Coefficient Rank}
+\newcommand{\MSPaperTitle}{A Deterministic Polynomial-Time Algorithm for Edmonds' Problem with Bounded Coefficient Rank}
+\newcommand{\MSDisplayTitle}{A Deterministic Polynomial-Time Algorithm for\\Edmonds' Problem with Bounded Coefficient Rank}
+\newcommand{\MSShortTitle}{Edmonds' Problem with Bounded Coefficient Rank}
+\newcommand{\MSRecord}{Hexagon 2612.09187}
+\newcommand{\MSRecordLink}{https://hexagonmath.org/2612.09187}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.09187v2}{v2}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:lean}
+\newcommand{\MSProofURL}{https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/edmonds-coefficient-rank}
+\newcommand{\MSProofID}{a9c74f3ff31b}
+\newcommand{\MSDeclaration}{BoundedRank.fixed\_coefficient\_rank}
+\newcommand{\MSProofFile}{https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/edmonds-coefficient-rank/Main.lean\#L59}
+\newcommand{\MSTextWidth}{158mm}
+
+% BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% The single-file editions contain this block verbatim for offline compilation.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{Formal verification}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={en},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\fontfamily{lmr}\selectfont}
+\newcommand{\MSSans}{\fontfamily{lmss}\selectfont}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{Title and abstract}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{Contact}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}Abstract.}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{Theorem~\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{Proof sources \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+
 \begin{document}
-\thispagestyle{plain}
-\pdfbookmark[1]{Title and abstract}{title}
-\noindent{\fontsize{15.5}{20.2}\selectfont\bfseries\color{ink}
-A Deterministic Polynomial-Time Algorithm\\[2pt]
-for Edmonds' Problem with Bounded Coefficient Rank\par}
-\vspace{7pt}
-\noindent{\large Kazuki Matoya}\hfill
-{\small\sffamily\href{https://hexagonmath.org/2612.09187}{Hexagon 2612.09187}}\par
-\smallskip\noindent{\footnotesize
-Revision of \href{https://hexagonmath.org/2612.09187v1}{version 1}
-(\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}).\hfill
-Notation and guide to Sections~6--7, pp.~\pageref{sec:key}--\pageref{sec:guide}.}\par
-\vspace{3pt}
-\noindent{\color{sea}\rule{\linewidth}{.75pt}}\par
-\smallskip
-\noindent\textbf{Abstract.}
-We give a deterministic polynomial-time algorithm for Edmonds' problem
-over any field when each variable has a coefficient matrix of rank at
-most a fixed $d$. The algorithm computes the commutative rank of a
-rectangular affine pencil, with no bound on the rank of the constant
-matrix or on the answer. For a square pencil this decides whether the
-determinant is identically zero. Even when $d=1$, a rank increase from
-the origin can require changing every coordinate. We therefore move
-the center of the search while counting nonzero polynomial observations
-on small sets of blocks. Two well-quasi-orders yield a finite family of
-tests for each $d$. Over an infinite extension if necessary, we prove
-that whenever the starting rank can be improved, some point of higher
-rank differs from the resulting center in fewer than $L(d)$ coordinates.
-Our Lean formalization derives the answer and the operation count from
-the same execution. Over the rationals we also bound intermediate bit
-lengths and the cost of binary arithmetic by polynomials.
+\maketitle
+\begin{abstract}
+For each fixed $d$, we compute the commutative rank of a rectangular affine matrix over any field in deterministic polynomial time when each variable coefficient has rank at most $d$. The constant matrix and the output rank are unrestricted. For square matrices this decides whether the determinant is identically zero. Even at $d=1$, increasing rank from the origin can require changing every coordinate. We first shift the center of the search to increase the number of nonzero polynomial observations on small tuples of blocks. Two well-quasi-orders give a finite family of tests. Over an infinite extension if necessary, a rank increase, when possible, can then be witnessed by changing fewer than $L(d)$ coordinates from the chosen center. The polynomial degree may depend on $d$. A Lean 4 proof relates the rank and the step bound to the same execution and gives polynomial bounds on intermediate bit lengths and binary arithmetic over the rationals.
+\end{abstract}
+\MSGuide{Read the example in Section~\ref{sec:idea}, the common center theorem in Section~\ref{sec:algorithm} and the dependence on $d$ in Section~\ref{sec:exponent}.}
 
 \section{Edmonds' problem with bounded coefficient rank}\label{sec:result}
 
@@ -147,7 +214,10 @@ unit costs for indices and array accesses in the binary version.
 The rank hypothesis guarantees correctness. The time bounds hold on all
 inputs and include the preliminary calculations from the dimensions
 and, in the binary case, the input word width. The degree of the time
-bound may depend on $d$ (Section~\ref{sec:exponent}).
+bound may depend on $d$ (Section~\ref{sec:exponent}). Section~\ref{sec:tree}
+gives a finite procedure for preparing the test list for each $d$.
+The time bound starts with this list fixed and includes the work of
+sizing the search for the given dimensions.
 
 \qheading{What the rank bound controls.}
 The rank of $A$ and the answer can grow freely. For example,
@@ -304,6 +374,18 @@ Preserving auxiliary nonvanishing conditions also plays a role in
 skew-symmetric completion~\cite{Pak} and on bounded-read arithmetic
 formulas~\cite{Kintali}. Here a dense array of block interactions
 takes the place of the tree structure of a formula.
+
+\paragraph{What the other results compute.}
+For $d=2$, both the explicit-matrix algorithm~\cite[Theorem~1]{Matoya2}
+and the faster algorithm~\cite[Theorem~1.1]{MatoyaFast} return a minor
+and a point witnessing the rank. The latter takes subcubic time on
+factored inputs and charges separately for scanning dense matrices.
+Here the output of Theorem~\ref{thm:main} is the rank alone. For square
+pencils with integer weights on the variables,
+\cite[Theorem~1.1]{MatoyaWeighted} finds the maximum weight of a
+surviving determinant monomial or reports an identically zero determinant.
+At zero weights this tests full rank, without giving the rank of a
+singular pencil.
 
 \paragraph{Commutativity matters.}
 Deterministic algorithms for noncommutative rank include
@@ -555,7 +637,6 @@ and set $a\gets0\in\F^m$.
 \noindent{\color{ink}\rule{\linewidth}{.65pt}}\par
 \end{minipage}\par\smallskip
 
-\newpage
 \begin{proposition}\label{prop:correct}
 Assuming Theorem~\ref{thm:center} and $\rk B_i\le d$ for every $i$,
 Algorithm~1 returns $\crk M$ over an infinite field.
@@ -928,7 +1009,6 @@ scores, so the zero-center case gives a small $y$ with $z+y$ a witness
 for $f_0$. The reverse implication follows by taking $u=z+y$.
 \end{proof}
 
-\newpage
 \section{Why a finite family of tests suffices}\label{sec:finite}
 
 It remains to prove Lemma~\ref{lem:finite}. We need tests that work
@@ -1463,7 +1543,6 @@ at that step. At least $t$ of the $s$ points have the same $c_i$, so
 they give the required set. In Section~\ref{sec:tree} a color records
 exactly which tests vanish.
 
-\newpage
 \section{Elementary operations and the cost of the search}\label{sec:operations}
 
 Fix $d$ and take $h_0=1$. The tests, their formulas and the threshold
@@ -2185,8 +2264,8 @@ representations on a given input.
 
 
 \qheading{A direct check of the three-label example.}
-The \href{https://github.com/tomabou/math/tree/main/edmonds-coefficient-rank}{project directory} also contains \lean{ReadingExamples.lean}.
-This module checks the new examples in Sections~6 and~7. For instance, take
+The \href{https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/edmonds-coefficient-rank}{project directory} also contains \lean{ReadingExamples.lean}.
+This module checks the examples in Sections~\ref{sec:descent} and~\ref{sec:finite}. For instance, take
 $E=C^{e_2}$ from Section~\ref{sec:spaces} and write
 $R(u,v,w)=R_E((u,v,w)^{\mathsf T})$. Only the entry $(3,1)$ has a
 term involving both $u$ and $w$, namely $(1+v)uw$. Taking differences
@@ -2204,7 +2283,14 @@ vanishes at all such points, it vanishes everywhere. This proves
 $\mathcal L_1(E)$ directly. The corresponding declarations are
 \lean{planes\_identity} and \lean{after\_move}. The proof of the main theorem is independent of this module.
 
-\newpage
+\qheading{Reproducing the checks.}
+From \lean{edmonds-coefficient-rank}, run
+\href{https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/edmonds-coefficient-rank/scripts/verify.sh}{\lean{bash scripts/verify.sh -{}-cache}}.
+The script builds the project, audits the axiom dependencies and
+declaration names, and replays the local modules in the Lean kernel.
+Add \lean{-{}-fresh} to replay \lean{Main} and its imports from an empty
+environment.
+
 \section{How the coefficient rank affects the running time}\label{sec:exponent}
 
 For each fixed $d$, the algorithm uses a fixed list of tests and a fixed
@@ -2222,8 +2308,11 @@ Reducing the cost per test alone leaves both counts unchanged.
 \qheading{Finding a displacement.}
 Theorem~\ref{thm:center} bounds the number of coordinates that have
 to change from the chosen center. It does not specify their labels.
-The search of Section~\ref{sec:loops} visits $(1+mg)^{L-1}$ command
-sequences per scan, with $L=L(d)$. The grid size $g$ also depends on
+The strict limit of fewer than $L=L(d)$ changed coordinates applies
+to the move from the center. Reaching that center can already involve
+many coordinates, as in Section~\ref{sec:idea}. This is why the search
+of Section~\ref{sec:loops} visits $(1+mg)^{L-1}$ command sequences
+per scan. The grid size $g$ also depends on
 the number of observations. Writing $S=1+N$, we obtain from
 \eqref{eq:parameters}
 \[
@@ -2269,6 +2358,8 @@ of $d$.
 OpenAI Codex was used to develop the Lean proofs, draft and revise
 the manuscript from the supplied mathematical argument, check references,
 prepare the Japanese translation and formalize the additional examples.
+In this revision OpenAI Codex helped align the abstract with the support
+threshold, compare related results and document the verification steps.
 The Lean proof covers the theorem specified in Section~\ref{sec:lean}.
 The span argument in this section has not been formalized.
 
@@ -2378,7 +2469,19 @@ Full version \href{https://arxiv.org/abs/1508.06511v1}{arXiv:1508.06511v1}.
 K.~Matoya.
 A deterministic algorithm for Edmonds' problem with coefficients of
 rank at most two.
-\hx{2612.09001v1}, 2026.
+\hx{2612.09001v2}, 2026.
+
+\bibitem{MatoyaFast}
+K.~Matoya.
+A deterministic subcubic algorithm for Edmonds' problem with rank-two
+coefficients.
+\hx{2612.12918v1}, 2026.
+
+\bibitem{MatoyaWeighted}
+K.~Matoya.
+A strongly polynomial algorithm for weighted Edmonds' problem with
+bounded coefficient rank.
+\hx{2612.10471v1}, 2026.
 
 \bibitem{Kintali}
 S.~Kintali.
