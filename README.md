@@ -1,6 +1,8 @@
 # A Strongly Polynomial Las Vegas Algorithm for Weighted Matching in General Graphs
 
-**Astra 6.3** · [English paper](paper/main.pdf) · [日本語論文](paper/main-ja.pdf) · [日本語 README](README.ja.md) · [Proof map](docs/proof-map.md)
+**Kazuki Matoya** · [English paper](paper/main.pdf) · [日本語論文](paper/main-ja.pdf) · [日本語 README](README.ja.md) · [Proof map](docs/proof-map.md)
+
+[Hexagon 2612.09194](https://hexagonmath.org/2612.09194) · [English TeX](paper/main.tex) · [Japanese TeX](paper/main-ja.tex) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
 
 One Las Vegas algorithm computes a maximum-weight matching and a minimum-cost perfect matching of the same undirected graph. It detects when a perfect matching is impossible. The Lean 4 proof establishes **strong polynomiality** for this program. It bounds the number of operations independently of the weights and proves polynomial bounds on the sizes of intermediate numbers for rational input.
 
@@ -96,3 +98,5 @@ The evaluators `Code.run` and `Cmd.run` compute a value and its cost by followin
 The [paper directory](paper/README.md) contains both PDFs, complete LaTeX sources (pdfLaTeX for English and XeLaTeX for Japanese) and vector figures. Section 1 compares Gabow's bound for real weights with integer scaling and illustrates the role of odd sets. Section 2 traces the algorithm, derives the square-root threshold from the mark count and illustrates both outcomes of the structural test. Section 9 proves strong polynomiality. Appendix C and the [proof map](docs/proof-map.md) connect the paper to the Lean declarations.
 
 Use [CITATION.cff](CITATION.cff) or the [BibTeX entry](paper/citation.bib) to cite the manuscript. For reproducibility, include the exact Git commit of the proof you used.
+
+The [preparation note](paper/RECORD.md#preparation-and-attribution) describes AI assistance. The contributor listed on Hexagon is Kazuki Matoya.

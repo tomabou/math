@@ -28,9 +28,13 @@
 \]
 となる。\sourcefile{GeneralMatching/Bits/Timing.lean}{Bits/Timing.lean} がパラメータを選び、\code{Fresh.combine} で二つの呼出しを合成する。
 
-\lead{再現手順}Lean 4.24.0 と同梱の \code{lake-manifest.json} を使う。リンク先の公開予定リポジトリは \url{https://github.com/tomabou/weighted-matching} である。配布物のルートで次を実行する。
+\lead{再現手順}\url{https://github.com/tomabou/weighted-matching} の\href{https://github.com/tomabou/weighted-matching/tree/6953bc2c1e196ed761f5c06e2924056fe3f61ad1}{コミット \code{6953bc2c1e19}} で、Lean 4.24.0 と \code{lake-manifest.json} に記載の依存関係を固定している。二部マッチングのライブラリには文献~\cite{wmcode} の版を用いる。このコミットのプロジェクトルートで次を実行する。
 \begin{quote}\ttfamily\small
 bash scripts/cache.sh\\
 bash scripts/verify.sh
 \end{quote}
-\sourcefile{Statement.lean}{Statement.lean} は型と仕様を展開し、\sourcefile{Audit.lean}{Audit.lean} は公理依存を表示する。\sourcefile{Replay.lean}{Replay.lean} は対象モジュールを除いた環境に論理宣言を順に投入する。本版では本体 351、依存先のマッチング関連 700 モジュールから計 27\,694 宣言をカーネルで再検証した。依存公理は \code{propext}、\code{Classical.choice}、\code{Quot.sound} である。再検証の対象からはコンパイラ用の \code{unsafe}、\code{partial} 宣言を除く。検査対象は Lean での命題であり、本稿の文章との対応は読者が付属の \sourcefile{docs/proof-map.md}{docs/proof-map.md} でたどれる。
+\sourcefile{Statement.lean}{Statement.lean} は仕様を表示し、\sourcefile{Audit.lean}{Audit.lean} は公理への依存関係を表示する。\sourcefile{Kernel.txt}{Kernel.txt} に記録された \sourcefile{Replay.lean}{Replay.lean} の実行では、本体の 351 モジュールと依存先のマッチング関連 700 モジュールを除いた環境から始め、計 27\,694 宣言をカーネルで再検証した。依存公理は \code{propext}、\code{Classical.choice}、\code{Quot.sound} である。コンパイラ用の \code{unsafe}、\code{partial} 宣言は再検証の対象から除く。本文との対応は \sourcefile{docs/proof-map.md}{docs/proof-map.md} でたどれる。
+
+\lead{検証範囲}評価器は第~\ref{sec:cost} 節に定めた操作を数える。有理数入力の算術記録に対する上界は、評価器が扱う数値の長さを測る。ビット演算の回数と浮動小数点実装の実行時間は評価の対象外である。本文の記述と形式仕様との対応には別途確認が必要である。
+
+\lead{AI の利用}Hexagon の初版には OpenAI ChatGPT の使用が記録され、初版の原稿には OpenAI Codex による作成支援の記載がある。今回の改訂では、要旨、アルゴリズムの比較、再現手順および日本語版の編集にも OpenAI Codex を用いた。Lean~4 の検査対象は形式化した宣言である。

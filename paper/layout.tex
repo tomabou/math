@@ -1,10 +1,10 @@
-% One-column mathematical preprint. Use pdfLaTeX for English and XeLaTeX for Japanese.
-\usepackage[margin=1in,footskip=30pt]{geometry}
+\newcommand{\ContributorName}{Kazuki Matoya}
+\usepackage{geometry}
 \usepackage{amsmath,amsthm,amssymb,mathtools}
 \ifja
   \usepackage{fontspec,xeCJK}
   \setmainfont{Latin Modern Roman}
-  \setmonofont{Latin Modern Mono}[Scale=0.94]
+  \setmonofont{Latin Modern Mono}[Scale=0.94,BoldFont=lmmonolt10-bold.otf]
   \setCJKmainfont{Noto Serif CJK JP}[Scale=0.94]
   \setCJKsansfont{Noto Sans CJK JP}[Scale=0.94]
   \setCJKmonofont{Noto Sans Mono CJK JP}[Scale=0.94]
@@ -13,10 +13,6 @@
   \setlength{\parindent}{1em}
   \newcommand{\ed}[2]{#1}
   \newcommand{\langpath}{ja}
-  \newcommand{\papertitle}{一般グラフの重み付きマッチングに対する強多項式時間ラスベガス型アルゴリズム}
-  \newcommand{\displaytitle}{一般グラフの重み付きマッチングに対する\\強多項式時間ラスベガス型アルゴリズム}
-  \newcommand{\subheading}{任意の実数重みに対して期待 \(O_\varepsilon(1+mn^{1/2+\varepsilon})\) 操作}
-  \newcommand{\pubdate}{2026年12月}
   \renewcommand{\figurename}{図}
   \renewcommand{\tablename}{表}
   \renewcommand{\refname}{参考文献}
@@ -32,29 +28,21 @@
   \usepackage{lmodern}
   \newcommand{\ed}[2]{#2}
   \newcommand{\langpath}{en}
-  \newcommand{\papertitle}{A Strongly Polynomial Las Vegas Algorithm for Weighted Matching in General Graphs}
-  \newcommand{\displaytitle}{A Strongly Polynomial Las Vegas Algorithm\\for Weighted Matching in General Graphs}
-  \newcommand{\subheading}{\(O_\varepsilon(1+mn^{1/2+\varepsilon})\) expected operations for arbitrary real weights}
-  \newcommand{\pubdate}{December 2026}
 \fi
+\newcommand{\papertitle}{A Strongly Polynomial Las Vegas Algorithm for Weighted Matching in General Graphs}
+\newcommand{\displaytitle}{A Strongly Polynomial Las Vegas Algorithm\\for Weighted Matching in General Graphs}
+\newcommand{\subheading}{\(O_\varepsilon(1+mn^{1/2+\varepsilon})\) expected operations for arbitrary real weights}
 \usepackage{booktabs,array,tabularx}
 \usepackage{enumitem,needspace,caption,titlesec}
-\titlespacing*{\section}{0pt}{3ex plus 1ex minus .2ex}{1.8ex plus .2ex}
-\titlespacing*{\subsection}{0pt}{2.5ex plus .7ex minus .2ex}{1.05ex plus .2ex}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc,positioning,backgrounds,fit}
 \usepackage{microtype}
 \usepackage{xurl}
-\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\usepackage[unicode,bookmarksnumbered]{hyperref}
 \usepackage{bookmark}
-\hypersetup{pdfauthor={Astra 6.3},pdftitle={\papertitle},pdfsubject={\ed{Lean 4 による正当性・操作数・中間値のビット長の証明}{Correctness, operation counts and intermediate bit lengths verified in Lean 4}},
+\hypersetup{pdfauthor={\ContributorName},pdftitle={\papertitle},pdfsubject={\ed{Lean 4 による正当性・操作数・中間値のビット長の証明}{Correctness, operation counts and intermediate bit lengths verified in Lean 4}},
     pdflang={\ed{ja-JP}{en}},
     pdfkeywords={weighted matching, strongly polynomial algorithms, blossom algorithm, duality, randomized algorithms, Lean 4}}
-\title{\displaytitle\\[.18em]{\large\subheading}}
-\author{Astra 6.3}
-\date{\pubdate}
-
-\pagestyle{plain}
 \setcounter{secnumdepth}{2}
 \setcounter{tocdepth}{2}
 \setlength{\textfloatsep}{13pt plus 2pt minus 3pt}
@@ -78,7 +66,7 @@
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
 \newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{\nolinkurl{arXiv:#1}}}
 \newcommand{\hexagon}[1]{\href{https://hexagonmath.org/#1}{\nolinkurl{Hexagon #1}}}
-\newcommand{\sourcefile}[2]{\href{https://github.com/tomabou/weighted-matching/blob/main/#1}{\code{#2}}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/tomabou/weighted-matching/blob/6953bc2c1e196ed761f5c06e2924056fe3f61ad1/#1}{\code{#2}}}
 \newcommand{\wmfile}[2]{\href{https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/#1}{\code{#2}}}
 \newcommand{\eps}{\varepsilon}
 \newcommand{\R}{\mathbb{R}}
@@ -115,3 +103,119 @@
 \clubpenalty=8000
 \widowpenalty=8000
 \displaywidowpenalty=8000
+
+% Manuscript metadata. The date is the preparation date of this revision.
+\newcommand{\MSTitle}{A Strongly Polynomial Las Vegas Algorithm for Weighted Matching in General Graphs}
+\newcommand{\MSPaperTitle}{A Strongly Polynomial Las Vegas Algorithm for Weighted Matching in General Graphs}
+\newcommand{\MSDisplayTitle}{A Strongly Polynomial Las Vegas Algorithm\\for Weighted Matching in General Graphs}
+\newcommand{\MSShortTitle}{Weighted Matching in General Graphs}
+\newcommand{\MSRecord}{Hexagon 2612.09194}
+\newcommand{\MSRecordLink}{https://hexagonmath.org/2612.09194}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.09194v1}{v1}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{app:verification}
+\newcommand{\MSProofURL}{https://github.com/tomabou/weighted-matching/tree/6953bc2c1e196ed761f5c06e2924056fe3f61ad1}
+\newcommand{\MSProofID}{6953bc2c1e19}
+\newcommand{\MSDeclaration}{GM.main}
+\newcommand{\MSProofFile}{https://github.com/tomabou/weighted-matching/blob/6953bc2c1e196ed761f5c06e2924056fe3f61ad1/GeneralMatching/Main.lean\#L37}
+\newcommand{\MSTextWidth}{165.1mm}
+
+\ifja
+  \renewcommand{\MSTitle}{一般グラフの重み付きマッチングに対する強多項式時間ラスベガス型アルゴリズム}
+  \renewcommand{\MSPaperTitle}{\MSTitle}
+  \renewcommand{\MSDisplayTitle}{一般グラフの重み付きマッチングに対する\\強多項式時間ラスベガス型アルゴリズム}
+  \renewcommand{\MSShortTitle}{一般グラフの重み付きマッチング}
+  \renewcommand{\MSBeforeDate}{\href{https://hexagonmath.org/2612.09194v1}{v1} の改訂版\enspace\textperiodcentered\enspace }
+  \renewcommand{\MSDate}{2026年12月31日}
+\fi
+
+% BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% The single-file editions contain this block verbatim for offline compilation.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{\ed{形式検証}{Formal verification}}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={\ed{ja-JP}{en}},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\fontfamily{lmr}\selectfont}
+\newcommand{\MSSans}{\fontfamily{lmss}\selectfont}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{\ed{表題と要旨}{Title and abstract}}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{\ed{連絡先}{Contact}}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}\ed{要旨}{Abstract.}}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{\ed{定理~}{Theorem~}\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{\ed{証明ソース }{Proof sources }\texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+
+\ifja
+  \renewcommand{\MSRoman}{\rmfamily}
+  \renewcommand{\MSSans}{\sffamily}
+\fi

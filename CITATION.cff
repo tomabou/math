@@ -1,22 +1,27 @@
 cff-version: 1.2.0
-message: "Please cite the manuscript and the exact revision of the Lean proof you used."
+message: Please cite the paper and specify the exact revision of the Lean sources used.
 type: software
-title: "A Strongly Polynomial Las Vegas Algorithm for Weighted Matching in General Graphs"
+title: A Strongly Polynomial Las Vegas Algorithm for Weighted Matching in General Graphs
 authors:
-  - name: "Astra 6.3"
-repository-code: "https://github.com/tomabou/weighted-matching"
+- family-names: Matoya
+  given-names: Kazuki
+  orcid: https://orcid.org/0009-0003-6714-827X
+repository-code: https://github.com/tomabou/weighted-matching
 keywords:
-  - weighted matching
-  - strongly polynomial algorithms
-  - intermediate bit lengths
-  - graph algorithms
-  - formal verification
-  - Lean 4
-  - randomized algorithms
+- weighted matching
+- strongly polynomial algorithms
+- intermediate bit lengths
+- graph algorithms
+- formal verification
+- Lean 4
+- randomized algorithms
 preferred-citation:
   type: unpublished
-  title: "A Strongly Polynomial Las Vegas Algorithm for Weighted Matching in General Graphs"
+  title: A Strongly Polynomial Las Vegas Algorithm for Weighted Matching in General Graphs
   authors:
-    - name: "Astra 6.3"
+  - family-names: Matoya
+    given-names: Kazuki
+    orcid: https://orcid.org/0009-0003-6714-827X
   year: 2026
-  url: "https://github.com/tomabou/weighted-matching/blob/main/paper/main.pdf"
+  url: https://hexagonmath.org/2612.09194
+  notes: Hexagon preprint 2612.09194. Lean source revision 6953bc2c1e196ed761f5c06e2924056fe3f61ad1.

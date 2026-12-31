@@ -28,9 +28,13 @@ The terms charge transportation, record testing, mark selection and finishing. T
 \]
 \sourcefile{GeneralMatching/Bits/Timing.lean}{Bits/Timing.lean} chooses the parameters and applies \code{Fresh.combine} to both calls.
 
-\lead{Reproduction}Use Lean 4.24.0 and the supplied \code{lake-manifest.json}. Source links target the planned repository \url{https://github.com/tomabou/weighted-matching}. In the distributed directory run
+\lead{Reproduction}The \href{https://github.com/tomabou/weighted-matching/tree/6953bc2c1e196ed761f5c06e2924056fe3f61ad1}{proof snapshot at commit \code{6953bc2c1e19}} in \url{https://github.com/tomabou/weighted-matching} pins Lean 4.24.0 and the dependencies in \code{lake-manifest.json}. The bipartite library is fixed at the revision in~\cite{wmcode}. From the project root run
 \begin{quote}\ttfamily\small
 bash scripts/cache.sh\\
 bash scripts/verify.sh
 \end{quote}
-\sourcefile{Statement.lean}{Statement.lean} prints the specification. \sourcefile{Audit.lean}{Audit.lean} prints dependencies. \sourcefile{Replay.lean}{Replay.lean} rechecked 27\,694 declarations from 351 local and 700 imported matching modules in a kernel environment initially free of these modules. The axioms are \code{propext}, \code{Classical.choice} and \code{Quot.sound}. Replay excludes \code{unsafe} and \code{partial} compiler declarations. See \sourcefile{docs/proof-map.md}{docs/proof-map.md} for the correspondence to the text.
+\sourcefile{Statement.lean}{Statement.lean} prints the specification. \sourcefile{Audit.lean}{Audit.lean} prints dependencies. The run of \sourcefile{Replay.lean}{Replay.lean} recorded in \sourcefile{Kernel.txt}{Kernel.txt} rechecked 27\,694 declarations from 351 local and 700 imported matching modules in a kernel environment initially free of these modules. The axioms are \code{propext}, \code{Classical.choice} and \code{Quot.sound}. Replay excludes \code{unsafe} and \code{partial} compiler declarations. See \sourcefile{docs/proof-map.md}{docs/proof-map.md} for the correspondence to the text.
+
+\lead{Scope of verification}The evaluator counts the operations in Section~\ref{sec:cost}. The rational trace bounds measure the sizes of the numbers used by that evaluator. They give neither a count of bit operations nor a running time for a floating-point implementation. Checking the correspondence between the prose and the formal specification requires a separate review.
+
+\lead{AI assistance}The original Hexagon record lists OpenAI ChatGPT, and the original manuscript credits OpenAI Codex for assistance with preparation. OpenAI Codex also assisted with the editorial revision, including the abstract, comparison of algorithms and reproduction instructions. Lean~4 checks the formal declarations.

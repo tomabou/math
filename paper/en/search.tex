@@ -21,25 +21,25 @@ Build a second forest on the roots of the odd-set forest. Each exposed root star
 Let \(\tau\) be the total price advance and \(p_u(\tau)\) the price sum from leaf \(u\) through its current root \(B\). Give each leaf its root's status. Once outer, it stays outer even under contraction. At this transition alone set \(a_u\gets p_u(\tau)-\tau\), starting with \(a_u=p_u(0)\). Root prices can be stored as intercepts with speeds \(1,-1,0\) for outer, inner and unreached roots. Store an additional intercept \(g_B\) for each nonouter root, so that
 \[
  p_u(\tau)=\begin{cases}
- a_u+\tau & \text{\ed{外側}{outer}},\\
- a_u+g_B-\tau & \text{\ed{内側}{inner}},\\
- a_u+g_B & \text{\ed{未到達}{unreached}} .
+ a_u+\tau & \text{outer},\\
+ a_u+g_B-\tau & \text{inner},\\
+ a_u+g_B & \text{unreached} .
  \end{cases}
 \]
 At a change of status choose intercepts by continuity, passing the correction to the children on expansion. Every root added or removed at the transition has zero price at that instant.
 
 Scan the incident edges of each newly outer leaf \(v\) once. For each nonouter \(u\), maintain
 \[
- K_u=\min_{uv\in E,\ v\ \text{\ed{外側}{outer}}}\{c_{uv}-a_u-a_v\}
+ K_u=\min_{uv\in E,\ v\ \text{outer}}\{c_{uv}-a_u-a_v\}
 \]
 together with a minimizing edge. An empty minimum produces no appointment. Between different roots \(s_{uv}=c_{uv}-p_u-p_v\), giving three possible times.
 \begin{equation}\label{eq:appointments}
 \begin{array}{ll}
- \text{\ed{未到達の根 \(B\) への到達}{Reach an unreached root \(B\)}} &
+ \text{Reach an unreached root \(B\)} &
                 \min_{u\in B}K_u-g_B ,\\
- \text{\ed{外側の二点 \(u,v\) の接触}{Contact of outer \(u,v\)}} &
+ \text{Contact of outer \(u,v\)} &
                 (c_{uv}-a_u-a_v)/2 ,\\
- \text{\ed{内側の非葉 \(B\) の展開}{Open an inner nonleaf \(B\)}} &
+ \text{Open an inner nonleaf \(B\)} &
                 \tau+y_B(\tau) .
 \end{array}
 \end{equation}

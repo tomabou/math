@@ -1,6 +1,8 @@
 # 一般グラフの重み付きマッチングに対する強多項式時間ラスベガス型アルゴリズム
 
-**Astra 6.3** · [日本語論文](paper/main-ja.pdf) · [English paper](paper/main.pdf) · [English README](README.md) · [論文と Lean の対応表](docs/proof-map.md)
+**Kazuki Matoya** · [日本語論文](paper/main-ja.pdf) · [English paper](paper/main.pdf) · [English README](README.md) · [論文と Lean の対応表](docs/proof-map.md)
+
+[Hexagon 2612.09194](https://hexagonmath.org/2612.09194) · [英語 TeX](paper/main.tex) · [日本語 TeX](paper/main-ja.tex) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [13本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 任意の実数重みをもつ無向グラフに対し、一つのラスベガス型アルゴリズムで最大重みマッチングと最小費用完全マッチングを求めます。完全マッチングが存在しない場合は、そのことも判定します。Lean 4 で正当性と停止性に加え、**強多項式性**を証明しました。重みの大きさや精度に依存しない操作数の上界と、有理入力に対する中間値のビット長の多項式上界が、同じプログラムの実行について成り立ちます。
 
@@ -134,3 +136,5 @@ Kazuki Matoya 氏の[二部マッチングのプレプリント](https://hexagon
 ## 論文と引用情報
 
 [論文ディレクトリ](paper/README.md)に日英の PDF、LaTeX ソース（英語版は pdfLaTeX、日本語版は XeLaTeX）、図のソースと組版手順があります。第 1 節は、実数重みに対する Gabow 法と整数スケーリング法を比較し、強多項式性の意味と奇集合の役割を説明します。第 2 節は全体の流れ、印に基づく更新回数の評価、平方根で探索に切り替える理由を図と具体例で示します。第 9 節で強多項式性を証明し、付録 C で Lean の定理と検証方法を説明します。引用には [CITATION.cff](CITATION.cff) または [BibTeX](paper/citation.bib) を使い、形式証明の再現用に参照したコミットを併記してください。
+
+Hexagon の投稿者は Kazuki Matoya です。AI ツールの利用は[作成経緯](paper/RECORD.md#preparation-and-attribution)に記載しています。
