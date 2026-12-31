@@ -1,0 +1,3 @@
+Rank2 modules 3858, OAI modules 189
+Checked 95399 declarations, including 515 generated recursion helpers
+Axioms [Quot.sound, Classical.choice, propext]

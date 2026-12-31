@@ -1,0 +1,11 @@
+*.lean text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.sh text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.cff text eol=lf
+lean-toolchain text eol=lf
+LICENSE text eol=lf
+SHA256SUMS text eol=lf
+vendor/OAI/** linguist-vendored

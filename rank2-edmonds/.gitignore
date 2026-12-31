@@ -1,0 +1,10 @@
+/.lake/
+/refs.tsv
+*.olean
+*.olean.*
+*.ilean
+*.ir
+*.c.hash
+*.trace
+*.log
+.DS_Store

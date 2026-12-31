@@ -1,0 +1,1379 @@
+Rank2.compiled {ε : ℝ} (hε : 0 < ε) :
+  ∃ r A,
+    Rank2.Synth.slack r.precision ≤ ε ∧
+      Rank2.Device.File.put r.load = r.words ∧
+        0 < A ∧
+          r.program.Checked (Rank2.Synth.slack r.precision) ∧
+            ∀ (full : Bool),
+              Rank2.UniformResult.Stable (r.program.run full) ∧
+                Rank2.Complete.Binary (r.program.run full) ∧
+                  (Rank2.UniformResult.Statement (r.program.run full) full fun n p m =>
+                      A * Rank2.Resize.fastTime ε full n p m) ∧
+                    Rank2.UniformResult.Statement (r.program.run full) full fun n p m =>
+                      2 * A *
+                        (↑(Rank2.extent n p m) ^ (9 / 4 + ε) +
+                          ↑(Rank2.width m) ^ ((if full = true then 7 / 2 else 599 / 200) + ε))
+Rank2.compiled_strict :
+  ∃ r A,
+    r.precision = 999 ∧
+      0 < A ∧
+        r.program.Checked (1 / 1000) ∧
+          2996 / 1000 < 3 ∧
+            ∀ (full : Bool),
+              Rank2.UniformResult.Stable (r.program.run full) ∧
+                Rank2.Complete.Binary (r.program.run full) ∧
+                  Rank2.UniformResult.Statement (r.program.run full) full fun n p m =>
+                    A * ↑(Rank2.extent n p m) ^ if full = true then 3501 / 1000 else 2996 / 1000
+def Rank2.UniformResult.Statement : Rank2.Resize.Algorithm → Bool → Rank2.Resize.Rate → Prop :=
+fun f full T =>
+  ∃ P,
+    ∀ (n p m : ℕ),
+      ∃ w,
+        ↑w ≤ T n p m ∧
+          (∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (a : (Rank2.Data n p m).interp K) (h : K → ℕ),
+              have r := f K h a;
+              r.val.1 = Rank2.Pencil.rank a (Rank2.Support.all m) ∧
+                r.work ≤ w ∧ (full = true → Rank2.Pencil.Solution a r.val.1 r.val.2)) ∧
+            (∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (a : (Rank2.Audit.Dense.Buffers n p m).interp K)
+                (h : K → ℕ),
+                Rank2.Audit.Dense.Promise 2 a →
+                  have r := Rank2.Resize.dense f h a;
+                  Rank2.Audit.Dense.Ordered full a r.val ∧
+                    r.work ≤ 800 * ((m + 1) * n * p) + 400 * Rank2.extent n p m + w ∧
+                      (full = true →
+                        ∀ (x : (Rank2.Data n p m).interp K),
+                          Rank2.Audit.Dense.Represents a x → Rank2.Pencil.Solution x r.val.1 r.val.2)) ∧
+              (∀ (a : (Rank2.Data n p m).interp ℚ), (f ℚ Rank2.bits a).peak ≤ Polynomial.eval (Rank2.inputLength a) P) ∧
+                ∀ (a : (Rank2.Audit.Dense.Buffers n p m).interp ℚ),
+                  Rank2.Audit.Dense.Promise 2 a →
+                    (Rank2.Resize.dense f Rank2.bits a).peak ≤
+                      Polynomial.eval (Rank2.Audit.Dense.length a) (Rank2.Audit.Dense.wrap P)
+def Rank2.UniformResult.Stable : Rank2.Resize.Algorithm → Prop :=
+fun f =>
+  ∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (h g : K → ℕ) {n p m : ℕ} (x : (Rank2.Data n p m).interp K),
+    Rank2.UniformDense.Same (f K h x) (f K g x)
+structure Rank2.Pencil.Solution {n p m : ℕ} {K : Type} [Field K] (a : (Rank2.Data n p m).interp K) (r : ℕ)
+  (s : Rank2.Support m) : Prop
+number of parameters: 8
+fields:
+  Rank2.Pencil.Solution.preserves : Rank2.Pencil.rank a s = r
+  Rank2.Pencil.Solution.necessary : ∀ (i : Fin m), s i = true → Rank2.Pencil.rank a (s.drop i) < r
+  Rank2.Pencil.Solution.first : ∀ (t : Rank2.Support m), Rank2.Pencil.rank a t = r → s.Precedes t
+  Rank2.Pencil.Solution.monomial : ∃ I J d,
+      (Rank2.Pencil.minor a (Rank2.Support.all m) ⇑I ⇑J).coeff d ≠ 0 ∧
+        (∀ (i : Fin m), d i ≤ 2) ∧ ∀ (i : Fin m), d i ≠ 0 ↔ s i = true
+  Rank2.Pencil.Solution.least_monomial : ∀ (t : Rank2.Support m), Rank2.Pencil.Witness a r t → s.Precedes t
+  Rank2.Pencil.Solution.realize : ∀ (L : Type) [inst : Field L] (f : K →+* L) (u v : L),
+      u ≠ 0 →
+        v ≠ 0 →
+          u ≠ v →
+            ∃ x,
+              Rank2.Pencil.numeric (Rank2.Pencil.extend f a) (Rank2.Support.all m) x = r ∧
+                Rank2.Pencil.OnMask x s ∧ ∀ (i : Fin m), s i = true → x i = u ∨ x i = v
+  Rank2.Pencil.Solution.maximal : ∀ (L : Type) [inst : Field L] (f : K →+* L) (x : Fin m → L),
+      Rank2.Pencil.numeric (Rank2.Pencil.extend f a) (Rank2.Support.all m) x ≤ r
+  Rank2.Pencil.Solution.least_point : ∀ (L : Type) [inst : Field L] (f : K →+* L) (x : Fin m → L) (t : Rank2.Support m),
+      Rank2.Pencil.OnMask x t →
+        Rank2.Pencil.numeric (Rank2.Pencil.extend f a) (Rank2.Support.all m) x = r → s.Precedes t
+constructor:
+  Rank2.Pencil.Solution.mk {n p m : ℕ} {K : Type} [Field K] {a : (Rank2.Data n p m).interp K} {r : ℕ}
+    {s : Rank2.Support m} (preserves : Rank2.Pencil.rank a s = r)
+    (necessary : ∀ (i : Fin m), s i = true → Rank2.Pencil.rank a (s.drop i) < r)
+    (first : ∀ (t : Rank2.Support m), Rank2.Pencil.rank a t = r → s.Precedes t)
+    (monomial :
+      ∃ I J d,
+        (Rank2.Pencil.minor a (Rank2.Support.all m) ⇑I ⇑J).coeff d ≠ 0 ∧
+          (∀ (i : Fin m), d i ≤ 2) ∧ ∀ (i : Fin m), d i ≠ 0 ↔ s i = true)
+    (least_monomial : ∀ (t : Rank2.Support m), Rank2.Pencil.Witness a r t → s.Precedes t)
+    (realize :
+      ∀ (L : Type) [inst : Field L] (f : K →+* L) (u v : L),
+        u ≠ 0 →
+          v ≠ 0 →
+            u ≠ v →
+              ∃ x,
+                Rank2.Pencil.numeric (Rank2.Pencil.extend f a) (Rank2.Support.all m) x = r ∧
+                  Rank2.Pencil.OnMask x s ∧ ∀ (i : Fin m), s i = true → x i = u ∨ x i = v)
+    (maximal :
+      ∀ (L : Type) [inst : Field L] (f : K →+* L) (x : Fin m → L),
+        Rank2.Pencil.numeric (Rank2.Pencil.extend f a) (Rank2.Support.all m) x ≤ r)
+    (least_point :
+      ∀ (L : Type) [inst : Field L] (f : K →+* L) (x : Fin m → L) (t : Rank2.Support m),
+        Rank2.Pencil.OnMask x t →
+          Rank2.Pencil.numeric (Rank2.Pencil.extend f a) (Rank2.Support.all m) x = r → s.Precedes t) :
+    Rank2.Pencil.Solution a r s
+def Rank2.Complete.Program.run : Rank2.Complete.Program → Bool → Rank2.Resize.Algorithm :=
+fun f full => Rank2.UniformResult.online f.arithmetic (Rank2.Complete.engine f.kernel) full
+def Rank2.Complete.Program.Checked : Rank2.Complete.Program → ℝ → Prop :=
+fun f ε => (∃ C D E, Rank2.Resize.Valid f.arithmetic C D E (9 / 4 + ε)) ∧ f.kernel.Checks (ε / 4)
+def Rank2.Complete.Binary : Rank2.Resize.Algorithm → Prop :=
+fun f =>
+  ∃ P Q,
+    ∀ (n p m : ℕ),
+      (∀ (a : (Rank2.Data n p m).interp ℚ),
+          Rank2.Complete.Lengths n p a (f ℚ Rank2.bits a) (Polynomial.eval (Rank2.Precision.binaryLength a) P)) ∧
+        ∀ (a : (Rank2.Audit.Dense.Buffers n p m).interp ℚ),
+          Rank2.Audit.Dense.Promise 2 a →
+            Rank2.Complete.Lengths n p a (Rank2.Resize.dense f Rank2.bits a)
+              (Polynomial.eval (Rank2.Audit.Dense.binary a) Q)
+structure Rank2.Complete.Lengths {m : ℕ} {A : Rank2.Wire} (n p : ℕ) (a : A.interp ℚ)
+  (r : Rank2.Run (ℕ × Rank2.Support m)) (b : ℕ) : Prop
+number of parameters: 7
+fields:
+  Rank2.Complete.Lengths.input : Rank2.Precision.Stored b A a
+  Rank2.Complete.Lengths.dimensions : (2 + n + p + m).size ≤ b
+  Rank2.Complete.Lengths.constants : 3 ≤ b
+  Rank2.Complete.Lengths.intermediates : r.peak ≤ b
+  Rank2.Complete.Lengths.result : Rank2.Precision.Stored b (Rank2.Both Rank2.Index (Rank2.Mask m)) r.val
+  Rank2.Complete.Lengths.work : r.work.size ≤ b
+  Rank2.Complete.Lengths.arithmetic : ∀ (x y : ℚ),
+      Rank2.bits x ≤ b → Rank2.bits y ≤ b → ∀ (op : Rank2.Arith), Rank2.Precision.Temporary b op x y
+constructor:
+  Rank2.Complete.Lengths.mk {m : ℕ} {A : Rank2.Wire} {n p : ℕ} {a : A.interp ℚ} {r : Rank2.Run (ℕ × Rank2.Support m)}
+    {b : ℕ} (input : Rank2.Precision.Stored b A a) (dimensions : (2 + n + p + m).size ≤ b) (constants : 3 ≤ b)
+    (intermediates : r.peak ≤ b) (result : Rank2.Precision.Stored b (Rank2.Both Rank2.Index (Rank2.Mask m)) r.val)
+    (work : r.work.size ≤ b)
+    (arithmetic :
+      ∀ (x y : ℚ), Rank2.bits x ≤ b → Rank2.bits y ≤ b → ∀ (op : Rank2.Arith), Rank2.Precision.Temporary b op x y) :
+    Rank2.Complete.Lengths n p a r b
+def Rank2.Resize.fastTime : ℝ → Bool → ℕ → ℕ → ℕ → ℝ :=
+fun ε full n p m => Rank2.Resize.front (9 / 4 + ε) n p m + Rank2.Resize.power ε full (Rank2.RightBasis.size n p m)
+def Rank2.Resize.dense : {n p m : ℕ} →
+  {K : Type} →
+    [Field K] →
+      [DecidableEq K] →
+        Rank2.Resize.Algorithm →
+          (K → ℕ) → (Rank2.Audit.Dense.Buffers n p m).interp K → Rank2.Run (ℕ × Rank2.Support m) :=
+fun {n p m} {K} [Field K] [DecidableEq K] A h a => Rank2.UniformDense.fromBuffers (A K h) h a
+structure Rank2.Run (α : Type) : Type
+number of parameters: 1
+fields:
+  Rank2.Run.val : α
+  Rank2.Run.work : ℕ
+  Rank2.Run.peak : ℕ
+constructor:
+  Rank2.Run.mk {α : Type} (val : α) (work peak : ℕ) : Rank2.Run α
+structure Rank2.Device.Image : Type
+number of parameters: 0
+fields:
+  Rank2.Device.Image.precision : ℕ
+  Rank2.Device.Image.words : List ℕ
+  Rank2.Device.Image.valid : ∃ s,
+      Rank2.Device.File.put s = self.words ∧ Rank2.Device.Valid s (Rank2.Synth.slack self.precision)
+constructor:
+  Rank2.Device.Image.mk (precision : ℕ) (words : List ℕ)
+    (valid : ∃ s, Rank2.Device.File.put s = words ∧ Rank2.Device.Valid s (Rank2.Synth.slack precision)) :
+    Rank2.Device.Image
+def Rank2.Device.Image.program : Rank2.Device.Image → Rank2.Complete.Program :=
+fun r => Rank2.Device.build r.load
+def Rank2.Device.Image.load : Rank2.Device.Image → Rank2.Device.Source :=
+fun r => ↑(Rank2.Device.File.Codec.read r.words r.origin ⋯)
+structure Rank2.Device.Source : Type
+number of parameters: 0
+fields:
+  Rank2.Device.Source.outer : Rank2.UniformMM.Config
+  Rank2.Device.Source.passes : Rank2.Device.Pair Rank2.Device.Assets.compile
+constructor:
+  Rank2.Device.Source.mk (outer : Rank2.UniformMM.Config) (passes : Rank2.Device.Pair Rank2.Device.Assets.compile) :
+    Rank2.Device.Source
+def Rank2.Device.Valid : Rank2.Device.Source → ℝ → Prop :=
+fun s ε =>
+  0 < (Rank2.Device.build s).kernel.l ∧
+    (∃ C D, Rank2.Resize.Valid s.outer C D (Rank2.UniformResult.panel C D (9 / 4 + ε)) (9 / 4 + ε)) ∧
+      (Rank2.Device.build s).kernel.Checks (ε / 4)
+def Rank2.Device.build : Rank2.Device.Source → Rank2.Complete.Program :=
+fun s => { arithmetic := s.outer, kernel := Rank2.Device.kernel Rank2.Device.Assets.compile s.passes }
+class Rank2.Device.File.Codec (A : Type) : Type
+number of parameters: 1
+fields:
+  Rank2.Device.File.Codec.put : A → List ℕ
+  Rank2.Device.File.Codec.read : (w : List ℕ) →
+      (s : Rank2.Online.Guard A) → Rank2.Device.File.put s.spec = w → { x // x = s.spec }
+constructor:
+  Rank2.Device.File.Codec.mk {A : Type} (put : A → List ℕ)
+    (read : (w : List ℕ) → (s : Rank2.Online.Guard A) → put s.spec = w → { x // x = s.spec }) :
+    Rank2.Device.File.Codec A
+structure Rank2.Device.Assets.Input : Type
+number of parameters: 0
+fields:
+  Rank2.Device.Assets.Input.params : Rank2.Device.Assets.Params
+  Rank2.Device.Assets.Input.η : Rank2.Online.Guard ℝ
+  Rank2.Device.Assets.Input.proof : ∃ c, c.family.rates.η = self.η.spec
+constructor:
+  Rank2.Device.Assets.Input.mk (params : Rank2.Device.Assets.Params) (η : Rank2.Online.Guard ℝ)
+    (proof : ∃ c, c.family.rates.η = η.spec) : Rank2.Device.Assets.Input
+structure Rank2.Device.Assets.Params : Type
+number of parameters: 0
+fields:
+  Rank2.Device.Assets.Params.inner : Rank2.Device.Assets.Inner
+  Rank2.Device.Assets.Params.merge : Rank2.UniformMM.Config
+  Rank2.Device.Assets.Params.radix : ℕ
+  Rank2.Device.Assets.Params.activation : ℕ
+  Rank2.Device.Assets.Params.linear : Rank2.UniformMM.Config
+  Rank2.Device.Assets.Params.feed : Rank2.UniformMM.Config
+  Rank2.Device.Assets.Params.panels : Rank2.UniformMM.Config
+  Rank2.Device.Assets.Params.part : Rank2.UniformMM.Config
+  Rank2.Device.Assets.Params.moves : Rank2.OnlineDelay.Schemes
+  Rank2.Device.Assets.Params.grid : ℕ
+  Rank2.Device.Assets.Params.width : ℕ
+  Rank2.Device.Assets.Params.merge_ok : 2 ≤ self.radix
+  Rank2.Device.Assets.Params.active_ok : 2 ≤ self.activation
+constructor:
+  Rank2.Device.Assets.Params.mk (inner : Rank2.Device.Assets.Inner) (merge : Rank2.UniformMM.Config)
+    (radix activation : ℕ) (linear feed panels part : Rank2.UniformMM.Config) (moves : Rank2.OnlineDelay.Schemes)
+    (grid width : ℕ) (merge_ok : 2 ≤ radix) (active_ok : 2 ≤ activation) : Rank2.Device.Assets.Params
+structure Rank2.Device.Search {X : Type} (mk : X → Rank2.Device.Resources) : Type
+number of parameters: 2
+fields:
+  Rank2.Device.Search.initial : Rank2.Device.Batch.Recipe (Rank2.Device.Batch.border (Rank2.Device.Phase.start mk))
+  Rank2.Device.Search.localStage : Rank2.Device.Pivot.Recipe (Rank2.Device.Phase.localRun mk)
+      (Rank2.Device.Batch.border (Rank2.Device.Phase.start mk))
+  Rank2.Device.Search.finish : Rank2.Device.Phase.Finish X
+constructor:
+  Rank2.Device.Search.mk {X : Type} {mk : X → Rank2.Device.Resources}
+    (initial : Rank2.Device.Batch.Recipe (Rank2.Device.Batch.border (Rank2.Device.Phase.start mk)))
+    (localStage :
+      Rank2.Device.Pivot.Recipe (Rank2.Device.Phase.localRun mk)
+        (Rank2.Device.Batch.border (Rank2.Device.Phase.start mk)))
+    (finish : Rank2.Device.Phase.Finish X) : Rank2.Device.Search mk
+'Rank2.Device.Serialize.get_putConfig' depends on axioms: [propext, Quot.sound]
+'Rank2.Device.Serialize.get_putCatalog' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Serialize.put_getCatalog' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Image.roundtrip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Image.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Image.exists_for' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Image.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Valid.works' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Assets.supplies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Pivot.advances' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.searches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.compiled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.compiled_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.uniform {ε : ℝ} (hε : 0 < ε) :
+  ∃ f A,
+    0 < A ∧
+      f.Checked ε ∧
+        ∀ (full : Bool),
+          Rank2.UniformResult.Stable (f.run full) ∧
+            Rank2.Complete.Binary (f.run full) ∧
+              Rank2.UniformResult.Statement (f.run full) full fun n p m =>
+                A *
+                  (↑(Rank2.extent n p m) ^ (9 / 4 + ε) +
+                    ↑(Rank2.width m) ^ ((if full = true then 7 / 2 else 599 / 200) + ε))
+Rank2.uniform_strict :
+  ∃ f A,
+    0 < A ∧
+      f.Checked (1 / 1000) ∧
+        2996 / 1000 < 3 ∧
+          ∀ (full : Bool),
+            Rank2.UniformResult.Stable (f.run full) ∧
+              Rank2.Complete.Binary (f.run full) ∧
+                Rank2.UniformResult.Statement (f.run full) full fun n p m =>
+                  A * ↑(Rank2.extent n p m) ^ if full = true then 3501 / 1000 else 2996 / 1000
+Rank2.uniform_width {ε : ℝ} (hε : 0 < ε) :
+  ∃ f A,
+    0 < A ∧
+      f.Checked ε ∧
+        ∀ (H : ℝ),
+          0 < H →
+            ∀ (n p m : ℕ) (full : Bool),
+              ↑(Rank2.extent n p m) ≤ H * ↑(Rank2.width m) →
+                ∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (a : (Rank2.Data n p m).interp K) (h : K → ℕ),
+                  have r := f.run full K h a;
+                  r.val.1 = Rank2.Pencil.rank a (Rank2.Support.all m) ∧
+                    ↑r.work ≤
+                        A * (H ^ (9 / 4 + ε) + 1) *
+                          ↑(Rank2.width m) ^ ((if full = true then 7 / 2 else 599 / 200) + ε) ∧
+                      (full = true → Rank2.Pencil.Solution a r.val.1 r.val.2)
+Rank2.main {ε : ℝ} (hε : 0 < ε) :
+  ∃ s,
+    Rank2.Audit.Dense.Guarantee s ε ∧
+      Rank2.UniformDense.Transfer ε (Rank2.program s) ∧
+        Rank2.Resize.General (Rank2.Resize.config s) (9 / 4 + ε) (9 / 4) ε ∧
+          (∃ A,
+              0 < A ∧
+                ∀ (full : Bool),
+                  Rank2.Resize.Verified (Rank2.Resize.fast s full) full fun n p m =>
+                    A * Rank2.Resize.fastTime ε full n p m) ∧
+            ∃ D P,
+              0 < D ∧
+                ∀ (n p m : ℕ) (full : Bool),
+                  have q := Rank2.program s n p m full;
+                  Rank2.Normal.Simple (2 + n + p + m) q ∧
+                    (∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (a : (Rank2.Data n p m).interp K)
+                        (g : K → ℕ),
+                        have R := Rank2.Code.run g q a;
+                        R.val.1 = Rank2.Pencil.rank a (Rank2.Support.all m) ∧
+                          R.work ≤ Rank2.Code.longest q ∧
+                            ↑(Rank2.Code.longest q) ≤
+                                D *
+                                  (↑(Rank2.extent n p m) ^ (9 / 4 + ε) +
+                                    ↑(Rank2.width m) ^ ((if full = true then 7 / 2 else 599 / 200) + ε)) ∧
+                              (full = true →
+                                Rank2.Pencil.Optimal a R.val.2 ∧
+                                  Rank2.Pencil.Witness a R.val.1 R.val.2 ∧ Rank2.Pencil.First a R.val.2)) ∧
+                      ∀ (a : (Rank2.Data n p m).interp ℚ),
+                        Rank2.Precision.Covers q a (Polynomial.eval (Rank2.Precision.binaryLength a) P)
+'Rank2.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.concrete {C : ℝ} (hC : 0 < C) :
+  ∃ D P,
+    0 < D ∧
+      2996 / 1000 < 3 ∧
+        ∀ (n p m : ℕ) (full : Bool),
+          ↑(Rank2.extent n p m) ≤ C * ↑(Rank2.width m) →
+            have q := Rank2.program 999 n p m full;
+            Rank2.Normal.Simple (2 + n + p + m) q ∧
+              (∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (a : (Rank2.Data n p m).interp K) (g : K → ℕ),
+                  have R := Rank2.Code.run g q a;
+                  R.val.1 = Rank2.Pencil.rank a (Rank2.Support.all m) ∧
+                    R.work ≤ Rank2.Code.longest q ∧
+                      (↑(Rank2.Code.longest q) ≤
+                          D * ↑(Rank2.width m) ^ if full = true then 3501 / 1000 else 2996 / 1000) ∧
+                        (full = true →
+                          Rank2.Pencil.Optimal a R.val.2 ∧
+                            Rank2.Pencil.Witness a R.val.1 R.val.2 ∧ Rank2.Pencil.First a R.val.2)) ∧
+                ∀ (a : (Rank2.Data n p m).interp ℚ),
+                  Rank2.Precision.Covers q a (Polynomial.eval (Rank2.Precision.binaryLength a) P)
+'Rank2.concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.program_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Rank2.program : ℕ → Rank2.Synth.Family :=
+fun s => Rank2.Reference.useSmall 4096 (Rank2.Synth.bounded s)
+def Rank2.Code.longest : {A B : Rank2.Wire} → Rank2.Code A B → ℕ :=
+fun x x_1 x_2 => Rank2.Code.brecOn x_2 Rank2.Code.longest._f
+def Rank2.Precision.Covers : {n p m : ℕ} → Rank2.Solver n p m → (Rank2.Data n p m).interp ℚ → ℕ → Prop :=
+fun {n p m} q a b =>
+  Rank2.Precision.Stored b (Rank2.Data n p m) a ∧
+    (Rank2.Code.run Rank2.bits q a).peak ≤ b ∧
+      Rank2.Precision.Walk b q a ∧
+        Rank2.Precision.Stored b (Rank2.Both Rank2.Index (Rank2.Mask m)) (Rank2.Code.run Rank2.bits q a).val
+def Rank2.Precision.Temporary : ℕ → Rank2.Arith → ℚ → ℚ → Prop :=
+fun b o x y =>
+  have z := Rank2.Precision.pair o x y;
+  z.2 ≠ 0 ∧ Rat.divInt z.1 z.2 = o.eval x y ∧ z.1.natAbs.size ≤ 2 * b + 1 ∧ z.2.natAbs.size ≤ 2 * b + 1
+def Rank2.Precision.binaryLength : {n p m : ℕ} → (Rank2.Data n p m).interp ℚ → ℕ :=
+fun {n p m} a =>
+  1 + n.size + p.size + m.size + Rank2.Precision.matrixLength (Rank2.Pencil.base a) +
+      Rank2.Precision.matrixLength (Rank2.Pencil.u a) +
+    Rank2.Precision.matrixLength (Rank2.Pencil.v a)
+def Rank2.Audit.Dense.Guarantee : ℕ → ℝ → Prop :=
+fun s ε =>
+  ∃ D P,
+    0 < D ∧
+      ∀ (n p m : ℕ) (full : Bool),
+        have q := Rank2.Audit.Dense.generate s n p m full;
+        Rank2.Audit.Dense.Checked (2 + n + p + m) q ∧
+          ↑(Rank2.Code.longest q) ≤
+              454 * ((↑m + 1) * ↑n * ↑p) +
+                D *
+                  (↑(Rank2.extent n p m) ^ (9 / 4 + ε) +
+                    ↑(Rank2.width m) ^ ((if full = true then 7 / 2 else 599 / 200) + ε)) ∧
+            (∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (h : K → ℕ),
+                (m + 1) * n * p ≤ (Rank2.Code.run h q 0).work ∧
+                  ∀ (a : (Rank2.Audit.Dense.Buffers n p m).interp K),
+                    Rank2.Audit.Dense.Promise 2 a →
+                      have R := Rank2.Code.run h q a;
+                      Rank2.Audit.Dense.Ordered full a R.val ∧ R.work ≤ Rank2.Code.longest q) ∧
+              ∀ (a : (Rank2.Audit.Dense.Buffers n p m).interp ℚ),
+                Rank2.Audit.Dense.Promise 2 a →
+                  Rank2.Audit.Dense.Covers q a (Polynomial.eval (Rank2.Audit.Dense.binary a) P)
+structure Rank2.Audit.Dense.Ordered {n p m : ℕ} {K : Type} [Field K] (full : Bool)
+  (a : (Rank2.Audit.Dense.Buffers n p m).interp K) (y : ℕ × Rank2.Support m) : Prop
+number of parameters: 8
+parents:
+  Rank2.Audit.Dense.Ordered.toCorrect : Rank2.Audit.Dense.Correct full a y
+fields:
+  Rank2.Audit.Dense.Correct.rank : y.1 = Rank2.fracRank (Rank2.Audit.Dense.symbol a)
+  Rank2.Audit.Dense.Correct.support : full = true →
+      Rank2.Audit.Dense.Optimal a y.2 ∧ Rank2.Audit.Dense.Witness a y.1 y.2
+  Rank2.Audit.Dense.Ordered.least : full = true →
+      ∀ (t : Rank2.Support m),
+        Rank2.Audit.Dense.maskedRank a t = Rank2.fracRank (Rank2.Audit.Dense.symbol a) → y.2.Precedes t
+constructor:
+  Rank2.Audit.Dense.Ordered.mk {n p m : ℕ} {K : Type} [Field K] {full : Bool}
+    {a : (Rank2.Audit.Dense.Buffers n p m).interp K} {y : ℕ × Rank2.Support m}
+    (toCorrect : Rank2.Audit.Dense.Correct full a y)
+    (least :
+      full = true →
+        ∀ (t : Rank2.Support m),
+          Rank2.Audit.Dense.maskedRank a t = Rank2.fracRank (Rank2.Audit.Dense.symbol a) → y.2.Precedes t) :
+    Rank2.Audit.Dense.Ordered full a y
+field notation resolution order:
+  Rank2.Audit.Dense.Ordered, Rank2.Audit.Dense.Correct
+def Rank2.Pencil.First : {n p m : ℕ} → {K : Type} → [Field K] → (Rank2.Data n p m).interp K → Rank2.Support m → Prop :=
+fun {n p m} {K} [Field K] a s =>
+  Rank2.Pencil.rank a s = Rank2.Pencil.rank a (Rank2.Support.all m) ∧
+    ∀ (i : Fin m), s i = true → Rank2.Pencil.rank a (s.front i) < Rank2.Pencil.rank a (Rank2.Support.all m)
+def Rank2.Support.front : {m : ℕ} → Rank2.Support m → Fin m → Rank2.Support m :=
+fun {m} s i j => if j < i then s j else decide (i < j)
+def Rank2.Support.Precedes : {m : ℕ} → Rank2.Support m → Rank2.Support m → Prop :=
+fun {m} s t => ∀ (i : Fin m), (∀ j < i, s j = t j) → s i ≤ t i
+'Rank2.Pencil.first_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Pencil.first_iff_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Pencil.Witness.realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Pencil.First.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Pencil.first_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Assembly.finish_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Synth.universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Synth.covered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Synth.sample_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Synth.Compatible.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Synth.Eliminate.valid_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Synth.strategy_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Synth.strategy_calls_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Synth.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Synth.bounded_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Synth.Contract.execution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Reference.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Precision.covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Audit.Dense.guarantee' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Audit.Dense.rank_two_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.finite_program' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.persistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformMM.squareConfig_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformMM.thinConfig_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformMM.Solves.run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.RightBasis.Spans.restore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.RightBasis.Filtered.basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.RightBasis.batches_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.RightBasis.run_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.RightBasis.run_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformMM.direct_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformMM.dispatch_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformElim.strassen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformElim.Solves.ordered_report' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformElim.Priority.row_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformDense.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformDense.fromBuffers_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformPre.rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformPre.finish_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformExtension.Virtual.effective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Dynamic.edmonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformGrid.run_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Resize.Valid.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Resize.Valid.polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Resize.Valid.fee_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Resize.fast_verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Resize.uniform_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Resize.explicit_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Rank2.Resize.Verified : Rank2.Resize.Algorithm → Bool → Rank2.Resize.Rate → Prop :=
+fun A full T =>
+  ∃ P,
+    ∀ (n p m : ℕ),
+      ∃ w,
+        ↑w ≤ T n p m ∧
+          (∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (g : Rank2.Gauge K) (a : (Rank2.Data n p m).interp K),
+              Rank2.Synth.Answers full a (A K (Rank2.height g) a) w) ∧
+            (∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (g : Rank2.Gauge K)
+                (a : (Rank2.Audit.Dense.Buffers n p m).interp K),
+                Rank2.Audit.Dense.Promise 2 a →
+                  Rank2.Audit.Dense.Ordered full a (Rank2.Resize.dense A (Rank2.height g) a).val ∧
+                    (Rank2.Resize.dense A (Rank2.height g) a).work ≤ Rank2.UniformDense.budget n p m + w) ∧
+              (∀ (a : (Rank2.Data n p m).interp ℚ), (A ℚ Rank2.bits a).peak ≤ Polynomial.eval (Rank2.inputLength a) P) ∧
+                ∀ (a : (Rank2.Audit.Dense.Buffers n p m).interp ℚ),
+                  Rank2.Audit.Dense.Promise 2 a →
+                    (Rank2.Resize.dense A Rank2.bits a).peak ≤
+                      Polynomial.eval (Rank2.Audit.Dense.length a) (Rank2.Audit.Dense.wrap P)
+def Rank2.Resize.General : Rank2.UniformMM.Config → ℝ → ℝ → ℝ → Prop :=
+fun B s α ε =>
+  ∃ A L,
+    0 < A ∧
+      0 < L ∧
+        (Rank2.Resize.Verified (Rank2.Resize.grid B) true fun n p m => A * Rank2.Resize.gridTime s n p m) ∧
+          ∀ (n p m : ℕ),
+            Rank2.Resize.Short α n p m → A * Rank2.Resize.gridTime s n p m ≤ L * Rank2.Resize.target α ε n p m
+def Rank2.Resize.Short : ℝ → ℕ → ℕ → ℕ → Prop :=
+fun α n p m =>
+  3 ^ Rank2.RightBasis.size n p m ≤ ↑(Rank2.extent n p m) ^ α ∨
+    3 ^ Rank2.RightBasis.size n p m ≤ ↑(Rank2.width m) ^ (599 / 200)
+def Rank2.Resize.target : ℝ → ℝ → ℕ → ℕ → ℕ → ℝ :=
+fun α ε n p m => ↑(Rank2.extent n p m) ^ (α + ε) + ↑(Rank2.width m) ^ (599 / 200 + ε)
+def Rank2.Resize.gridTime : ℝ → ℕ → ℕ → ℕ → ℝ :=
+fun s n p m => Rank2.Resize.front s n p m + Rank2.Resize.search s (Rank2.RightBasis.size n p m)
+def Rank2.Resize.front : ℝ → ℕ → ℕ → ℕ → ℝ :=
+fun s n p m => ↑(Rank2.extent n p m) ^ s + ↑(Rank2.width m) * ↑(Rank2.width (Rank2.RightBasis.size n p m)) ^ (s - 1)
+def Rank2.Resize.power : ℝ → Bool → ℕ → ℝ :=
+fun ε full d => ↑(Rank2.width d) ^ ((if full = true then 7 / 2 else 599 / 200) + ε)
+def Rank2.Resize.search : ℝ → ℕ → ℝ :=
+fun s d => 3 ^ d * ↑(Rank2.width d) ^ s
+def Rank2.RightBasis.size : ℕ → ℕ → ℕ → ℕ :=
+fun n p m => min m (n * p)
+def Rank2.Synth.Answers : {n p m : ℕ} →
+  Bool → {K : Type} → [Field K] → (Rank2.Data n p m).interp K → Rank2.Run (ℕ × Rank2.Support m) → ℕ → Prop :=
+fun {n p m} full {K} [Field K] a R w =>
+  R.val.1 = Rank2.Pencil.rank a (Rank2.Support.all m) ∧
+    R.work ≤ w ∧
+      (full = true →
+        Rank2.Pencil.Optimal a R.val.2 ∧ Rank2.Pencil.Witness a R.val.1 R.val.2 ∧ Rank2.Pencil.First a R.val.2)
+def Rank2.Dynamic.Target : ℝ → Prop :=
+fun ε =>
+  ∃ cfg D P,
+    0 < D ∧
+      ∀ (m : ℕ) (full : Bool),
+        ∃ T,
+          ∀ (n p : ℕ),
+            ∃ w,
+              Rank2.Dynamic.Works full cfg T n p w P ∧
+                ↑w ≤ D * (↑(Rank2.extent n p m) ^ (9 / 4 + ε) + ↑(Rank2.width m) ^ Rank2.Assembly.exponent full ε)
+def Rank2.UniformDense.Transfer : ℝ → Rank2.Synth.Family → Prop :=
+fun ε f =>
+  ∃ D P,
+    0 < D ∧
+      ∀ (n p m : ℕ) (full : Bool),
+        have q := f n p m full;
+        (∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (v : Rank2.UniformDense.Input K n p m) (h : K → ℕ),
+            Rank2.Audit.Dense.Promise 2 (Rank2.UniformDense.buffers v) →
+              have r := Rank2.UniformDense.launch q h v;
+              Rank2.Audit.Dense.Ordered full (Rank2.UniformDense.buffers v) r.val ∧
+                ↑r.work ≤
+                  700 * (↑m * ↑n * ↑p) +
+                    D *
+                      (↑(Rank2.extent n p m) ^ (9 / 4 + ε) +
+                        ↑(Rank2.width m) ^ ((if full = true then 7 / 2 else 599 / 200) + ε))) ∧
+          ∀ (v : Rank2.UniformDense.Input ℚ n p m),
+            Rank2.Audit.Dense.Promise 2 (Rank2.UniformDense.buffers v) →
+              Rank2.UniformDense.Coverage q v
+                (Polynomial.eval (Rank2.Audit.Dense.binary (Rank2.UniformDense.buffers v)) P)
+inductive Rank2.Normal.Simple : ℕ → {A B : Rank2.Wire} → Rank2.Code A B → Prop
+number of parameters: 1
+constructors:
+Rank2.Normal.Simple.arg : ∀ {N : ℕ} {A : Rank2.Wire}, Rank2.Normal.Simple N Rank2.Code.arg
+Rank2.Normal.Simple.fst : ∀ {N : ℕ} {A B : Rank2.Wire}, Rank2.Normal.Simple N Rank2.Code.fst
+Rank2.Normal.Simple.snd : ∀ {N : ℕ} {A B : Rank2.Wire}, Rank2.Normal.Simple N Rank2.Code.snd
+Rank2.Normal.Simple.seq : ∀ {N : ℕ} {A B C : Rank2.Wire} {p : Rank2.Code A B} {q : Rank2.Code B C},
+  Rank2.Normal.Simple N p → Rank2.Normal.Simple N q → Rank2.Normal.Simple N (p.seq q)
+Rank2.Normal.Simple.keep : ∀ {N : ℕ} {A B C : Rank2.Wire} {p : Rank2.Code A B} {q : Rank2.Code (Rank2.Both A B) C},
+  Rank2.Normal.Simple N p → Rank2.Normal.Simple N q → Rank2.Normal.Simple N (p.keep q)
+Rank2.Normal.Simple.pair : ∀ {N : ℕ} {A B C : Rank2.Wire} {p : Rank2.Code A B} {q : Rank2.Code A C},
+  Rank2.Normal.Simple N p → Rank2.Normal.Simple N q → Rank2.Normal.Simple N (p.pair q)
+Rank2.Normal.Simple.lit : ∀ {N : ℕ} {A : Rank2.Wire} (c : Bool), Rank2.Normal.Simple N (Rank2.Code.lit c)
+Rank2.Normal.Simple.op : ∀ {N : ℕ} {A : Rank2.Wire} {p q : Rank2.Code A Rank2.Scalar} (o : Rank2.Arith),
+  Rank2.Normal.Simple N p → Rank2.Normal.Simple N q → Rank2.Normal.Simple N (Rank2.Code.op o p q)
+Rank2.Normal.Simple.test : ∀ {N : ℕ} {A B : Rank2.Wire} {t : Rank2.Code A Rank2.Scalar} {p q : Rank2.Code A B},
+  Rank2.Normal.Simple N t →
+    Rank2.Normal.Simple N p → Rank2.Normal.Simple N q → Rank2.Normal.Simple N (t.isZero.cond p q)
+Rank2.Normal.Simple.flag : ∀ {N : ℕ} {A : Rank2.Wire} (c : Bool), Rank2.Normal.Simple N (Rank2.Code.flag c)
+Rank2.Normal.Simple.number : ∀ {N : ℕ} {A : Rank2.Wire} {i : ℕ}, i ≤ N → Rank2.Normal.Simple N (Rank2.Code.number i)
+Rank2.Normal.Simple.get : ∀ {N : ℕ} {A B : Rank2.Wire} {r : ℕ} {p : Rank2.Code A (Rank2.Table (Fin r) B)} (i : Fin r),
+  r ≤ N → Rank2.Normal.Simple N p → Rank2.Normal.Simple N (p.atIdx i)
+Rank2.Normal.Simple.cell : ∀ {N : ℕ} {A : Rank2.Wire} {p : Rank2.Code A Rank2.Scalar},
+  Rank2.Normal.Simple N p → Rank2.Normal.Simple N (Rank2.Code.tab fun x => p)
+Rank2.Normal.Simple.mask : ∀ {N : ℕ} {A : Rank2.Wire} {r : ℕ} {p : Fin r → Rank2.Code A Rank2.Flag},
+  r ≤ N → (∀ (i : Fin r), Rank2.Normal.Simple N (p i)) → Rank2.Normal.Simple N (Rank2.Code.tab p)
+def Rank2.Pencil.rank : {n p m : ℕ} → {K : Type} → [Field K] → (Rank2.Data n p m).interp K → Rank2.Support m → ℕ :=
+fun {n p m} {K} [Field K] a s => Rank2.fracRank (Rank2.Pencil.symbolic a s)
+def Rank2.fracRank : {I J : Type} → [Fintype J] → {R : Type} → [CommRing R] → Matrix I J R → ℕ :=
+fun {I J} [Fintype J] {R} [CommRing R] A => (A.map ⇑(algebraMap R (FractionRing R))).rank
+def Rank2.Pencil.Optimal : {n p m : ℕ} →
+  {K : Type} → [Field K] → (Rank2.Data n p m).interp K → Rank2.Support m → Prop :=
+fun {n p m} {K} [Field K] a s =>
+  Rank2.Pencil.rank a s = Rank2.Pencil.rank a (Rank2.Support.all m) ∧
+    ∀ (i : Fin m), s i = true → Rank2.Pencil.rank a (s.drop i) < Rank2.Pencil.rank a (Rank2.Support.all m)
+def Rank2.Pencil.Witness : {n p m : ℕ} →
+  {K : Type} → [Field K] → (Rank2.Data n p m).interp K → ℕ → Rank2.Support m → Prop :=
+fun {n p m} {K} [Field K] a r s =>
+  ∃ I J d, (Rank2.Pencil.minor a (Rank2.Support.all m) I J).coeff d ≠ 0 ∧ ∀ (i : Fin m), i ∈ d.support ↔ s i = true
+def Rank2.inputLength : {n p m : ℕ} → (Rank2.Data n p m).interp ℚ → ℕ :=
+fun {n p m} a =>
+  1 + Rank2.entries (Rank2.Pencil.base a) + Rank2.entries (Rank2.Pencil.u a) + Rank2.entries (Rank2.Pencil.v a)
+def Rank2.bits : ℚ → ℕ :=
+fun q => 1 + max q.num.natAbs.size q.den.size
+def Rank2.Pencil.symbolic : {n p m : ℕ} →
+  {K : Type} →
+    [inst : Field K] → (Rank2.Data n p m).interp K → Rank2.Support m → Matrix (Fin n) (Fin p) (Rank2.Pol m K) :=
+fun {n p m} {K} [Field K] a s =>
+  Matrix.of fun i j =>
+    MvPolynomial.C (a.1 i j) +
+      ∑ k, if s k = true then MvPolynomial.X k * MvPolynomial.C (Rank2.Pencil.entry a k i j) else 0
+Rank2.edmonds {ε : ℝ} (hε : 0 < ε) : Rank2.Target ε
+def Rank2.Target : ℝ → Prop :=
+fun ε =>
+  ∃ D P,
+    0 < D ∧
+      ∀ (n p m : ℕ) (full : Bool),
+        ∃ q w,
+          Rank2.Assembly.Works full q w P ∧
+            ↑w ≤ D * (↑(Rank2.extent n p m) ^ (9 / 4 + ε) + ↑(Rank2.width m) ^ Rank2.Assembly.exponent full ε)
+def Rank2.Assembly.Works : {n p m : ℕ} → Bool → Rank2.Solver n p m → ℕ → Polynomial ℕ → Prop :=
+fun {n p m} full q w P =>
+  (∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (a : (Rank2.Data n p m).interp K),
+      have R := Rank2.Code.run (fun x => 0) q a;
+      R.val.1 = Rank2.Pencil.rank a (Rank2.Support.all m) ∧
+        R.work ≤ w ∧ (full = true → Rank2.Pencil.Optimal a R.val.2 ∧ Rank2.Pencil.Witness a R.val.1 R.val.2)) ∧
+    ∀ (a : (Rank2.Data n p m).interp ℚ),
+      Rank2.Assembly.Returns full a (Rank2.Code.run Rank2.bits q a) w (Polynomial.eval (Rank2.inputLength a) P)
+Rank2.Triple.speed (full : Bool) {ε : ℝ} (hε : 0 < ε) : Rank2.Triple.Speed full ε
+Rank2.Triple.automatic (full : Bool) {ε : ℝ} (hε : 0 < ε) : Rank2.Triple.AutoSpeed full ε
+Rank2.Triple.subcubic (C : ℝ) (hC : 0 < C) :
+  ∃ D P,
+    0 < D ∧
+      ∀ (n p m : ℕ),
+        ↑(Rank2.extent n p m) ≤ C * ↑(Rank2.width m) →
+          ∃ q w,
+            Rank2.Triple.AutoWorks false q w P ∧ ↑w ≤ D * ↑(Rank2.width m) ^ (299999 / 100000) ∧ 299999 / 100000 < 3
+Rank2.Triple.Canonical.two {K : Type} [Field K] {α : K} {m n p : ℕ} {full : Bool} {a : (Rank2.Data n p m).interp K}
+  {y : Rank2.Triple.Reply n p m} (h : Rank2.Triple.Canonical full a y α) (L : Type) [Field L] [Algebra K L]
+  [IsAlgClosed L] :
+  ∃ E,
+    Module.Finite K ↥E ∧
+      Module.finrank K ↥E ≤ 2 ∧
+        ∃ z,
+          Rank2.Triple.Third z ∧
+            Rank2.Triple.Valid full (Rank2.Pencil.extend (algebraMap K ↥E) a) z y ∧
+              (α ≠ 1 ∧ z = (algebraMap K ↥E) α ∨ α = 1 ∧ 1 + 1 = 0 ∧ Rank2.Triple.Root z)
+Rank2.Triple.Canonical.either {K L : Type} [Field K] [Field L] {α : K} {r : L} {m n p : ℕ} {full : Bool}
+  {a : (Rank2.Data n p m).interp K} {y : Rank2.Triple.Reply n p m} [DecidableEq K]
+  (h : Rank2.Triple.Canonical full a y α) (f : K →+* L) (hr : Rank2.Triple.Root r) :
+  if α = 1 then Rank2.Triple.Third r ∧ Rank2.Triple.Valid full (Rank2.Pencil.extend f a) r y
+  else Rank2.Triple.Third (f α) ∧ Rank2.Triple.Valid full (Rank2.Pencil.extend f a) (f α) y
+Rank2.Triple.complete {ε : ℝ} (hε : 0 < ε) : Rank2.Triple.Complete ε
+Rank2.Value.complete {ε : ℝ} (hε : 0 < ε) : Rank2.Value.Complete ε
+Rank2.Value.determinants {ε : ℝ} (hε : 0 < ε) : Rank2.Value.Speed (9 / 4 + ε)
+def Rank2.Triple.Third : {K : Type} → [Field K] → K → Prop :=
+fun {K} [Field K] α => α ≠ 0 ∧ α ≠ 1
+def Rank2.Triple.Valid : {K : Type} →
+  [Field K] → {m n p : ℕ} → Bool → (Rank2.Data n p m).interp K → K → Rank2.Triple.Reply n p m → Prop :=
+fun {K} [Field K] {m n p} full a α y => Rank2.Primal.Realization full a y.1 (Rank2.Triple.decode α y)
+def Rank2.Triple.decode : {K : Type} → [Field K] → {m n p : ℕ} → K → Rank2.Triple.Reply n p m → Fin m → K :=
+fun {K} [Field K] {m n p} α y i => if y.1.2.1 i = true then if y.2 i = true then α else 1 else 0
+def Rank2.Triple.Canonical : {K : Type} →
+  [Field K] → {m n p : ℕ} → Bool → (Rank2.Data n p m).interp K → Rank2.Triple.Reply n p m → K → Prop :=
+fun {K} [Field K] {m n p} full a y α =>
+  Rank2.Primal.Indices full a y.1 ∧
+    (Rank2.Triple.Third α ∧ Rank2.Triple.Valid full a α y ∨
+      α = 1 ∧
+        1 + 1 = 0 ∧
+          ∀ (L : Type) [inst_1 : Field L] (f : K →+* L) (r : L),
+            Rank2.Triple.Root r → Rank2.Triple.Valid full (Rank2.Pencil.extend f a) r y)
+def Rank2.Triple.AutoSpeed : Bool → ℝ → Prop :=
+fun full ε =>
+  ∃ D R,
+    0 < D ∧
+      ∀ (n p m : ℕ),
+        ∃ q w,
+          Rank2.Triple.AutoWorks full q w R ∧
+            ↑w ≤ D * (↑(Rank2.extent n p m) ^ (9 / 4 + ε) + ↑(Rank2.width m) ^ Rank2.Assembly.exponent full ε)
+def Rank2.Triple.AutoWorks : {m n p : ℕ} → Bool → Rank2.Triple.Auto n p m → ℕ → Polynomial ℕ → Prop :=
+fun {m n p} full q w R =>
+  (∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (a : (Rank2.Data n p m).interp K),
+      have h := Rank2.Code.run (fun x => 0) q a;
+      Rank2.Triple.Canonical full a h.val.1 h.val.2 ∧ h.work ≤ w) ∧
+    ∀ (a : (Rank2.Data n p m).interp ℚ),
+      have h := Rank2.Code.run Rank2.bits q a;
+      h.val.2 = -1 ∧
+        Rank2.Triple.Valid full a (-1) h.val.1 ∧ h.work ≤ w ∧ h.peak ≤ Polynomial.eval (Rank2.inputLength a) R
+def Rank2.Triple.Complete : ℝ → Prop :=
+fun ε =>
+  ∃ D P,
+    0 < D ∧
+      ∀ (n p m : ℕ),
+        ∃ q w,
+          Rank2.Triple.Solves q w P ∧ ↑w ≤ D * (↑(Rank2.extent n p m) ^ (9 / 4 + ε) + ↑(Rank2.width m) ^ (7 / 2 + ε))
+def Rank2.Triple.Solves : {n p m : ℕ} → Rank2.Triple.All n p m → ℕ → Polynomial ℕ → Prop :=
+fun {n p m} q w P =>
+  (∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (a : (Rank2.Data n p m).interp K),
+      have R := Rank2.Code.run (fun x => 0) q a;
+      Rank2.Triple.Exact a R.val ∧ R.work ≤ w) ∧
+    ∀ (a : (Rank2.Data n p m).interp ℚ),
+      have R := Rank2.Code.run Rank2.bits q a;
+      Rank2.Triple.Exact a R.val ∧ R.work ≤ w ∧ R.peak ≤ Polynomial.eval (Rank2.inputLength a) P
+def Rank2.Triple.Exact : {n p m : ℕ} →
+  {K : Type} →
+    [Field K] →
+      (Rank2.Data n p m).interp K → (Rank2.Both (Rank2.Triple.Packed n p m) (Rank2.Value.Term m)).interp K → Prop :=
+fun {n p m} {K} [Field K] a v => Rank2.Triple.Canonical true a v.1.1 v.1.2 ∧ Rank2.Value.Certified a v.1.1.1 v.2.1 v.2.2
+def Rank2.Value.Certified : {n p m : ℕ} →
+  {K : Type} → [Field K] → (Rank2.Data n p m).interp K → Rank2.Primal.Report n p m → (Fin m → ℕ) → K → Prop :=
+fun {n p m} {K} [Field K] a y d c =>
+  Rank2.Exponent.Exact a y d ∧
+    c ≠ 0 ∧
+      ∃ I J,
+        StrictMono ⇑I ∧
+          StrictMono ⇑J ∧
+            Rank2.Primal.Names y.2.2.1 I ∧
+              Rank2.Primal.Names y.2.2.2 J ∧
+                c = (Rank2.Pencil.minor a (Rank2.Support.all m) ⇑I ⇑J).coeff (Rank2.Exponent.degree d)
+def Rank2.Value.Complete : ℝ → Prop :=
+fun ε =>
+  ∃ D P,
+    0 < D ∧
+      ∀ (n p m : ℕ),
+        ∃ k,
+          ∃ (_ : 0 < k),
+            ∃ q w,
+              Rank2.Value.Works q w P ∧ ↑w ≤ D * (↑(Rank2.extent n p m) ^ (9 / 4 + ε) + ↑(Rank2.width m) ^ (7 / 2 + ε))
+'Rank2.Triple.speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Triple.automatic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Triple.subcubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Triple.Canonical.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Triple.Canonical.either' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Triple.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Value.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Value.determinants' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.point_and_support {ε : ℝ} (hε : 0 < ε) :
+  ∃ D P,
+    0 < D ∧
+      ∀ (n p m : ℕ),
+        ∃ k,
+          ∃ (_ : 0 < k),
+            ∃ q w,
+              (Rank2.Primal.law false).Works q w P ∧
+                ↑w ≤ D * (↑(Rank2.extent n p m) ^ (9 / 4 + ε) + ↑(Rank2.width m) ^ (599 / 200 + ε))
+Rank2.point_subcubic (C : ℝ) (hC : 0 < C) :
+  ∃ D P,
+    0 < D ∧
+      ∀ (n p m : ℕ),
+        ↑(Rank2.extent n p m) ≤ C * ↑(Rank2.width m) →
+          ∃ k,
+            ∃ (_ : 0 < k),
+              ∃ q w,
+                (Rank2.Primal.law false).Works q w P ∧
+                  ↑w ≤ D * ↑(Rank2.width m) ^ (299999 / 100000) ∧ 299999 / 100000 < 3
+def Rank2.Primal.ResultLaw.Works : {n p m k : ℕ} →
+  Rank2.Primal.ResultLaw → Rank2.Primal.Proc n p m k → ℕ → Polynomial ℕ → Prop :=
+fun {n p m k} R q w P =>
+  (∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (a : (Rank2.Data n p m).interp K),
+      have h := Rank2.Code.run (fun x => 0) q a;
+      R.Valid a h.val ∧ h.work ≤ w) ∧
+    ∀ (a : (Rank2.Data n p m).interp ℚ),
+      have h := Rank2.Code.run Rank2.bits q a;
+      R.Valid a h.val ∧ h.work ≤ w ∧ h.peak ≤ Polynomial.eval (Rank2.inputLength a) P
+def Rank2.Primal.ResultLaw.Valid : {n p m k : ℕ} →
+  {K : Type} →
+    [Field K] →
+      Rank2.Primal.ResultLaw → (Rank2.Data n p m).interp K → (Rank2.Primal.Solution n p m k).interp K → Prop :=
+fun {n p m k} {K} [Field K] R a y =>
+  R.recorded a y.1 ∧
+    (∀ (L : Type) [inst_1 : Field L] [IsAlgClosed L] (f : K →+* L),
+        (∃ x, Rank2.Primal.Decodes f y.2 x) ∧
+          ∀ (x : Fin m → L), Rank2.Primal.Decodes f y.2 x → R.realizes (Rank2.Pencil.extend f a) y.1 x) ∧
+      (CharZero K → ∀ (j : Fin k), R.realizes a y.1 fun i => y.2.2 i j j)
+def Rank2.Primal.law : Bool → Rank2.Primal.ResultLaw :=
+fun full =>
+  { recorded := fun {n p m} {K} [Field K] => Rank2.Primal.Indices full,
+    realizes := fun {n p m} {K} [Field K] => Rank2.Primal.Realization full, record := ⋯, descend := ⋯, ascend := ⋯ }
+def Rank2.Primal.Realization : {n p m : ℕ} →
+  {K : Type} → [Field K] → Bool → (Rank2.Data n p m).interp K → Rank2.Primal.Report n p m → (Fin m → K) → Prop :=
+fun {n p m} {K} [Field K] full a y x =>
+  Rank2.Primal.Indices full a y ∧
+    Rank2.Pencil.numeric a (Rank2.Support.all m) x = y.1 ∧
+      (∀ (i : Fin m), x i ≠ 0 ↔ y.2.1 i = true) ∧
+        ∃ I J,
+          Rank2.Primal.Names y.2.2.1 I ∧
+            Rank2.Primal.Names y.2.2.2 J ∧ ((Rank2.Pencil.atPoint a (Rank2.Support.all m) x).submatrix ⇑I ⇑J).det ≠ 0
+def Rank2.Primal.Indices : {n p m : ℕ} →
+  {K : Type} → [Field K] → Bool → (Rank2.Data n p m).interp K → Rank2.Primal.Report n p m → Prop :=
+fun {n p m} {K} [Field K] full a y =>
+  y.1 = Rank2.Pencil.rank a (Rank2.Support.all m) ∧
+    Rank2.Primal.Kept full a y.2.1 ∧
+      ∃ I J, Rank2.Primal.Names y.2.2.1 I ∧ Rank2.Primal.Names y.2.2.2 J ∧ Rank2.Pencil.minor a y.2.1 ⇑I ⇑J ≠ 0
+def Rank2.Primal.Kept : {n p m : ℕ} →
+  {K : Type} → [Field K] → Bool → (Rank2.Data n p m).interp K → Rank2.Support m → Prop :=
+fun {n p m} {K} [Field K] full a s =>
+  if full = true then Rank2.Pencil.Optimal a s else Rank2.Pencil.rank a s = Rank2.Pencil.rank a (Rank2.Support.all m)
+'Rank2.point_and_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.point_subcubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Primal.Quick.postprocess' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.Primal.compact (full : Bool) {ε : ℝ} (hε : 0 < ε) :
+  Rank2.Primal.Compact (Rank2.Primal.law full) (Rank2.Primal.price full) ε
+def Rank2.Primal.Compact : Rank2.Primal.ResultLaw → ℝ → ℝ → Prop :=
+fun S β ε =>
+  ∃ c D P,
+    0 < c ∧
+      0 < D ∧
+        ∀ (n p m : ℕ),
+          ∃ k q w,
+            0 < k ∧
+              k ≤ Rank2.Extension.logarithm (Rank2.Assembly.capacity c m) ∧
+                S.Works q w P ∧ ↑w ≤ D * (↑(Rank2.extent n p m) ^ (9 / 4 + ε) + ↑(Rank2.width m) ^ (β + ε))
+Rank2.Primal.finite_realization {n p m k : ℕ} {K : Type} [Field K] {a : (Rank2.Data n p m).interp K} {full : Bool}
+  {Y : (Rank2.Primal.Solution n p m k).interp K} (h : (Rank2.Primal.law full).Valid a Y) :
+  ∃ L x x_1,
+    ∃ (_ : Module.Finite K L),
+      ∃ x_3, Module.finrank K L ≤ k ∧ Rank2.Primal.Realization full (Rank2.Pencil.extend (algebraMap K L) a) Y.1 x_3
+Rank2.Primal.Valid.finite {n p m k : ℕ} {K : Type} [Field K] {a : (Rank2.Data n p m).interp K}
+  {Y : (Rank2.Primal.Solution n p m k).interp K} (h : Rank2.Primal.Valid a Y) :
+  ∃ L x x_1,
+    ∃ (_ : Module.Finite K L),
+      ∃ x_3, Module.finrank K L ≤ k ∧ Rank2.Primal.Realizes (Rank2.Pencil.extend (algebraMap K L) a) Y.1 x_3
+'Rank2.Primal.Decodes.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Primal.Valid.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Primal.compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.Primal.speed {ε : ℝ} (hε : 0 < ε) : Rank2.Primal.Speed ε
+Rank2.Exponent.speed {ε : ℝ} (hε : 0 < ε) : Rank2.Exponent.Speed ε
+def Rank2.Primal.Speed : ℝ → Prop :=
+fun ε =>
+  ∃ D P,
+    0 < D ∧
+      ∀ (n p m : ℕ),
+        ∃ k,
+          ∃ (_ : 0 < k),
+            ∃ q w,
+              Rank2.Primal.Works q w P ∧ ↑w ≤ D * (↑(Rank2.extent n p m) ^ (9 / 4 + ε) + ↑(Rank2.width m) ^ (7 / 2 + ε))
+def Rank2.Primal.Works : {n p m k : ℕ} → Rank2.Primal.Proc n p m k → ℕ → Polynomial ℕ → Prop :=
+fun {n p m k} q w P =>
+  (∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (a : (Rank2.Data n p m).interp K),
+      have R := Rank2.Code.run (fun x => 0) q a;
+      Rank2.Primal.Valid a R.val ∧ R.work ≤ w) ∧
+    ∀ (a : (Rank2.Data n p m).interp ℚ),
+      have R := Rank2.Code.run Rank2.bits q a;
+      Rank2.Primal.Valid a R.val ∧ R.work ≤ w ∧ R.peak ≤ Polynomial.eval (Rank2.inputLength a) P
+def Rank2.Primal.Valid : {n p m k : ℕ} →
+  {K : Type} → [Field K] → (Rank2.Data n p m).interp K → (Rank2.Primal.Solution n p m k).interp K → Prop :=
+fun {n p m k} {K} [Field K] a y =>
+  Rank2.Primal.Recorded a y.1 ∧
+    (∀ (L : Type) [inst_1 : Field L] [IsAlgClosed L] (f : K →+* L),
+        (∃ x, Rank2.Primal.Decodes f y.2 x) ∧
+          ∀ (x : Fin m → L), Rank2.Primal.Decodes f y.2 x → Rank2.Primal.Realizes (Rank2.Pencil.extend f a) y.1 x) ∧
+      (CharZero K → ∀ (j : Fin k), Rank2.Primal.Realizes a y.1 fun i => y.2.2 i j j)
+def Rank2.Primal.Realizes : {n p m : ℕ} →
+  {K : Type} → [Field K] → (Rank2.Data n p m).interp K → Rank2.Primal.Report n p m → (Fin m → K) → Prop :=
+fun {n p m} {K} [Field K] a y x =>
+  Rank2.Primal.Recorded a y ∧
+    Rank2.Pencil.numeric a (Rank2.Support.all m) x = y.1 ∧
+      (∀ (i : Fin m), x i ≠ 0 ↔ y.2.1 i = true) ∧
+        ∃ I J,
+          Rank2.Primal.Names y.2.2.1 I ∧
+            Rank2.Primal.Names y.2.2.2 J ∧ ((Rank2.Pencil.atPoint a (Rank2.Support.all m) x).submatrix ⇑I ⇑J).det ≠ 0
+def Rank2.Primal.Recorded : {n p m : ℕ} →
+  {K : Type} → [Field K] → (Rank2.Data n p m).interp K → Rank2.Primal.Report n p m → Prop :=
+fun {n p m} {K} [Field K] a y =>
+  y.1 = Rank2.Pencil.rank a (Rank2.Support.all m) ∧
+    Rank2.Pencil.Optimal a y.2.1 ∧
+      ∃ I J, Rank2.Primal.Names y.2.2.1 I ∧ Rank2.Primal.Names y.2.2.2 J ∧ Rank2.Pencil.minor a y.2.1 ⇑I ⇑J ≠ 0
+def Rank2.Primal.Decodes : {m k : ℕ} →
+  {K L : Type} →
+    [inst : Field K] → [inst_1 : Field L] → (K →+* L) → (Rank2.Primal.Pack m k).interp K → (Fin m → L) → Prop :=
+fun {m k} {K L} [Field K] [Field L] f Z x =>
+  ∃ v, v ≠ 0 ∧ ((Matrix.of Z.1).map ⇑f).mulVec v = v ∧ ∀ (i : Fin m), ((Matrix.of (Z.2 i)).map ⇑f).mulVec v = x i • v
+def Rank2.Exponent.Works : {n p m k : ℕ} → Rank2.Exponent.Program n p m k → ℕ → Polynomial ℕ → Prop :=
+fun {n p m k} q w P =>
+  (∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (a : (Rank2.Data n p m).interp K),
+      have R := Rank2.Code.run (fun x => 0) q a;
+      Rank2.Exponent.Valid a R.val ∧ R.work ≤ w) ∧
+    ∀ (a : (Rank2.Data n p m).interp ℚ),
+      have R := Rank2.Code.run Rank2.bits q a;
+      Rank2.Exponent.Valid a R.val ∧ R.work ≤ w ∧ R.peak ≤ Polynomial.eval (Rank2.inputLength a) P
+def Rank2.Exponent.Valid : {n p m k : ℕ} →
+  {K : Type} → [Field K] → (Rank2.Data n p m).interp K → (Rank2.Exponent.Report n p m k).interp K → Prop :=
+fun {n p m k} {K} [Field K] a v => Rank2.Primal.Valid a v.1 ∧ Rank2.Exponent.Exact a v.1.1 v.2
+def Rank2.Exponent.Exact : {n p m : ℕ} →
+  {K : Type} → [Field K] → (Rank2.Data n p m).interp K → Rank2.Primal.Report n p m → (Fin m → ℕ) → Prop :=
+fun {n p m} {K} [Field K] a y h =>
+  (∀ (i : Fin m), h i ≤ 2 ∧ (h i ≠ 0 ↔ y.2.1 i = true)) ∧
+    ∃ I J,
+      Rank2.Primal.Names y.2.2.1 I ∧
+        Rank2.Primal.Names y.2.2.2 J ∧
+          (Rank2.Pencil.minor a (Rank2.Support.all m) ⇑I ⇑J).coeff (Rank2.Exponent.degree h) ≠ 0
+'Rank2.Primal.speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Exponent.speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Exponent.coefficient_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Audit.charged' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.rank_only {ε : ℝ} (hε : 0 < ε) :
+  ∃ D P,
+    0 < D ∧
+      ∀ (n p m : ℕ),
+        ∃ q w,
+          Rank2.Assembly.Works false q w P ∧
+            ↑w ≤ D * (↑(Rank2.extent n p m) ^ (9 / 4 + ε) + ↑(Rank2.width m) ^ (599 / 200 + ε))
+Rank2.recover {ε : ℝ} (hε : 0 < ε) :
+  ∃ D P,
+    0 < D ∧
+      ∀ (n p m : ℕ),
+        ∃ q w,
+          Rank2.Assembly.Works true q w P ∧
+            ↑w ≤ D * (↑(Rank2.extent n p m) ^ (9 / 4 + ε) + ↑(Rank2.width m) ^ (7 / 2 + ε))
+Rank2.subcubic (C : ℝ) (hC : 0 < C) :
+  ∃ D P,
+    0 < D ∧
+      ∀ (n p m : ℕ),
+        ↑(Rank2.extent n p m) ≤ C * ↑(Rank2.width m) →
+          ∃ q w, Rank2.Assembly.Works false q w P ∧ ↑w ≤ D * ↑(Rank2.width m) ^ (299999 / 100000) ∧ 299999 / 100000 < 3
+Rank2.algebraic_tree {ε : ℝ} (hε : 0 < ε) : Rank2.Audit.Standard ε
+'Rank2.edmonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.rank_only' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.subcubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.algebraic_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Prime.speed_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Internal.witness_speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Internal.decision_speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Expose.Device.speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.exposureTheory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Forest.Transfers.stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Forest.Transfers.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Forest.Transfers.medium' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Pencil.three_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Pencil.Optimal.ground_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Pencil.Optimal.two_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Pencil.Binary.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Audit.Dense.rank_two_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Audit.Dense.outgrows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.elimination' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.preprocessing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Recovery.solve_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.grid_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.gap_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Transfer.pivot_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Extension.synthesize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.assemble {ε : ℝ} (hε : 0 < ε) (batch : Rank2.Stage.Batch (ε / 2)) (localStage : Rank2.Stage.Local (ε / 2))
+  (middle : Rank2.Stage.Middle (ε / 2)) (warm : Rank2.Stage.Warm (ε / 2)) : Rank2.Target ε
+'Rank2.Fast.multiply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Fast.multipoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Fast.avoidance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Fast.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Fast.labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.MM.skinny' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Merge.pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Merge.many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Reach.structure_proof' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Reach.speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.quiet_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Reach.hit_lead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Source.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Source.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Keys.compress_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Square.Good.report' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Book.all_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Book.fresh_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Book.Insert.added' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Layout.Parked.enlarge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Square.speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Layout.publish_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.History.Shelf.Ready.posted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.History.Shelf.ask_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Square.Certified.pays' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.History.batch_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Jobs.pair_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Jobs.ban_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Jobs.Valid.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Jobs.Valid.changes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.covered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Progress.next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Progress.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Keys.Tree.edits_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Keys.Tree.many_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Lens.ask_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Lens.end_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.first_stage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.from_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.from_local {ε : ℝ} (hε : 0 < ε) (localStage : Rank2.Stage.Local (ε / 2)) (middle : Rank2.Stage.Middle (ε / 2))
+  (warm : ∀ (δ : ℝ), 0 < δ → Rank2.Stage.Warm δ) : Rank2.Target ε
+'Rank2.Local.Lens.via_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Lens.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Lens.disable_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Lens.bake_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Chase.detect_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Sweep.search_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Sweep.collide_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.pivotLocal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.from_improve' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.from_improve {ε : ℝ} (hε : 0 < ε) (step : ∀ (δ : ℝ), 0 < δ → Rank2.Local.Improve.Speed δ)
+  (middle : Rank2.Stage.Middle (ε / 2)) (warm : ∀ (δ : ℝ), 0 < δ → Rank2.Stage.Warm δ) : Rank2.Target ε
+'Rank2.Local.Round.pass_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Cycle.repeatPass_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Verify.conclude_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Improve.program_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Improve.wins' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.Local.Improve.wins {m d w n k p : ℕ} {a₀ : Rank2.Local.Improve.Gear d m k} {H : Polynomial ℕ}
+  (hf : Rank2.Local.Improve.Fits a₀ n p w H) : Rank2.Local.Improve.Wins (Rank2.Local.Improve.program a₀ n p) k w H
+'Rank2.Local.Improve.peak_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Local.Improve.speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.from_station' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.from_station {ε : ℝ} (hε : 0 < ε) (st : ∀ (δ : ℝ), 0 < δ → Rank2.Forest.Station.Speed δ)
+  (middle : Rank2.Stage.Middle (ε / 2)) (warm : ∀ (δ : ℝ), 0 < δ → Rank2.Stage.Warm δ) : Rank2.Target ε
+'Rank2.from_phases' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.from_phases {ε : ℝ} (hε : 0 < ε) (st : ∀ (δ : ℝ), 0 < δ → Rank2.Forest.Station.Speed δ)
+  (small : ∀ (δ : ℝ), 0 < δ → Rank2.Meso.SmallPhase δ) (middle : ∀ (δ : ℝ), 0 < δ → Rank2.Meso.MidPhase δ) :
+  Rank2.Target ε
+Rank2.Parity.speed {ε : ℝ} (hε : 0 < ε) : Rank2.Parity.Speed ε
+def Rank2.Parity.Speed : ℝ → Prop :=
+fun ε =>
+  ∃ D P,
+    0 < D ∧
+      ∀ (n m : ℕ),
+        ∃ q w,
+          Rank2.Parity.Gives q w P ∧ ↑w ≤ D * (↑(Rank2.extent n n m) ^ (9 / 4 + ε) + ↑(Rank2.width m) ^ (599 / 200 + ε))
+def Rank2.Parity.Completed : {n p m : ℕ} →
+  {K : Type} → [Field K] → (Rank2.Data n p m).interp K → Rank2.Primal.Report n p m → Prop :=
+fun {n p m} {K} [Field K] a y =>
+  y.1 = Rank2.Pencil.rank a (Rank2.Support.all m) ∧
+    ∀ (h : p = n), Rank2.Parity.Form (h ▸ ⋯ ▸ a) → Rank2.Parity.Answer (h ▸ ⋯ ▸ a) (h ▸ ⋯ ▸ y)
+structure Rank2.Parity.Answer {n m : ℕ} {K : Type} [Field K] (a : (Rank2.Data n n m).interp K)
+  (y : Rank2.Primal.Report n n m) : Prop
+number of parameters: 6
+fields:
+  Rank2.Parity.Answer.value : y.1 = Rank2.Pencil.rank a (Rank2.Support.all m)
+  Rank2.Parity.Answer.twice : 2 * Rank2.Parity.count y.2.1 = y.1
+  Rank2.Parity.Answer.principal : ∃ I,
+      Rank2.Primal.Names y.2.2.1 I ∧
+        Rank2.Primal.Names y.2.2.2 I ∧
+          ((Rank2.Pencil.atPoint a (Rank2.Support.all m) (Rank2.Parity.switch y.2.1)).submatrix ⇑I ⇑I).det ≠ 0
+constructor:
+  Rank2.Parity.Answer.mk {n m : ℕ} {K : Type} [Field K] {a : (Rank2.Data n n m).interp K}
+    {y : Rank2.Primal.Report n n m} (value : y.1 = Rank2.Pencil.rank a (Rank2.Support.all m))
+    (twice : 2 * Rank2.Parity.count y.2.1 = y.1)
+    (principal :
+      ∃ I,
+        Rank2.Primal.Names y.2.2.1 I ∧
+          Rank2.Primal.Names y.2.2.2 I ∧
+            ((Rank2.Pencil.atPoint a (Rank2.Support.all m) (Rank2.Parity.switch y.2.1)).submatrix ⇑I ⇑I).det ≠ 0) :
+    Rank2.Parity.Answer a y
+def Rank2.Parity.Form : {n m : ℕ} → {K : Type} → [Field K] → (Rank2.Data n n m).interp K → Prop :=
+fun {n m} {K} [Field K] a =>
+  Rank2.Pencil.base a = 0 ∧ Rank2.Pencil.v a = Rank2.Parity.skew 1 * (Rank2.Pencil.u a).transpose
+'Rank2.Parity.speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Parity.Completed.success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Parity.Answer.maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Parity.Answer.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Parity.Answer.realizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.Parity.linear_speed {ε : ℝ} (hε : 0 < ε) : Rank2.Parity.LinearSpeed ε
+def Rank2.Parity.LinearSpeed : ℝ → Prop :=
+fun ε =>
+  ∃ D P,
+    0 < D ∧
+      ∀ (n m : ℕ),
+        ∃ q w,
+          Rank2.Parity.GivesPairs q w P ∧
+            ↑w ≤ D * (↑(Rank2.extent n n m) ^ (9 / 4 + ε) + ↑(Rank2.width m) ^ (599 / 200 + ε))
+def Rank2.Parity.GivesPairs : {n m : ℕ} → Rank2.Parity.Routine n m → ℕ → Polynomial ℕ → Prop :=
+fun {n m} q w P =>
+  (∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (U : Matrix (Fin n) (Rank2.Line m) K),
+      have h := Rank2.Code.run (fun x => 0) q U;
+      Rank2.Parity.Matching U h.val.1 ∧ h.val.2 = Rank2.Parity.digits h.val.1.2.1 ∧ h.work ≤ w) ∧
+    ∀ (U : Matrix (Fin n) (Rank2.Line m) ℚ),
+      have h := Rank2.Code.run Rank2.bits q U;
+      Rank2.Parity.Matching U h.val.1 ∧
+        h.val.2 = Rank2.Parity.digits h.val.1.2.1 ∧ h.work ≤ w ∧ h.peak ≤ Polynomial.eval (Rank2.entries U) P
+'Rank2.Parity.linear_speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Rank2.Online.EC {A B : Rank2.Wire} (p : Rank2.Code A B) (c b : ℕ) : Type 1
+number of parameters: 5
+fields:
+  Rank2.Online.EC.run : {K : Type} →
+      [Field K] → [DecidableEq K] → (K → ℕ) → Rank2.Online.Storage A K → Rank2.Run (Rank2.Online.Storage B K)
+  Rank2.Online.EC.ok : ∀ {K : Type} [inst : Field K] [inst_1 : DecidableEq K] {N : ℕ} (h : K → ℕ)
+      {x : Rank2.Online.Storage A K} {y : A.interp K},
+      Rank2.Online.Rep N A x y → Rank2.Online.Sim N c b B (self.run h x) (Rank2.Code.run h p y)
+  Rank2.Online.EC.same : ∀ {K : Type} [inst : Field K] [inst_1 : DecidableEq K] (h g : K → ℕ)
+      (x : Rank2.Online.Storage A K), Rank2.Online.Same (self.run h x) (self.run g x)
+constructor:
+  Rank2.Online.EC.mk {A B : Rank2.Wire} {p : Rank2.Code A B} {c b : ℕ}
+    (run :
+      {K : Type} →
+        [Field K] → [DecidableEq K] → (K → ℕ) → Rank2.Online.Storage A K → Rank2.Run (Rank2.Online.Storage B K))
+    (ok :
+      ∀ {K : Type} [inst : Field K] [inst_1 : DecidableEq K] {N : ℕ} (h : K → ℕ) {x : Rank2.Online.Storage A K}
+        {y : A.interp K}, Rank2.Online.Rep N A x y → Rank2.Online.Sim N c b B (run h x) (Rank2.Code.run h p y))
+    (same :
+      ∀ {K : Type} [inst : Field K] [inst_1 : DecidableEq K] (h g : K → ℕ) (x : Rank2.Online.Storage A K),
+        Rank2.Online.Same (run h x) (run g x)) :
+    Rank2.Online.EC p c b
+structure Rank2.Online.Sim {K : Type} (N c b : ℕ) (A : Rank2.Wire) (t : Rank2.Run (Rank2.Online.Storage A K))
+  (r : Rank2.Run (A.interp K)) : Prop
+number of parameters: 7
+fields:
+  Rank2.Online.Sim.rep : Rank2.Online.Rep (N + r.work) A t.val r.val
+  Rank2.Online.Sim.peak : t.peak = r.peak
+  Rank2.Online.Sim.paid : Rank2.Online.Credit N c b r.work t.work
+constructor:
+  Rank2.Online.Sim.mk {K : Type} {N c b : ℕ} {A : Rank2.Wire} {t : Rank2.Run (Rank2.Online.Storage A K)}
+    {r : Rank2.Run (A.interp K)} (rep : Rank2.Online.Rep (N + r.work) A t.val r.val) (peak : t.peak = r.peak)
+    (paid : Rank2.Online.Credit N c b r.work t.work) : Rank2.Online.Sim N c b A t r
+def Rank2.Online.Credit : ℕ → ℕ → ℕ → ℕ → ℕ → Prop :=
+fun N c b w v => v ≤ (c * w + b) * Rank2.Online.rate (N + w)
+@[reducible] def Rank2.Online.BoundedExec : Rank2.Online.Plan → ℕ → ℕ → Type 1 :=
+fun f c a => (d n p m : ℕ) → Rank2.Online.EC (f d n p m) (c * Rank2.Online.limit (d + n + p + m)) a
+'Rank2.Online.Ordinal.families' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Online.Ordinal.skinny' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineFast.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineFast.multiEC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineFast.multipoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineFast.labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineFast.groupEC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineFast.avoidance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineFast.avoidEC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineFast.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineFast.separateEC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineMerge.rankTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineMerge.gatherEC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineMerge.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineMerge.alignEC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineMerge.fuseEC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineMerge.pairSpeed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineMerge.manySpeed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineBool.productEC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineBool.library_speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineWeight.speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineThin.speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineDelay.ready' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineExposure.ready' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineInner.ready' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineSchedule.all_fees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineAssets.available' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineAssets.all_assets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineLocal.quick' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlinePivot.speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Online.Batch.speed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlinePack.Station.fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlinePile.pileRun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlinePile.coupled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineMicro.attemptEC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineMicro.job_view' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineSecant.frame_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineSecant.divideEC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineSecant.rejoined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineSecant.iterations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineSecant.solveFF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineBristle.pollFF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineFeed.filled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineCache.renewEC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineFrame.repaired' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformForest.Queue.Ports.construct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformForest.Interior.Binder.issue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformForest.Interior.Binder.generate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineStart.base_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineStart.reserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineStart.enter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineLoop.provided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlinePhase.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineOverall.all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineTower.complete_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineExtension.towerReady' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineExtension.all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformResult.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformResult.general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformResult.concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Complete.kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Complete.obtain_program' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Complete.connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Complete.standard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformForest.Interior.settlement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlinePost.updates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineLoop.given' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineLoop.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineExtension.prepare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Complete.binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Complete.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.uniform_compressed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.uniform_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.uniform_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Online.index_rate' depends on axioms: [propext, Quot.sound]
+'Rank2.Online.EC.firstTab' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineDelay.strip_axes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineDelay.design_axes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineDelay.load_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineDelay.change_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineDelay.fee_credit' depends on axioms: [propext, Quot.sound]
+'Rank2.OnlineDelay.ready' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.uniform_small {ε : ℝ} (hε : 0 < ε) :
+  ∃ f,
+    f.Checked ε ∧
+      Rank2.UniformResult.Stable (f.run true) ∧
+        Rank2.Complete.Binary (f.run true) ∧
+          ∀ (C : ℝ),
+            0 < C →
+              ∃ D,
+                0 < D ∧
+                  ∀ (n p m : ℕ),
+                    ↑(Rank2.width (Rank2.RightBasis.size n p m)) ≤ C * ↑(Rank2.extent n p m) ^ (599 / 700) →
+                      Rank2.Complete.Recovery f n p m (D * ↑(Rank2.extent n p m) ^ (599 / 200 + ε))
+Rank2.uniform_small_strict :
+  ∃ f,
+    f.Checked (1 / 1000) ∧
+      Rank2.UniformResult.Stable (f.run true) ∧
+        Rank2.Complete.Binary (f.run true) ∧
+          2996 / 1000 < 3 ∧
+            ∀ (C : ℝ),
+              0 < C →
+                ∃ D,
+                  0 < D ∧
+                    ∀ (n p m : ℕ),
+                      ↑(Rank2.width (Rank2.RightBasis.size n p m)) ≤ C * ↑(Rank2.extent n p m) ^ (599 / 700) →
+                        Rank2.Complete.Recovery f n p m (D * ↑(Rank2.extent n p m) ^ (2996 / 1000))
+'Rank2.uniform_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.uniform_small_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Complete.small_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Online.EC.scanGuarded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Online.Batch.SpaceFee.ambient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Online.Batch.SpaceFee.trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Online.Batch.SpaceFee.packed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Online.Batch.SpaceFee.localGroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Online.Batch.SpaceFee.auxiliary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Online.Batch.SpaceFee.request' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Online.Batch.SpaceFee.replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineStrips.Receipt.opening' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineStrips.Receipt.occupied' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.OnlineStrips.Receipt.enumerate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Pivot.reading' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Pivot.mounted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Batch.borders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Batch.begins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Phase.restarts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Phase.finishes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Phase.serves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Online.capOnes_run' depends on axioms: [propext, Quot.sound]
+'Rank2.Online.clamped_run' depends on axioms: [propext, Quot.sound]
+'Rank2.Online.EF.reference_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.compiled_width {ε : ℝ} (hε : 0 < ε) :
+  ∃ r A,
+    0 < A ∧
+      (∀ (full : Bool), Rank2.UniformResult.Stable (r.program.run full) ∧ Rank2.Complete.Binary (r.program.run full)) ∧
+        ∀ (H : ℝ),
+          0 < H →
+            ∀ (n p m : ℕ) (full : Bool),
+              (↑(Rank2.extent n p m) ≤ H * ↑(Rank2.width m) ^ if full = true then 14 / 9 else 599 / 450) →
+                ∀ (K : Type) [inst : Field K] [inst_1 : DecidableEq K] (a : (Rank2.Data n p m).interp K) (g : K → ℕ),
+                  have t := r.program.run full K g a;
+                  t.val.1 = Rank2.Pencil.rank a (Rank2.Support.all m) ∧
+                    ↑t.work ≤
+                        A * (H ^ (9 / 4 + ε / 2) + 1) *
+                          ↑(Rank2.width m) ^ ((if full = true then 7 / 2 else 599 / 200) + ε) ∧
+                      (full = true → Rank2.Pencil.Solution a t.val.1 t.val.2)
+'Rank2.Pencil.OnMask.le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Pencil.First.least_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Pencil.first_iff_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Pencil.first_extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Pencil.First.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Complete.linear_fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Complete.width_control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.compiled_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.Device.Indices.binary {f : Rank2.Resize.Algorithm} (hf : Rank2.Complete.Binary f) (c Q : ℕ) :
+  ∃ R S,
+    ∀ (n p m : ℕ),
+      (∀ (x : (Rank2.Data n p m).interp ℚ),
+          have L := Rank2.Precision.binaryLength x;
+          Rank2.Device.Indices.Certificate n p c Q x (f ℚ Rank2.bits x) L (Polynomial.eval L R)) ∧
+        ∀ (x : (Rank2.Audit.Dense.Buffers n p m).interp ℚ),
+          Rank2.Audit.Dense.Promise 2 x →
+            have L := Rank2.Audit.Dense.binary x;
+            Rank2.Device.Indices.Certificate n p c Q x (Rank2.Resize.dense f Rank2.bits x) L (Polynomial.eval L S)
+structure Rank2.Device.Indices.Certificate {m : ℕ} {W : Rank2.Wire} (n p c Q : ℕ) (a : W.interp ℚ)
+  (r : Rank2.Run (ℕ × Rank2.Support m)) (L b : ℕ) : Prop
+number of parameters: 10
+fields:
+  Rank2.Device.Indices.Certificate.precision : ∃ t ≤ b, Rank2.Complete.Lengths n p a r t
+  Rank2.Device.Indices.Certificate.headers : Rank2.Device.Indices.Headers n p m (Rank2.RightBasis.size n p m) c L
+  Rank2.Device.Indices.Certificate.addresses : ∀ k ≤ m, Rank2.Device.Indices.Scope k c Q b
+  Rank2.Device.Indices.Certificate.labels : ∀ k ≤ m, Rank2.Device.Indices.Sources k (Rank2.Online.Batch.scale Q k).val b
+  Rank2.Device.Indices.Certificate.subcount : ∀ i ≤ r.work, i.size ≤ b
+constructor:
+  Rank2.Device.Indices.Certificate.mk {m : ℕ} {W : Rank2.Wire} {n p c Q : ℕ} {a : W.interp ℚ}
+    {r : Rank2.Run (ℕ × Rank2.Support m)} {L b : ℕ} (precision : ∃ t ≤ b, Rank2.Complete.Lengths n p a r t)
+    (headers : Rank2.Device.Indices.Headers n p m (Rank2.RightBasis.size n p m) c L)
+    (addresses : ∀ k ≤ m, Rank2.Device.Indices.Scope k c Q b)
+    (labels : ∀ k ≤ m, Rank2.Device.Indices.Sources k (Rank2.Online.Batch.scale Q k).val b)
+    (subcount : ∀ i ≤ r.work, i.size ≤ b) : Rank2.Device.Indices.Certificate n p c Q a r L b
+structure Rank2.Device.Indices.Scope (m c Q b : ℕ) : Prop
+number of parameters: 4
+fields:
+  Rank2.Device.Indices.Scope.size : m.size + 16 ≤ b
+  Rank2.Device.Indices.Scope.alphabet : (Rank2.Assembly.capacity c m).size ≤ b
+  Rank2.Device.Indices.Scope.alphabetSquare : 2 * (Rank2.Assembly.capacity c m).size ≤ b
+  Rank2.Device.Indices.Scope.degree : ∀ i ≤ (Rank2.OnlineTower.depth (Rank2.Assembly.capacity c m)).val, 2 ^ i ≤ b
+  Rank2.Device.Indices.Scope.workInput : ∀ {T : Type} (z : Vector T (Rank2.Assembly.capacity c m))
+      (X : (Rank2.Buf m).interp T),
+      Rank2.Device.Indices.Keyed b (Rank2.Extension.Request (Rank2.Assembly.capacity c m) m)
+        (Rank2.OnlineExtension.encode z X).val
+  Rank2.Device.Indices.Scope.dyadic : ∀ (h l w : ℕ),
+      Rank2.Device.Indices.Interval (Rank2.OnlineLocal.levels m) h l w → (l + w).size ≤ b
+  Rank2.Device.Indices.Scope.dyadicNext : ∀ (h l w : ℕ),
+      Rank2.Device.Indices.Interval (Rank2.Forest.levels m) h l w → (l + w).size ≤ b
+  Rank2.Device.Indices.Scope.denseOrdinal : ∀ {I : Type} [inst : Rank2.Online.Address I]
+      [inst_1 : Rank2.Online.Numbered I] [Fintype I],
+      Rank2.Online.Address.span I ≤ 16 * Rank2.width m → Rank2.Device.Indices.Labels I b
+  Rank2.Device.Indices.Scope.sheet : ∀ {p : ℕ} (Y : Rank2.Forest.Memory m p) (i : Y.nodes),
+      (Rank2.Online.Address.key i).size ≤ b
+  Rank2.Device.Indices.Scope.pivot : ∀ {p : ℕ} {s : Rank2.Forest.Epoch.Lane m p}
+      (_v : Rank2.UniformForest.Interior.Resident s) {l : Rank2.Forest.Thin.Choice (Rank2.Line m)},
+      Function.Injective (Rank2.Forest.Epoch.Swing.pivot s l) →
+        ∀ (B : Rank2.Support m),
+          (Rank2.Online.Address.span
+                (Rank2.Forest.Frame.Program.Cells (Rank2.Forest.Space.Slots B (Rank2.Forest.Epoch.Swing.pivot s l))
+                  (Rank2.Line m))).size ≤
+            b
+  Rank2.Device.Indices.Scope.lower : ∀ {x e : ℕ}, x ≤ Rank2.width m → e ≤ 3200 → (x ^ e).size ≤ b
+  Rank2.Device.Indices.Scope.upper : ∀ i ≤ 4096, ((Rank2.Online.Batch.scale Q m).val ^ i).size ≤ b
+  Rank2.Device.Indices.Scope.panel : ∀ i ≤ 400, ((Rank2.OnlinePivot.measure Q m).val ^ i).size ≤ b
+  Rank2.Device.Indices.Scope.directory : let r := (Rank2.Online.Batch.scale Q m).val;
+    (Rank2.Online.Address.span (Rank2.Large.Keys.Short r × Rank2.Large.Keys.Short r)).size ≤ b
+  Rank2.Device.Indices.Scope.dispatch : ∀ n ≤ m,
+      ∀ x ≤ m,
+        ∀ i ≤ n,
+          let v := Rank2.Online.capOnes (x - 0) i;
+          (v.val + v.val + 1).size ≤ b ∧ v.work.size ≤ b
+constructor:
+  Rank2.Device.Indices.Scope.mk {m c Q b : ℕ} (size : m.size + 16 ≤ b)
+    (alphabet : (Rank2.Assembly.capacity c m).size ≤ b) (alphabetSquare : 2 * (Rank2.Assembly.capacity c m).size ≤ b)
+    (degree : ∀ i ≤ (Rank2.OnlineTower.depth (Rank2.Assembly.capacity c m)).val, 2 ^ i ≤ b)
+    (workInput :
+      ∀ {T : Type} (z : Vector T (Rank2.Assembly.capacity c m)) (X : (Rank2.Buf m).interp T),
+        Rank2.Device.Indices.Keyed b (Rank2.Extension.Request (Rank2.Assembly.capacity c m) m)
+          (Rank2.OnlineExtension.encode z X).val)
+    (dyadic : ∀ (h l w : ℕ), Rank2.Device.Indices.Interval (Rank2.OnlineLocal.levels m) h l w → (l + w).size ≤ b)
+    (dyadicNext : ∀ (h l w : ℕ), Rank2.Device.Indices.Interval (Rank2.Forest.levels m) h l w → (l + w).size ≤ b)
+    (denseOrdinal :
+      ∀ {I : Type} [inst : Rank2.Online.Address I] [inst_1 : Rank2.Online.Numbered I] [Fintype I],
+        Rank2.Online.Address.span I ≤ 16 * Rank2.width m → Rank2.Device.Indices.Labels I b)
+    (sheet : ∀ {p : ℕ} (Y : Rank2.Forest.Memory m p) (i : Y.nodes), (Rank2.Online.Address.key i).size ≤ b)
+    (pivot :
+      ∀ {p : ℕ} {s : Rank2.Forest.Epoch.Lane m p} (_v : Rank2.UniformForest.Interior.Resident s)
+        {l : Rank2.Forest.Thin.Choice (Rank2.Line m)},
+        Function.Injective (Rank2.Forest.Epoch.Swing.pivot s l) →
+          ∀ (B : Rank2.Support m),
+            (Rank2.Online.Address.span
+                  (Rank2.Forest.Frame.Program.Cells (Rank2.Forest.Space.Slots B (Rank2.Forest.Epoch.Swing.pivot s l))
+                    (Rank2.Line m))).size ≤
+              b)
+    (lower : ∀ {x e : ℕ}, x ≤ Rank2.width m → e ≤ 3200 → (x ^ e).size ≤ b)
+    (upper : ∀ i ≤ 4096, ((Rank2.Online.Batch.scale Q m).val ^ i).size ≤ b)
+    (panel : ∀ i ≤ 400, ((Rank2.OnlinePivot.measure Q m).val ^ i).size ≤ b)
+    (directory :
+      let r := (Rank2.Online.Batch.scale Q m).val;
+      (Rank2.Online.Address.span (Rank2.Large.Keys.Short r × Rank2.Large.Keys.Short r)).size ≤ b)
+    (dispatch :
+      ∀ n ≤ m,
+        ∀ x ≤ m,
+          ∀ i ≤ n,
+            let v := Rank2.Online.capOnes (x - 0) i;
+            (v.val + v.val + 1).size ≤ b ∧ v.work.size ≤ b) :
+    Rank2.Device.Indices.Scope m c Q b
+'Rank2.Device.Indices.binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Indices.scope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Indices.runtime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Indices.Array.product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Indices.Array.eliminate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.UniformForest.Interior.Handover.Fresh.enough' depends on axioms: [propext, Quot.sound]
+'Rank2.UniformForest.Interior.Handover.Fresh.renewed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.Audit.Probe.dense {K S : Type} {m n p : ℕ} [Field K]
+  (P : Rank2.Audit.Probe.Protocol (Rank2.Audit.Dense.Slot n p m) K S) (s : S)
+  (correct :
+    ∀ (a : (Rank2.Audit.Dense.Buffers n p m).interp K) (r : ℕ) (l : List (Rank2.Audit.Dense.Slot n p m)),
+      Rank2.Audit.Dense.Promise 1 a →
+        Rank2.Audit.Probe.Reads P (fun j => a j.1 j.2.1 j.2.2) s r l → r = Rank2.fracRank (Rank2.Audit.Dense.symbol a))
+  {r : ℕ} {l : List (Rank2.Audit.Dense.Slot n p m)} (h : Rank2.Audit.Probe.Reads P 0 s r l) : (m + 1) * n * p ≤ l.length
+Rank2.Audit.Probe.factors {K S : Type} {n p : ℕ} [Field K] (m : ℕ) (P : Rank2.Audit.Probe.Protocol (Fin n × Fin p) K S)
+  (s : S)
+  (correct :
+    ∀ (a : Fin n × Fin p → K) (r : ℕ) (l : List (Fin n × Fin p)),
+      Rank2.Audit.Probe.Reads P a s r l → r = Rank2.Pencil.rank (Rank2.Audit.Probe.plain m a) (Rank2.Support.all m))
+  {r : ℕ} {l : List (Fin n × Fin p)} (h : Rank2.Audit.Probe.Reads P 0 s r l) : n * p ≤ l.length
+inductive Rank2.Audit.Probe.Reads : {I K S : Type} → Rank2.Audit.Probe.Protocol I K S → (I → K) → S → ℕ → List I → Prop
+number of parameters: 5
+constructors:
+Rank2.Audit.Probe.Reads.halt : ∀ {I K S : Type} {q : Rank2.Audit.Probe.Protocol I K S} {x : I → K} {s : S} {r : ℕ},
+  q s = Sum.inl r → Rank2.Audit.Probe.Reads q x s r []
+Rank2.Audit.Probe.Reads.ask : ∀ {I K S : Type} {q : Rank2.Audit.Probe.Protocol I K S} {x : I → K} {s : S} {i : I}
+  {f : K → S} {v : ℕ} {t : List I},
+  q s = Sum.inr (i, f) → Rank2.Audit.Probe.Reads q x (f (x i)) v t → Rank2.Audit.Probe.Reads q x s v (i :: t)
+'Rank2.Audit.Probe.Reads.replay' depends on axioms: [propext]
+'Rank2.Audit.Probe.dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Audit.Probe.factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rank2.Device.Image.support_example {K : Type} [Field K] [DecidableEq K] (i : Rank2.Device.Image) (h : K → ℕ) :
+  (i.program.run true K h (Rank2.Pencil.SupportExample.data K)).val = (2, ![false, true, true]) ∧
+    Rank2.Pencil.rank (Rank2.Pencil.SupportExample.data K) ![true, false, false] = 2
+'Rank2.Pencil.SupportExample.returned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rank2.Device.Image.support_example' depends on axioms: [propext, Classical.choice, Quot.sound]
