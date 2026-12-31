@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · [English paper](paper/paper.pdf) · [Standalone TeX](paper/paper.tex) · [Abstract](paper/abstract.txt) · [Lean theorems](UMP/UnitDeterministic.lean#L118) · [Verification](VERIFICATION.md) · [日本語](README.ja.md) · [日本語の証明解説](docs/two-bounds-ja.md)
 
-[Hexagon 2612.04817](https://hexagonmath.org/2612.04817) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.04817](https://hexagonmath.org/2612.04817) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
 
 This repository accompanies *Improved Deterministic Time Bounds for Linear Matroid Parity over Arbitrary Fields*.
 

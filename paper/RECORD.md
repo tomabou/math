@@ -18,7 +18,7 @@
 
 [Graphic matroid parity](https://hexagonmath.org/2612.10384v1) exploits endpoint input to avoid a dense matrix. On $v$ vertices and $n$ edge pairs it takes $O(v+n\sqrt v\log(2v))$ unit-cost operations. The general linear result here accepts full-row-rank matrices of positive rank. On the binary incidence representation with one row removed per component, $M=2n$ and $r$ is the vertex count minus the number of components.
 
-[Compare the thirteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 ## From the paper to Lean
 
@@ -41,7 +41,7 @@ bash scripts/verify.sh
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.04817v1](https://hexagonmath.org/2612.04817v1). Clarified how width and the field affect the bounds. Distinguished unweighted parity from weighted parity bases and linked the later endpoint algorithm for graphic inputs. The main theorem and Lean proof are unchanged.
+This manuscript revises [Hexagon 2612.04817v1](https://hexagonmath.org/2612.04817v1). Highlighted the failure of simultaneous disjoint exchanges in the abstract. Clarified how width and the field affect the bounds. Distinguished unweighted parity from weighted parity bases and linked the later endpoint algorithm for graphic inputs. The main theorem and Lean proof are unchanged.
 
 ## Building this edition
 
