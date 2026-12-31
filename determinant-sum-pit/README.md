@@ -6,6 +6,12 @@
 
 [Main theorem](DetSumPIT.lean#L48-L93) · [Verification](docs/Verification.md) · [Examples](scripts/Examples.lean) · [日本語](README.ja.md) · [論文と Lean の対応](docs/Lean-map-ja.md)
 
+Two matrices can agree on $2^n-1$ principal minors and disagree on the last one. Given a fixed number of $n\times n$ matrices, can we find all linear relations among their principal-minor vectors without listing the $2^n$ entries of each?
+
+[Corollary 6.1](paper/main.pdf#page=13) computes a basis of the relation space in deterministic polynomial time. It follows from an algorithm that tests cancellation among determinants for every choice of weights using the same evaluation points.
+
+## Main theorem
+
 **For every fixed pair of natural numbers $s,d$, one can decide in deterministic polynomial time over any field $K$ whether**
 
 $$
@@ -18,9 +24,9 @@ The weights and constant matrices are arbitrary. Each term may have a different 
 
 ## Reading the paper
 
-In the [three-variable example](paper/main.pdf#page=3), all three neighbors of the origin miss a cancellation that a single change from a new center detects. Sections 2–4 turn this observation into a statement about the rank of an evaluation matrix. The [algorithm](paper/main.pdf#page=8) probes the original determinants. The [cost analysis](paper/main.pdf#page=9) includes unsuccessful probes, field extension arithmetic and rational intermediate values.
+In the [three-variable example](paper/main.pdf#page=3), the two determinants agree at the origin and its three neighbors. From a new center, changing just one coordinate reveals their difference. Sections 2–4 turn this observation into a statement about the rank of an evaluation matrix. The [algorithm](paper/main.pdf#page=8) probes the original determinants. The [cost analysis](paper/main.pdf#page=9) includes unsuccessful probes, field extension arithmetic and rational intermediate values.
 
-The paper proves the result independently of Lean, including the common center theorem in [Appendix A](paper/main.pdf#page=13). [Corollary 6.1](paper/main.pdf#page=13) also gives an algorithm for finding a basis of all linear relations. Applied to principal minors, it avoids constructing vectors of exponential length. The [verification section](paper/main.pdf#page=18) states exactly what the Lean theorem covers.
+The paper gives a self-contained proof, including the common center theorem in [Appendix A](paper/main.pdf#page=13). The [verified Lean theorem](https://github.com/tomabou/math/blob/03a08dc173b9beb14ae26e0dd7b71c84de6d29e5/determinant-sum-pit/DetSumPIT.lean#L48-L93) covers the identity test, its cost and the rational bit bound. The [verification section](paper/main.pdf#page=18) distinguishes this theorem from the basis algorithm proved in the paper.
 
 ## Verify
 

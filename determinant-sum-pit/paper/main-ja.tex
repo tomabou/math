@@ -58,6 +58,8 @@
 \newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{\nolinkurl{arXiv:#1}}}
 \newcommand{\MSMain}{thm:main}
 \newcommand{\MSProofSection}{sec:algorithm}
+\newcommand{\MSProofURL}{https://github.com/tomabou/math/tree/03a08dc173b9beb14ae26e0dd7b71c84de6d29e5/determinant-sum-pit}
+\newcommand{\MSProofID}{03a08dc1}
 \newcommand{\MSAuthor}{Kazuki Matoya}
 \newcommand{\MSTextWidth}{158mm}
 \newcommand{\JAtitle}{固定個の行列式の和に対する決定的恒等性判定（変数の係数行列のランクが有界な場合）}
@@ -170,6 +172,7 @@
 }{\popQED\endtrivlist\ignorespacesafterend}
 \patchcmd{\abstract}{Abstract.}{要旨}{}{}
 \patchcmd{\MSGuide}{Theorem~}{定理~}{}{}
+\patchcmd{\MSGuide}{Proof sources}{証明のソース}{}{}
 \renewcommand{\MSRoman}{\fontfamily{lmr}\selectfont\CJKfamily{min}}
 \renewcommand{\MSSans}{\fontfamily{lmss}\selectfont\CJKfamily{goth}}
 \setlength{\parindent}{1em}
@@ -220,27 +223,31 @@
 \maketitle
 
 \begin{abstract}
-固定個のアフィン行列束が同じ可換変数を含むとき、その行列式の指定された線形結合が零多項式かどうかを決定的多項式時間で判定する。項数 $s$ と各変数の係数行列のランク上限 $d$ を固定し、定数行列、重み、行列の次数は任意とする。有限体を含む任意の入力体上の演算と零判定で計算でき、有理数上では中間値のビット長も入力長の多項式で抑えられる。
+$n$ 次正方行列には空のものを含めて $2^n$ 個の主小行列式がある。固定個の行列が与えられたとき、これらの主小行列式を並べたベクトル間の線形関係を、全成分を列挙せずに求める。その関係空間の基底は決定的多項式時間で計算できる。
 
-入力から、行列式間の全線形関係を保つ多項式個の評価点を拡大体上に構成する。$s\ge1$ のとき、一つの点から各行につき高々 $\ell=\lfloor\log_2 s\rfloor$ 座標を動かせば、評価行列の最大ランクを示す非零小行列式が得られる。各列の共通因子を除くと、小行列式の次数は応答行列の成分について高々 $sd\ell$ となる。共通中心定理により、小行列式を特定せずに評価点を求められる。
+より一般に、共通の可換変数をもつ $s$ 個のアフィン行列束について、行列式の重み付き和が零多項式かどうかを決定的多項式時間で判定する。項数 $s$ と各変数の係数行列のランク上限 $d$ を固定し、定数行列と行列の次数は任意とする。有限体を含む任意の体上で判定でき、有理数上では中間値のビット長も多項式で抑えられる。ランク集中と共通中心定理を組み合わせ、行列式間のすべての線形関係を保つ多項式個の評価点を拡大体上に構成する。
 \end{abstract}
 \MSGuide{着想は第\ref{sec:idea}節、評価行の構成は第\ref{sec:eval}〜\ref{sec:transfer}節、計算量は第\ref{sec:cost}節、共通中心定理の証明は付録\ref{app:center}に示す。}
 
 \Needspace{5\baselineskip}
 \section{はじめに}\label{sec:intro}
 
-二つの行列式が原点を通るすべての座標超平面上で一致しても、全空間で一致するとは限らない。$S$ を長さ $n$ の巡回置換の行列とし、$X=\diag(x_1,\ldots,x_n)$ とおく。$n\ge2$ のとき、次の行列式展開で寄与するのは恒等置換とこの巡回置換だけである。したがって
+$2^n$ 個の主小行列式のうち、$2^n-1$ 個が一致しても最後の一つだけが異なることがある。零行列と、長さ $n\ge2$ の巡回置換の行列 $S$ が一例である。$S$ の空でない真の主部分行列には必ず零行があるが、$S$ 自身は可逆である。$X=\diag(x_1,\ldots,x_n)$ とおくと、展開に寄与するのは恒等置換と巡回置換だけなので、
 \begin{equation}\label{eq:cycle}
-  \det(I-XS)-\det I=-x_1\cdots x_n.
+  \det(I-XS)-\det I=-x_1\cdots x_n
 \end{equation}
-原点では二つの行列がともに可逆である。各変数が現れるのは一か所にすぎないのに、\textbf{すべての座標}を変えるまで二つの行列式は一致する。調べた点での打ち消し合いと、多項式としての恒等式をどう区別すればよいだろうか。
+となる。原点から $n-1$ 座標を動かしても差は見えない。
 
-体 $K$ 上で、$1\le j\le s$ ごとに重み $c_j\in K$ と $m_j$ 次の正方行列 $A_{j0},\ldots,A_{jn}$ が与えられる。$m_j\le m$ とし、
+では、$n$ 次行列 $B_1,\ldots,B_s$ に対し、$\sum_j c_j\det B_j[I,I]=0$ がすべての $I\subseteq[n]$ で成り立つ重みはどう求めるか。$s$ が固定なら、この $2^n$ 本の一次方程式を同時に任意の体上で決定的多項式時間で解ける（系~\ref{cor:relations}）。
+
+行に関する多重線形性から、これは恒等式 $\sum_j c_j\det(I+XB_j)=0$ の係数比較にあたる。
+
+一般に、体 $K$ 上の $m_j$ 次正方行列 $A_{j0},\ldots,A_{jn}$ と重み $c_j$ を各 $1\le j\le s$ について明示的に与える。$m_j\le m$ とし、
 \begin{equation}\label{eq:input}
  M_j(x)=A_{j0}+\sum_{i=1}^n x_i A_{ji},\qquad
  F_j(x)=\det M_j(x),\qquad P(x)=\sum_{j=1}^s c_j F_j(x)
 \end{equation}
-とおく。変数は可換とし、$P=0$ は多項式環 $K[x_1,\ldots,x_n]$ での等式を表す。入力には全成分を明示する。
+とおく。可換変数の多項式環 $K[x_1,\ldots,x_n]$ で $P=0$ かどうかを問う。
 
 \Needspace{5\baselineskip}
 \begin{theorem}\label{thm:main}
@@ -266,7 +273,7 @@ Matoya~\cite{RankTwo,Fast} は係数ランクが $2$ 以下の場合を扱い、
 \heading{二つの行列式と主小行列式}
 行に関する多重線形性から、$\det(I_n+\diag(x)A)$ における $\prod_{i\in I}x_i$ の係数は $\det A[I,I]$ である。したがってこの形の二つの多項式が等しいかどうかは、対応する主小行列式がすべて等しいかどうかに帰着する。Chatterjee, Ghosh, Gurjar, Raj~\cite[完全版の定理~1.2, 1.3]{CGGR} はこの主小行列式の同値性を決定的多項式時間で判定し、任意の体上で変数の係数行列のランクが $1$ 以下の二つのアフィン行列式の等価性を判定した。重みを定数の $1$ 次対角ブロックとして追加し、単位行列で次数をそろえれば、本稿の $s=2,d=1$ の場合が得られる。その後、Aravind, Chatterjee, Ghosh, Gurjar, Raj, Saha~\cite[完全版の定理~1.1, 1.2]{ACGGRS} は主小行列式の同値性判定が NC に属することを示した。また、体に関する追加の仮定のもとで、ブラックボックスからの復元を行う乱択アルゴリズムを与えた。
 
-一般に、各行列から主小行列式を並べたベクトルを作り、複数のベクトルの間にどのような線形関係があるかを問える。行列の個数が固定されていれば、系~\ref{cor:relations} により、$2^n$ 個の成分を列挙せずに関係空間の基底が求まる。
+冒頭の問いに戻ると、同値性判定は重み $(1,-1)$ が解かどうかを調べる問題である。本稿では、任意の固定個の行列について解空間全体を求める。上の生成多項式では $x_i$ が第 $i$ 行だけに現れるので、式~\eqref{eq:input} の $d=1$ の場合にあたる。
 
 \heading{変数の出現回数と和}
 定数と変数を成分とし、各変数が高々 $d$ か所に現れる行列の行列式を read-$d$ 行列式という~\cite{AJ}。変数の係数行列のランクは高々 $d$ である。逆に、各係数行列を $K^d$ を経由する積に分解し、一つの行列束を $A+UX_d(x)V$ と書く。ここで $X_d(x)=\diag(x_1 I_d,\ldots,x_n I_d)$ である。ブロック行の基本変形により
@@ -283,6 +290,8 @@ Gurjar, Korwar, Saxena, Thierauf~\cite{GKST} は、変数順序が互いに異�
 
 \Needspace{5\baselineskip}
 \subsection{アルゴリズムの着想}\label{sec:idea}
+
+式~\eqref{eq:cycle} で差が見えなかった原因は、原点を選んだことにある。$(0,1,\ldots,1)$ からなら第1座標を変えるだけでよい。どの重みに対しても、打ち消し合いが破れるならそれが見えるような中心を、一つ選べるだろうか。
 
 $K$ を含む無限体上で行ベクトル $f(x)=(F_1(x),\ldots,F_s(x))$ を考える。$P=0$ の判定は、これらの行が張る空間のすべての元と重みの列ベクトルとの積がゼロかを問うものである。そこで、その空間全体を張る少数の評価点を探す。同じ評価点がどの重みにも使える。
 
@@ -857,7 +866,7 @@ $\B$ に現れるすべての正の引数個数に対してこの上界を順に
 
 判定結果、基本操作数、スカラーの高さの最大値を一つの実行記録から得る。定理は初期計算、入力体上での実装、有理数を直接扱う場合のビット長上界を含む。有限テスト族は次元を受け取る前に固定する。付録\ref{app:center}の具体的な準備手順、支持上界の鋭さの例、系~\ref{cor:relations} の線形関係の基底を出力するアルゴリズムは、本稿で別に論証したものである。
 
-\href{https://github.com/tomabou/math}{\texttt{tomabou/math}} の構成に合わせて、\texttt{determinant-sum-pit} と \texttt{edmonds-coefficient-rank} を同じ階層に置く。前者のディレクトリで \mbox{\texttt{bash scripts/verify.sh -{}-cache}} を実行すればよい。両プロジェクトの検証対象のハッシュ値を \texttt{docs/lean-sources.sha256} に記載した。この一覧の SHA-256 は \texttt{1be94351207a1d6a} で始まる。
+\href{https://github.com/tomabou/math/tree/03a08dc173b9beb14ae26e0dd7b71c84de6d29e5}{\texttt{tomabou/math}} の構成に合わせて、\texttt{determinant-sum-pit} と \texttt{edmonds-coefficient-rank} を同じ階層に置く。前者のディレクトリで \mbox{\texttt{bash scripts/verify.sh -{}-cache}} を実行すればよい。両プロジェクトの検証対象のハッシュ値を \texttt{docs/lean-sources.sha256} に記載した。この一覧の SHA-256 は \texttt{1be94351207a1d6a} で始まる。
 
 \Needspace{5\baselineskip}
 \section*{執筆について}

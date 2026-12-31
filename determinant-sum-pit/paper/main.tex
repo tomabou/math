@@ -49,6 +49,8 @@
 \newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{\nolinkurl{arXiv:#1}}}
 \newcommand{\MSMain}{thm:main}
 \newcommand{\MSProofSection}{sec:algorithm}
+\newcommand{\MSProofURL}{https://github.com/tomabou/math/tree/03a08dc173b9beb14ae26e0dd7b71c84de6d29e5/determinant-sum-pit}
+\newcommand{\MSProofID}{03a08dc1}
 \newcommand{\MSAuthor}{Kazuki Matoya}
 \newcommand{\MSTextWidth}{158mm}
 \newcommand{\ENtitle}{Deterministic Identity Testing for Fixed Sums of Determinants with Bounded Coefficient Rank}
@@ -190,50 +192,50 @@
 \maketitle
 
 \begin{abstract}
-Fix the number $s$ of summands and a rank bound $d$. Given $s$ explicit affine
-matrix pencils in the same commuting variables, we test in deterministic polynomial
-time whether a prescribed linear combination of their determinants is the zero
-polynomial. Each variable coefficient matrix has rank at most $d$.
-The constant matrices, weights and matrix orders are unrestricted. The algorithm
-uses arithmetic and zero tests over the input field, which may be finite. Over the rationals all intermediate values have polynomial bit length.
+An $n\times n$ matrix has $2^n$ principal minors, counting the empty one. Given a fixed number of
+such matrices, we compute a basis for all linear relations among their
+principal-minor vectors in deterministic polynomial time, without enumerating
+the minors.
 
-From the pencils we construct a polynomial-size set of points over an extension
-field that preserves all linear relations among the determinants. For $s\ge1$,
-a nonsingular evaluation minor of maximum order can be realized by moving at
-most $\ell=\lfloor\log_2 s\rfloor$ coordinates per row from a common point.
-After column scaling, this minor has degree at most $sd\ell$ in the entries of
-a single response matrix. The common center theorem for bounded-degree tests
-then lets us find the points without knowing the minor.
+More generally, we give a deterministic polynomial-time identity test for
+weighted sums of $s$ determinants of explicit affine pencils in common
+commuting variables. We fix $s$ and the rank bound $d$ on each variable
+coefficient matrix. The constant matrices and matrix orders are unrestricted.
+The test works over every field, including finite fields, and has polynomial
+intermediate bit lengths over the rationals. The same polynomial-size set of evaluation points
+over an extension field suffices for every choice of weights. We construct
+it from the pencils using rank concentration and the common center theorem.
 \end{abstract}
-\MSGuide{Section~\ref{sec:idea} explains the idea.
-Sections~\ref{sec:eval}--\ref{sec:transfer} prove the spanning property.
-Section~\ref{sec:cost} proves the cost bounds.
-Appendix~\ref{app:center} supplies the common center argument.}
+\MSGuide{Idea in Section~\ref{sec:idea}. Spanning argument in Sections~\ref{sec:eval}--\ref{sec:transfer}. Cost bounds in Section~\ref{sec:cost}. Common center proof in Appendix~\ref{app:center}.}
 
 \Needspace{5\baselineskip}
 \section{Introduction}\label{sec:intro}
 
-Two determinants can agree on every coordinate hyperplane through the origin
-and disagree elsewhere. Let $S$ be the permutation matrix of an $n$-cycle and
-$X=\diag(x_1,\ldots,x_n)$. For $n\ge 2$ the only contributing permutations
-below are the identity and the cycle, so
+Two $n\times n$ matrices can agree on $2^n-1$ principal minors and disagree
+on the last one. Take the zero matrix and the permutation matrix $S$ of an
+$n$-cycle, with $n\ge2$. Every nonempty proper principal submatrix of $S$
+has a zero row, yet $S$ is invertible. For $X=\diag(x_1,\ldots,x_n)$,
+only the identity and the cycle contribute to the expansion, giving
 \begin{equation}\label{eq:cycle}
   \det(I-XS)-\det I=-x_1\cdots x_n.
 \end{equation}
-At the origin both matrices are invertible. Yet their determinants agree
-until \emph{all} coordinates have changed, even though each variable occurs
-in just one entry. How can we distinguish cancellation at the points we
-test from a polynomial identity?
+Thus even changing $n-1$ coordinates from the origin cannot reveal the difference.
 
-Let $K$ be a field. The input gives $c_j\in K$ and square matrices
-$A_{j0},\ldots,A_{jn}$ over $K$ of order $m_j\le m$, for $1\le j\le s$.
-Write
+Given $B_1,\ldots,B_s$ of order $n$, which weights satisfy $\sum_j c_j\det B_j[I,I]=0$
+for every $I\subseteq[n]$? For fixed $s$ we solve these $2^n$ equations
+in deterministic polynomial time over any field (Corollary~\ref{cor:relations}).
+
+By row multilinearity, this system is equivalent to $\sum_j c_j\det(I+XB_j)=0$
+as a polynomial identity. Here $x_i$ affects only row $i$. Our theorem allows
+any fixed bound on its coefficient rank.
+
+The input consists of explicit square matrices $A_{j0},\ldots,A_{jn}$ of
+order $m_j\le m$ and weights $c_j$ over a field $K$, for $1\le j\le s$. Write
 \begin{equation}\label{eq:input}
  M_j(x)=A_{j0}+\sum_{i=1}^n x_i A_{ji},\qquad
  F_j(x)=\det M_j(x),\qquad P(x)=\sum_{j=1}^s c_j F_j(x).
 \end{equation}
-The variables commute. Throughout, $P=0$ means equality in $K[x_1,\ldots,x_n]$.
-The input is explicit, so the algorithm can inspect the matrices.
+We ask whether $P=0$ in the polynomial ring $K[x_1,\ldots,x_n]$ in commuting variables.
 
 \Needspace{5\baselineskip}
 \begin{theorem}\label{thm:main}
@@ -305,9 +307,10 @@ subsequently placed principal minor equivalence in NC. They also give a
 randomized reconstruction algorithm from black-box queries under additional
 field assumptions.
 
-More generally, each matrix determines a vector of principal minors.
-We can ask which linear relations hold among several such vectors. For any fixed number of matrices, Corollary~\ref{cor:relations}
-gives a basis of all such relations without enumerating the $2^n$ coordinates.
+In the language of the opening question, equivalence tests the particular
+relation $(1,-1)$. We recover the entire space of relations for any fixed
+number of matrices. The generating determinant above fits~\eqref{eq:input}
+because $x_i$ affects only row $i$.
 
 \heading{Bounded occurrences and sums.}
 A read-$d$ determinant has a matrix of constants and variables in which
@@ -347,6 +350,10 @@ given pencils.
 
 \Needspace{5\baselineskip}
 \subsection{The idea of the algorithm}\label{sec:idea}
+
+In~\eqref{eq:cycle}, the obstacle is the choice of the origin. From $(0,1,\ldots,1)$
+we need to change just the first coordinate to see the difference.
+Can one center expose every possible failure of cancellation?
 
 Consider the row $f(x)=(F_1(x),\ldots,F_s(x))$ over an infinite extension
 of $K$. Testing $P=0$ asks whether the column of weights annihilates the
@@ -1438,7 +1445,7 @@ in Appendix~\ref{app:center}, the sharpness example and the algorithm returning
 a relation basis in Corollary~\ref{cor:relations} are separate arguments in this paper.
 
 To check the proof, open \texttt{determinant-sum-pit} in a checkout of
-\href{https://github.com/tomabou/math}{\texttt{tomabou/math}}.
+\href{https://github.com/tomabou/math/tree/03a08dc173b9beb14ae26e0dd7b71c84de6d29e5}{\texttt{tomabou/math}}.
 The proof imports the sibling \texttt{edmonds-coefficient-rank}.
 Run \mbox{\texttt{bash scripts/verify.sh -{}-cache}} from the first directory.
 For the exact sources of both projects see \texttt{docs/lean-sources.sha256}.
