@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · [GitHub](https://github.com/tomabou/WeightedLDMI) · [English](README.md) · [論文 PDF](paper/paper.pdf) · [LaTeX 原稿](paper/paper.tex) · [主定理](LDMI/Main.lean#L22) · [公理の監査](Audit.lean) · [検証記録](VERIFICATION.md)
 
-[Hexagon 2612.04675](https://hexagonmath.org/2612.04675) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [13本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Hexagon 2612.04675](https://hexagonmath.org/2612.04675) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [14本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 二つの交代行列にツイストと射影を施した表現を入力とし、最大重みの共通実行可能集合と左右の証人を求めます。`N = n + x + y + 1` とすると、単位コスト算術・比較モデルでの上界は基本操作数が `O(N⁵)`、入力を含む記憶語数が `O(N³)` となります。強多項式性は、重みの大きさに依存しない基本操作数についての主張です。一般のビット計算量は保証の対象外です。
 

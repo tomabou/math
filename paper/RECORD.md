@@ -18,7 +18,7 @@
 
 [Fast Witness Recovery](https://hexagonmath.org/2612.09200v1) allows a nonzero diagonal in characteristic two and achieves a near-matrix-multiplication path bound for small integer weights in a nonuniform randomized model. Here alternating matrices admit a deterministic answer for weights in any ordered field, with a weight-independent operation count and an explicit space bound. Both methods return both private witnesses.
 
-[Compare the thirteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 ## From the paper to Lean
 
@@ -41,7 +41,7 @@ bash scripts/verify.sh
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.04675v2](https://hexagonmath.org/2612.04675v2). Aligned the manuscript title and author name with Hexagon. Clarified the unit-cost meaning of strong polynomiality and compared the algorithm with randomized recovery for integer weights. The main theorem and Lean proof are unchanged.
+This manuscript revises [Hexagon 2612.04675v2](https://hexagonmath.org/2612.04675v2). Explained how the same operation bound handles unit and signed weights in the abstract. Aligned the manuscript title and author name with Hexagon. Clarified the unit-cost meaning of strong polynomiality and compared the algorithm with randomized recovery for integer weights. The main theorem and Lean proof are unchanged.
 
 [v1](https://hexagonmath.org/2612.04675v1) → [v2](https://hexagonmath.org/2612.04675v2) · The v2 PDF used the shorter heading “Weighted Linear Delta-Matroid Intersection in Lean”.
 
