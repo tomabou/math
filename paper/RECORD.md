@@ -19,7 +19,7 @@
 
 The [word RAM result](https://hexagonmath.org/2612.04348v2) gives a deterministic instruction bound for full-row-rank matrices over a fixed finite field with polynomially bounded integer weights. Here one program works over every field, allows real weights and has an expected arithmetic bound. For bipartite graphs given by endpoints, [2612.05948v2](https://hexagonmath.org/2612.05948v2) and [2612.06996v1](https://hexagonmath.org/2612.06996v1) exploit the additional structure.
 
-[Compare the thirteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 ## From the paper to Lean
 
@@ -42,7 +42,7 @@ bash replay.sh --release
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.05444v2](https://hexagonmath.org/2612.05444v2). Clarified the rational bit-length guarantee added in Theorem 1.2 of v2, distinguished the separate multitape simulation and updated the comparison and proof guide. The main theorem and Lean proof are unchanged.
+This manuscript revises [Hexagon 2612.05444v2](https://hexagonmath.org/2612.05444v2). Expressed the expected cost per matrix entry in the abstract. Clarified the rational bit-length guarantee added in Theorem 1.2 of v2, distinguished the separate multitape simulation and updated the comparison and proof guide. The main theorem and Lean proof are unchanged.
 
 [v1](https://hexagonmath.org/2612.05444v1) → [v2](https://hexagonmath.org/2612.05444v2) · Version 2 added Theorem 1.2 and Section 11 on polynomial intermediate bit lengths for rational inputs on every random tape.
 

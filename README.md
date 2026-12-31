@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Main theorem](WLMI.lean) · [Expanded statement](Audit.lean) · [Paper to Lean](docs/paper-map.md) · [Proof guide](docs/technical-note.md) · [Reproduction](docs/audit.md) · [Citation](CITATION.cff) · [日本語](README.ja.md)
 
-[Hexagon 2612.05444](https://hexagonmath.org/2612.05444) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.05444](https://hexagonmath.org/2612.05444) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
 
 Given two matrices with the same column labels, which labels should we keep so that both sets of columns are independent and the selected labels have the largest possible total weight?
 
