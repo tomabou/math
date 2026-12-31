@@ -19,7 +19,7 @@
 
 For bipartite graphs the deterministic bounds of [2612.05948v2](https://hexagonmath.org/2612.05948v2) and [2612.06996v1](https://hexagonmath.org/2612.06996v1) remain available. The general-graph algorithm reuses the latter library for transportation during price updates. It handles odd sets in the original graph and has separate expected and worst-case operation bounds.
 
-[Compare the thirteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 ## From the paper to Lean
 
@@ -42,7 +42,7 @@ bash scripts/cache.sh && bash scripts/verify.sh
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.09194v1](https://hexagonmath.org/2612.09194v1). Completed the abstract and restored the author information. Distinguished expected and worst-case costs, clarified rational trace lengths and linked the public proof snapshot. The main theorem and Lean proof are unchanged.
+This manuscript revises [Hexagon 2612.09194v1](https://hexagonmath.org/2612.09194v1). Restored the author information and completed the abstract with a four-cycle example. Distinguished expected and worst-case costs, clarified rational trace lengths and linked the public proof snapshot. The main theorem and Lean proof are unchanged.
 
 ## Building this edition
 

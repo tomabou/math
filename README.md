@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · [English paper](paper/main.pdf) · [日本語論文](paper/main-ja.pdf) · [日本語 README](README.ja.md) · [Proof map](docs/proof-map.md)
 
-[Hexagon 2612.09194](https://hexagonmath.org/2612.09194) · [English TeX](paper/main.tex) · [Japanese TeX](paper/main-ja.tex) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.09194](https://hexagonmath.org/2612.09194) · [English TeX](paper/main.tex) · [Japanese TeX](paper/main-ja.tex) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
 
 One Las Vegas algorithm computes a maximum-weight matching and a minimum-cost perfect matching of the same undirected graph. It detects when a perfect matching is impossible. The Lean 4 proof establishes **strong polynomiality** for this program. It bounds the number of operations independently of the weights and proves polynomial bounds on the sizes of intermediate numbers for rational input.
 

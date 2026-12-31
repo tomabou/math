@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · [日本語論文](paper/main-ja.pdf) · [English paper](paper/main.pdf) · [English README](README.md) · [論文と Lean の対応表](docs/proof-map.md)
 
-[Hexagon 2612.09194](https://hexagonmath.org/2612.09194) · [英語 TeX](paper/main.tex) · [日本語 TeX](paper/main-ja.tex) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [13本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Hexagon 2612.09194](https://hexagonmath.org/2612.09194) · [英語 TeX](paper/main.tex) · [日本語 TeX](paper/main-ja.tex) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [14本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 任意の実数重みをもつ無向グラフに対し、一つのラスベガス型アルゴリズムで最大重みマッチングと最小費用完全マッチングを求めます。完全マッチングが存在しない場合は、そのことも判定します。Lean 4 で正当性と停止性に加え、**強多項式性**を証明しました。重みの大きさや精度に依存しない操作数の上界と、有理入力に対する中間値のビット長の多項式上界が、同じプログラムの実行について成り立ちます。
 
