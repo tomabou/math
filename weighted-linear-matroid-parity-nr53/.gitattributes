@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.lean text eol=lf
+*.sh text eol=lf
+proof-index.html -diff linguist-generated=true
+SHA256SUMS -diff linguist-generated=true
+checks/* linguist-generated=true
+OAI/** linguist-vendored=true
+UMP/** linguist-vendored=true
+
+# Retain the line endings of the original records.
+lakefile.toml -text
+
+*.pdf -text
+paper/Lean-index.html -diff linguist-generated=true
+paper/*.tsv -diff linguist-generated=true

@@ -1,0 +1,6 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake env leanchecker --fresh -v NR53.Main
+Sun Dec 27 05:18:55 UTC 2026
+replaying NR53.Main with --fresh
+Exit 0
+Sun Dec 27 05:34:52 UTC 2026

@@ -1,0 +1,14 @@
+/.lake/
+/build/
+*.olean
+*.olean.*
+*.ilean
+*.ilean.*
+*.private
+*.trace
+.DS_Store
+Thumbs.db
+*.swp
+*~
+/.vscode/
+/.idea/

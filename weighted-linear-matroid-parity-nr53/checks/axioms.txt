@@ -1,0 +1,106 @@
+NR53.weighted_linear_matroid_parity : ∀ (F : Type) [inst : Field F] [inst_1 : DecidableEq F] (ε : ℝ),
+  0 < ε →
+    ∃ program C d,
+      0 < C ∧
+        ∀ (r p n : ℕ) (A : Matrix (Fin r) (Fin n) F) (w : Fin p → ℤ) (π : Fin p × Bool ≃ Fin n) (W : ℕ),
+          (∀ (i : Fin p), (w i).natAbs ≤ W) →
+            ∃! result,
+              program.Returns (NR53.Paired.data A w π) result.1 result.2 ∧
+                program.Audited 0 (NR53.Paired.data A w π) ∧
+                  have J := {i | result.1 ↑i = true};
+                  have columns := fun K => A.submatrix id fun j => π (↑j.1, j.2);
+                  (columns J).rank = 2 * J.card ∧
+                    (∀ (K : Finset (Fin p)), (columns K).rank = 2 * K.card → ∑ i ∈ K, w i ≤ ∑ i ∈ J, w i) ∧
+                      (∀ (i : ℕ), p ≤ i → result.1 i = false) ∧
+                        if r = 0 ∨ n = 0 then result.2 ≤ C ∧ J = ∅ ∧ result.1 = fun x => false
+                        else
+                          ↑result.2 ≤ ↑C * ↑n * ↑r ^ (5 / 3 + ε) * ↑(NR53.logFactor (n + r)) ^ d * ↑(NR53.logFactor W)
+NR53.Examples.fast_example (F : Type) [Field F] (π : Fin 3 × Bool ≃ Fin 6) [DecidableEq F] (ε : ℝ) (pos : 0 < ε) :
+  have p := ⋯.choose;
+  List.map (p.run 0 (NR53.Examples.originalData F π)).val (List.range 3) = [false, true, true]
+def NR53.logFactor : ℕ → ℕ :=
+fun n => Nat.log 2 (n + 2)
+def NR53.Flow.Returns : {F X Y : Type} → [Field F] → [DecidableEq F] → NR53.Flow F X Y → X → Y → ℕ → Prop :=
+fun {F X Y} [Field F] [DecidableEq F] p x y t => (p.run 0 x).valid ∧ (p.run 0 x).val = y ∧ (p.run 0 x).ticks = t
+def NR53.Paired.Statement : (F : Type) → [Field F] → [DecidableEq F] → ℝ → Prop :=
+fun F [Field F] [DecidableEq F] ε =>
+  ∃ order search B C d,
+    0 < C ∧
+      (∀ (x : NR53.Paired.Data F),
+          (order.run x).1 = NR53.Paired.arrange x ∧ (order.run x).2 ≤ B * NR53.Paired.cells x.1.rows x.1.pairs) ∧
+        ∀ (r p n : ℕ) (A : Matrix (Fin r) (Fin n) F) (w : Fin p → ℤ) (π : Fin p × Bool ≃ Fin n) (W : ℕ),
+          (∀ (i : Fin p), (w i).natAbs ≤ W) →
+            have x := NR53.Paired.data A w π;
+            have base := order.run x;
+            have task := search.run 0 base.1;
+            have copies := if 0 < r then p else 0;
+            ∃! result,
+              ((NR53.Flow.core order).seq search.materialize).Returns x result.1 result.2 ∧
+                NR53.Optimal (A.submatrix id ⇑π) w {i | result.1 ↑i = true} ∧
+                  NR53.Within ε C d r p W result.2 ∧
+                    result.1 = NR53.tab false copies task.val ∧
+                      result.2 = base.2 + (task.ticks + (8 + copies * (task.extra + 4)))
+def NR53.Flow.Target : Prop :=
+∀ (F : Type) [inst : Field F] [Fintype F] [inst_2 : DecidableEq F] (ε : ℝ), 0 < ε → NR53.Flow.Goal F ε
+'NR53.weighted_linear_matroid_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.weighted_parity_execution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.weighted_parity_layout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.weighted_linear_matroid_parity_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Examples.fast_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.terminates' depends on axioms: [propext, Quot.sound]
+'NR53.deterministic' depends on axioms: [propext, Quot.sound]
+'NR53.Flow.unique' depends on axioms: [propext, Quot.sound]
+'NR53.Flow.reserve_change' depends on axioms: [propext, Quot.sound]
+'NR53.Chip.realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Chip.metered_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Paced.gross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Scope.exact_scope' depends on axioms: [propext, Quot.sound]
+'NR53.Flow.core_trace' depends on axioms: [propext, Quot.sound]
+'NR53.ReadAudit.copy_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.ReadAudit.project_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.ReadRecipe.charged_correct' depends on axioms: [propext, Quot.sound]
+'NR53.ReadRecipe.Fits.covered' depends on axioms: [propext, Quot.sound]
+'NR53.ReadAudit.installed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.ReadAudit.local_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Flow.audit_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Flow.Returns.audited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Paired.pair_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Paired.rank_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Paired.data_matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Paired.charged_arrange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Flow.output_loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Flow.materialize_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Paired.explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Paired.Statement.paper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.square_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.thin_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.fast_products' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Elim.paid_eliminate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.compress_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.setup_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.paid_setup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.paid_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.paid_truncated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Feasible.final_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Snapshot.Prefix.w6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Wedge.Spin.Deferred.Ledger.Archived.restore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Wedge.Spin.Deferred.Ledger.Masks.RestoreRun.paid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.MiddleRun.Quiet.run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.MiddleRun.Quiet.Job.time_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.MiddleRun.Quiet.Job.boxed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.MiddleRun.Quiet.realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.MiddleRun.Quiet.settle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.MiddleRun.Quiet.printed_pc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.MiddleRun.Quiet.solve_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.MiddleRun.Quiet.solved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.root_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.pay_tick' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.Trip.receipt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.Node.completed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.at_finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.mask_best' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.recorded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.published' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.solver_printed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Branched.Rescan.Outer.solve_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]

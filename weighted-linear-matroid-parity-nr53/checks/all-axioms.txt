@@ -1,0 +1,4 @@
+NR53 source theorems matched 24899
+NR53 | 3466 modules | 82571 declarations | 50421 theorems | axioms [propext, Classical.choice, Quot.sound]
+UMP | 978 modules | 23508 declarations | 14849 theorems | axioms [propext, Classical.choice, Quot.sound]
+OAI | 189 modules | 7597 declarations | 5508 theorems | axioms [propext, Classical.choice, Quot.sound]

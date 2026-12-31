@@ -1,0 +1,40 @@
+重み付き線形マトロイドパリティ　配布版の再検証
+
+配布 ZIP を新たなディレクトリに展開して検査した記録です。
+同梱の NR53、UMP、OAI はビルド出力のない状態からコンパイルしました。
+mathlib など、マニフェストに固定した 9 件の外部依存だけは既存のビルドを使いました。
+
+配布ファイルの SHA-256
+3905ef63b78c6240b90a7194e019f5a8a0685d8171785a78d7818733a94b6d5e  NR53-Lean.zip
+6fe423dba8c9c8641f452971b27ec8aab3db63d2e7a2e4ad85cbb25328e57bef  証明索引.html
+
+ZIP、Windows の展開先、WSL 側の新規展開先で全 4,657 ファイルが一致しました。
+SHA256SUMS で 4,656 ファイルをビルド前後に検査しました。
+
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Sun Dec 27 05:37:06 UTC 2026
+$ lake build NR53
+Build completed successfully (8010 jobs).
+Sun Dec 27 07:05:57 UTC 2026
+
+同梱の 4,633 モジュールすべてで .olean と .ilean が配布前のビルドとバイト単位で一致しました。
+
+次の各コマンドの出力は、同梱の検査記録とバイト単位で一致しました。
+$ lake env lean Audit.lean
+74253bd39e115898260404a789eb305846a8aa7a6ac0b36e7003178bb18d32d6  checks/axioms.txt
+$ lake env lean AllAxioms.lean
+b4957181e9db1ba54bc201de4ad5867e72f3ebc1a363fb26fb1ae1f9f5230c99  checks/all-axioms.txt
+$ lake env lean ProofTrace.lean
+b15569056b30633431c847b05561e7b9102118f18ae7b8988c857896e7534b53  checks/trace.txt
+$ lake env lean Examples.lean
+4776bd3773a23f355243dcc70dfa3c7113034d1aa20b9bd759eb9bd176deb135  checks/examples.txt
+Sun Dec 27 07:06:43 UTC 2026
+
+同梱ライブラリ全体のカーネル再検査
+Sun Dec 27 07:06:53 UTC 2026
+$ lake env leanchecker --fresh -v NR53
+replaying NR53 with --fresh
+Exit 0
+Sun Dec 27 07:19:42 UTC 2026
+
+主定理の再検査記録は NR53-Lean/checks/kernel.txt に収録しています。
