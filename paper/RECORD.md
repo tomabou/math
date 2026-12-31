@@ -18,7 +18,7 @@
 
 The [earlier bipartite algorithm](https://hexagonmath.org/2612.05948v2) supplies dynamic price and direction queries. Initializing demands and recovering a matching by binary isolation remove the two unweighted searches. The [general-graph paper](https://hexagonmath.org/2612.09194v1) adapts the routines to transportation. Its expected and worst-case bounds concern a different, randomized algorithm.
 
-[Compare the thirteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 ## From the paper to Lean
 
@@ -41,7 +41,7 @@ bash scripts/cache.sh && bash verify-binary.sh
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.06996v1](https://hexagonmath.org/2612.06996v1). Explained how binary isolation replaces two searches, why the program depends on the exponent slack, and when the elementary routine applies. Identified the routines reused in general graphs. The main theorem and Lean proof are unchanged.
+This manuscript revises [Hexagon 2612.06996v1](https://hexagonmath.org/2612.06996v1). Introduced binary isolation in the abstract using a complete bipartite graph with zero costs. Explained how binary isolation replaces two searches, why the program depends on the exponent slack, and when the elementary routine applies. Identified the routines reused in general graphs. The main theorem and Lean proof are unchanged.
 
 ## Building this edition
 

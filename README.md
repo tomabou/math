@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Lean theorem](BinaryNear/Main.lean#L312) · [Proof map](docs/proof-map.md) · [Verification](verification/near/README.md) · [日本語](README.ja.md)
 
-[Hexagon 2612.06996](https://hexagonmath.org/2612.06996) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.06996](https://hexagonmath.org/2612.06996) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
 
 For every fixed $\varepsilon>0$, one deterministic program takes the two side sizes and a list of $m$ numbered edges with arbitrary real weights. It computes both answers in **$O_\varepsilon(1+m^{1+\varepsilon})$ unit-cost operations**.
 

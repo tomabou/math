@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · [英語論文](paper/main.pdf) · [LaTeX](paper/main.tex) · [Lean の主定理](BinaryNear/Main.lean#L312) · [検証手順](verification/near/README.ja.md) · [English](README.md)
 
-[Hexagon 2612.06996](https://hexagonmath.org/2612.06996) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [13本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Hexagon 2612.06996](https://hexagonmath.org/2612.06996) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [14本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 [7 ページの証明](docs/short-proof.ja.pdf)で全体の流れを、[詳細版](docs/near-linear.ja.pdf)で補題の条件と個々の操作数を確認できます。[論文と証明の対応表](docs/proof-map.md)と、ダウンロードしてオフラインで開ける[証明索引](NearProofIndex.html)もあります。
 
