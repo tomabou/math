@@ -1,6 +1,6 @@
 # 重み付き可換行列式の次数の強多項式時間計算
 
-[Hexagon 2612.10471](https://hexagonmath.org/2612.10471) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [13本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Hexagon 2612.10471](https://hexagonmath.org/2612.10471) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [14本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 Kazuki Matoya · [English](README.md) · [論文との対応](docs/Lean-map.md) · [検証の詳細](docs/Verification.md)
 

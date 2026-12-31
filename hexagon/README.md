@@ -1,14 +1,14 @@
-# Thirteen papers on combinatorial optimization and symbolic matrices
+# Fourteen papers on combinatorial optimization and symbolic matrices
 
 [Kazuki Matoya](https://orcid.org/0009-0003-6714-827X) · [Hexagon profile](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e) · [日本語](README.ja.md) · [Assumptions and bounds](bounds.md) · [BibTeX](matoya.bib) · [LaTeX template](template/)
 
-This guide covers thirteen Hexagon records available on 31 December 2026. The record links give the public version history. The PDFs and reading guides point to repository manuscripts. Lean links open the relevant declaration at a specific commit. For a reproducible citation, identify the paper version and the proof revision separately.
+This guide covers fourteen Hexagon records available on 31 December 2026. The record links give the public version history. The PDFs and reading guides point to repository manuscripts. Lean links open the relevant declaration at a specific commit. For a reproducible citation, identify the paper version and the proof revision separately.
 
 ## Where to start
 
 - **Linear matroid intersection.** Choose 04348 for deterministic word RAM instructions including data movement. Choose 05444 for arbitrary common fields and real weights, with separate expected and worst-case operation counts.
 - **Matching.** Follow the two unweighted searches in 05948 and their replacements in 06996. The general-graph algorithm in 09194 handles odd sets and reuses some of the bipartite routines.
-- **Parity.** Compare paired matrix columns in 04817 with endpoint input in 10384. For the graphic case start with Figure 1, Algorithm 1 and Sections 15 and 16.
+- **Parity.** Compare paired matrix columns in 04817 with endpoint input in 10384. In 13268 each pair has a cost and the selected columns must form a basis. For the graphic case start with Figure 1, Algorithm 1 and Sections 15 and 16.
 - **Delta-matroid intersection.** Compare the deterministic decision and recovery guarantees in 04675 with the high-probability optimality guarantee in 09200. In the latter, a failed trial leaves feasibility unresolved.
 - **Edmonds' problem.** Start at 09001. Continue to 09187 for a fixed coefficient rank bound, 10471 for weighted degree and 12918 for faster rank computation on factors. Check the output mode before comparing bounds.
 
@@ -59,6 +59,12 @@ For bipartite graphs the deterministic bounds of [2612.05948v2](https://hexagonm
 The [linear matroid parity algorithm](https://hexagonmath.org/2612.04817v1) takes a full-row-rank matrix of positive rank with paired columns. For a binary incidence matrix, delete one row per connected component to obtain independent rows. Its fixed finite field bound on a binary incidence representation is $O_\varepsilon(mr^{3/2+\varepsilon})$ for positive rank $r$ and $m$ pairs. The graphic algorithm works directly with endpoints, uses tree queries and achieves $O(n+m\sqrt n\log(2n))$ time on the original graph. Table 1 compares simplified instances.
 
 [PDF](../graphic-matroid-parity/paper/paper.pdf) · [TeX](../graphic-matroid-parity/paper/paper.tex) · [Guarantees and history](../graphic-matroid-parity/paper/RECORD.md) · [`GMP.main`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity/GMP.lean#L70)
+
+### [2612.13268](https://hexagonmath.org/2612.13268) · A Deterministic $O_\varepsilon(mn^{5/2+\varepsilon})$ Algorithm for Weighted Linear Matroid Parity
+
+[Linear matroid parity](https://hexagonmath.org/2612.04817) maximizes the number of independent pairs, even when no such set spans. Here an admissible choice must be a basis and minimizes total cost. [Graphic matroid parity](https://hexagonmath.org/2612.10384) uses endpoints and maximizes the number of edge pairs forming a forest.
+
+[PDF](../weighted-linear-matroid-parity/paper/main.pdf) · [TeX](../weighted-linear-matroid-parity/paper/main.tex) · [Guarantees and history](../weighted-linear-matroid-parity/paper/RECORD.md) · [`WeightedLinearMatroidParity.timeBound`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/Lean/PortEpochWeightedParityMain.lean#L9)
 
 ## Delta-matroid intersection
 

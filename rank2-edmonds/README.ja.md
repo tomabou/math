@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · [English](README.md) · [主定理](Rank2/Compiled.lean) · [検証手順と記録](VERIFY.md) · [証明の案内](GUIDE.md) · [主定理からの参照経路](checks/Routes.md)
 
-[Hexagon 2612.12918](https://hexagonmath.org/2612.12918) · [TeX](paper/main.tex) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [13本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Hexagon 2612.12918](https://hexagonmath.org/2612.12918) · [TeX](paper/main.tex) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [14本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 論文 [*A Deterministic Subcubic Algorithm for Edmonds' Problem with Rank-Two Coefficients*](paper/main.pdf) に付属する Lean 4 の形式証明です。第 11 節では、定理 1.1 と一様なプログラムの 2 つの出力モードの対応、および代入点や小行列を求める別の定理について説明します。
 

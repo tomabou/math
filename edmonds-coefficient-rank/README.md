@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · Lean 4.28.0 · mathlib v4.28.0 · Project 0.2.0
 
-[Hexagon 2612.09187](https://hexagonmath.org/2612.09187) · [TeX](paper/main.tex) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.09187](https://hexagonmath.org/2612.09187) · [TeX](paper/main.tex) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
 
 [English paper](paper/main.pdf) · [日本語論文](paper/main-ja.pdf) · [Main theorem](Main.lean#L59-L77) · [Verification](docs/Verification.md) · [日本語](README.ja.md)
 

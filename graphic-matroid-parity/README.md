@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · [Paper](paper/paper.pdf) · [Standalone TeX](paper/paper.tex) · [Abstract](paper/abstract.txt) · [Main theorem](GMP.lean#L70) · [Verification](VERIFICATION.md) · [日本語](README.ja.md) · [日本語の証明解説](docs/guide-ja.md) · [図入り PDF](docs/guide-ja.pdf)
 
-[Hexagon 2612.10384](https://hexagonmath.org/2612.10384) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.10384](https://hexagonmath.org/2612.10384) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
 
 Section 16 identifies the [Lean proof inputs](https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity) in `tomabou/math` at commit `a9c74f3ff31b`.
 

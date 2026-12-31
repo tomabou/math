@@ -110,6 +110,20 @@ Notation is local to each paper. The models count different operations. Read the
 
 [Theorem 1.1 and verification scope](../graphic-matroid-parity/paper/RECORD.md) · [`GMP.main`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity/GMP.lean#L70)
 
+### [2612.13268](https://hexagonmath.org/2612.13268) · Weighted Linear Matroid Parity
+
+| Question | Result |
+|---|---|
+| Input representation | A full-row-rank $m\times n$ matrix with $n/2$ prescribed column pairs. The arithmetic bound assumes $m>0$ |
+| Field and weights | Any field with exact equality. Prices in a linearly ordered abelian group with a positive unit and exact halving. The word bound fixes a finite field $F$ and signed integer weights of magnitude at most $(n+2)^d$ for a fixed integer $d\ge0$ |
+| Output | A minimum-weight basis made of whole pairs or infeasibility. The word bound includes zero rows with the empty answer |
+| Randomness and guarantee | Deterministic for fixed $\varepsilon>0$ |
+| Cost model | Exact arithmetic RAM or a scalar RAM with logarithmic words |
+| Worst-case work | $O_\varepsilon(mn^{5/2+\varepsilon})$ arithmetic RAM instructions (Theorem 1.1). $O_{F,d,\varepsilon}(\max(1,m)\max(1,n)^{5/2+\varepsilon})$ word RAM instructions (Theorem 1.2) |
+| Bit lengths and space | The arithmetic result gives no general bit bound over the rationals |
+
+[Theorem 1.1 and verification scope](../weighted-linear-matroid-parity/paper/RECORD.md) · [`WeightedLinearMatroidParity.timeBound`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/Lean/PortEpochWeightedParityMain.lean#L9)
+
 ## Delta-matroid intersection
 
 ### [2612.04675](https://hexagonmath.org/2612.04675) · Deterministic Weighted Linear Delta-Matroid Intersection

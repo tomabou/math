@@ -1,14 +1,14 @@
-# 組合せ最適化と記号行列の13本
+# 組合せ最適化と記号行列の14本
 
 [Kazuki Matoya](https://orcid.org/0009-0003-6714-827X) · [Hexagon の投稿者ページ](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e) · [English](README.md) · [計算量・仮定の一覧](bounds.md) · [BibTeX](matoya.bib) · [共通 LaTeX](template/README.ja.md)
 
-2026年12月31日時点で Hexagon に掲載された13本を、問題別に読み比べるための案内です。論文番号は Hexagon の各版に共通のページに、PDF はリポジトリの英語原稿に、Lean の宣言名は特定のコミットでの定義箇所に移動します。投稿後の版の確認には Hexagon の履歴を使ってください。
+2026年12月31日時点で Hexagon に掲載された14本を、問題別に読み比べるための案内です。論文番号は Hexagon の各版に共通のページに、PDF はリポジトリの英語原稿に、Lean の宣言名は特定のコミットでの定義箇所に移動します。投稿後の版の確認には Hexagon の履歴を使ってください。
 
 ## 読む順序
 
 - **線形マトロイド交差**　決定的な命令数を追うなら 04348、任意の共通体と実数重みなら 05444。前者はデータ移動も数え、後者は期待値と全乱数列の上限を分けます。
 - **マッチング**　05948 の2回の探索を押さえ、06996 で初期化と復元の変更を追います。09194 は一般グラフで奇集合を扱い、二部グラフの手続きも一部再利用します。
-- **パリティ**　列の対を与える 04817 と、端点から森を扱う 10384 を比べます。10384 は図 1、アルゴリズム 1、第 15 節、第 16 節の順で概要を追えます。
+- **パリティ**　列の対を与える 04817 と、端点から森を扱う 10384 を比べます。13268 では対を丸ごと選び、基底の費用を最小化します。10384 は図 1、アルゴリズム 1、第 15 節、第 16 節の順で概要を追えます。
 - **デルタマトロイド交差**　04675 の決定的な判定と、09200 の高確率での最適解復元を比較します。09200 の単発の失敗から実行不能は判定できません。
 - **Edmonds 問題**　09001 を入口に、係数ランクを固定上限まで拡張する 09187、重み付きの 10471、因子入力で高速化する 12918 に進めます。ランク、小行列、代入点、辞書順最小の台、指数ベクトルは別の出力です。
 
@@ -59,6 +59,12 @@
 辺の端点から直接、和が森となる辺対を最大個数求める。密度ごとの適用範囲を明記。
 
 [PDF](../graphic-matroid-parity/paper/paper.pdf) · [TeX](../graphic-matroid-parity/paper/paper.tex) · [保証範囲と履歴](../graphic-matroid-parity/paper/RECORD.md) · [`GMP.main`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity/GMP.lean#L70)
+
+### [2612.13268](https://hexagonmath.org/2612.13268) · 重み付き線形マトロイドパリティ
+
+対を丸ごと選んだ基底の総費用を最小化。正の行数での算術 RAM と、固定有限体かつ多項式有界な整数重みでのワード RAM の保証を区別。
+
+[PDF](../weighted-linear-matroid-parity/paper/main.pdf) · [TeX](../weighted-linear-matroid-parity/paper/main.tex) · [保証範囲と履歴](../weighted-linear-matroid-parity/paper/RECORD.md) · [`WeightedLinearMatroidParity.timeBound`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/Lean/PortEpochWeightedParityMain.lean#L9)
 
 ## デルタマトロイド交差
 

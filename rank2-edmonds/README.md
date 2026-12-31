@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · [日本語](README.ja.md) · [Main theorem](Rank2/Compiled.lean) · [Verification](VERIFY.md) · [Guide to the proofs](GUIDE.md) · [Paths from the main theorem](checks/Routes.md)
 
-[Hexagon 2612.12918](https://hexagonmath.org/2612.12918) · [TeX](paper/main.tex) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.12918](https://hexagonmath.org/2612.12918) · [TeX](paper/main.tex) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
 
 Section 11 of the [paper](paper/main.pdf) relates Theorem 1.1 to the two output modes of the uniform Lean 4 program and the separate results for explicit witnesses.
 

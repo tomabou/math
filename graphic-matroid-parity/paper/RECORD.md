@@ -18,7 +18,7 @@
 
 The [linear matroid parity algorithm](https://hexagonmath.org/2612.04817v1) takes a full-row-rank matrix of positive rank with paired columns. For a binary incidence matrix, delete one row per connected component to obtain independent rows. Its fixed finite field bound on a binary incidence representation is $O_\varepsilon(mr^{3/2+\varepsilon})$ for positive rank $r$ and $m$ pairs. The graphic algorithm works directly with endpoints, uses tree queries and achieves $O(n+m\sqrt n\log(2n))$ time on the original graph. Table 1 compares simplified instances.
 
-[Compare the thirteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 ## From the paper to Lean
 
@@ -42,7 +42,7 @@ bash replay.sh --fresh
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.10384v1](https://hexagonmath.org/2612.10384v1). Added a reading guide and clarified the comparison across graph densities, the distinction between original and simplified sizes, and the links to verification materials. The main theorem and Lean proof are unchanged.
+This manuscript revises [Hexagon 2612.10384v1](https://hexagonmath.org/2612.10384v1). Contrasted the sparse running time with the cost of forming a fundamental matrix in the abstract. Added a reading guide and clarified the comparison across graph densities, the distinction between original and simplified sizes, and the links to verification materials. The main theorem and Lean proof are unchanged.
 
 ## Building this edition
 

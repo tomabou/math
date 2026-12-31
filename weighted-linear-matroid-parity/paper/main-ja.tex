@@ -34,7 +34,7 @@
 \definecolor{silver}{HTML}{B7C7D1}
 \usepackage[unicode,colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea]{hyperref}
 \hypersetup{pdftitle={\metatitle},pdfauthor={Kazuki Matoya},
- pdfsubject={Minimum-weight parity bases over a field},
+ pdfsubject={最小重みパリティ基底と算術 RAM・ワード RAM の命令数},
  pdfkeywords={linear matroid parity, matroid matching, blossoms, rectangular matrix multiplication, deterministic algorithms, Lean 4}}
 \usepackage{bookmark}
 \usepackage[font=small,labelfont={bf,color=ink},labelsep=period]{caption}
@@ -52,11 +52,6 @@
 \newcommand{\softO}{\widetilde O}
 \DeclareMathOperator{\dist}{dist}
 \newcommand{\code}[1]{\texttt{#1}}
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\sffamily\color{ink}Kazuki Matoya}
-\fancyhead[R]{\small\sffamily\color{ink}\runningtitle}
-\fancyfoot[C]{\small\thepage}
-\renewcommand{\headrulewidth}{0.35pt}
 \titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
 \titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.65em}{}
 \titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0pt}{}
@@ -207,32 +202,121 @@ $B,D$ を加え、$A$ を外すため、費用の増分は $2$ となる。}
 実線はタイトなリンク、枠内の破線は通過対である。}
 \label{fig:renew}
 \end{figure}}
+
+% 日本語版の書誌情報。日付は改訂原稿の作成日。
+\newcommand{\MSTitle}{\metatitle}
+\newcommand{\MSDisplayTitle}{重み付き線形マトロイドパリティに対する\\
+ $O_\eps(mn^{5/2+\eps})$ 時間の決定性アルゴリズム}
+\newcommand{\MSShortTitle}{\runningtitle}
+\newcommand{\MSRecord}{Hexagon 2612.13268}
+\newcommand{\MSRecordLink}{https://hexagonmath.org/2612.13268}
+\newcommand{\MSBeforeDate}{\href{https://hexagonmath.org/2612.13268v1}{v1} の改訂版\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{2026年12月31日}
+\newcommand{\MSMain}{thm:arith}
+\newcommand{\MSProofSection}{sec:formal}
+\newcommand{\MSProofURL}{https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity}
+\newcommand{\MSProofID}{a9c74f3ff31b}
+\newcommand{\MSProofFile}{https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/Lean/PortEpochWeightedParityMain.lean\#L9}
+\newcommand{\MSWordFile}{https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/word-ram/Lean/WordCPUMain.lean\#L19}
+\newcommand{\MSDeclaration}{WeightedLinearMatroidParity.timeBound}
+
+% BEGIN MATOYA SERIES | Japanese LuaLaTeX edition | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% Adapted for LuaTeX-ja, retaining the geometry and heading formats of the article.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{形式検証}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={ja-JP},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\rmfamily}
+\newcommand{\MSSans}{\sffamily}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{表題と要旨}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{連絡先}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}要旨}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{算術 RAM 定理\ref*{\MSMain}}\hspace{1.3em}\hyperref[thm:word]{ワード RAM 定理\ref*{thm:word}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{証明ソース \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\hspace{1.4em}%
+      \href{\MSWordFile}{\texttt{deterministic\_word\_ram}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+
 \begin{document}
-\thispagestyle{plain}
-\pdfbookmark[1]{表題と要旨}{start}
-\begin{center}
-{\color{ink}\bfseries\fontsize{18}{25}\selectfont
- 重み付き線形マトロイドパリティに対する\\[3pt]
- $O_\eps(mn^{5/2+\eps})$ 時間の決定性アルゴリズム\par}
-\vspace{10pt}
-{\large Kazuki Matoya\par}
-\vspace{2pt}
-{\small\href{https://github.com/tomabou}{github.com/tomabou}\par}
-\end{center}
+% Keep the complete arithmetic theorem on the opening page.
+\begingroup\linespread{1.09}\selectfont
+\maketitle
 \begin{abstract}
-体上の行フルランクな $m\times n$ 行列を考える。列はペアに分割され、各ペアに
-重みが付いている。ペアを崩さずに選べる基底のうち重みの総和が最小のものを
-求め、存在しない場合はその旨を判定する。任意に固定した $\eps>0$ に対し、
-$m>0$ ならば算術 RAM 上で $O_\eps(mn^{5/2+\eps})$ 命令を使う決定性
-アルゴリズムを与える。重みは、正の単位と正確な二等分を備えた全順序可換群に
-属してよい。表現体を有限体に固定し、重みを絶対値が多項式で抑えられた整数と
-すれば、対数ビットのワード RAM でも同じ指数を達成する。ランクが偶数のとき
-増大は $m/2$ 回である。各増大では、接触が起こり得る時刻の順に行列の成分を
-調べ、繰り返す基底変換は疎な形で保持し、残りの更新を長方形行列積にまとめる。
-入れ子の花を通る経路を明示し、新しい接触と花の展開が同時に起きて成分が
-打ち消し合う場合も扱う。同点を区別するための比較は、座標を区切って作った
-グラム行列を用いて短いワード上で決定的に行う。
+図\ref{fig:example}の4ペアで最安の $-5$ を残すと $4$ も必要になる。
+残る2ペアなら費用は $-1$ から最小値 $-3$ に下がる。
+任意の体上の行フルランクな $m\times n$ 行列（$m>0$）と列のペア分割が与えられる。
+ペアで作る最小重み基底を求めるか、不存在を判定する。
+固定した $\eps>0$ ごとに算術 RAM の $O_\eps(mn^{5/2+\eps})$ 命令で決定的に解く。
+$\eps<1/2$ なら、$n$ の指数は Iwata と Kobayashi の体演算回数の上界 $O(mn^3)$ の $3$ を下回る。
+重みは正の単位と正確な二等分を備えた全順序可換群に属してよい。
+固定有限体上で、重みが $|w_e|\le(n+2)^d$ を満たす符号付き整数（$d\ge0$ は固定）なら、対数ビットのワード RAM でも同じ指数を達成する。
+接触が起こり得る時刻の順に行列の成分を調べ、基底変換を長方形行列積にまとめる。
+両モデルでの正当性と命令数の上界を Lean~4 で証明している。
 \end{abstract}
+\MSGuide{表\ref{tab:bounds}で計算量を比較し、第\ref{sec:overview}節で4ペアの交換を追う。
+第\ref{sec:formal}節に二つの形式証明との対応を示す。}
+\endgroup
 
 \section{はじめに}\label{sec:intro}
 
@@ -1905,13 +1989,13 @@ $A\oplus A$ を作る。各ラインの一つ目のコピーに費用 $-w_e$、�
 ことを前提としない。逆に第\ref{sec:state}節から第\ref{sec:word}節の証明は、
 通常の数学と引用した長方形行列積の定理だけを使う。対応を明確にするため、
 形式証明の入口を記す。ソースは
-\href{https://github.com/tomabou/math}{\texttt{tomabou/math}} の
+\href{\MSProofURL}{\texttt{tomabou/math} のコミット \texttt{\MSProofID}} の
 \texttt{weighted-linear-matroid-parity} ディレクトリに整理した。Lean ファイルは
 元プロジェクトのリビジョン
 \path{0c5c9c4c16132c5a461b80d050204c52478350e8} に一致する。
 
 \paragraph{算術機械}
-入口は \texttt{PortEpochWeightedParityMain.lean} である。定理
+入口は \href{\MSProofFile}{\texttt{PortEpochWeightedParityMain.lean}} である。定理
 \path{WeightedLinearMatroidParity.timeBound} は
 \texttt{FiveMachine.Goal} を証明する。各整数 $k\ge1$ に対して、体、価格の
 構造、次元、条件を満たす入力を決める前に一つのプログラムと定数 $C_k$ が選べる。
@@ -1924,7 +2008,7 @@ $A\oplus A$ を作る。各ラインの一つ目のコピーに費用 $-w_e$、�
 ついて実行不能であることが仕様として要求される。
 
 \paragraph{ワード機械}
-\texttt{WordCPUMain.lean} の名前空間
+\href{\MSWordFile}{\texttt{WordCPUMain.lean}} の名前空間
 \path{WordAudit.Clock.Agenda.Send.High.Grid} にある定理
 \texttt{deterministic\_word\_ram} は \texttt{EpsilonUniform} を証明する。
 整数指数の形では
@@ -1966,10 +2050,10 @@ $O(\log(n+2))$ ステップで実装できる。第\ref{sec:word}節と同様に
 
 \paragraph{作成方法}
 元の算術アルゴリズムとその Lean 証明の開発には AI による支援を用いた。
-本稿では二つの形式化と関連文献の調査、数学的な論証の構成と検討、日英の
+初版では二つの形式化と関連文献の調査、数学的な論証の構成と検討、日英の
 執筆、計算例の検算コードの作成と実行、両プロジェクトのビルドとカーネルでの
-再検査に OpenAI Codex を用いた。形式的な検査が及ぶのは上記の Lean の
-主張である。
+再検査に OpenAI Codex を用いた。今回の改訂では、要旨と読者向けの案内の編集、
+日本語版の組版にも OpenAI Codex を用いた。形式的な検査が及ぶのは上記の Lean の主張である。
 \clearpage
 \begingroup
 \small

@@ -10,7 +10,7 @@
 \newcommand{\lmname}{Lemma}
 \newcommand{\prname}{Proposition}
 \newcommand{\crname}{Corollary}
-\usepackage[margin=27mm,top=27mm,bottom=26mm,headheight=16pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx,enumitem}
 \usepackage{tikz,fancyhdr,xcolor,titlesec,needspace,xurl}
 \usetikzlibrary{calc,fit,positioning,backgrounds}
@@ -38,16 +38,7 @@
 \newcommand{\softO}{\widetilde O}
 \DeclareMathOperator{\dist}{dist}
 \newcommand{\code}[1]{\texttt{#1}}
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\sffamily\color{ink}Kazuki Matoya}
-\fancyhead[R]{\small\sffamily\color{ink}\runningtitle}
-\fancyfoot[C]{\small\thepage}
-\renewcommand{\headrulewidth}{0.35pt}
-\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
-\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.65em}{}
 \titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0pt}{}
-\titlespacing*{\section}{0pt}{3.1ex plus .5ex minus .4ex}{1.6ex}
-\titlespacing*{\subsection}{0pt}{2.6ex plus .4ex minus .4ex}{1.1ex}
 \titlespacing*{\paragraph}{0pt}{1.85ex plus .3ex minus .3ex}{.6em}
 \newenvironment{procedure}[1]{\par\medskip\noindent
  \begin{minipage}{\linewidth}
@@ -195,37 +186,115 @@ moves from $a_1$ to $b_2'$. Solid edges are tight links and
 dashed edges inside the boxes are legs.}
 \label{fig:renew}
 \end{figure}}
+
+% Manuscript metadata. The date is the preparation date of this revision.
+\newcommand{\MSTitle}{A Deterministic $O_\varepsilon(mn^{5/2+\varepsilon})$ Algorithm for Weighted Linear Matroid Parity}
+\newcommand{\MSPaperTitle}{A Deterministic O\string_epsilon(m n\string^(5/2+epsilon)) Algorithm for Weighted Linear Matroid Parity}
+\newcommand{\MSDisplayTitle}{A Deterministic $O_\varepsilon(mn^{5/2+\varepsilon})$ Algorithm for\\Weighted Linear Matroid Parity}
+\newcommand{\MSShortTitle}{Weighted Linear Matroid Parity}
+\newcommand{\MSRecord}{Hexagon 2612.13268}
+\newcommand{\MSRecordLink}{https://hexagonmath.org/2612.13268}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.13268v1}{v1}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSMain}{thm:arith}
+\newcommand{\MSProofSection}{sec:scope}
+\newcommand{\MSProofURL}{https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity}
+\newcommand{\MSProofID}{a9c74f3ff31b}
+\newcommand{\MSDeclaration}{WeightedLinearMatroidParity.timeBound}
+\newcommand{\MSProofFile}{https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/Lean/PortEpochWeightedParityMain.lean\#L9}
+\newcommand{\MSTextWidth}{156mm}
+
+% BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% The single-file editions contain this block verbatim for offline compilation.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{Formal verification}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={en},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\fontfamily{lmr}\selectfont}
+\newcommand{\MSSans}{\fontfamily{lmss}\selectfont}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{Title and abstract}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{Contact}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}Abstract.}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{Theorem~\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{Proof sources \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+
 \begin{document}
-\thispagestyle{plain}
-\pdfbookmark[1]{Title and abstract}{start}
-\begin{center}
-{\color{ink}\bfseries\fontsize{19}{23}\selectfont
- A deterministic $O_\eps(mn^{5/2+\eps})$ algorithm for\\[3pt]
- weighted linear matroid parity\par}
-\vspace{10pt}
-{\large Kazuki Matoya\par}
-\vspace{2pt}
-{\small\href{https://github.com/tomabou}{github.com/tomabou}\par}
-\end{center}
+\maketitle
 \begin{abstract}
-Given a full-row-rank $m\times n$ matrix over a field, with columns
-partitioned into weighted pairs, we find a minimum-weight basis
-made of whole pairs or report infeasibility. For every fixed
-$\eps>0$, a deterministic algorithm uses
-$O_\eps(mn^{5/2+\eps})$ arithmetic RAM instructions for $m>0$.
-Weights belong to a separate linearly ordered abelian group with exact
-halving and a positive unit. Over a fixed finite field and for
-polynomially bounded signed integer weights we obtain the same
-exponent on a logarithmic-word RAM. The algorithm makes $m/2$
-augmentations in even rank. We bound the work within one
-augmentation by ordering prospective contacts before probing the
-matrix, maintaining repeated changes of basis sparsely, and
-batching the remaining updates into rectangular products.
-An explicit account of the passages through nested blossoms
-handles cancellations at a simultaneous contact and release.
-Block Gram matrices implement the tie-breaking comparisons
-deterministically on short words.
+Why discard the cheapest pair? In our four-pair example it costs $-5$ but forces a second pair at $4$. The other two form an optimal basis, cutting the cost from $-1$ to $-3$. Given a full-row-rank $m\times n$ matrix over any field with $m>0$ and columns partitioned into weighted pairs, we find a minimum-weight basis of whole pairs or report infeasibility. For fixed $\varepsilon>0$, our deterministic algorithm uses $O_\varepsilon(mn^{5/2+\varepsilon})$ arithmetic RAM instructions. For $\varepsilon<1/2$ the exponent of $n$ is lower than in the $O(mn^3)$ field-operation bound of Iwata and Kobayashi. Weights lie in a linearly ordered abelian group with exact halving and a positive unit. We probe entries in order of potential contact and batch updates into rectangular products. Over a fixed finite field with polynomially bounded signed integer weights, we attain the same exponent on a logarithmic-word RAM. Lean 4 verifies correctness and instruction bounds for both formal machines.
 \end{abstract}
+\MSGuide{See Figure~\ref{fig:example} for the exchange, Theorem~\ref{thm:word} for the word RAM and Section~\ref{sec:scope} for both Lean developments.}
 
 \section{Introduction}\label{sec:intro}
 
@@ -425,7 +494,6 @@ and exchange rules. Sections~\ref{sec:cost} and~\ref{sec:word}
 prove the two bounds. Section~\ref{sec:scope} records a reduction
 to \eqref{eq:problem} and the precise relation to the accompanying
 Lean developments.
-\clearpage
 \section{Concepts and overview}\label{sec:overview}
 
 \subsection{Why the cheapest pair can leave the basis}
@@ -635,7 +703,6 @@ For the running time, the key combinatorial bounds are
 Lemma~\ref{lem:count} on changes of the search and
 Lemma~\ref{lem:probes} on unsuccessful probes. These are
 separate counts. A single change can affect many matrix entries.
-\clearpage
 \section{The matrix and the optimality argument}\label{sec:state}
 
 From now on $m$ is even and positive. All order comparisons are
@@ -2246,7 +2313,7 @@ Their statements do not depend on a reader accepting the
 informal data structure analysis above. Conversely, the proof
 in Sections~\ref{sec:state}--\ref{sec:word} uses only ordinary
 mathematics and the cited rectangular multiplication theorem.
-See \href{https://github.com/tomabou/math}{\texttt{tomabou/math}},
+See \href{https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity}{\texttt{tomabou/math}},
 directory \texttt{weighted-linear-matroid-parity}. The Lean
 files match the original project's revision
 \path{0c5c9c4c16132c5a461b80d050204c52478350e8}.
@@ -2267,7 +2334,7 @@ against every selection for a negative answer.
 
 \paragraph{Word machine.}
 In \texttt{WordCPUMain.lean}, the declaration
-\texttt{deterministic\_word\_ram} in namespace
+\href{https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/word-ram/Lean/WordCPUMain.lean\#L19}{\texttt{deterministic\_word\_ram}} in namespace
 \path{WordAudit.Clock.Agenda.Send.High.Grid} proves
 \texttt{EpsilonUniform}. The integer-exponent version uses
 \[
@@ -2322,9 +2389,10 @@ developed with AI assistance. OpenAI Codex was used to examine
 the two formal developments and related literature, develop and
 check the mathematical arguments in this exposition, draft the
 English and Japanese texts, write and run the example checks,
-and rebuild and replay both Lean projects. The formal checks
+and rebuild and replay both Lean projects for the original version.
+OpenAI Codex also assisted with the editorial revision of the abstracts.
+The formal checks
 apply to the Lean statements specified above.
-\clearpage
 \begingroup
 \small
 \phantomsection\pdfbookmark[1]{\refname}{refs}
@@ -2420,7 +2488,6 @@ In \emph{Algebraic Methods in Graph Theory}, Vol.~II,
 Colloquia Mathematica Societatis J\'anos Bolyai 25,
 495--517. North-Holland, 1981.
 
-\newpage
 \bibitem{WMI}
 K.~Matoya.
 Deterministic weighted linear matroid intersection on a word RAM.

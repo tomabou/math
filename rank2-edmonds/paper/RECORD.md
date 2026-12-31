@@ -18,7 +18,7 @@
 
 This paper speeds up rank and witness recovery for factored rank-two inputs. For the explicit matrices of [2612.09001](https://hexagonmath.org/2612.09001), reading and factoring the coefficients can cost cubic time. [2612.09187](https://hexagonmath.org/2612.09187) allows any fixed rank bound. [2612.10471](https://hexagonmath.org/2612.10471) optimizes the weight of a determinant monomial, a different objective from lexicographic support recovery.
 
-[Compare the thirteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 ## From the paper to Lean
 
@@ -42,7 +42,7 @@ bash verify.sh
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.12918v1](https://hexagonmath.org/2612.12918v1). Distinguished factored and dense inputs, rank and least-support costs, uniform Lean guarantees and separate witness results. Added links to examples and verification steps. The main theorem and Lean proof are unchanged.
+This manuscript revises [Hexagon 2612.12918v1](https://hexagonmath.org/2612.12918v1). Compared the cubic dense scan and subcubic factored bound in the abstract. Distinguished factored and dense inputs, rank and least-support costs, uniform Lean guarantees and separate witness results. Added links to examples and verification steps. The main theorem and Lean proof are unchanged.
 
 ## Building this edition
 

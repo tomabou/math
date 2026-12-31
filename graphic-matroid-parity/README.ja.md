@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · [英語論文](paper/paper.pdf) · [単独で組版できる TeX](paper/paper.tex) · [要旨](paper/abstract.txt) · [主定理](GMP.lean#L70) · [解と費用を結ぶ証明](docs/Inspect.ja.md) · [検証手順](VERIFICATION.md) · [English](README.md) · [日本語の証明解説](docs/guide-ja.md) · [図入り PDF](docs/guide-ja.pdf)
 
-[Hexagon 2612.10384](https://hexagonmath.org/2612.10384) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [13本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Hexagon 2612.10384](https://hexagonmath.org/2612.10384) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [14本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 論文 *A Deterministic Algorithm for Graphic Matroid Parity* に対応する Lean 4 の証明です。GitHub 上の配置先は [tomabou/math の graphic-matroid-parity ディレクトリ](https://github.com/tomabou/math/tree/main/graphic-matroid-parity) です。
 
