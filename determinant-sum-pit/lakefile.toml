@@ -1,0 +1,15 @@
+name = "determinant-sum-pit"
+version = "0.1.0"
+defaultTargets = ["DetSumPIT"]
+
+[leanOptions]
+warningAsError = true
+
+[[require]]
+name = "symbolic-rank-bounded"
+path = "../edmonds-coefficient-rank"
+
+[[lean_lib]]
+name = "DetSumPIT"
+roots = ["DetSumPIT", "PITShift", "PITLine", "PITResponse", "PITSearch",
+  "PITDeterminant", "PITDetCost", "PITPack", "PITShape", "PITPad", "PITPrepare", "PITCost", "PITPoly", "PITPlan", "PITField", "PITRational"]

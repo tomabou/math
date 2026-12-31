@@ -1,0 +1,1591 @@
+% Self-contained pdfLaTeX preprint. Run pdfLaTeX three times without shell escape.
+% Kazuki Matoya. English edition. Bibliography and vector figure included.
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\usepackage{bookmark}
+\usepackage{etoolbox}
+\setlength{\parindent}{1.12em}
+\setlength{\parskip}{1.4pt plus .3pt}
+\setlength{\emergencystretch}{1.6em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt,parsep=1pt}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\newcommand{\K}{\mathbb K}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\B}{\mathcal B}
+\newcommand{\V}{\mathcal V}
+\newcommand{\A}{\mathcal A}
+\newcommand{\J}{\mathcal J}
+\newcommand{\E}{\mathcal E}
+\newcommand{\smallset}[2]{\mathcal S_{#1}(#2)}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\vecop}{\operatorname{vec}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\scor}{\operatorname{score}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\lc}{\operatorname{lc}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\hts}{\operatorname{ht}}
+\newcommand{\ctr}{\mathsf{Center}}
+\newcommand{\base}{\mathsf{Start}}
+\newcommand{\degree}{\operatorname{deg}}
+\newcommand{\mainalg}{\mathsf{Test}}
+\newcommand{\heading}[1]{\par\smallskip\noindent{\bfseries\color{MSInk}#1}\enspace\ignorespaces}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\hx}[1]{\href{https://hexagonmath.org/#1}{Hexagon \texttt{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{\nolinkurl{arXiv:#1}}}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:algorithm}
+\newcommand{\MSAuthor}{Kazuki Matoya}
+\newcommand{\MSTextWidth}{158mm}
+\newcommand{\ENtitle}{Deterministic Identity Testing for Fixed Sums of Determinants with Bounded Coefficient Rank}
+\newcommand{\ENdisplay}{Deterministic Identity Testing for Fixed Sums\\of Determinants with Bounded Coefficient Rank}
+\newcommand{\MSTitle}{\ENtitle}
+\newcommand{\MSDisplayTitle}{\ENdisplay}
+\newcommand{\MSShortTitle}{Identity Testing for Fixed Sums of Determinants}
+\newcommand{\MSRecord}{Preprint}
+\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSProofHeading}{Algorithm}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+% BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% The single-file editions contain this block verbatim for offline compilation.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{Formal verification}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={en},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\fontfamily{lmr}\selectfont}
+\newcommand{\MSSans}{\fontfamily{lmss}\selectfont}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{Title and abstract}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{Contact}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}Abstract.}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{Theorem~\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{Proof sources \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+\hypersetup{pdfsubject={Polynomial identity testing, commutative determinants and coefficient rank}}
+\newcommand{\algstart}[1]{\par\medskip\noindent\begin{minipage}{\linewidth}%
+  \MSRuleLine{MSAccent}{.7pt}\vspace{4pt}{\noindent\bfseries\color{MSInk}#1\par}%
+  \begin{enumerate}[label={\color{MSAccent}\bfseries\arabic*.},leftmargin=1.75em,topsep=3pt,itemsep=3pt]}
+\newcommand{\algend}{\end{enumerate}\vspace{2pt}\MSRuleLine{MSRule}{.5pt}%
+  \end{minipage}\par\medskip}
+\newcommand{\cube}[2]{%
+  \begin{tikzpicture}[baseline=0pt,x=1cm,y=1cm,vertex/.style={circle,inner sep=0pt,minimum size=4pt,fill=MSSlate},
+      trial/.style={circle,inner sep=0pt,minimum size=5.6pt,fill=MSAccent},
+      edge/.style={MSRule,thin},chosen/.style={MSAccent,very thick},
+      every node/.style={font=\small}]
+    \coordinate (a) at (0,0);
+    \coordinate (b) at (2.65,0);
+    \coordinate (c) at (0,1.38);
+    \coordinate (d) at (2.65,1.38);
+    \coordinate (e) at (.93,.68);
+    \coordinate (f) at (3.58,.68);
+    \coordinate (g) at (.93,2.06);
+    \coordinate (h) at (3.58,2.06);
+    \draw[edge] (a)--(b)--(d)--(c)--cycle (e)--(f)--(h)--(g)--cycle
+      (a)--(e) (b)--(f) (c)--(g) (d)--(h);
+    \foreach \v in {a,b,c,d,e,f,g,h} \node[vertex] at (\v) {};
+    \ifnum#1=1
+      \draw[chosen] (a)--(b) (a)--(c) (a)--(e);
+      \foreach \v in {a,b,c,e} \node[trial] at (\v) {};
+      \node[below left,text=MSAccent] at (a) {$000$};
+      \node[left,text=MSSlate] at (g) {$011$};
+    \else
+      \draw[chosen,-{Stealth[length=5pt]},shorten >=3.5pt] (g)--(h);
+      \node[trial] at (g) {};
+      \node[below left,text=MSSlate] at (a) {$000$};
+      \node[left,text=MSAccent] at (g) {$011$};
+      \node[above,text=MSAccent] at (2.255,2.06) {$+e_1$};
+    \fi
+    \node[circle,inner sep=0pt,minimum size=6.2pt,fill=MSInk] at (h) {};
+    \node[right,text=MSInk] at (h) {$111$};
+    \node[below,text=MSInk] at (1.79,-.42) {#2};
+  \end{tikzpicture}}
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Fix the number $s$ of summands and a rank bound $d$. Given $s$ explicit affine
+matrix pencils in the same commuting variables, we test in deterministic polynomial
+time whether a prescribed linear combination of their determinants is the zero
+polynomial. Each variable coefficient matrix has rank at most $d$.
+The constant matrices, weights and matrix orders are unrestricted. The algorithm
+uses arithmetic and zero tests over the input field, which may be finite. Over the rationals all intermediate values have polynomial bit length.
+
+From the pencils we construct a polynomial-size set of points over an extension
+field that preserves all linear relations among the determinants. For $s\ge1$,
+a nonsingular evaluation minor of maximum order can be realized by moving at
+most $\ell=\lfloor\log_2 s\rfloor$ coordinates per row from a common point.
+After column scaling, this minor has degree at most $sd\ell$ in the entries of
+a single response matrix. The common center theorem for bounded-degree tests
+then lets us find the points without knowing the minor.
+\end{abstract}
+\MSGuide{Section~\ref{sec:idea} explains the idea.
+Sections~\ref{sec:eval}--\ref{sec:transfer} prove the spanning property.
+Section~\ref{sec:cost} proves the cost bounds.
+Appendix~\ref{app:center} supplies the common center argument.}
+
+\Needspace{5\baselineskip}
+\section{Introduction}\label{sec:intro}
+
+Two determinants can agree on every coordinate hyperplane through the origin
+and disagree elsewhere. Let $S$ be the permutation matrix of an $n$-cycle and
+$X=\diag(x_1,\ldots,x_n)$. For $n\ge 2$ the only contributing permutations
+below are the identity and the cycle, so
+\begin{equation}\label{eq:cycle}
+  \det(I-XS)-\det I=-x_1\cdots x_n.
+\end{equation}
+At the origin both matrices are invertible. Yet their determinants agree
+until \emph{all} coordinates have changed, even though each variable occurs
+in just one entry. How can we distinguish cancellation at the points we
+test from a polynomial identity?
+
+Let $K$ be a field. The input gives $c_j\in K$ and square matrices
+$A_{j0},\ldots,A_{jn}$ over $K$ of order $m_j\le m$, for $1\le j\le s$.
+Write
+\begin{equation}\label{eq:input}
+ M_j(x)=A_{j0}+\sum_{i=1}^n x_i A_{ji},\qquad
+ F_j(x)=\det M_j(x),\qquad P(x)=\sum_{j=1}^s c_j F_j(x).
+\end{equation}
+The variables commute. Throughout, $P=0$ means equality in $K[x_1,\ldots,x_n]$.
+The input is explicit, so the algorithm can inspect the matrices.
+
+\Needspace{5\baselineskip}
+\begin{theorem}\label{thm:main}
+For every fixed $s,d\in\N$ there are deterministic algorithms and polynomials
+$T_{s,d},B_{s,d}$ with the following guarantees.
+If $\rk_K A_{ji}\le d$ for all $j$ and $i\ge 1$, the answer is $1$ exactly
+when $P=0$, and $0$ otherwise.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Over every field $K$, the number of elementary operations is at most
+$T_{s,d}(m+n)$.
+\item Over $\Q$, a direct arithmetic algorithm has the same time bound.
+If each input scalar uses at most $H$ bits, all intermediate scalars,
+including the integers used to reduce fractions, have bit length at most
+$B_{s,d}(m+n+H)$.
+\end{enumerate}
+\end{theorem}
+
+The model charges one unit for a field operation, a zero test, an elementary
+index operation or comparison, or a single array access. The bounds include
+initialization from the dimensions and hold even if the rank promise fails.
+The degrees and coefficients of both polynomials may depend on $s,d$.
+We use $\N=\{0,1,\ldots\}$ and $[n]=\{1,\ldots,n\}$.
+The rational algorithm needs no precision parameter. We use explicit dimension
+ranges and dense input arrays, so one may take $H$ to be the total bit
+length of the scalar data.
+
+\Needspace{5\baselineskip}
+\subsection{Related work}\label{sec:related}
+
+\heading{One determinant.}
+Edmonds~\cite{Edmonds} related systems of distinct representatives to ranks
+of matrices with indeterminate entries and asked about repeated variables.
+For a square affine pencil, the symbolic rank is full precisely when its
+determinant is a nonzero polynomial. Random evaluation also works for the sum
+in~\eqref{eq:input}. Since $\deg P\le m$, independent uniform coordinates
+from a finite set $\Gamma$ in an extension field miss a nonzero $P$ with
+probability at most $m/|\Gamma|$ by the polynomial identity bound
+of Zippel and Schwartz~\cite{Zippel,Schwartz}.
+
+For rank-one coefficients and zero constant term, the pencil is
+$U\diag(x)V$. Cauchy--Binet identifies the coefficient of each squarefree
+monomial of the right degree with the product of two minors. Existence of a
+nonzero coefficient is a common independence question for two linear
+matroids~\cite{Lovasz}. Ivanyos, Karpinski and Saxena~\cite{IKS} allow an
+arbitrary constant term. Gurjar and Thierauf~\cite{GT} give a
+quasipolynomial isolation construction for linear matroid intersection
+and an application to black-box identity testing.
+
+Matoya~\cite{RankTwo,Fast} treats coefficient rank two, and
+\cite[Theorem~1]{Bounded} gives deterministic polynomial time for the
+commutative rank of one rectangular pencil for every fixed $d$. We use a
+stronger ingredient of that argument. Theorem~3 of~\cite{Bounded} locates
+a center from which \emph{every} nonvanishing bounded-degree polynomial
+test on a response matrix can succeed after a change in few coordinates.
+The test may be chosen after the center. We give the proof in
+Appendix~\ref{app:center}.
+
+\heading{Two determinants and principal minors.}
+The coefficient of $\prod_{i\in I}x_i$ in $\det(I_n+\diag(x)A)$ is
+$\det A[I,I]$, by multilinearity in the rows. Hence equality of two such
+polynomials asks whether all corresponding principal minors agree.
+Chatterjee, Ghosh, Gurjar and Raj~\cite[Theorems~1.2 and~1.3 of the full version]{CGGR}
+give a deterministic polynomial-time algorithm for principal minor equivalence
+and use it to test equality of two affine determinants with rank-one variable
+coefficients over any field. This gives $s=2,d=1$ here, since we can append a scalar weight as a
+constant diagonal block of order one and pad by identities. Aravind,
+Chatterjee, Ghosh, Gurjar, Raj and Saha~\cite[Theorems~1.1 and~1.2 of the full version]{ACGGRS}
+subsequently placed principal minor equivalence in NC. They also give a
+randomized reconstruction algorithm from black-box queries under additional
+field assumptions.
+
+More generally, each matrix determines a vector of principal minors.
+We can ask which linear relations hold among several such vectors. For any fixed number of matrices, Corollary~\ref{cor:relations}
+gives a basis of all such relations without enumerating the $2^n$ coordinates.
+
+\heading{Bounded occurrences and sums.}
+A read-$d$ determinant has a matrix of constants and variables in which
+each variable occurs at most $d$ times~\cite{AJ}. Its variable coefficients
+have rank at most $d$. Conversely, write one of our pencils as
+$A+UX_d(x)V$, where $X_d(x)=\diag(x_1 I_d,\ldots,x_n I_d)$, by factoring
+each coefficient through $K^d$. Block elimination gives
+\begin{equation}\label{eq:read}
+ \det\begin{pmatrix} A&U&0\\0&I&X_d(x)\\ V&0&I\end{pmatrix}
+ =\det(A+UX_d(x)V).
+\end{equation}
+Indeed, subtract $U$ times the second block row from the first, then add
+$UX_d(x)$ times the third. This extends the rank-one conversion
+in~\cite[Lemma~4.3]{GT}. The order grows by $2nd$. Thus Theorem~\ref{thm:main}
+also tests a fixed sum of read-$d$ determinants. Joglekar~\cite[Theorem~1]{Joglekar}
+studies the expressive power of such sums for $d=1$, proving that the
+permanent requires exponentially many summands outside characteristic two.
+
+Gurjar, Korwar, Saxena and Thierauf~\cite{GKST} give a polynomial-time
+white-box test for a fixed sum of read-once oblivious arithmetic branching
+programs, even with different variable orders. Kintali~\cite{Kintali}
+treats bounded-read arithmetic formulas. In these models a variable's
+occurrences are restricted in a branching program or a formula. Here the
+restriction is on the input to a determinant. Expanding the determinant
+into a formula need not preserve that restriction.
+
+\heading{Rank concentration.}
+Shifting a vector of polynomials to expose a basis of its coefficients on
+small supports is central to the work of Agrawal, Saha and Saxena~\cite{ASS}
+and Forbes, Saptharishi and Shpilka~\cite{FSS}. In particular,
+\cite[Corollary~3.22 of the full version]{FSS} gives support
+$\lfloor\log_2 s\rfloor$ for $s$ coordinates under a suitable symbolic shift,
+using Hasse derivatives. Section~\ref{sec:eval} proves the evaluation form
+needed here directly. Its combination with the common center theorem turns
+a statement about a generic shift into a deterministic search for the
+given pencils.
+
+\Needspace{5\baselineskip}
+\subsection{The idea of the algorithm}\label{sec:idea}
+
+Consider the row $f(x)=(F_1(x),\ldots,F_s(x))$ over an infinite extension
+of $K$. Testing $P=0$ asks whether the column of weights annihilates the
+span of these rows. We can therefore look for a small set of points
+that captures the whole span. The same points will serve every choice
+of weights.
+
+\begin{figure}[ht]
+\centering
+\cube{1}{From the origin}\hspace{2.3cm}\cube{2}{From a new center}
+\caption{For~\eqref{eq:cycle} with $n=3$, the origin and its three neighbors
+give the same row $(1,1)$. At $011$ and $111$ the rows are $(1,1)$ and
+$(0,1)$. A single coordinate change now suffices.}
+\label{fig:cube}
+\end{figure}
+
+Assume $s\ge1$. A basis of rows has a nonzero square minor. We show that its rows can
+be taken near \emph{one} center, each using at most
+$\ell=\lfloor\log_2 s\rfloor$ extra coordinates. This leaves the task of
+finding a useful center. The minor can still have large degree as a function
+of the center, even for two rows.
+
+First find candidate starting points at one of which all nonzero determinants
+survive. Near such a point we can factor a common scalar out of each
+column of the minor. The remaining entries describe how each determinant
+changes under a sparse perturbation. In a matrix representation of each change, one
+variable affects at most $d$ rows. The resulting minor has degree at most
+$sd\ell$ in the entries of the response matrix. We can now run the common center search
+on all pencils together. It uses the matrices alone. Neither the basis
+nor the minor has to be identified. The last step evaluates the original
+sum on a small grid around each center.
+
+\Needspace{5\baselineskip}
+\section{A basis near one point}\label{sec:eval}
+
+We work over an infinite field $E$. Later $E$ will be $K(t)$ or $\Q$.
+For a vector $v\in E^n$, let $\supp v=\{i:v_i\ne0\}$. Write $v_T$ for
+the vector that agrees with $v$ on $T$ and is zero elsewhere.
+
+\heading{Two elementary facts.}
+A nonzero polynomial of individual degrees at most $D$ has a nonzero value
+on $\Gamma^n$ whenever $|\Gamma|>D$. Indeed, choose values for the first
+$n-1$ variables that keep a nonzero coefficient in the last variable, then
+avoid its roots. Induction starts with a nonzero constant. Over an infinite
+field a finite list of nonzero polynomials can consequently be kept nonzero
+at once, by applying the assertion to their product.
+
+For a polynomial row $f=(f_1,\ldots,f_s)$, put
+\[
+ W=\spn_E\{f(x):x\in E^n\},\qquad r=\dim_E W.
+\]
+The space $W$ equals the span of the coefficient rows of $f$. Every evaluation is a
+linear combination of coefficient rows, and any column annihilating all
+evaluations annihilates every coefficient by the first fact. The two spaces
+thus have the same annihilator.
+
+\Needspace{5\baselineskip}
+\begin{lemma}[Sparse changes of the rows]\label{lem:sparse}
+Suppose $r>0$. There are $r$ columns $J$ and $r$ fixed vectors
+$v_1,\ldots,v_r$ with $|\supp v_i|\le\lfloor\log_2 r\rfloor$ such that
+\begin{equation}\label{eq:Delta}
+ H(x)=\det\big(f_j(x+v_i)\big)_{1\le i\le r,\,j\in J}
+\end{equation}
+is a nonzero polynomial.
+\end{lemma}
+
+\begin{proof}
+Choose a basis of evaluation rows and a nonsingular minor in columns $J$.
+Taking the evaluation points as the $v_i$ makes $H(0)\ne0$.
+Keep $J$ fixed and choose shifts with $H\ne0$ minimizing
+$\sum_i|\supp v_i|$.
+
+Fix a row, write $w$ for its shift and $S=\supp w$, and let $g$ be the
+restriction of $f$ to $J$. At a center $x$, replacing that row by $u\in E^r$
+gives a linear functional $D_x(u)$, with
+\[
+ D_x(g(x+w))=H(x),\qquad
+ D_x(g(x+v))=0\quad\text{if }|\supp v|<|S|.
+\]
+The second equality holds at every $x$ by minimality.
+Choose $b$ for which $H(b-w_{S\setminus T})\ne0$ for every $T\subseteq S$.
+Each translate of $H$ is nonzero, so a common $b$ exists.
+
+We claim that the $2^{|S|}$ rows $g(b+w_T)$ are independent. In a nontrivial
+relation, choose an inclusion-maximal $T$ having a nonzero coefficient.
+Apply $D_x$ at $x=b-w_{S\setminus T}$. The row for $T$ contributes $H(x)\ne0$
+before multiplication by its coefficient. For every other $U$ with nonzero
+coefficient, some element of $T$ is missing from $U$. Hence
+\[
+ b+w_U=x+(w_U+w_{S\setminus T}),\qquad
+ \supp(w_U+w_{S\setminus T})\subsetneq S.
+\]
+Its contribution vanishes. This contradicts the relation and proves
+$2^{|S|}\le r$. The same argument applies to each row.
+\end{proof}
+
+\heading{Sharpness.}
+Take the $2^k$ monomials $\prod_{i\in T}x_i$ for $T\subseteq[k]$,
+each a diagonal determinant with coefficient ranks at most one. For every
+center $b$, their span contains the nonzero polynomial
+$\prod_{i=1}^k(x_i-b_i)$. It vanishes whenever fewer than $k$ coordinates
+change from $b$. Thus the support bound for a basis about one point is sharp
+already for this family. The final search below also pays for finding the
+center.
+
+\Needspace{5\baselineskip}
+\section{Response matrices and the common center}\label{sec:center}
+
+This section specifies the search subroutine. It accepts a matrix divided into
+blocks and a grid. Its guarantee concerns polynomials in a different matrix,
+the response. Keeping these two matrices distinct will also clarify why the
+algorithm never evaluates the minor in Lemma~\ref{lem:sparse}.
+
+\Needspace{7\baselineskip}
+\subsection{Translation and restriction}\label{sec:translation}
+
+Let $C$ be an $n$ by $n$ array of $b$ by $b$ blocks over $E$, put $N=nb$,
+and let $X_b(u)=\diag(u_1 I_b,\ldots,u_n I_b)$. Write
+\[
+ D_C(u)=I_N-X_b(u)C,\qquad \Delta_C(u)=\det D_C(u).
+\]
+We call $u$ \emph{regular} for $C$ if $\Delta_C(u)\ne0$. Zero is regular.
+At a regular point define the response and the translated array by
+\begin{equation}\label{eq:response}
+ R_C(u)=D_C(u)^{-1}X_b(u),\qquad
+ C^u=C+CR_C(u)C=C D_C(u)^{-1}.
+\end{equation}
+Indeed, $D_C(u)^{-1}=I_N+R_C(u)C$. A test on a few blocks of $C^u$
+is therefore a test of the same or lower degree in $R_C(u)$.
+
+\Needspace{5\baselineskip}
+\begin{lemma}\label{lem:translation}
+If $z$ is regular and $R=R_C(z)$, then for all $y$,
+\begin{equation}\label{eq:prod}
+ D_C(z+y)=D_{C^z}(y)D_C(z).
+\end{equation}
+Thus $z+y$ is regular for $C$ precisely when $y$ is regular for $C^z$.
+In this case
+\begin{align}
+ R_C(z+y)&=R+(I_N+RC)R_{C^z}(y)(I_N+CR),\label{eq:trans}\\
+ C^{z+y}&=(C^z)^y.\label{eq:assoc}
+\end{align}
+If $y$ is supported on an ordered subset $I$ of block labels, $\Delta_C(y)$
+is the determinant for the principal block restriction $C[I]$ at the
+restricted point $y|_I$. At a regular point the response is the restricted
+response padded with zeros.
+\end{lemma}
+\begin{proof}
+Use $C^z D_C(z)=C$ to expand~\eqref{eq:prod}. Invert this
+product and multiply on the left by $C$ to get~\eqref{eq:assoc}.
+Left multiplication of the right side of~\eqref{eq:trans} by $D_C(z+y)$
+gives $X_b(z)-X_b(y)CR+X_b(y)(I_N+CR)=X_b(z+y)$.
+For the last assertion, put the labels in $I$ first. The matrices have form
+\[
+ D_C(y)=\begin{pmatrix}D_{C[I]}(y|_I)& *\\0&I_{\!N-b|I|}\end{pmatrix},
+ \qquad X_b(y)=\begin{pmatrix}X_b(y|_I)&0\\0&0\end{pmatrix}.
+\]
+The determinant and inverse product have the stated form.
+\end{proof}
+
+\Needspace{5\baselineskip}
+\subsection{What the search computes}\label{sec:contract}
+
+Fix a block size $b$ and a degree bound $h_0$. A test $p$ of arity $k_p$
+is an integer polynomial in the entries of an array on $k_p$ labels.
+For a finite family $\B$, define
+\[
+ \scor(C)=\sum_{p\in\B}\ \sum_{\substack{I\subseteq[n]\\ |I|=k_p}}
+      {\bf1}\{p(C[I])\ne0\}.
+\]
+Labels in $I$ are always read in increasing order. Each pair $(p,I)$ counts
+once. Taking empty maxima and the degree of the zero test to be zero, put
+\begin{equation}\label{eq:bounds}
+\begin{aligned}
+ \alpha&=\max_{p\in\B} k_p,&
+ Q&=|\B|(n+1)^\alpha,\\
+ h_*&=\max\bigl(\{h_0\}\cup\{\deg p:p\in\B\}\bigr),&
+ B&=(Q+1)\bigl(N+h_*(N+1)\bigr).
+\end{aligned}
+\end{equation}
+The integer $Q$ bounds the score. The number $B$ bounds the exclusions in
+a grid search. Given a finite ordered grid $\Gamma\subset E$, use
+\[
+ \smallset{k}{a}=\{y\in(\Gamma\cup\{0\})^a:|\supp y|<k\}.
+\]
+The inequality is strict. In particular, $\smallset{1}{a}$ contains just zero.
+
+\Needspace{5\baselineskip}
+\begin{theorem}[Common center, {\cite[Theorem~3]{Bounded}}]\label{thm:common}
+For fixed $b,h_0$ there are a finite test family $\B$ and an integer $L\ge1$,
+independent of $n,E,C$, with the following property. Let $|\Gamma|>B$.
+Suppose $z$ is regular and no $y\in\smallset{L}{n}$ with $z+y$ regular
+increases the score from $C^z$ to $C^{z+y}$. For every polynomial $\phi$
+over $E$ of total degree at most $h_0$ in $N^2$ entries,
+\[
+ \begin{aligned}
+ &\exists u\text{ regular with }\phi(R_C(u))\ne0\\
+ &\qquad\Longleftrightarrow\
+ \exists y\in\smallset{L}{n}\text{ with }z+y\text{ regular and }
+                  \phi(R_C(z+y))\ne0 .
+ \end{aligned}
+\]
+\end{theorem}
+
+Appendix~\ref{app:center} proves the theorem and describes a finite
+preparation of the tests. For $h_0=0$ the assertion also follows at once
+with no tests and $L=1$.
+
+\algstart{Subroutine $\ctr(C)$ for fixed $(b,h_0)$ and grid $\Gamma$}
+\item Start at $z=0$.
+\item For $Q$ passes scan $y\in\smallset{L}{n}$ in a fixed order.
+Skip singular $z+y$. Retain the first $y$ with
+$\scor(C^{z+y})>\scor(C^z)$. After the scan add the retained $y$ to $z$
+if there is one.
+\item Return $z$.
+\algend
+
+Each accepted change preserves regularity and increases an integer between
+zero and $Q$. A pass that fails leaves the next pass unchanged. If all
+passes succeed, the score reaches its upper bound. Thus the returned $z$
+satisfies Theorem~\ref{thm:common}, including when $Q=0$. The algorithm
+recomputes each $C^w$ from $C$ and $w$. This detail keeps scalar sizes
+under control in Section~\ref{sec:cost}.
+
+\Needspace{5\baselineskip}
+\section{Preserving an evaluation minor}\label{sec:transfer}
+
+Return to~\eqref{eq:input} over $E$. By adjoining identity blocks we may
+give all pencils order $m$. Factor $A_{ji}=U_{ji}V_{ji}$ through $E^d$
+for $i\ge1$, using zero columns and rows when necessary. Concatenate the
+$U_{ji}$ horizontally and the $V_{ji}$ vertically to obtain
+\[
+ M_j(x)=A_{j0}+U_j X_d(x)V_j.
+\]
+Call $a\in E^n$ a \emph{good base} if
+\begin{equation}\label{eq:good}
+ F_j\ne0\text{ as a polynomial}\quad\Longrightarrow\quad F_j(a)\ne0
+ \qquad (1\le j\le s).
+\end{equation}
+Section~\ref{sec:algorithm} will find a list containing such a base.
+All the computations below are defined for every candidate.
+
+\Needspace{5\baselineskip}
+\subsection{One response for all columns}
+
+Choose $G_j$ with $M_j(a)G_j M_j(a)=M_j(a)$ and set $C_j=-V_jG_jU_j$.
+If $M_j(a)$ is invertible, then $G_j=M_j(a)^{-1}$.
+Take the direct sum of the $C_j$ and group the indices by variable.
+The resulting $C$ has $n$ blocks per side, each of width $b=sd$, so $N=nsd$. In the original
+order $X_{sd}(u)$ becomes the direct sum of $s$ copies of $X_d(u)$. Thus
+\begin{equation}\label{eq:joint}
+ \Delta_C(u)=\prod_j\Delta_{C_j}(u),\qquad
+ R_C(u)\ \simeq\ \bigoplus_j R_{C_j}(u)
+\end{equation}
+at a regular point, where $\simeq$ denotes the same simultaneous permutation
+of rows and columns. Write $Y_j$ for the submatrix of an arbitrary $N$ by
+$N$ matrix $Y$ on the indices belonging to $j$, in their original order.
+
+\Needspace{5\baselineskip}
+\begin{lemma}[Column factors]\label{lem:column}
+Let $a$ be good. For $u$ regular for $C$ and arbitrary $v\in E^n$,
+\begin{align}
+ F_j(a+u+v)&=F_j(a+u)\,\psi_{j,v}(R_C(u)),\label{eq:factor}\\
+ \psi_{j,v}(Y)&=\det\!\big(I_{nd}-X_d(v)(C_j+C_jY_jC_j)\big).\label{eq:psi}
+\end{align}
+If $F_j\ne0$ then $F_j(a+u)\ne0$. Moreover $\deg_Y\psi_{j,v}\le d|\supp v|$.
+\end{lemma}
+\begin{proof}
+For a zero polynomial the identity is automatic. Otherwise factor out
+$M_j(a)$ and use $\det(I+AB)=\det(I+BA)$ to obtain, for all $w$,
+\[
+ F_j(a+w)=F_j(a)\det(I_{nd}+X_d(w)V_jG_jU_j)
+         =F_j(a)\Delta_{C_j}(w).
+\]
+The determinant identity follows by eliminating either off-diagonal block
+in $\left(\begin{smallmatrix}I&A\\-B&I\end{smallmatrix}\right)$.
+Now~\eqref{eq:joint} gives the nonvanishing at $a+u$. Apply~\eqref{eq:prod}
+to $C_j$ at $u$ with increment $v$, and use~\eqref{eq:response}.
+This proves~\eqref{eq:factor} even when $u+v$ is singular. In~\eqref{eq:psi}
+only rows belonging to $\supp v$ may differ from identity rows. Each is
+affine in $Y$, giving the bound by multilinearity.
+\end{proof}
+
+\heading{The cycle again.}
+For~\eqref{eq:cycle}, take $a=0$, $U_1=I$, $V_1=-S$, so $C_1=S$.
+Use $F_2=1$ and shifts $0,e_1$.
+The evaluation minor and its column-scaled version are
+\[
+ \det\begin{pmatrix}F_1(u)&1\\F_1(u+e_1)&1\end{pmatrix}
+   =\prod_{i=2}^{n} u_i,\qquad
+ \frac{\prod_{i=2}^{n}u_i}{1-\prod_{i=1}^{n}u_i}
+   =(S+S R_S(u)S)_{11}.
+\]
+The last equality follows by applying~\eqref{eq:factor} to $v=e_1$.
+The original minor has degree $n-1$. After scaling it is affine in the
+response entries. This distinction between the two notions of degree is
+what permits a fixed search bound.
+
+\Needspace{5\baselineskip}
+\subsection{From a good base to a spanning set}
+
+Put $\ell=\lfloor\log_2 s\rfloor$ for $s\ge1$ and $\ell=0$ for $s=0$.
+For the joint array choose the data of Theorem~\ref{thm:common} at
+\begin{equation}\label{eq:params}
+ b=sd,\qquad h_0=sd\ell.
+\end{equation}
+Denote the resulting $L,Q,B$ by $L_2,Q_2,B_2$.
+
+\Needspace{5\baselineskip}
+\begin{proposition}\label{prop:span}
+Let $|\Gamma|>\max\{B_2,m\}$ and $a$ be good. Put $z=\ctr(C)$ for
+the data in~\eqref{eq:params}. Then
+\begin{equation}\label{eq:spanning}
+ \spn_E\{f(a+z+q):q\in\smallset{L_2+\ell}{n}\}
+    =\spn_E\{f(x):x\in E^n\},\qquad f=(F_1,\ldots,F_s).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Let the right side have dimension $r$. The case $r=0$ is immediate.
+Use Lemma~\ref{lem:sparse} with columns $J$ and shifts $v_i$. The polynomial
+\[
+ \Phi(Y)=\det\big(\psi_{j,v_i}(Y)\big)_{1\le i\le r,\,j\in J}
+\]
+has degree at most $rd\ell\le sd\ell$. At each regular $u$, extracting
+one scalar from each column by Lemma~\ref{lem:column} gives
+\begin{equation}\label{eq:normalized}
+ H(a+u)=\left(\prod_{j\in J}F_j(a+u)\right)\Phi(R_C(u)).
+\end{equation}
+Every selected column is a nonzero polynomial column since $H\ne0$.
+Consequently the product in parentheses is nonzero at every regular $u$.
+
+There is some $u$ with $H(a+u)\Delta_C(u)\ne0$ since both factors are
+nonzero polynomials. This gives a regular witness for $\Phi$. The common
+center theorem supplies $y\in\smallset{L_2}{n}$ with $z+y$ regular and
+$\Phi(R_C(z+y))\ne0$. Equation~\eqref{eq:normalized} at $u=z+y$ brings
+back the nonzero minor. In particular the $r$ rows
+$f(a+z+y+v_i)$ span the right side of~\eqref{eq:spanning}.
+
+For each row separately, $y+v_i$ is supported on a set $T_i$ of size
+strictly less than $L_2+\ell$. If a column annihilates all the grid rows
+on the left, its product with $f(a+z+q)$, with $q$ zero off $T_i$, vanishes
+on $\Gamma^{T_i}$. Its degree is at most $m$. The grid fact in
+Section~\ref{sec:eval} makes it identically zero, so the column annihilates
+the $i$th spanning row too. This proves equality by annihilators.
+\end{proof}
+
+The intermediate point $z+y$ must be regular. The points in the final grid
+of~\eqref{eq:spanning} need no such restriction. For example, $111$ in
+Figure~\ref{fig:cube} makes the first determinant zero and detects the
+difference.
+
+\Needspace{5\baselineskip}
+\section{Finding a base and testing the sum}\label{sec:algorithm}
+
+A good base must work for all nonzero summands, which need not be known
+in advance. We first obtain one point for each pencil by the rank
+procedure of~\cite[Sections~4--5]{Bounded}. We prove its guarantee here,
+then combine these points on a grid of dimension $s$.
+
+\Needspace{5\baselineskip}
+\subsection{Starting points from rank increases}\label{sec:start}
+
+For a single pencil $M(x)=A+UX_d(x)V$, let $p$ be the current point,
+$P_0=M(p)$, $P_0GP_0=P_0$, and $C=-VGU$.
+
+\Needspace{5\baselineskip}
+\begin{lemma}[Rank increase, {\cite[Lemma~2]{Bounded}}]\label{lem:rise}
+For $u$ regular for $C$,
+\begin{equation}\label{eq:rank}
+ \rk M(p+u)>\rk P_0
+ \quad\Longleftrightarrow\quad
+ (I-P_0G)U R_C(u)V(I-GP_0)\ne0 .
+\end{equation}
+If a higher rank is attainable, it is attainable at a regular displacement.
+\end{lemma}
+\begin{proof}
+Let $W=R_C(u)V(I-GP_0)$ and $P'=P_0+UW$.
+For any column $v$, $w=Wv$ is the unique solution of
+\[
+ w=X_d(u)V\bigl(v-G(P_0v+Uw)\bigr)
+\]
+because the coefficient matrix for $w$ is $D_C(u)$. If $M(p+u)v=0$,
+the choice $w=X_d(u)Vv$ solves this equation, so $P'v=0$.
+Conversely, if $P'v=0$ the equation gives $Wv=X_d(u)Vv$ and $M(p+u)v=0$.
+The two kernels agree.
+
+Since $(I-GP_0)GP_0=0$, we have $P'GP_0=P_0$. Thus
+$\im P_0\subseteq\im P'$. The map $P_0G$ is a projection onto $\im P_0$,
+so strict inclusion is equivalent to $(I-P_0G)P'\ne0$, which gives
+\eqref{eq:rank}. For the last claim multiply a nonzero minor of order
+$\rk P_0+1$ of $M(p+u)$ by $\Delta_C(u)$. The product is a nonzero
+polynomial and takes a nonzero value over $E$.
+\end{proof}
+
+Use the data of Theorem~\ref{thm:common} for $(b,h_0)=(d,1)$, with
+parameters $L_1,Q_1,B_1$. Assume $|\Gamma|>B_1$.
+
+\algstart{Subroutine $\base(M)$}
+\item Set $p=0$. Repeat steps 2 and 3 as a pair $m$ times.
+\item In a phase compute $P_0=M(p)$, $k=\rk P_0$, a generalized inverse
+$G$ as above, and $C=-VGU$. Compute $z=\ctr(C)$ using the single-pencil data.
+\item Scan $y\in\smallset{L_1}{n}$ for $\rk M(p+z+y)>k$.
+If successful replace $p$ by $p+z+y$ for the first success.
+Otherwise retain $p$. After the last phase return $p$.
+\algend
+
+If any rank increase is possible, some entry on the right of~\eqref{eq:rank}
+gives a linear objective with a regular witness. The common center theorem
+produces a successful trial in the scan. After $m$ phases the rank is
+maximal, since either some phase had no improvement or the rank has
+increased at least $m$ times. In particular, if $\det M$ is a nonzero
+polynomial then $\det M(\base(M))\ne0$.
+
+\Needspace{5\baselineskip}
+\subsection{Mixing the starting points}\label{sec:mix}
+
+Choose a single ordered grid of size
+\begin{equation}\label{eq:grid}
+ g=B_1+B_2+sm+m+1.
+\end{equation}
+For arbitrary $K$ we take $1,t,\ldots,t^{g-1}$ in $K(t)$. For the
+direct rational algorithm we take $0,1,\ldots,g-1$ in $\Q$.
+Section~\ref{sec:field} explains how to carry out the computation over the input field.
+
+For $p_j=\base(M_j)$ consider $a(\lambda)=\sum_j\lambda_jp_j$.
+For every nonzero $F_j$, the polynomial $F_j(a(\lambda))$ is nonzero
+because its value at $\lambda=e_j$ is $F_j(p_j)\ne0$. The product over
+just these $j$ is nonzero and has degree at most $sm$, with empty product
+one. Since $g>sm$, some $\lambda\in\Gamma^s$ gives a good base.
+The unit vectors used in this argument need not lie on the grid.
+
+\algstart{Algorithm $\mainalg$ for~\eqref{eq:input}}
+\item Pad the matrices, construct the grid and factor the variable
+coefficients. Compute $p_j=\base(M_j)$ for all $j$.
+\item Scan $\lambda\in\smallset{s+1}{s}$. For each $\lambda$ set
+$a=\sum_j\lambda_jp_j$. Form $C_j=-V_jG_jU_j$ using generalized inverses
+of $M_j(a)$ and assemble $C$ as in~\eqref{eq:joint}.
+\item For this candidate compute $z=\ctr(C)$ with the joint data.
+Scan $q\in\smallset{L_2+\ell}{n}$ and test whether
+$\sum_j c_j\det M_j(a+z+q)\ne0$.
+\item Return $0$ if any such test succeeded and $1$ otherwise.
+\algend
+
+\Needspace{5\baselineskip}
+\begin{proposition}\label{prop:correct}
+Over $E$ the algorithm returns $1$ exactly when $P=0$. The list of final
+evaluation points, with both scans completed, preserves all linear relations
+among the $F_j$.
+\end{proposition}
+\begin{proof}
+A formal relation holds on every row tested. Conversely,
+$\Gamma^s\subseteq\smallset{s+1}{s}$, so a good candidate is tested.
+By Proposition~\ref{prop:span} the rows from this candidate alone span
+the full evaluation space. Any column annihilating every tested row
+annihilates the coefficient rows as well. Apply this to $(c_j)_j$.
+\end{proof}
+
+A trial at a bad base can only report an actual nonzero value of the sum.
+There is no step that divides by a possibly zero summand. We take the
+empty determinant to be one and the empty sum to be zero. These conventions
+also cover $m=0$, $s=0$ and $n=0$. When $d=0$ all admissible pencils are
+constant and the response has order zero.
+
+\Needspace{5\baselineskip}
+\section{Elementary operations and scalar sizes}\label{sec:cost}
+
+We specify implementations so that the work and the size estimates refer
+to the same computation. All scans have a fixed order and may visit every
+candidate, keeping the first success. Arrays are accessed one cell at a
+time. Loop control, address calculations and writing a new array are
+charged. At a scalar arithmetic step we bound both operands and the result.
+For consecutive steps the work adds and the largest size is the maximum
+over the steps, including unsuccessful trials.
+
+\Needspace{5\baselineskip}
+\subsection{Numerical linear algebra}\label{sec:elimination}
+
+Padding a pencil replaces $A_{j0}$ by $A_{j0}\oplus I$ and each $A_{ji}$
+for $i>0$ by $A_{ji}\oplus0$. This preserves the determinant and the
+coefficient ranks. If active positions are specified by flags, a pair of
+flag reads determines whether to copy a cell or to fill it by a zero or
+one. Simultaneous permutation of rows and columns proves the same block
+identity. The work is $O(s(n+1)(m+1)^2)$.
+
+\heading{Elimination.}
+Here is a convenient form of the procedure in~\cite[Section~8]{Bounded}.
+For a numerical $p$ by $q$ matrix $M$ start with $G=0$ of size $q$ by $p$
+and empty lists of pivot rows $I$ and columns $J$. At each of $q$ passes
+form
+\[
+ R=M-MGM,\qquad D=I_q-GM,\qquad A=I_p-MG .
+\]
+If $R=0$ keep the state. Otherwise select the first $u=R_{ij}\ne0$,
+append $i,j$ to the two lists, and replace
+\begin{equation}\label{eq:elim}
+ G\ \longleftarrow\ G+D_{:,j}u^{-1}A_{i,:}.
+\end{equation}
+When a width-$d$ factorization is requested, save $R_{:,j}$ as the next
+column and $u^{-1}R_{i,:}$ as the next row of the two factors if a slot
+remains. Unused slots stay zero. The lists need only be used in the proof.
+
+Inductively, $G$ is supported on $J\times I$, the rows $I$ of $MG$ are
+identity rows, and the columns $J$ of $GM$ are identity columns. Indeed
+$R=AM=MD$, so the next pivot uses a new row and a new column. The correction
+in~\eqref{eq:elim} is supported on the enlarged rectangle. Multiplying it
+on the left by $M$ gives $R_{:,j}u^{-1}A_{i,:}$, adding $A_{i,:}$ in row
+$i$ and zero in all old pivot rows. Multiplication on the right gives
+$D_{:,j}u^{-1}R_{i,:}$, with the analogous effect on columns. It follows that
+\[
+ G[J,I]M[I,J]=I_{|J|},\qquad G[J,I]=M[I,J]^{-1}.
+\]
+At termination $R=0$ since either a pass found no pivot or all columns were
+selected. Therefore $M=MGM$ and $|J|=\rk M$, using the inverse minor for
+one inequality and the support of $G$ for the other. The increment of
+$MGM$ is $R_{:,j}u^{-1}R_{i,:}$, exactly the contribution of the saved
+factor pair. If $\rk M\le d$ their product is $M$. Outside the promise we
+still save at most $d$ pairs and evaluate the original pencil.
+
+A product of a $p$ by $q$ and a $q$ by $r$ matrix uses $q$ multiplications
+and $q$ additions per cell starting at zero, with a constant number of
+accesses and index steps per iteration. Each pass uses a constant number
+of matrix products, an entry scan and entrywise updates. For dimensions at
+most $w$, including any factor width, the work of a call is $O((w+1)^4)$.
+
+\heading{Numerical determinants.}
+First test rank, returning zero if the order-$m$ matrix is singular.
+For a nonsingular current matrix $M$ whose first $k-1$ rows are identity
+rows, choose $i\ge k$ with $(M^{-1})_{ki}\ne0$ by a scan. Such an $i$
+exists from $(M^{-1}M)_{kk}=1$, since $M_{ik}=0$ for $i<k$.
+Replace row $i$ by $e_k^{\mathsf T}$, then interchange rows $i,k$.
+Expanding $e_k^{\mathsf T}$ in the old rows shows that the determinant
+multiplier is $(M^{-1})_{ki}$ with a minus sign if $i\ne k$. The first
+$k$ rows are now fixed, and the matrix remains invertible. After $m$
+rounds we have the identity, so return the reciprocal of the running product
+of the signed multipliers. Recomputing the inverse each round costs a total
+of $O((m+1)^5)$ operations. This implementation keeps matrix entries among
+the original entries and $0,1$.
+
+\Needspace{5\baselineskip}
+\subsection{Counting the searches}\label{sec:counts}
+
+Write $w=1+m+n$ and hide constants depending on the two fixed test families,
+$s$ and $d$. To scan $\smallset{k}{a}$, use words of length $k-1$ over
+one idle command and the $ag$ commands that assign a grid element to a
+coordinate. Apply them starting from zero. Every required vector occurs
+and repeated assignments cause no problem. For $k\ge1$ this visits
+\[
+                 D(k,a)=(1+ag)^{k-1}
+\]
+words. Even writing a fresh array on each assignment costs $O(k(a+1))$
+per word. This enumeration counts duplicates. In the score, in contrast,
+enumerate the $n^{k_p}$ index tuples for each test $p$ and retain just the
+strictly increasing ones. The arities, comparison lengths, expression trees
+and integer constants of the tests are fixed. Thus each score costs
+$O(Q+1)$ once its array is known, including the tests of the empty tuple.
+Constants are built by additions and negation in the field.
+
+All response matrices have order $O(w)$. Computing a score at a proposed
+point from $C$ costs $O(w^4+Q+1)$ including the singularity test, elimination
+and matrix multiplication. The work for one center of type $i=1,2$ is
+therefore bounded up to a fixed factor by
+\[
+ Z_i=(Q_i+1)D(L_i,n)(w^4+Q_i+1).
+\]
+Pencil evaluation takes $O((n+1)(m+1)^2)$ operations. Factoring all coefficients,
+assembling the direct sum by indexed copies, mixing the points or evaluating
+a weighted sum of determinants each fits in $O(w^5)$ for fixed $s,d$.
+Including the scans at the end of the rank phases, a bound for the working
+field computation is
+\begin{equation}\label{eq:time}
+ O_{s,d}\!\left(
+  (g+1)^2+(m+1)(w^5+Z_1)
+  +D(s+1,s)\bigl(Z_2+D(L_2+\ell,n)w^5\bigr)
+ \right).
+\end{equation}
+Here $D(L_1,n)w^4\le Z_1$ and the factor $(g+1)^2$ allows even rebuilding
+each grid element separately. Equations~\eqref{eq:bounds} and~\eqref{eq:grid}
+make~\eqref{eq:time} polynomial in $w$ because both search depths and all
+arities are fixed. Trial vectors are built by coordinate writes. The
+implementation never encodes a vector in one integer.
+
+\Needspace{5\baselineskip}
+\subsection{Bounding the height throughout the computation}\label{sec:height}
+
+Use the working field $E=\Q$ with grid $0,1,\ldots,g-1$ for rational input.
+For arbitrary $K$ take $E=K(t)$ with grid $1,t,\ldots,t^{g-1}$.
+These powers are distinct in every characteristic. Extending the field
+preserves the ranks of constant matrices by minors and the zero status
+of a formal polynomial by injectivity on coefficients. For instance
+$x^2-x$ vanishes at every point of $\mathbb F_2$ but survives at $t$.
+It is the difference of the determinants of $\diag(x,x)$ and $(x)$.
+
+Take $R=\Z$ or $K[t]$ respectively. A scalar has height at most $U$ if
+it has a representation $a/b$ in $\operatorname{Frac}(R)$ with $b\ne0$,
+where both absolute values are at most $2^U$ or both degrees are at most
+$U$, respectively. Include zero at height zero. Let $\hts$ be the smallest
+such nonnegative integer. A reduced pair attains it, since cancellation
+cannot increase either size. Direct fraction arithmetic gives
+\[
+ \hts(xy)\le\hts(x)+\hts(y),\qquad
+ \hts(x\pm y)\le\hts(x)+\hts(y)+1 .
+\]
+Negation and inversion of a nonzero scalar preserve height. A dot product of
+length $q$ with operand heights bounded by $U,V$ has every partial sum of
+height at most $q(U+V+1)$.
+
+For an order-$k$ matrix $M$ of height at most $U$ entrywise, multiply
+by the product of all $k^2$ denominators. The resulting entries have
+size at most $(1+k^2)U$ in the respective logarithmic or degree measure.
+The determinant expansion uses $k!$ products of $k$ entries and
+$k!\le2^{k^2}$. Restoring the denominator and applying the same estimate
+to cofactors gives
+\begin{equation}\label{eq:height}
+ \hts(\det M)\le(k+1)^3(U+1),\qquad
+ \hts((M^{-1})_{ij})\le 2(k+1)^3(U+1)
+\end{equation}
+when the inverse is defined. The expansion is only a size estimate.
+
+A polynomial number of arithmetic operations alone would allow repeated
+squaring. To see why heights stay polynomial here, we examine every quantity
+that persists between iterations.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item During elimination every $G$ is an inverse of a minor of the
+\emph{original} matrix, padded by zeros. Thus~\eqref{eq:height} bounds all
+its entries independently of the pass number. Every temporary value in
+\eqref{eq:elim} or in the saved factors comes from a fixed number of products,
+sums and scalar quotients with these data. The dot product bound applies
+also to all partial sums. During a determinant computation the matrices
+use only original entries and $0,1$. The height of the running product is
+at most $m$ times the bound for one inverse entry.
+\item Grid elements have height at most $g$. In a center computation the
+only changing point is $z$, a sum of at most $Q_i$ grid displacements.
+Including trials, its coordinates have height at most
+$U_i=(Q_i+1)(g+1)$. Every probe recomputes $D_C(z+y)$ and its inverse
+from the same $C$. Part (i) and the fixed test expressions then give
+polynomial heights in $w,g$ and the height of $C$.
+\item Each rank phase adds at most $U_1+g+2$ to a point's coordinate
+height. All starting points therefore have coordinate height at most
+$m(U_1+g+2)$. The mixing sum has $s$ products with grid scalars.
+The joint search adds at most $U_2+g+2$ to the resulting height.
+All pencil evaluations use the original coefficients at points covered
+by these bounds. Each array $-V_jG_jU_j$ is built afresh from these
+evaluations and the original factors. No inverse from one phase is used
+as the matrix input to the next.
+\end{enumerate}
+Consequently, for a polynomial $J_{s,d}$, every scalar in this computation
+has height at most $J_{s,d}(w+H_0)$, where $H_0$ bounds input heights.
+All estimates apply to the full scans, without using the rank promise.
+
+\Needspace{5\baselineskip}
+\subsection{Returning to the input field}\label{sec:field}
+
+For $K(t)$, $H_0=0$. Set $J\ge g$ to a polynomial majorant for the
+height bound. Store reduced numerator and denominator arrays of length
+$J+1$ over $K$. Cross-products and sums use degree capacity $2J$.
+Reduce by the polynomial gcd before returning to capacity $J$. A zero test
+scans the numerator. An inverse exchanges the two arrays after the zero
+test. This realizes all operations by arithmetic and zero tests in $K$.
+
+For clarity, in degree capacity $D$ even a triple loop over output
+positions and pairs of input positions gives convolution in $O((D+1)^3)$
+elementary operations. A scan finds the leading nonzero coefficient or certifies zero.
+Long division needs at most $D+1$ leading-term cancellations. Each uses at
+most one such product and an array subtraction. The Euclidean algorithm
+uses at most $D+2$ divisions by strict degree decrease after the first step.
+Thus $O((J+1)^5)$ operations per simulated field step suffice, including
+reduction, exact divisions and array copies. Initializing constant arrays
+and the grid of powers costs polynomial work as well.
+
+For $\Q$, take $H_0=H$. A field operation costs one unit. We separately
+bound the bit lengths needed to perform it with reduced fractions.
+If both operands have height at most $U$, the
+absolute values of unreduced numerators and denominators are bounded by
+$2^{2U+1}$. Remainders used for a gcd never exceed the maximum initial
+absolute value. Thus $2U+3$ bits suffice including a sign. This bound
+applies with $U=J_{s,d}(w+H)$ to the same direct execution, independently
+of any supplied height estimate.
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:main}]
+The two fixed families are furnished by Theorem~\ref{thm:common}, proved in
+Appendix~\ref{app:center}. Proposition~\ref{prop:correct} and injectivity of
+the field extension give the decision. Combine~\eqref{eq:time} with the
+simulation and height bounds. The loop counts, grid length and a polynomial
+capacity over $K(t)$ can be computed from the dimensions by additions and
+fixed powers, using repeated addition even for multiplication. All intermediate
+counts are polynomially bounded, so this initialization also takes polynomial
+time. Taking common polynomial majorants gives $T_{s,d}$ and $B_{s,d}$.
+\end{proof}
+
+\Needspace{12\baselineskip}
+\begin{corollary}\label{cor:relations}
+For each fixed $s,d$, one can compute a basis over $K$ of all linear
+relations among the $F_j$ in deterministic polynomial time.
+\end{corollary}
+\begin{proof}
+Retain the rows of Proposition~\ref{prop:correct} computed over $K(t)$.
+There are polynomially many. Multiply each by the product of its $s$
+denominators. The resulting polynomial row has polynomial degree by
+Section~\ref{sec:height}. Expand it into coefficient rows over $K$.
+A column over $K$ annihilates this matrix exactly when it annihilates all
+the original evaluation rows. For this coefficient matrix $M$ use
+Section~\ref{sec:elimination} to compute $G$ and the pivot columns $J$.
+Then $I-GM$ maps onto $\ker M$, since $MGM=M$ and $I-GM$ fixes
+$\ker M$. Its columns in $J$ are zero. Its remaining columns are independent
+because their restriction to the rows outside $J$ is the identity. These
+columns give the desired basis.
+\end{proof}
+
+\heading{Application to principal minors.}
+Given $s$ matrices $A_j$ of order $n$, consider the vectors
+$\pi(A_j)=(\det A_j[I,I])_{I\subseteq[n]}$. Their relation space is exactly
+that of the polynomials $\det(I_n+\diag(x)A_j)$, by the coefficient
+identity in Section~\ref{sec:related}. The $i$th variable affects only row $i$.
+Thus the corollary applies with $d=1$, even though each vector has $2^n$ entries.
+
+\appendix
+\Needspace{5\baselineskip}
+\section{Proof of the common center theorem}\label{app:center}
+
+We give a self-contained proof of Theorem~\ref{thm:common}, following the
+finite observation argument of Matoya~\cite[Sections~6--7]{Bounded}.
+Only this appendix constructs the tests. Its two tasks are to reduce the
+number of coordinates needed by a witness and to show that a finite list
+of tests suffices for this reduction. All arrays have block size $b$ and
+all fields in the proof are infinite.
+
+\Needspace{5\baselineskip}
+\subsection{A local condition and the reduction of support}\label{app:descent}
+
+For an array $A$ on $k$ labels, a \emph{witness} for $\phi$ is a regular
+$x\in E^k$ with $\phi(R_A(x))\ne0$. Say that $A$ permits omission at
+degree $h$ if each objective of degree at most $h$ having a witness has
+one with a zero coordinate. The omitted coordinate can depend on the
+objective.
+
+Fix a test family $\B$. A change $A\to A'$ between arrays of the same
+size over the same field is \emph{stable at degree $h$} if, for every
+$p\in\B$ and every increasing tuple $I$ of its arity,
+\begin{align*}
+ p(A[I])\ne0&\ \Longrightarrow\ p(A'[I])\ne0,\\
+ p(A[I])=0\ \text{ and }\ \deg p\le h&\ \Longrightarrow\ p(A'[I])=0 .
+\end{align*}
+We measure test degrees over $\Z$ before specialization. Call $A$
+\emph{adequate at degree $h$} if every such $A'$ permits omission at
+degree $h$. The unchanged array is included.
+
+\Needspace{5\baselineskip}
+\begin{lemma}[Finite observations]\label{lem:finite}
+Given $b,h_0$, one can fix $\B$ and $L\ge1$ so that in every array $C$
+and every set of at least $L$ labels there is a nonempty tuple $I$ for
+which $C[I]$ is adequate at some $h\ge h_0$.
+\end{lemma}
+
+We first deduce the common center theorem, postponing the proof of
+Lemma~\ref{lem:finite} to Sections~\ref{app:pivots}--\ref{app:tree}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:common} from Lemma~\ref{lem:finite}]
+First take $z=0$. Suppose an objective $\phi_0$ of degree at most $h_0$
+has a witness.
+In addition to $\phi_0$ with assigned bound $h_0$, allow the objectives
+\begin{equation}\label{eq:aux}
+ \phi_{p,I}(Y)=p\big((C+CYC)[I]\big)
+ \quad\text{for }p(C[I])=0,\qquad\text{with assigned bound }\deg p.
+\end{equation}
+A witness for one of these makes a previously zero observation nonzero.
+This enlarges the set of objectives during the proof. A smaller witness
+for any one of them will suffice, since an improvement in the score is
+ruled out at the center.
+
+For a label set $S$, let $\beta(S)$ be the least $h\ge h_0$ at which
+some nonempty tuple in $S$ is adequate in the original array $C$.
+Use $+\infty$ if there is no such tuple. Then
+\[
+ T\subseteq S\quad\Longrightarrow\quad \beta(T)\ge\beta(S).
+\]
+Choose a smallest $S$ supporting a witness $x$ for any allowed objective
+$\phi$ of assigned bound at most $\beta(S)$. Such a set exists since the
+full set works for $\phi_0$.
+
+Suppose $|S|\ge L$. Choose a tuple $I$ attaining $h=\beta(S)$ and write
+$x=w+y$ with $w$ supported on $S\setminus I$ and $y$ on $I$.
+Choose $v=\lambda w$ regular so that all observations initially nonzero
+remain nonzero at $C^v$ and $v+y$ witnesses $\phi$. Indeed, regularity
+and the old nonzero conditions hold at $\lambda=0$, and the witness
+condition holds at $\lambda=1$. Each condition excludes finitely many
+parameters after clearing denominators.
+
+If a zero test of degree at most $h$ on a subtuple of $I$ becomes
+nonzero at $C^v$, then $v$ witnesses its objective~\eqref{eq:aux} on
+$S\setminus I$. Otherwise $C[I]\to C^v[I]$ is stable at degree $h$.
+By Lemma~\ref{lem:translation}, translating by $v$ and restricting to $I$
+turns $\phi$ into a polynomial of degree at most $h$ in the new response
+entries, with witness $y|_I$. Adequacy permits omission of a coordinate
+in $I$. Pad by zeros and add $v$ to get a witness for $\phi$ on a proper
+subset of $S$. In either case the assigned bound is at most $h$ and
+minimality is contradicted. Hence $|S|<L$. Computing every $\beta$ on
+the original array is essential to the monotonicity used here.
+
+It remains to put the witness on the grid while preserving all old nonzero
+observations. Write $J_A(x)=\adj(D_A(x))X_b(x)$, so $R_A=J_A/\Delta_A$
+at regular points. For any objective of degree at most $h_*$ the expression
+\begin{equation}\label{eq:clear}
+ \Delta_C(x)^{h_*+1}\phi\big(J_C(x)/\Delta_C(x)\big)
+\end{equation}
+is a polynomial divisible by $\Delta_C$. Its degree is at most
+$N+h_*(N+1)$ by the determinant and cofactor expansions. Its nonzero
+values are exactly the witnesses. Form the product of~\eqref{eq:clear}
+for the chosen objective and for each initially nonzero observation,
+using the formula in~\eqref{eq:aux} also for these observations. On the
+coordinate subspace $S$, each factor is nonzero as a polynomial, the first
+by the witness and the others at zero. The product has degree at most $B$
+in~\eqref{eq:bounds}. The grid fact now gives one point supported on $S$
+where they all survive. If the chosen objective were auxiliary, the score
+would increase, contrary to the assumption. This gives a grid witness
+for $\phi_0$.
+
+Finally at a regular center $z$ start with $C^z$ and compose the original
+objective with the affine map in~\eqref{eq:trans}. A witness $u$ becomes
+$u-z$. Equations~\eqref{eq:prod} and~\eqref{eq:assoc} transport regularity
+and scores. The result at zero gives the required $z+y$, and the converse
+is immediate.
+\end{proof}
+
+\Needspace{5\baselineskip}
+\subsection{Detecting omission by minors}\label{app:pivots}
+
+For a fixed degree $h$ and an array $A$ on $k$ labels, form the vector polynomial
+\begin{equation}\label{eq:tensor}
+ V_{h,A}(x)=\Delta_A(x)\big(\Delta_A(x),\vecop J_A(x)\big)^{\otimes h}.
+\end{equation}
+Each vector coordinate is indexed by a list of $h$ slots. A slot is either a star, for $\Delta_A$,
+or a matrix position $(i,u,j,v)$, with labels $i,j\in[k]$ and internal
+indices $u,v\in[b]$. Take the product of the chosen entries and multiply
+by the extra determinant. An empty tensor product is one. Every objective
+of degree at most $h$ becomes a linear functional of this vector after
+multiplication by $\Delta_A^{h+1}$, using stars to fill unused slots.
+The vector is zero at singular points.
+
+Let $U_h(A)$ be the span of the coefficient columns of~\eqref{eq:tensor}.
+Let $P_h(A)$ be the span of the corresponding columns of every proper
+principal block restriction, including the empty one, padded back into
+the ambient positions. For an increasing injection $\iota$ of labels,
+padding sends a position to the position with its labels renamed and puts
+zeros in all other positions. By Lemma~\ref{lem:translation},
+\[
+ V_{h,A}(\iota_*x)=\iota_* V_{h,A[\iota]}(x)
+\]
+at regular and singular points alike, where $\iota_*$ also denotes padding
+of points. Since the field is infinite, this is a polynomial identity.
+Consequently $P_h(A)\subseteq U_h(A)$. Equality implies omission at degree
+$h$. Indeed a witnessing functional detects a coefficient column of $U_h$,
+hence a padded column from some proper restriction. Its polynomial on that
+restriction takes a nonzero value, providing the desired witness.
+
+For fixed $b,h,k$ both spaces are column spans of finite matrices of
+integer polynomials in the blocks of $A$. To construct these matrices
+use formal entries over $\Z$ and all monomials in $x$ up to the degree
+bound from~\eqref{eq:clear} with $N=kb$ and $h_*=h$.
+Order positions lexicographically, placing the star first in each slot.
+Call a position a pivot of a space if it is the first nonzero position
+of some vector of the space. For a column span, this occurs precisely when
+including that row increases the rank of the row prefix. Indeed, then and
+only then does some combination vanish on the preceding rows and survive
+on the new one. The number of pivots is the dimension. All pivot sets
+are therefore determined by the zero statuses of the minors of the two
+coefficient matrices. Call these minors the \emph{minor tests} for $h,k$.
+
+\Needspace{5\baselineskip}
+\subsection{Two finiteness arguments}\label{app:orders}
+
+We use the following elementary forms of Dickson's and Higman's
+lemmas~\cite{Dickson,Higman}. For a fixed $a$, every infinite sequence
+in $\N^a$ has an infinite coordinatewise nondecreasing subsequence.
+Extract successively in each coordinate, using that a sequence of natural
+numbers either repeats a value infinitely often or has a strictly increasing
+subsequence. The same conclusion holds for a finite alphabet with equality.
+
+For either such alphabet, compare finite words by matching the letters of
+the first to greater or equal letters of the second in increasing positions.
+Every infinite sequence of words contains an earlier word that embeds in
+a later one. To prove this, suppose a sequence without such a pair exists.
+At each position choose a shortest word allowing the prefix to extend to
+an infinite sequence without a pair. The resulting sequence itself has
+no pair. Each word is nonempty, say $w_i=u_i a_i$ with last letter $a_i$.
+Take indices $i_1<i_2<\cdots$ with nondecreasing last letters. The sequence
+\[
+ w_1,\ldots,w_{i_1-1},u_{i_1},u_{i_2},\ldots
+\]
+still has no pair. An embedding from the prefix would work in the old
+sequence, and an embedding between shortened words extends by matching
+the last letters. This contradicts shortest choice at $i_1$.
+
+\heading{First application, fixed degree.}
+A position on $i$ labels embeds in one on $j$ labels if an increasing
+injection $[i]\to[j]$ sends it to the latter. To encode a position, record
+which slots are stars and the internal indices of all other slots. For
+fixed $b,h$ these data have finitely many possibilities. Then write one
+letter per label, consisting of $2h$ bits indicating its row and column
+occurrences in the slots. Retain unused labels as zero letters.
+For equal fixed data, a word embedding by equality is exactly a position
+embedding. Thus every infinite sequence has a comparable pair, by first
+choosing a subsequence with fixed data.
+
+It follows that some $a(b,h)$ suffices for a comparable pair whenever we
+choose one position at each size $1,\ldots,a(b,h)$. Otherwise the tree
+of finite choices avoiding a pair has arbitrarily long paths and finitely
+many children per node. Choosing at each step a child with arbitrarily long
+continuations gives an impossible infinite path.
+
+An array is \emph{homogeneous} for a test list if each test has constant
+zero status on all increasing tuples of its arity. Values themselves may vary.
+
+\Needspace{5\baselineskip}
+\begin{lemma}\label{lem:pivot}
+If an array has at least $a(b,h)$ labels and is homogeneous for all minor
+tests at degree $h$ and sizes up to $a(b,h)$, some nonempty initial segment
+$A$ of at most that size satisfies $P_h(A)=U_h(A)$.
+\end{lemma}
+\begin{proof}
+If all these equalities fail, choose on each initial segment a pivot of
+$U_h$ missing from $P_h$. Some earlier pivot embeds in a later one.
+Homogeneity of the minor tests at the earlier size makes the earlier
+pivot available on the restriction to the image of that embedding.
+Pad a vector witnessing it into the later segment. Its first nonzero
+position is the later pivot since increasing relabeling preserves order.
+It belongs to $P_h$ there by proper restriction, a contradiction.
+\end{proof}
+
+\heading{Second application, varying degrees.}
+Equality of the spaces may be lost under a stable change because the
+minor tests may have degree greater than $h$. Raising $h$ changes the
+minor tests. To control this process we retain polynomial equations that
+explain such failures.
+
+For a test $p$ on $k\ge1$ labels, write $p\in\Z[Z][Y]$. The variables
+$Y$ are the entries of blocks meeting label one. The others, $Z$, are
+exactly the array on the trailing $k-1$ labels. Order $Y$ by taking
+the diagonal block first, then the pairs of blocks $(1,j),(j,1)$ for
+$j=2,\ldots,k$, using a fixed order inside each block. Use lexicographic
+order on exponents, first variable most significant. This is a well-order
+at fixed $k$, compatible with multiplication. For $p\ne0$ the leading
+coefficient $\lc(p)$ is a polynomial on the trailing labels.
+
+A rule for a nonzero $p$ requires $p=0$ and $\lc(p)\ne0$ on every
+increasing $k$-tuple, evaluating the second test on its trailing labels.
+A history is a finite list of rules. Satisfaction passes to restrictions.
+Encode the leading $Y$ monomial by its diagonal exponent vector in
+$\N^{b^2}$ and the word of $k-1$ vectors in $\N^{2b^2}$ for the pairs of
+blocks. Keep zero letters. Compare diagonal vectors coordinatewise and
+words by embedding. By the two subsequence arguments above, every infinite
+sequence of these records contains a comparable pair, even across degrees.
+A comparison means divisibility of leading monomials after an increasing
+relabeling fixing label one. Indeed relabeling only inserts zero exponents,
+so it preserves the monomial order, and its substitution on $Z$ is injective.
+
+\Needspace{5\baselineskip}
+\subsection{Extracting a new equation}\label{app:equation}
+
+Call a rule \emph{new} for a history if no record in the history embeds
+in its record under the preceding comparison.
+
+\Needspace{5\baselineskip}
+\begin{lemma}\label{lem:extract}
+Given a history and a test $p$ on $k$ labels one can form a finite list
+of new rules such that whenever $A,A'$ satisfy the history over the same
+field and $p(A)=0$, $p(A')\ne0$, one listed rule holds on a tuple of $A$.
+\end{lemma}
+\begin{proof}
+Induct first on $k$ and then on the leading $Y$ monomial. For $k=0$
+the two values of the integer constant coincide. The zero polynomial
+also admits no such pair of arrays. Otherwise write the leading term
+as $uY^\beta$.
+
+If an old record embeds, choose an embedding and denote its renamed
+equation by $q$, with leading term $vY^\gamma$. Here $\gamma\le\beta$
+coordinatewise. Form
+\[
+                        p'=v p-uY^{\beta-\gamma}q .
+\]
+The leading terms cancel. The old equation vanishes on both arrays
+and $v$ is nonzero on both. Hence $p'(A)=0$ and
+$p'(A')=v(A')p(A')\ne0$, with $v$ evaluated on trailing labels.
+Use the list for $p'$. This calculation needs no division and works
+in all characteristics.
+
+Otherwise the rule for $p$ is new. Include it and both recursive lists
+described next. If $u(A)\ne0$ the rule itself works. If $u(A)=0$ and
+$u(A')\ne0$, use the list for $u$ on the trailing $k-1$ labels.
+If both vanish, use the list for $p-uY^\beta$, whose two values are
+unchanged. Each recursive call decreases the arity or, at the same arity,
+the leading monomial. This constructs a finite list before the field
+and the arrays are specified.
+\end{proof}
+
+\Needspace{5\baselineskip}
+\subsection{A finite list valid for every field}\label{app:tree}
+
+\begin{proof}[Proof of Lemma~\ref{lem:finite}]
+Build a tree rooted at the empty history. At a node with history $\mathcal H$
+put
+\[
+ h=\max\bigl(\{h_0\}\cup\{\deg p:p\text{ is an equation of }\mathcal H\}\bigr).
+\]
+Record the minor tests for this degree at all sizes from $1$ through
+$a(b,h)$. For each such test form the list of Lemma~\ref{lem:extract}.
+For every rule on these lists record its polynomial and its leading
+coefficient and create a child by appending the rule to the history.
+
+Each node has finite branching. An infinite branch would have no comparable
+pair of leading records, contrary to the second application in
+Section~\ref{app:orders}. The same tree argument used there implies that
+the tree is finite. Take $\B$ to be the union of all recorded tests and
+choose $k_0\ge1$ at least as large as every recorded arity and every
+$a(b,h)$ in the tree.
+
+First consider an array $A_0$ of $k_0$ labels homogeneous for $\B$.
+Follow a branch maintaining the assertion that $A_0$ satisfies the current
+history. At the current degree, Lemma~\ref{lem:pivot} gives an initial
+segment $A$ on which the two spaces agree. If equality persists under
+all stable changes at degree $h$, this segment is adequate by
+Section~\ref{app:pivots}. Otherwise let $A'$ be a stable change destroying
+equality. It satisfies the history, since all old equations have degree
+at most $h$ and all old leading coefficients stay nonzero. Some minor test
+must have changed from zero to nonzero, because unchanged statuses would
+preserve both pivot sets and stability preserves nonzeros. By
+Lemma~\ref{lem:extract} some child rule holds on a tuple of $A$.
+Homogeneity of $A_0$ for its equation and its leading coefficient,
+applied separately, gives this rule on every tuple of $A_0$. Move to
+that child, always using the original $A_0$. Finiteness forces an adequate
+segment.
+
+Finally, we justify the homogeneous restriction used here. For each
+positive arity $k$ color the $k$-subsets by the vector of zero statuses
+of the tests of that arity. There are at most $2^{|\B|}$ colors.
+The requisite finite Ramsey bound~\cite{Ramsey} follows by induction on $k$.
+For $q$ colors and target size $t\ge k$, $q(t-1)+1$ points suffice for
+$k=1$. For $k>1$ select $q(t-1)+1$ points successively. After selecting
+a point, restrict the remaining set so that every $(k-1)$-subset of it
+has the same color upon adjoining that point. This is possible by induction
+if we choose the initial size backwards, starting with $k-1$ points left
+at the end and replacing each required size $u$ by one plus the
+$(k-1)$-subset bound for $u$. Some $t$ selected points have the same
+recorded color. Every $k$-subset of them has that color, by its earliest
+chosen point.
+
+Apply this bound successively for all positive arities in $\B$, choosing
+the required sizes backwards from $k_0$. Earlier homogeneities survive
+further restriction. Tests of arity zero have just one tuple. The resulting
+initial size $L$ works on any set of at least $L$ labels, proving the lemma.
+\end{proof}
+
+All choices in this preparation can be made by finite searches. Enumerate
+the finite trees of positions avoiding comparable pairs to find $a(b,h)$,
+use integer polynomial arithmetic for the equations and enumerate the
+history tree. This proves termination for fixed parameters. It gives no
+small bound on the constants as functions of $b,h_0$. These data are fixed
+before the input dimensions and field are given.
+
+\Needspace{24\baselineskip}
+\Needspace{5\baselineskip}
+\section*{Formal verification and scope}
+\phantomsection\label{sec:verification}\addcontentsline{toc}{section}{Formal verification and scope}
+
+The proof above is independent of proof software. The companion Lean~4.28.0
+development proves Theorem~\ref{thm:main} as
+\texttt{BoundedRank.fixed\_sum\_pit}. The following declarations locate the
+main steps of the proof.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+\textbf{Argument} & \textbf{File} & \textbf{Declaration} \\
+\midrule
+Sparse shifts (Lemma~\ref{lem:sparse}) & \texttt{PITShift.lean} & \texttt{sparse\_minor}\\
+Column factors (Lemma~\ref{lem:column}) & \texttt{PITResponse.lean} & \texttt{ratio\_formula}\\
+Preserving the minor (Section~\ref{sec:transfer}) & \texttt{PITResponse.lean} & \texttt{hit\_minor}\\
+Decision (Proposition~\ref{prop:correct}) & \texttt{PITSearch.lean} & \texttt{answer\_correct}\\
+Full bounds (Theorem~\ref{thm:main}) & \texttt{DetSumPIT.lean} & \texttt{fixed\_sum\_pit}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The interpreter records the decision, elementary work and peak scalar
+height in one execution. The theorem includes initialization, the simulation
+over the input field and the direct rational bit-length bound. It fixes finite
+test data before receiving the dimensions. The explicit preparation procedure
+in Appendix~\ref{app:center}, the sharpness example and the algorithm returning
+a relation basis in Corollary~\ref{cor:relations} are separate arguments in this paper.
+
+To check the proof, open \texttt{determinant-sum-pit} in a checkout of
+\href{https://github.com/tomabou/math}{\texttt{tomabou/math}}.
+The proof imports the sibling \texttt{edmonds-coefficient-rank}.
+Run \mbox{\texttt{bash scripts/verify.sh -{}-cache}} from the first directory.
+For the exact sources of both projects see \texttt{docs/lean-sources.sha256}.
+The SHA-256 of that list begins with \texttt{1be94351207a1d6a}.
+
+\Needspace{5\baselineskip}
+\section*{Preparation}
+\phantomsection\addcontentsline{toc}{section}{Preparation}
+OpenAI Codex (GPT-6) assisted with the proof development, the Lean formalization,
+the literature search, drafting and revising the manuscript, the Japanese
+translation and typesetting. The common center argument and the single-pencil
+subroutine are adapted from Kazuki Matoya~\cite{Bounded}, distributed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+We have reorganized the proof and included it here to specify the finite
+tests and bounds used in the sum problem.
+
+\Needspace{10\baselineskip}
+\begingroup
+\small
+\phantomsection\addcontentsline{toc}{section}{\refname}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt plus .6pt}
+\setlength{\parsep}{0pt}
+\interlinepenalty=10000
+\bibitem{Edmonds}
+J.~Edmonds.
+Systems of distinct representatives and linear algebra.
+\emph{Journal of Research of the National Bureau of Standards, Section B}
+\textbf{71B}(4) (1967), 241--245.
+\doi{10.6028/jres.071B.033}.
+
+\bibitem{Zippel}
+R.~Zippel.
+Probabilistic algorithms for sparse polynomials.
+In \emph{Symbolic and Algebraic Computation}, LNCS \textbf{72},
+Springer, 1979, 216--226.
+\doi{10.1007/3-540-09519-5_73}.
+
+\bibitem{Schwartz}
+J.~T.~Schwartz.
+Fast probabilistic algorithms for verification of polynomial identities.
+\emph{Journal of the ACM} \textbf{27}(4) (1980), 701--717.
+\doi{10.1145/322217.322225}.
+
+\bibitem{Lovasz}
+L.~Lov\'asz.
+Singular spaces of matrices and their application in combinatorics.
+\emph{Boletim da Sociedade Brasileira de Matem\'atica}
+\textbf{20}(1) (1989), 87--99. \doi{10.1007/BF02585470}.
+
+\bibitem{IKS}
+G.~Ivanyos, M.~Karpinski and N.~Saxena.
+Deterministic polynomial time algorithms for matrix completion problems.
+\emph{SIAM Journal on Computing} \textbf{39}(8) (2010), 3736--3751.
+\doi{10.1137/090781231}.
+
+\bibitem{GT}
+R.~Gurjar and T.~Thierauf.
+Linear matroid intersection is in quasi-NC.
+\emph{Computational Complexity} \textbf{29}(2) (2020), article 9.
+\doi{10.1007/s00037-020-00200-z}.
+
+\bibitem{RankTwo}
+K.~Matoya.
+A deterministic algorithm for Edmonds' problem with coefficients of rank at most two.
+\hx{2612.09001v2}, 2026.
+
+\bibitem{Fast}
+K.~Matoya.
+A deterministic subcubic algorithm for Edmonds' problem with rank-two coefficients.
+\hx{2612.12918v1}, 2026.
+
+\bibitem{Bounded}
+K.~Matoya.
+A deterministic polynomial-time algorithm for Edmonds' problem with bounded coefficient rank.
+\hx{2612.09187v2}, 2026.
+\href{https://hexagonmath.org/pdf/2612.09187v2\#page=6}{Theorem~3, p.~6}.
+
+\bibitem{CGGR}
+A.~Chatterjee, S.~Ghosh, R.~Gurjar and R.~Raj.
+Characterizing and testing principal minor equivalence of matrices.
+In \emph{Proceedings of the 57th Annual ACM Symposium on Theory of Computing}
+(STOC), 2025, 1067--1078.
+\doi{10.1145/3717823.3718146}. Full version \arxiv{2410.01961v1}.
+
+\bibitem{ACGGRS}
+A.~Aravind, A.~Chatterjee, S.~Ghosh, R.~Gurjar, R.~Raj and C.~Saha.
+Learning read-once determinants and the principal minor assignment problem.
+In \emph{Proceedings of the 58th Annual ACM Symposium on Theory of Computing}
+(STOC), 2026, 1672--1683.
+\doi{10.1145/3798129.3800875}. Full version \arxiv{2603.04255v1}.
+
+\bibitem{AJ}
+N.~R.~Aravind and P.~S.~Joglekar.
+On the expressive power of read-once determinants.
+In \emph{Fundamentals of Computation Theory}, LNCS \textbf{9210},
+Springer, 2015, 95--105.
+\doi{10.1007/978-3-319-22177-9_8}. Full version \arxiv{1508.06511v1}.
+
+\bibitem{Joglekar}
+P.~S.~Joglekar.
+The permanent as a sum of read-once determinants.
+\arxiv{2612.09083v1}, 2026.
+
+\bibitem{GKST}
+R.~Gurjar, A.~Korwar, N.~Saxena and T.~Thierauf.
+Deterministic identity testing for sum of read-once oblivious arithmetic branching programs.
+\emph{Computational Complexity} \textbf{26}(4) (2017), 835--880.
+\doi{10.1007/s00037-016-0141-z}. Preprint \arxiv{1411.7341v2}.
+
+\bibitem{Kintali}
+S.~Kintali.
+Deterministic polynomial identity testing for bounded-read arithmetic formulas.
+\hx{2612.01020v2}, 2026.
+
+\bibitem{ASS}
+M.~Agrawal, C.~Saha and N.~Saxena.
+Quasi-polynomial hitting-set for set-depth-$\Delta$ formulas.
+In \emph{Proceedings of the 45th Annual ACM Symposium on Theory of Computing}
+(STOC), 2013, 321--330.
+\doi{10.1145/2488608.2488649}. Preprint \arxiv{1209.2333v1}.
+
+\bibitem{FSS}
+M.~A.~Forbes, R.~Saptharishi and A.~Shpilka.
+Hitting sets for multilinear read-once algebraic branching programs, in any order.
+In \emph{Proceedings of the 46th Annual ACM Symposium on Theory of Computing}
+(STOC), 2014, 867--875. \doi{10.1145/2591796.2591816}.
+Full version under the title \emph{Pseudorandomness for Multilinear
+Read-Once Algebraic Branching Programs, in any Order},
+\arxiv{1309.5668v1}, 2013, Corollary~3.22.
+
+\bibitem{Dickson}
+L.~E.~Dickson.
+Finiteness of the odd perfect and primitive abundant numbers with $n$ distinct prime factors.
+\emph{American Journal of Mathematics} \textbf{35}(4) (1913), 413--422.
+\doi{10.2307/2370405}.
+
+\bibitem{Higman}
+G.~Higman.
+Ordering by divisibility in abstract algebras.
+\emph{Proceedings of the London Mathematical Society} (3)
+\textbf{2} (1952), 326--336. \doi{10.1112/plms/s3-2.1.326}.
+
+\bibitem{Ramsey}
+F.~P.~Ramsey.
+On a problem of formal logic.
+\emph{Proceedings of the London Mathematical Society} (2)
+\textbf{30} (1930), 264--286. \doi{10.1112/plms/s2-30.1.264}.
+\end{thebibliography}
+\endgroup
+\end{document}

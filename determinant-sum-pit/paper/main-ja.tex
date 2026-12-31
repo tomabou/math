@@ -1,0 +1,1004 @@
+% Self-contained pdfLaTeX preprint. Run pdfLaTeX three times without shell escape.
+% Kazuki Matoya. Japanese edition. Requires CJKutf8 and Wadalab Japanese fonts.
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{CJKutf8}
+\pdfmapfile{+wadalab.map}
+% Wadalab uses virtual fonts. Let pdfTeX map the underlying glyphs,
+% so that the CJK plane of a virtual font does not leak into Latin text.
+\pdfgentounicode=1
+\makeatletter
+\let\CJK@addcmap\@gobble
+\makeatother
+\newcommand{\JAspace}{\unskip\hspace{.20em plus .05em minus .04em}}
+\linespread{1.12}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\usepackage{bookmark}
+\usepackage{etoolbox}
+\setlength{\parindent}{1.12em}
+\setlength{\parskip}{1.4pt plus .3pt}
+\setlength{\emergencystretch}{1.6em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt,parsep=1pt}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\newcommand{\K}{\mathbb K}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\B}{\mathcal B}
+\newcommand{\V}{\mathcal V}
+\newcommand{\A}{\mathcal A}
+\newcommand{\J}{\mathcal J}
+\newcommand{\E}{\mathcal E}
+\newcommand{\smallset}[2]{\mathcal S_{#1}(#2)}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\vecop}{\operatorname{vec}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\scor}{\operatorname{score}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\lc}{\operatorname{lc}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\hts}{\operatorname{ht}}
+\newcommand{\ctr}{\mathsf{Center}}
+\newcommand{\base}{\mathsf{Start}}
+\newcommand{\degree}{\operatorname{deg}}
+\newcommand{\mainalg}{\mathsf{Test}}
+\newcommand{\heading}[1]{\par\smallskip\noindent{\bfseries\color{MSInk}#1}\enspace\ignorespaces}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\hx}[1]{\href{https://hexagonmath.org/#1}{Hexagon \texttt{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{\nolinkurl{arXiv:#1}}}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:algorithm}
+\newcommand{\MSAuthor}{Kazuki Matoya}
+\newcommand{\MSTextWidth}{158mm}
+\newcommand{\JAtitle}{固定個の行列式の和に対する決定的恒等性判定（変数の係数行列のランクが有界な場合）}
+\newcommand{\JAdisplay}{固定個の行列式の和に対する決定的恒等性判定\\[2pt]{\fontsize{14}{18}\selectfont 変数の係数行列のランクが有界な場合}}
+\newcommand{\MSTitle}{\JAtitle}
+\newcommand{\MSDisplayTitle}{\JAdisplay}
+\newcommand{\MSShortTitle}{固定個の行列式の和に対する決定的恒等性判定}
+\newcommand{\MSRecord}{プレプリント\enspace 日本語版}
+\newcommand{\MSDate}{2026年12月31日}
+\newcommand{\MSProofHeading}{アルゴリズム}
+\theoremstyle{definition}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{補題}
+\newtheorem{proposition}[theorem]{命題}
+\newtheorem{corollary}[theorem]{系}
+\renewcommand{\proofname}{証明}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\figurename}{図}
+% BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% The single-file editions contain this block verbatim for offline compilation.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{Formal verification}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={en},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\fontfamily{lmr}\selectfont}
+\newcommand{\MSSans}{\fontfamily{lmss}\selectfont}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{Title and abstract}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{Contact}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}Abstract.}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{Theorem~\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{Proof sources \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+% Japanese labels in the same series layout.
+\hypersetup{pdflang={ja},pdfsubject={多項式恒等性判定、行列式、係数ランク}}
+\patchcmd{\maketitle}{Title and abstract}{表題と要旨}{}{}
+\patchcmd{\maketitle}{Contact}{連絡先}{}{}
+\renewenvironment{proof}[1][\proofname]{%
+  \par\pushQED{\qed}\normalfont\topsep6pt plus 2pt\relax
+  \trivlist\item[\hskip\labelsep{\bfseries\color{MSInk}#1}]\ignorespaces
+}{\popQED\endtrivlist\ignorespacesafterend}
+\patchcmd{\abstract}{Abstract.}{要旨}{}{}
+\patchcmd{\MSGuide}{Theorem~}{定理~}{}{}
+\renewcommand{\MSRoman}{\fontfamily{lmr}\selectfont\CJKfamily{min}}
+\renewcommand{\MSSans}{\fontfamily{lmss}\selectfont\CJKfamily{goth}}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{1.9pt plus .3pt}
+\renewcommand{\proofname}{証明}
+\makeatletter
+\renewcommand{\fnum@figure}{\figurename\thinspace\thefigure}
+\makeatother
+\newcommand{\algstart}[1]{\par\medskip\noindent\begin{minipage}{\linewidth}%
+  \MSRuleLine{MSAccent}{.7pt}\vspace{4pt}{\noindent\bfseries\color{MSInk}#1\par}%
+  \begin{enumerate}[label={\color{MSAccent}\bfseries\arabic*.},leftmargin=1.75em,topsep=3pt,itemsep=3pt]}
+\newcommand{\algend}{\end{enumerate}\vspace{2pt}\MSRuleLine{MSRule}{.5pt}%
+  \end{minipage}\par\medskip}
+\newcommand{\cube}[2]{%
+  \begin{tikzpicture}[baseline=0pt,x=1cm,y=1cm,vertex/.style={circle,inner sep=0pt,minimum size=4pt,fill=MSSlate},
+      trial/.style={circle,inner sep=0pt,minimum size=5.6pt,fill=MSAccent},
+      edge/.style={MSRule,thin},chosen/.style={MSAccent,very thick},
+      every node/.style={font=\small}]
+    \coordinate (a) at (0,0);
+    \coordinate (b) at (2.65,0);
+    \coordinate (c) at (0,1.38);
+    \coordinate (d) at (2.65,1.38);
+    \coordinate (e) at (.93,.68);
+    \coordinate (f) at (3.58,.68);
+    \coordinate (g) at (.93,2.06);
+    \coordinate (h) at (3.58,2.06);
+    \draw[edge] (a)--(b)--(d)--(c)--cycle (e)--(f)--(h)--(g)--cycle
+      (a)--(e) (b)--(f) (c)--(g) (d)--(h);
+    \foreach \v in {a,b,c,d,e,f,g,h} \node[vertex] at (\v) {};
+    \ifnum#1=1
+      \draw[chosen] (a)--(b) (a)--(c) (a)--(e);
+      \foreach \v in {a,b,c,e} \node[trial] at (\v) {};
+      \node[below left,text=MSAccent] at (a) {$000$};
+      \node[left,text=MSSlate] at (g) {$011$};
+    \else
+      \draw[chosen,-{Stealth[length=5pt]},shorten >=3.5pt] (g)--(h);
+      \node[trial] at (g) {};
+      \node[below left,text=MSSlate] at (a) {$000$};
+      \node[left,text=MSAccent] at (g) {$011$};
+      \node[above,text=MSAccent] at (2.255,2.06) {$+e_1$};
+    \fi
+    \node[circle,inner sep=0pt,minimum size=6.2pt,fill=MSInk] at (h) {};
+    \node[right,text=MSInk] at (h) {$111$};
+    \node[below,text=MSInk] at (1.79,-.42) {#2};
+  \end{tikzpicture}}
+\begin{document}
+\begin{CJK}{UTF8}{min}
+\maketitle
+
+\begin{abstract}
+固定個のアフィン行列束が同じ可換変数を含むとき、その行列式の指定された線形結合が零多項式かどうかを決定的多項式時間で判定する。項数 $s$ と各変数の係数行列のランク上限 $d$ を固定し、定数行列、重み、行列の次数は任意とする。有限体を含む任意の入力体上の演算と零判定で計算でき、有理数上では中間値のビット長も入力長の多項式で抑えられる。
+
+入力から、行列式間の全線形関係を保つ多項式個の評価点を拡大体上に構成する。$s\ge1$ のとき、一つの点から各行につき高々 $\ell=\lfloor\log_2 s\rfloor$ 座標を動かせば、評価行列の最大ランクを示す非零小行列式が得られる。各列の共通因子を除くと、小行列式の次数は応答行列の成分について高々 $sd\ell$ となる。共通中心定理により、小行列式を特定せずに評価点を求められる。
+\end{abstract}
+\MSGuide{着想は第\ref{sec:idea}節、評価行の構成は第\ref{sec:eval}〜\ref{sec:transfer}節、計算量は第\ref{sec:cost}節、共通中心定理の証明は付録\ref{app:center}に示す。}
+
+\Needspace{5\baselineskip}
+\section{はじめに}\label{sec:intro}
+
+二つの行列式が原点を通るすべての座標超平面上で一致しても、全空間で一致するとは限らない。$S$ を長さ $n$ の巡回置換の行列とし、$X=\diag(x_1,\ldots,x_n)$ とおく。$n\ge2$ のとき、次の行列式展開で寄与するのは恒等置換とこの巡回置換だけである。したがって
+\begin{equation}\label{eq:cycle}
+  \det(I-XS)-\det I=-x_1\cdots x_n.
+\end{equation}
+原点では二つの行列がともに可逆である。各変数が現れるのは一か所にすぎないのに、\textbf{すべての座標}を変えるまで二つの行列式は一致する。調べた点での打ち消し合いと、多項式としての恒等式をどう区別すればよいだろうか。
+
+体 $K$ 上で、$1\le j\le s$ ごとに重み $c_j\in K$ と $m_j$ 次の正方行列 $A_{j0},\ldots,A_{jn}$ が与えられる。$m_j\le m$ とし、
+\begin{equation}\label{eq:input}
+ M_j(x)=A_{j0}+\sum_{i=1}^n x_i A_{ji},\qquad
+ F_j(x)=\det M_j(x),\qquad P(x)=\sum_{j=1}^s c_j F_j(x)
+\end{equation}
+とおく。変数は可換とし、$P=0$ は多項式環 $K[x_1,\ldots,x_n]$ での等式を表す。入力には全成分を明示する。
+
+\Needspace{5\baselineskip}
+\begin{theorem}\label{thm:main}
+$s,d\in\N$ を固定すると、決定的アルゴリズムと多項式 $T_{s,d},B_{s,d}$ が存在し、以下が成り立つ。すべての $j$ と $i\ge1$ で $\rk_K A_{ji}\le d$ ならば、$P=0$ のとき $1$、それ以外のとき $0$ を返す。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 任意の体 $K$ 上で基本操作数は $T_{s,d}(m+n)$ 以下である。
+\item $\Q$ 上の直接計算法も同じ時間上界を満たす。入力の各数が $H$ ビット以下なら、約分中の整数を含めて中間値のビット長は $B_{s,d}(m+n+H)$ 以下である。
+\end{enumerate}
+\end{theorem}
+
+体の四則演算と零判定、添字の基本演算と比較、配列の一要素の読み書きをそれぞれ単位コストとする。上界には入力の次元からの初期計算を含め、ランクの仮定を満たさない入力にも適用する。二つの多項式の係数と次数は $s,d$ に依存してよい。$\N=\{0,1,\ldots\}$、$[n]=\{1,\ldots,n\}$ とする。有理数上の計算に精度の指定は必要ない。添字の範囲を明示し、各行列を密な配列として与える。$H$ には入力の全スカラーの総ビット数も使える。
+
+\Needspace{5\baselineskip}
+\subsection{関連研究}\label{sec:related}
+
+\heading{一つの行列式}
+Edmonds~\cite{Edmonds} は相異なる代表元系と不定元を成分とする行列のランクを結び付け、同じ不定元が繰り返し現れる場合を問題にした。正方行列束が有理関数体上でフルランクであることは、その行列式が非零多項式であることと同値である。乱択を許せば、式~\eqref{eq:input} の和にも評価による判定が使える。$\deg P\le m$ なので、拡大体内の有限集合 $\Gamma$ から各座標を独立かつ一様に選ぶと、非零な $P$ を見逃す確率は Zippel と Schwartz の評価~\cite{Zippel,Schwartz} により $m/|\Gamma|$ 以下である。
+
+係数行列のランクが $1$ 以下で定数項がゼロなら、行列束は $U\diag(x)V$ と書ける。Cauchy--Binet の公式により、所定の次数の平方因子をもたない各単項式の係数は、二つの小行列式の積である。したがって非零係数の存在は、二つの線形マトロイドに共通の独立集合を求める問題になる~\cite{Lovasz}。Ivanyos, Karpinski, Saxena~\cite{IKS} は任意の定数行列を許す場合を扱った。Gurjar と Thierauf~\cite{GT} は線形マトロイド交差に対する準多項式規模の孤立化の構成と、ブラックボックス恒等性判定への応用を与えた。
+
+Matoya~\cite{RankTwo,Fast} は係数ランクが $2$ 以下の場合を扱い、さらに文献~\cite[定理~1]{Bounded} で任意の固定 $d$ に対し、一つの長方形行列束の可換ランクを決定的多項式時間で計算した。本稿で利用するのは、その証明に含まれる、より広い用途をもつ定理である。文献~\cite[定理~3]{Bounded} によれば、応答行列の成分に関する有界次数の多項式のうち、どこかで非零になるものはすべて、同じ中心から少数の座標を変えるだけで非零にできる。中心を決めた後で多項式を選んでよい。この定理の証明を付録\ref{app:center}に示す。
+
+\heading{二つの行列式と主小行列式}
+行に関する多重線形性から、$\det(I_n+\diag(x)A)$ における $\prod_{i\in I}x_i$ の係数は $\det A[I,I]$ である。したがってこの形の二つの多項式が等しいかどうかは、対応する主小行列式がすべて等しいかどうかに帰着する。Chatterjee, Ghosh, Gurjar, Raj~\cite[完全版の定理~1.2, 1.3]{CGGR} はこの主小行列式の同値性を決定的多項式時間で判定し、任意の体上で変数の係数行列のランクが $1$ 以下の二つのアフィン行列式の等価性を判定した。重みを定数の $1$ 次対角ブロックとして追加し、単位行列で次数をそろえれば、本稿の $s=2,d=1$ の場合が得られる。その後、Aravind, Chatterjee, Ghosh, Gurjar, Raj, Saha~\cite[完全版の定理~1.1, 1.2]{ACGGRS} は主小行列式の同値性判定が NC に属することを示した。また、体に関する追加の仮定のもとで、ブラックボックスからの復元を行う乱択アルゴリズムを与えた。
+
+一般に、各行列から主小行列式を並べたベクトルを作り、複数のベクトルの間にどのような線形関係があるかを問える。行列の個数が固定されていれば、系~\ref{cor:relations} により、$2^n$ 個の成分を列挙せずに関係空間の基底が求まる。
+
+\heading{変数の出現回数と和}
+定数と変数を成分とし、各変数が高々 $d$ か所に現れる行列の行列式を read-$d$ 行列式という~\cite{AJ}。変数の係数行列のランクは高々 $d$ である。逆に、各係数行列を $K^d$ を経由する積に分解し、一つの行列束を $A+UX_d(x)V$ と書く。ここで $X_d(x)=\diag(x_1 I_d,\ldots,x_n I_d)$ である。ブロック行の基本変形により
+\begin{equation}\label{eq:read}
+ \det\begin{pmatrix} A&U&0\\0&I&X_d(x)\\ V&0&I\end{pmatrix}
+ =\det(A+UX_d(x)V)
+\end{equation}
+を得る。実際、第1ブロック行から第2ブロック行の左に $U$ を掛けたものを引き、第3ブロック行の左に $UX_d(x)$ を掛けたものを足せばよい。これは文献~\cite[補題~4.3]{GT} のランク $1$ の変換を拡張したもので、次数の増加は $2nd$ である。よって定理~\ref{thm:main} は固定個の read-$d$ 行列式の和も扱う。こうした和の表現力について、Joglekar~\cite[定理~1]{Joglekar} は標数が $2$ でない体上でパーマネントの表現に指数個の read-once 行列式が必要なことを示した。
+
+Gurjar, Korwar, Saxena, Thierauf~\cite{GKST} は、変数順序が互いに異なってよい固定個の read-once oblivious 算術分岐プログラムの和について、多項式時間のホワイトボックス恒等性判定を与えた。Kintali~\cite{Kintali} は各変数の出現回数が有界な算術式を扱っている。これらのモデルでは分岐プログラムや算術式の中で出現回数を制限する。本稿で制限するのは行列式の入力における出現回数であり、行列式を算術式に展開したときに同じ制限が保たれるとは限らない。
+
+\heading{ランク集中}
+多項式ベクトルを平行移動し、小さい支持をもつ単項式の係数から基底を取り出す考え方は、Agrawal, Saha, Saxena~\cite{ASS} と Forbes, Saptharishi, Shpilka~\cite{FSS} の研究で中心的な役割を果たす。特に文献~\cite[完全版の系~3.22]{FSS} は Hasse 微分を用いて、適切な形式的平行移動のもとで $s$ 成分に対し支持サイズ $\lfloor\log_2 s\rfloor$ で足りることを示す。第\ref{sec:eval}節では必要な形を評価値だけで直接証明する。これを共通中心定理と組み合わせると、一般の平行移動のもとでの性質を、与えられた行列束に対する決定的探索へと変換できる。
+
+\Needspace{5\baselineskip}
+\subsection{アルゴリズムの着想}\label{sec:idea}
+
+$K$ を含む無限体上で行ベクトル $f(x)=(F_1(x),\ldots,F_s(x))$ を考える。$P=0$ の判定は、これらの行が張る空間のすべての元と重みの列ベクトルとの積がゼロかを問うものである。そこで、その空間全体を張る少数の評価点を探す。同じ評価点がどの重みにも使える。
+
+\begin{figure}[ht]
+\centering
+\cube{1}{原点からの移動}\hspace{2.3cm}\cube{2}{新しい中心からの移動}
+\caption{式~\eqref{eq:cycle} で $n=3$ とした例。原点とそれに隣接する3点の評価行はすべて $(1,1)$ である。一方、$011$ と $111$ の評価行は $(1,1)$ と $(0,1)$ なので、中心を $011$ に移せば1座標の変更で足りる。}
+\label{fig:cube}
+\end{figure}
+
+ここで $s\ge1$ とする。評価行から基底を選べば、対応する非零の小行列式が存在する。実は、一つの中心から各行につき高々 $\ell=\lfloor\log_2 s\rfloor$ 座標を変える範囲に基底を取れる。問題は、そのような中心をどう見つけるかである。中心の関数として見ると、小行列式の次数は2行の場合ですら大きくなりうる。
+
+まず、恒等的にゼロでない行列式がすべて非零になる点を少なくとも一つ含むように、基点の候補を選ぶ。こうした基点のもとでは、小行列式の各列から共通因子を取り出せる。残りの成分は少数の座標を動かしたときの行列式の変化を表す。各項の変化を行列で表すと、1変数が影響するのは高々 $d$ 行である。そのため、残った小行列式の次数は応答行列の成分について高々 $sd\ell$ となる。ここで全行列束をまとめて共通中心を探索できる。探索には入力行列だけを使い、基底や小行列式を特定する必要はない。最後に各中心の近くの小さな格子上で、元の和を直接評価する。
+
+\Needspace{5\baselineskip}
+\section{一つの点の近くで基底を取る}\label{sec:eval}
+
+以下、無限体 $E$ 上で議論する。後で $E=K(t)$ または $E=\Q$ とする。$v\in E^n$ の支持を $\supp v=\{i:v_i\ne0\}$ とし、$T$ 上では $v$ と一致し、それ以外でゼロとなるベクトルを $v_T$ と書く。
+
+\heading{二つの基本事項}
+各変数について次数が高々 $D$ の非零多項式は、$|\Gamma|>D$ ならば $\Gamma^n$ 上で非零の値を取る。実際、最後の変数に関する非零の係数を一つ選び、それを非零に保つように最初の $n-1$ 変数の値を決めてから、最後の変数について根を避ければよい。これは非零定数から始める帰納法である。無限体上では、有限個の非零多項式の積にこの事実を使えば、すべてを同時に非零にできる。
+
+多項式を成分にもつ行ベクトル $f=(f_1,\ldots,f_s)$ に対し、
+\[
+ W=\spn_E\{f(x):x\in E^n\},\qquad r=\dim_E W
+\]
+とおく。$W$ は、$f$ の各単項式の係数を並べた行ベクトル全体が張る空間と一致する。どの評価行も係数行の線形結合である。逆に、すべての評価行との積がゼロとなる列ベクトルは、上の基本事項によりすべての係数行との積もゼロとなる。よって両空間の零化空間は一致する。
+
+\Needspace{5\baselineskip}
+\begin{lemma}[少数の座標だけを変えた評価行]\label{lem:sparse}
+$r>0$ とする。$r$ 個の列からなる集合 $J$ と、$|\supp v_i|\le\lfloor\log_2 r\rfloor$ を満たす $r$ 本の固定ベクトル $v_1,\ldots,v_r$ が存在し、
+\begin{equation}\label{eq:Delta}
+ H(x)=\det\big(f_j(x+v_i)\big)_{1\le i\le r,\,j\in J}
+\end{equation}
+は非零多項式となる。
+\end{lemma}
+
+\begin{proof}
+評価行の中から基底を選び、非零の小行列式を与える列集合 $J$ を取る。評価点をそのまま $v_i$ にすれば $H(0)\ne0$ となる。$J$ を固定し、$H\ne0$ を満たす変位のうち $\sum_i|\supp v_i|$ が最小のものを選ぶ。
+
+一つの行に着目し、その変位を $w$、支持を $S$ と書く。$g$ を $f$ の列集合 $J$ への制限とする。中心 $x$ において、着目した行を $u\in E^r$ に置き換えた行列式を $D_x(u)$ とする。これは $u$ の線形汎関数であり、
+\[
+ D_x(g(x+w))=H(x),\qquad
+ D_x(g(x+v))=0\quad\text{if }|\supp v|<|S|
+\]
+が成り立つ。第2式は最小性からすべての $x$ で成立する。任意の $T\subseteq S$ に対して $H(b-w_{S\setminus T})\ne0$ となる $b$ を取る。$H$ の各平行移動は非零多項式なので、このような共通の $b$ が存在する。
+
+ここで $2^{|S|}$ 本の行 $g(b+w_T)$ が一次独立であることを示す。非自明な線形関係があるとし、係数が非零である添字のうち包含関係で極大な $T$ を取る。$x=b-w_{S\setminus T}$ として $D_x$ を関係式に作用させる。$T$ に対応する行の値は $H(x)\ne0$ である。係数が非零である他のどの $U$ も $T$ の少なくとも1要素を欠くため、
+\[
+ b+w_U=x+(w_U+w_{S\setminus T}),\qquad
+ \supp(w_U+w_{S\setminus T})\subsetneq S
+\]
+となり、対応する行の値はゼロになる。これは矛盾である。したがって $2^{|S|}\le r$ であり、どの行にも同じ議論が適用できる。
+\end{proof}
+
+\heading{支持上界の鋭さ}
+$T\subseteq[k]$ に対応する $2^k$ 個の単項式 $\prod_{i\in T}x_i$ を考える。いずれも変数の係数ランクが高々 $1$ の対角行列式である。どの中心 $b$ を選んでも、これらの線形結合で非零多項式 $\prod_{i=1}^k(x_i-b_i)$ を作れる。この多項式は $b$ から変える座標が $k$ 個未満である限りゼロとなる。一つの中心の近くに基底を取る際の支持上界は、この例ですでに最良である。以下の探索では中心を見つけるための変位が別途必要となる。
+
+\Needspace{5\baselineskip}
+\section{応答行列と共通中心}\label{sec:center}
+
+本節では探索に使う手続きを定める。手続きに入力するのはブロックに分けた行列と格子である。一方、手続きが非零性を保証するのは、別の行列である応答行列の成分に関する多項式である。この二つの行列の役割を分けておくと、補題~\ref{lem:sparse} の小行列式を実際には計算せずに済む理由が明確になる。
+
+\Needspace{5\baselineskip}
+\subsection{平行移動と制限}\label{sec:translation}
+
+$E$ 上の $b$ 次正方行列を $n$ 行 $n$ 列に並べたブロック行列を $C$ とする。$N=nb$、$X_b(u)=\diag(u_1 I_b,\ldots,u_n I_b)$ とおき、
+\[
+ D_C(u)=I_N-X_b(u)C,\qquad \Delta_C(u)=\det D_C(u)
+\]
+と書く。$\Delta_C(u)\ne0$ のとき $u$ は $C$ に関して\textbf{正則}であるという。原点は常に正則である。正則点で応答行列と平行移動後の行列を
+\begin{equation}\label{eq:response}
+ R_C(u)=D_C(u)^{-1}X_b(u),\qquad
+ C^u=C+CR_C(u)C=C D_C(u)^{-1}
+\end{equation}
+で定める。最後の等式は $D_C(u)^{-1}=I_N+R_C(u)C$ による。したがって $C^u$ の少数のブロックに対する多項式テストは、次数を増やさずに $R_C(u)$ に対するテストとみなせる。
+
+\Needspace{5\baselineskip}
+\begin{lemma}\label{lem:translation}
+$z$ が正則で $R=R_C(z)$ とすると、すべての $y$ について
+\begin{equation}\label{eq:prod}
+ D_C(z+y)=D_{C^z}(y)D_C(z)
+\end{equation}
+が成り立つ。特に $z+y$ が $C$ に関して正則であることと $y$ が $C^z$ に関して正則であることは同値であり、そのとき
+\begin{align}
+ R_C(z+y)&=R+(I_N+RC)R_{C^z}(y)(I_N+CR),\label{eq:trans}\\
+ C^{z+y}&=(C^z)^y.\label{eq:assoc}
+\end{align}
+また、$y$ の支持がブロックの添字集合 $I$ に含まれるとき、$\Delta_C(y)$ は主ブロック部分行列 $C[I]$ に対する $\Delta_{C[I]}(y|_I)$ に等しい。正則点では、制限した応答行列の外側にゼロを補うと元の応答行列になる。
+\end{lemma}
+\begin{proof}
+$C^z D_C(z)=C$ を使って展開すれば式~\eqref{eq:prod} を得る。両辺の逆行列を取り左から $C$ を掛けると式~\eqref{eq:assoc} が従う。式~\eqref{eq:trans} の右辺に左から $D_C(z+y)$ を掛けると $X_b(z)-X_b(y)CR+X_b(y)(I_N+CR)=X_b(z+y)$ となる。最後の主張は、$I$ の添字を先頭に並べたときの形
+\[
+ D_C(y)=\begin{pmatrix}D_{C[I]}(y|_I)& *\\0&I_{\!N-b|I|}\end{pmatrix},
+ \qquad X_b(y)=\begin{pmatrix}X_b(y|_I)&0\\0&0\end{pmatrix}
+\]
+から、行列式および逆行列と $X_b(y)$ との積を計算すれば分かる。
+\end{proof}
+
+\Needspace{5\baselineskip}
+\subsection{中心を求める手続き}\label{sec:contract}
+
+ブロックの幅 $b$ と次数上限 $h_0$ を固定する。引数の個数が $k_p$ のテスト $p$ とは、$k_p$ 個の添字をもつブロック行列の各成分に関する整数係数多項式である。有限なテスト族 $\B$ に対して
+\[
+ \scor(C)=\sum_{p\in\B}\ \sum_{\substack{I\subseteq[n]\\ |I|=k_p}}
+      {\bf1}\{p(C[I])\ne0\}
+\]
+をスコアと呼ぶ。$I$ の要素は常に昇順に並べる。観測値 $p(C[I])$ が非零となる組 $(p,I)$ を一つにつき1回数える。空集合の最大値と零多項式の次数をここではゼロとして、
+\begin{equation}\label{eq:bounds}
+\begin{aligned}
+ \alpha&=\max_{p\in\B} k_p,&
+ Q&=|\B|(n+1)^\alpha,\\
+ h_*&=\max\bigl(\{h_0\}\cup\{\deg p:p\in\B\}\bigr),&
+ B&=(Q+1)\bigl(N+h_*(N+1)\bigr)
+\end{aligned}
+\end{equation}
+とおく。$Q$ はスコアの上界であり、$B$ は格子の各座標で避けるべき値の個数を抑える。順序を付けた有限の格子 $\Gamma\subset E$ に対し
+\[
+ \smallset{k}{a}=\{y\in(\Gamma\cup\{0\})^a:|\supp y|<k\}
+\]
+と書く。不等号は狭義である。特に $\smallset{1}{a}$ はゼロベクトルだけからなる。
+
+\Needspace{5\baselineskip}
+\begin{theorem}[共通中心定理、{\cite[定理~3]{Bounded}}]\label{thm:common}
+$b,h_0$ を固定すると、$n,E,C$ に依存しない有限テスト族 $\B$ と整数 $L\ge1$ が存在し、次が成り立つ。$|\Gamma|>B$ とする。$z$ は正則とし、$z+y$ が正則となる $y\in\smallset{L}{n}$ のうち、$C^z$ から $C^{z+y}$ へ移るとスコアが増えるものは存在しないとする。このとき、$N^2$ 個の成分に関する全次数 $h_0$ 以下の任意の $E$ 係数多項式 $\phi$ について、
+\[
+ \begin{aligned}
+ &\phi(R_C(u))\ne0 \text{ となる正則点 }u\text{ がある}\\
+ &\qquad\Longleftrightarrow\
+ \text{ある } y\in\smallset{L}{n}\text{ が存在して }z+y\text{ は正則かつ }
+                  \phi(R_C(z+y))\ne0 .
+ \end{aligned}
+\]
+\end{theorem}
+
+付録\ref{app:center}でこの定理を証明し、テスト族を有限の手順で準備する方法を述べる。$h_0=0$ なら、テスト族を空にして $L=1$ とすれば直ちに成立する。
+
+\algstart{手続き $\ctr(C)$　固定した $(b,h_0)$ と格子 $\Gamma$ を用いる}
+\item $z=0$ から始める。
+\item 次の走査を $Q$ 回行う。$y\in\smallset{L}{n}$ を所定の順で調べ、$z+y$ が正則でない場合は飛ばす。$\scor(C^{z+y})>\scor(C^z)$ を満たす最初の $y$ を記録する。走査後、記録があればその $y$ を $z$ に加える。
+\item $z$ を返す。
+\algend
+
+採用した移動は正則性を保ち、$0$ から $Q$ までの整数であるスコアを増やす。走査で移動が見つからなければ次回も状況は変わらない。すべての走査で移動が見つかれば、スコアは上界に達する。したがって $Q=0$ の場合も含め、返される $z$ は定理~\ref{thm:common} の仮定を満たす。各候補で $C^w$ は元の $C$ と $w$ から計算し直す。この点が第\ref{sec:cost}節で中間値の大きさを抑える際に役立つ。
+
+\Needspace{5\baselineskip}
+\section{評価行列の非零小行列式を保つ}\label{sec:transfer}
+
+無限体 $E$ 上で式~\eqref{eq:input} に戻る。単位行列を直和することで、各行列束の次数を $m$ にそろえてよい。$i\ge1$ について $A_{ji}=U_{ji}V_{ji}$ と $E^d$ を経由する積に分解し、必要ならゼロの列と行を補う。$U_{ji}$ を横に、$V_{ji}$ を縦に連結すると
+\[
+ M_j(x)=A_{j0}+U_j X_d(x)V_j
+\]
+と書ける。$a\in E^n$ が次の条件を満たすとき、$a$ を\textbf{良い基点}と呼ぶ。
+\begin{equation}\label{eq:good}
+ F_j\ne0 \text{ （多項式として）}\quad\Longrightarrow\quad F_j(a)\ne0
+ \qquad (1\le j\le s).
+\end{equation}
+第\ref{sec:algorithm}節で、少なくとも一つの良い基点を含む候補のリストを作る。以下の計算はすべて、良い基点でない候補に対しても定義されている。
+
+\Needspace{5\baselineskip}
+\subsection{すべての列に共通の応答行列}
+
+$M_j(a)G_j M_j(a)=M_j(a)$ を満たす一般化逆行列 $G_j$ を取り、$C_j=-V_jG_jU_j$ とおく。$M_j(a)$ が可逆ならば $G_j=M_j(a)^{-1}$ である。$C_j$ の直和を取り、行と列の添字を変数ごとにまとめ直す。得られた $C$ は $n$ 個の添字をもち、ブロックの幅は $b=sd$、行列全体の次数は $N=nsd$ である。元の順序に戻すと $X_{sd}(u)$ は $X_d(u)$ を $s$ 個並べた直和となる。したがって正則点では
+\begin{equation}\label{eq:joint}
+ \Delta_C(u)=\prod_j\Delta_{C_j}(u),\qquad
+ R_C(u)\ \simeq\ \bigoplus_j R_{C_j}(u).
+\end{equation}
+ここで $\simeq$ は行と列を同じ置換で並べ替えたことを表す。任意の $N$ 次行列 $Y$ について、第 $j$ 項に属する添字を元の順序で取り出した主部分行列を $Y_j$ と書く。
+
+\Needspace{5\baselineskip}
+\begin{lemma}[列の共通因子]\label{lem:column}
+$a$ を良い基点とする。$C$ に関する正則点 $u$ と任意の $v\in E^n$ に対して
+\begin{align}
+ F_j(a+u+v)&=F_j(a+u)\,\psi_{j,v}(R_C(u)),\label{eq:factor}\\
+ \psi_{j,v}(Y)&=\det\!\big(I_{nd}-X_d(v)(C_j+C_jY_jC_j)\big).\label{eq:psi}
+\end{align}
+$F_j\ne0$ ならば $F_j(a+u)\ne0$ である。また $\deg_Y\psi_{j,v}\le d|\supp v|$ が成り立つ。
+\end{lemma}
+\begin{proof}
+$F_j$ が零多項式ならば式~\eqref{eq:factor} の両辺はゼロである。それ以外の場合には、$M_j(a)$ をくくり出し、$\det(I+AB)=\det(I+BA)$ を適用すると、すべての $w$ について
+\[
+ F_j(a+w)=F_j(a)\det(I_{nd}+X_d(w)V_jG_jU_j)
+         =F_j(a)\Delta_{C_j}(w)
+\]
+となる。使った行列式の恒等式は $\left(\begin{smallmatrix}I&A\\-B&I\end{smallmatrix}\right)$ の非対角ブロックをどちらから消去してもよいことによる。式~\eqref{eq:joint} から $F_j(a+u)\ne0$ が従う。$C_j$ に対して $u$ からの変位を $v$ として式~\eqref{eq:prod} を使い、式~\eqref{eq:response} を代入すれば、$u+v$ が正則でない場合も含めて式~\eqref{eq:factor} を得る。式~\eqref{eq:psi} で単位行列の行から変わりうるのは $\supp v$ に属する変数の行だけである。各行は $Y$ のアフィン式なので、多重線形性から次数上界を得る。
+\end{proof}
+
+\heading{巡回置換の例に戻る}
+式~\eqref{eq:cycle} で $a=0$、$U_1=I$、$V_1=-S$ とすれば $C_1=S$ である。$F_2=1$ とし、変位を $0,e_1$ とする。評価行列の小行列式と、列の共通因子を除いた式はそれぞれ
+\[
+ \det\begin{pmatrix}F_1(u)&1\\F_1(u+e_1)&1\end{pmatrix}
+   =\prod_{i=2}^{n} u_i,\qquad
+ \frac{\prod_{i=2}^{n}u_i}{1-\prod_{i=1}^{n}u_i}
+   =(S+S R_S(u)S)_{11}
+\]
+となる。右の等式は式~\eqref{eq:factor} に $v=e_1$ を代入すれば分かる。元の小行列式の次数は $n-1$ でも、共通因子を除けば応答行列の成分に関するアフィン式になる。どの変数について次数を測るかを変えたことで、探索の範囲を固定できる。
+
+\Needspace{5\baselineskip}
+\subsection{良い基点から評価行の生成系を得る}
+
+$s\ge1$ なら $\ell=\lfloor\log_2 s\rfloor$、$s=0$ なら $\ell=0$ とする。直和に使う定理~\ref{thm:common} のパラメータを
+\begin{equation}\label{eq:params}
+ b=sd,\qquad h_0=sd\ell
+\end{equation}
+と選び、対応する $L,Q,B$ を $L_2,Q_2,B_2$ と書く。
+
+\Needspace{5\baselineskip}
+\begin{proposition}\label{prop:span}
+$|\Gamma|>\max\{B_2,m\}$ とし、$a$ を良い基点とする。式~\eqref{eq:params} の設定で $z=\ctr(C)$ を求めると、次の等式
+\begin{equation}\label{eq:spanning}
+ \spn_E\{f(a+z+q):q\in\smallset{L_2+\ell}{n}\}
+    =\spn_E\{f(x):x\in E^n\},\qquad f=(F_1,\ldots,F_s)
+\end{equation}
+が成り立つ。
+\end{proposition}
+\begin{proof}
+右辺の次元を $r$ とする。$r=0$ ならば明らかである。補題~\ref{lem:sparse} から列集合 $J$ と変位 $v_i$ を取る。多項式
+\[
+ \Phi(Y)=\det\big(\psi_{j,v_i}(Y)\big)_{1\le i\le r,\,j\in J}
+\]
+の次数は高々 $rd\ell\le sd\ell$ である。正則な $u$ では、補題~\ref{lem:column} により各列から一つずつ共通因子を取り出して
+\begin{equation}\label{eq:normalized}
+ H(a+u)=\left(\prod_{j\in J}F_j(a+u)\right)\Phi(R_C(u))
+\end{equation}
+と書ける。$H\ne0$ より、選んだどの列に対応する $F_j$ も零多項式ではない。したがって括弧内の積はすべての正則点で非零である。
+
+$H(a+u)$ と $\Delta_C(u)$ はともに非零多項式なので、積が非零になる $u$ がある。よって、ある正則点で $\Phi(R_C(u))\ne0$ となる。共通中心定理から、$z+y$ が正則で $\Phi(R_C(z+y))\ne0$ となる $y\in\smallset{L_2}{n}$ を得る。式~\eqref{eq:normalized} で $u=z+y$ として元の小行列式に戻れば、これも非零である。したがって $r$ 本の行 $f(a+z+y+v_i)$ が式~\eqref{eq:spanning} の右辺を張る。
+
+各行について、$y+v_i$ の支持は大きさが $L_2+\ell$ 未満の集合 $T_i$ に含まれる。左辺のすべての格子上の評価行との積がゼロとなる列ベクトルを取る。この列ベクトルと $f(a+z+q)$ との積を、$T_i$ の外で $q$ をゼロに固定して考えると、$\Gamma^{T_i}$ 上で消える次数 $m$ 以下の多項式となる。第\ref{sec:eval}節の格子の性質からこれは零多項式であり、上の第 $i$ 行との積もゼロになる。両空間の零化空間が等しいので結論を得る。
+\end{proof}
+
+途中の点 $z+y$ には正則性を課したが、式~\eqref{eq:spanning} の最後の格子上の点にはこの条件を課さない。例えば図~\ref{fig:cube} の $111$ では最初の行列式がゼロになり、二つの行列式の差を検出できる。
+
+\Needspace{5\baselineskip}
+\section{基点の探索と和の判定}\label{sec:algorithm}
+
+良い基点では、恒等的にゼロでないすべての項が同時に非零にならなければならない。どの項が該当するかをあらかじめ知る必要はない。まず文献~\cite[第4〜5節]{Bounded} のランク探索で各行列束につき一点を得る。この手続きの正しさを示してから、得られた点を $s$ 次元の格子上で線形結合する。
+
+\Needspace{5\baselineskip}
+\subsection{ランクを増やして出発点を得る}\label{sec:start}
+
+一つの行列束 $M(x)=A+UX_d(x)V$ に対し、現在の点を $p$、$P_0=M(p)$ とする。$P_0GP_0=P_0$ となる $G$ を取り、$C=-VGU$ とおく。
+
+\Needspace{5\baselineskip}
+\begin{lemma}[ランクの増加、{\cite[補題~2]{Bounded}}]\label{lem:rise}
+$C$ に関して正則な $u$ について、
+\begin{equation}\label{eq:rank}
+ \rk M(p+u)>\rk P_0
+ \quad\Longleftrightarrow\quad
+ (I-P_0G)U R_C(u)V(I-GP_0)\ne0 .
+\end{equation}
+また、ランクを増やす変位があれば、ランクを増やす正則な変位もある。
+\end{lemma}
+\begin{proof}
+$W=R_C(u)V(I-GP_0)$、$P'=P_0+UW$ とおく。列ベクトル $v$ に対し、$w=Wv$ は方程式
+\[
+ w=X_d(u)V\bigl(v-G(P_0v+Uw)\bigr)
+\]
+の一意な解である。実際、$w$ の係数行列が $D_C(u)$ である。$M(p+u)v=0$ ならば $w=X_d(u)Vv$ はこの方程式を満たすので $P'v=0$ である。逆に $P'v=0$ ならば方程式から $Wv=X_d(u)Vv$、したがって $M(p+u)v=0$ を得る。よって二つの行列の核は一致する。
+
+$(I-GP_0)GP_0=0$ より $P'GP_0=P_0$ となり、$\im P_0\subseteq\im P'$ が従う。$P_0G$ は $\im P_0$ への射影なので、この包含が真の包含であることは $(I-P_0G)P'\ne0$ と同値である。これが式~\eqref{eq:rank} を与える。最後の主張については、$M(p+u)$ の $\rk P_0+1$ 次の非零小行列式に $\Delta_C(u)$ を掛ければよい。積は非零多項式なので $E$ 上で非零の値を取る。
+\end{proof}
+
+$(b,h_0)=(d,1)$ として定理~\ref{thm:common} のデータを取り、対応するパラメータを $L_1,Q_1,B_1$ と書く。$|\Gamma|>B_1$ とする。
+
+\algstart{手続き $\base(M)$}
+\item $p=0$ とし、以下の第2、3段階を合わせて1回と数えて $m$ 回繰り返す。
+\item $P_0=M(p)$、$k=\rk P_0$、上の一般化逆行列 $G$、$C=-VGU$ を計算する。単独の行列束用のデータで $z=\ctr(C)$ を求める。
+\item $y\in\smallset{L_1}{n}$ を走査して $\rk M(p+z+y)>k$ を満たすものを探す。見つかれば最初の $y$ により $p$ を $p+z+y$ に更新し、なければ $p$ を保つ。全反復後の $p$ を返す。
+\algend
+
+ランクを増やせるなら、式~\eqref{eq:rank} の右辺のある成分は、正則点で非零になる線形な目的関数を与える。共通中心定理により、第3段階の走査でランクを増やす変位が見つかる。途中で増加が止まればすでに最大ランクであり、$m$ 回増加すれば行列の次数に達する。したがって $\det M$ が非零多項式ならば $\det M(\base(M))\ne0$ である。
+
+\Needspace{5\baselineskip}
+\subsection{出発点の線形結合}\label{sec:mix}
+
+全手続きで、大きさ
+\begin{equation}\label{eq:grid}
+ g=B_1+B_2+sm+m+1
+\end{equation}
+の同じ格子を使う。任意の体 $K$ に対しては $K(t)$ 内の $1,t,\ldots,t^{g-1}$ を、有理数を直接扱う場合には $\Q$ 内の $0,1,\ldots,g-1$ を使う。入力体上での実装は第\ref{sec:field}節で述べる。
+
+$p_j=\base(M_j)$ とし、$a(\lambda)=\sum_j\lambda_jp_j$ を考える。非零多項式 $F_j$ について、$F_j(a(\lambda))$ は $\lambda=e_j$ で $F_j(p_j)\ne0$ となるので非零多項式である。該当する $j$ だけにわたる積は非零で、次数は高々 $sm$ となる。空積は $1$ とする。$g>sm$ なので、ある $\lambda\in\Gamma^s$ が良い基点を与える。証明に使った単位ベクトルが格子に含まれる必要はない。
+
+\algstart{式~\eqref{eq:input} を判定するアルゴリズム $\mainalg$}
+\item 行列の次数をそろえ、格子を作り、変数の係数行列をランク分解する。すべての $j$ について $p_j=\base(M_j)$ を計算する。
+\item $\lambda\in\smallset{s+1}{s}$ を走査する。各 $\lambda$ に対し $a=\sum_j\lambda_jp_j$ とする。$M_j(a)$ の一般化逆行列 $G_j$ から $C_j=-V_jG_jU_j$ を作り、式~\eqref{eq:joint} のように $C$ を組み立てる。
+\item この候補について直和用のデータで $z=\ctr(C)$ を計算する。$q\in\smallset{L_2+\ell}{n}$ を走査し、$\sum_j c_j\det M_j(a+z+q)\ne0$ かどうかを調べる。
+\item 一度でも非零の値が得られたら $0$、そうでなければ $1$ を返す。
+\algend
+
+\Needspace{5\baselineskip}
+\begin{proposition}\label{prop:correct}
+$E$ 上でアルゴリズムが $1$ を返すことと $P=0$ は同値である。内外の走査を最後まで行って得た第3段階の評価点のリストは、$F_j$ の間のすべての線形関係を保存する。
+\end{proposition}
+\begin{proof}
+多項式の線形関係はどの評価行でも成立する。逆に、$\Gamma^s\subseteq\smallset{s+1}{s}$ より候補には良い基点が含まれる。命題~\ref{prop:span} により、この候補から得られる評価行だけで全評価行の張る空間を生成する。よって、調べた行のすべてとの積がゼロとなる列ベクトルは、すべての係数行との積もゼロとなる。これを $(c_j)_j$ に適用すればよい。
+\end{proof}
+
+良い基点でない候補から非零の値が得られても、それは実際に和が非零となる点である。ゼロかもしれない項で割る手順はない。空の行列式を $1$、空和をゼロとすれば、$m=0$、$s=0$、$n=0$ も含まれる。$d=0$ のとき、仮定を満たす行列束はすべて定数であり、応答行列は $0$ 次となる。
+
+\Needspace{5\baselineskip}
+\section{基本操作数と中間値の大きさ}\label{sec:cost}
+
+操作数と中間値の大きさを同じ計算について評価するため、以下では実装を具体的に定める。すべての走査に順序を付け、最初の成功を記録しながら最後まで調べてよいものとする。配列は一要素ずつ参照し、ループの制御、添字の計算、新しい配列への書き込みにも費用を課す。算術操作では両オペランドと結果の大きさを追跡する。逐次実行の費用は各段階の和、最大の大きさは失敗した試行も含めた各段階の最大値となる。
+
+\Needspace{5\baselineskip}
+\subsection{数値行列の計算}\label{sec:elimination}
+
+行列の次数をそろえるには、$A_{j0}$ を $A_{j0}\oplus I$ に、$i>0$ に対する $A_{ji}$ を $A_{ji}\oplus0$ に置き換える。行列式も変数の係数ランクも変わらない。使用位置がフラグで与えられた場合は、行と列のフラグを読めば、元の成分を写すかゼロまたは $1$ を入れるかが決まる。行と列を同じ置換で並べ直すと、同じ直和の等式が従う。費用は $O(s(n+1)(m+1)^2)$ である。
+
+\heading{掃き出し}
+文献~\cite[第8節]{Bounded} の手続きを本稿の用途に合わせて述べる。$p$ 行 $q$ 列の数値行列 $M$ に対し、$G$ を $q$ 行 $p$ 列のゼロ行列とし、選んだ行と列のリスト $I,J$ を空にする。次の計算を $q$ 回行う。まず
+\[
+ R=M-MGM,\qquad D=I_q-GM,\qquad A=I_p-MG
+\]
+を求める。$R=0$ なら状態を変えない。そうでなければ最初の非零成分 $u=R_{ij}$ を選び、$I,J$ にそれぞれ $i,j$ を追加し、
+\begin{equation}\label{eq:elim}
+ G\ \longleftarrow\ G+D_{:,j}u^{-1}A_{i,:}
+\end{equation}
+と更新する。幅 $d$ のランク分解が必要な場合は、空きがあれば左因子の次の列に $R_{:,j}$ を、右因子の次の行に $u^{-1}R_{i,:}$ を保存する。未使用の列と行はゼロのままとする。リスト自体は証明にだけ使えばよい。
+
+各段階で、$G$ は $J\times I$ の外でゼロ、$MG$ の $I$ に属する行は単位行列の行、$GM$ の $J$ に属する列は単位行列の列となる。これを帰納的に確認する。$R=AM=MD$ より、次の非零成分は未使用の行と列から選ばれる。式~\eqref{eq:elim} の補正項は拡張した長方形の外でゼロである。これに左から $M$ を掛けると $R_{:,j}u^{-1}A_{i,:}$ となり、第 $i$ 行に $A_{i,:}$ が加わり、それまでに選んだ行は変わらない。右から $M$ を掛けると $D_{:,j}u^{-1}R_{i,:}$ となり、列について同じことがいえる。したがって
+\[
+ G[J,I]M[I,J]=I_{|J|},\qquad G[J,I]=M[I,J]^{-1}.
+\]
+非零成分が見つからない回があるか、すべての列が選ばれるので、終了時には $R=0$ である。よって $M=MGM$ となる。可逆な小行列の存在から $|J|\le\rk M$、$G$ の支持から $\rk M\le\rk G\le |J|$ を得る。また、$MGM$ の増分は $R_{:,j}u^{-1}R_{i,:}$ であり、保存した列と行の積に一致する。$\rk M\le d$ ならば二つの因子の積は $M$ となる。ランクが上限を超える入力でも保存する組は高々 $d$ 個とし、行列束の評価には元の係数を使う。
+
+$p$ 行 $q$ 列と $q$ 行 $r$ 列の行列の積は、各成分につきゼロから始めて乗算と加算を $q$ 回ずつ行えばよい。各反復の参照と添字操作は定数回である。掃き出しの各回に必要なのは定数回の行列積、成分の走査、成分ごとの更新である。因子の幅を含めて各次元が $w$ 以下なら、掃き出し全体の費用は $O((w+1)^4)$ となる。
+
+\heading{数値行列式}
+最初にランクを調べ、$m$ 次行列が特異ならゼロを返す。可逆な現在の行列 $M$ の先頭 $k-1$ 行が単位行列の行であるとする。走査により $(M^{-1})_{ki}\ne0$ となる $i\ge k$ を選ぶ。$(M^{-1}M)_{kk}=1$ であり、$i<k$ なら $M_{ik}=0$ なので必ず選べる。第 $i$ 行を $e_k^{\mathsf T}$ に置き換えてから第 $i$ 行と第 $k$ 行を交換する。$e_k^{\mathsf T}$ を元の行の線形結合で表すと、行列式の倍率は $(M^{-1})_{ki}$ に、$i\ne k$ の場合だけ負号を付けたものとなる。これで先頭 $k$ 行が確定し、可逆性が保たれる。$m$ 回後には単位行列となるため、符号込みの倍率の累積積の逆数を返す。各回に逆行列を計算し直しても全体で $O((m+1)^5)$ 操作で済む。この実装では行列の成分は元の成分か $0,1$ に限られる。
+
+\Needspace{5\baselineskip}
+\subsection{探索の費用}\label{sec:counts}
+
+$w=1+m+n$ とし、二つの固定テスト族と $s,d$ に依存する定数を省略する。$\smallset{k}{a}$ の走査には、何もしない命令と、1座標に格子の値を代入する $ag$ 種類の命令を使う。これらからなる長さ $k-1$ の命令列を、ゼロベクトルから順に実行する。必要なベクトルはすべて現れ、同じ位置に繰り返し書き込んでもよい。$k\ge1$ に対して調べる命令列の数は
+\[
+                 D(k,a)=(1+ag)^{k-1}
+\]
+である。代入のたびに配列全体を書き直しても、1列あたり $O(k(a+1))$ 操作で済む。この数え方には重複も含まれる。一方、スコアを求めるときは各テスト $p$ ごとに $n^{k_p}$ 個の添字の組を列挙し、狭義単調増加な組だけを採用する。引数の個数、比較する添字の長さ、式の構造、整数定数はいずれも固定される。したがって行列が与えられた後のスコア計算は、空の組のテストも含めて $O(Q+1)$ 操作で済む。定数は体上の加算と符号反転で作る。
+
+応答行列の次数は $O(w)$ である。各候補点で $C$ からスコアを求める費用は、正則性判定、掃き出し、行列積を含めて $O(w^4+Q+1)$ である。したがって、種類 $i=1,2$ の中心を一つ求める費用は、定数倍を除いて
+\[
+ Z_i=(Q_i+1)D(L_i,n)(w^4+Q_i+1)
+\]
+で抑えられる。行列束の評価は $O((n+1)(m+1)^2)$ 操作である。全係数の分解、各成分を写して直和を作る計算、出発点の線形結合、行列式の加重和の評価はいずれも、固定 $s,d$ に対し $O(w^5)$ で済む。各ランク増加段階の最後の走査も含め、作業体上での全費用の上界は
+\begin{equation}\label{eq:time}
+ O_{s,d}\!\left(
+  (g+1)^2+(m+1)(w^5+Z_1)
+  +D(s+1,s)\bigl(Z_2+D(L_2+\ell,n)w^5\bigr)
+ \right)
+\end{equation}
+となる。ここで $D(L_1,n)w^4\le Z_1$ であり、格子の各要素を別々に作り直す費用も $(g+1)^2$ の項に収まる。探索の深さと各テストの引数の個数は固定されているので、式~\eqref{eq:bounds}、\eqref{eq:grid} から式~\eqref{eq:time} は $w$ の多項式となる。候補ベクトルは座標ごとに書き込み、一つの整数に詰め込む操作は使わない。
+
+\Needspace{5\baselineskip}
+\subsection{反復中の高さの評価}\label{sec:height}
+
+入力が有理数なら、作業体を $E=\Q$、格子を $0,1,\ldots,g-1$ とする。任意の体 $K$ に対しては $E=K(t)$、格子を $1,t,\ldots,t^{g-1}$ とする。これらのべきは標数によらず相異なる。体を拡大しても、定数行列のランクは小行列式による判定から保たれ、多項式がゼロかどうかは係数の埋め込みの単射性から保たれる。例えば $x^2-x$ は $\mathbb F_2$ のすべての点でゼロになるが、$t$ を代入すると非零になる。これは $\diag(x,x)$ と $(x)$ の行列式の差である。
+
+それぞれ $R=\Z$ または $K[t]$ とする。スカラーを $\operatorname{Frac}(R)$ で $a/b$、$b\ne0$ と表すとき、整数なら両者の絶対値が $2^U$ 以下、多項式なら両者の次数が $U$ 以下となる表示があれば、高さが $U$ 以下という。そのような非負整数 $U$ の最小値を $\hts$ と書き、ゼロの高さはゼロとする。約分はどちらの大きさも増やさないため、既約表示で最小値に達する。分数の演算から
+\[
+ \hts(xy)\le\hts(x)+\hts(y),\qquad
+ \hts(x\pm y)\le\hts(x)+\hts(y)+1
+\]
+を得る。符号反転と非零元の逆数は高さを保つ。各成分の高さがそれぞれ $U,V$ 以下の長さ $q$ のベクトルの内積では、すべての部分和の高さは $q(U+V+1)$ 以下である。
+
+各成分の高さが $U$ 以下の $k$ 次行列 $M$ に、全 $k^2$ 個の分母の積を掛ける。得られた各成分の大きさは、整数の絶対値の対数または多項式の次数で測って $(1+k^2)U$ 以下である。行列式展開には $k$ 成分の積が $k!$ 個現れ、$k!\le2^{k^2}$ である。分母を戻し、余因子にも同じ評価を適用すると
+\begin{equation}\label{eq:height}
+ \hts(\det M)\le(k+1)^3(U+1),\qquad
+ \hts((M^{-1})_{ij})\le 2(k+1)^3(U+1)
+\end{equation}
+を得る。第2式では $M$ は可逆とする。行列式展開は大きさの評価にだけ使う。
+
+算術操作数が多項式でも、二乗を繰り返せばビット長は指数的に増えうる。そこで、反復をまたいで引き継がれる量を調べる。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 掃き出し中の $G$ は常に、\textbf{その呼出しの入力行列}の小行列の逆行列にゼロを補ったものである。したがって式~\eqref{eq:height} により反復回数によらず各成分を抑えられる。式~\eqref{eq:elim} の一時的な値と保存する因子は、これらのデータから定数回の行列積、和、スカラーの除算で得られる。内積の評価は途中の部分和にも使える。行列式の計算では行列の成分は入力成分と $0,1$ に限られ、累積積の高さは逆行列の1成分の上界の $m$ 倍以下である。
+\item 格子の各要素の高さは $g$ 以下である。中心の探索で引き継がれる点 $z$ は、高々 $Q_i$ 個の格子変位の和である。試行中も含めて各座標の高さは $U_i=(Q_i+1)(g+1)$ 以下である。どの候補でも同じ $C$ から $D_C(z+y)$ およびその逆行列を計算し直す。よって (i) と固定されたテストの式から、高さの上界は $w,g$ と $C$ の高さの多項式となる。
+\item ランク増加の1段階で、各座標の高さの増分は高々 $U_1+g+2$ である。したがって各出発点の座標の高さは $m(U_1+g+2)$ 以下である。出発点の線形結合は格子の要素との積 $s$ 個の和であり、直和での探索による高さの増加はさらに高々 $U_2+g+2$ である。行列束は毎回、これらの上界を満たす点で元の係数を使って評価する。$-V_jG_jU_j$ はその評価値と元の係数の分解から作り直す。前の段階の逆行列が次の段階の入力行列になることはない。
+\end{enumerate}
+以上から、入力の高さの上界を $H_0$ とすれば、ある多項式 $J_{s,d}$ が存在して全計算中のスカラーの高さは $J_{s,d}(w+H_0)$ 以下である。ランクの仮定を使わず、すべての候補を走査した場合にもこの評価が成り立つ。
+
+\Needspace{5\baselineskip}
+\subsection{入力体上での実装}\label{sec:field}
+
+$K(t)$ の場合は $H_0=0$ である。高さの上界を支配する多項式の値 $J\ge g$ を取り、既約な分子と分母を $K$ 上の長さ $J+1$ の係数配列に格納する。通分のための積と和には次数 $2J$ までの領域を使い、多項式の最大公約元で約分してから次数 $J$ までの領域に戻す。零判定では分子を走査し、逆数では零判定後に分子と分母を交換する。したがって $K$ 上の四則演算と零判定で各演算を実現できる。
+
+次数上限 $D$ の配列の畳み込みは、出力位置と両入力位置の三重ループでも $O((D+1)^3)$ 操作で済む。走査により最高次の非零係数を求めるか、零多項式と判定できる。多項式の筆算による除法は最高次の項の消去を高々 $D+1$ 回行い、各回に必要な積は高々1回で、あとは配列の引き算である。互除法では最初の除算の後は次数が狭義に下がるので、除算は高々 $D+2$ 回で済む。よって約分、割り切れる除算、配列のコピーを含め、作業体の1演算を $O((J+1)^5)$ 操作で実装できる。定数の配列と $t$ のべきからなる格子の初期化にも多項式回の操作で足りる。
+
+$\Q$ 上では $H_0=H$ とする。体の1演算の費用は1とし、既約分数による実装に必要なビット長を別途評価する。両オペランドの高さが $U$ 以下なら、約分前の分子と分母の絶対値は $2^{2U+1}$ 以下である。最大公約数を求める途中の剰余は、最初の絶対値の最大を超えない。よって符号を含めて $2U+3$ ビットあれば足りる。$U=J_{s,d}(w+H)$ とすれば、精度を入力しない同一の直接計算についてこの上界が成り立つ。
+
+\begin{proof}[定理~\ref{thm:main} の証明の結び]
+二つの固定テスト族は付録\ref{app:center}で証明する定理~\ref{thm:common} により存在する。命題~\ref{prop:correct} と体の埋め込みの単射性から判定が正しい。式~\eqref{eq:time} と作業体の演算の実装および高さの評価を組み合わせる。反復回数、格子の大きさ、$K(t)$ 用の多項式で抑えた配列容量は、入力の次元から加算や固定べきなどで計算できる。乗算を反復加算で実装しても、途中のカウンタがすべて多項式で抑えられるので、この初期計算も多項式時間で済む。以上をまとめた多項式上界を取れば $T_{s,d}$ と $B_{s,d}$ が得られる。
+\end{proof}
+
+\Needspace{12\baselineskip}
+\begin{corollary}\label{cor:relations}
+$s,d$ を固定すると、$F_j$ の間のすべての $K$ 上の線形関係からなる空間の基底を決定的多項式時間で計算できる。
+\end{corollary}
+\begin{proof}
+命題~\ref{prop:correct} の評価行を $K(t)$ 上で計算して保存する。行数は多項式で抑えられる。各行にその $s$ 個の分母の積を掛けると、第\ref{sec:height}節により次数が多項式で抑えられた多項式の行ベクトルになる。これを $t$ の各べきの係数ごとに $K$ 上の行に展開する。こうして得た行列と $K$ 上の列ベクトルとの積がゼロであることは、元の全評価行との積がゼロであることと同値である。この係数行列 $M$ に第\ref{sec:elimination}節の掃き出しを適用し、$G$ と選んだ列の集合 $J$ を求める。$MGM=M$ であり、$I-GM$ は $\ker M$ 上で恒等写像なので、その像は $\ker M$ に等しい。$I-GM$ の $J$ に属する列はゼロである。残りの列は、$J$ の外の行に制限すると単位行列になるので線形独立であり、求める基底を与える。
+\end{proof}
+
+\heading{主小行列式への応用}
+$s$ 個の $n$ 次行列 $A_j$ に対し、ベクトル $\pi(A_j)=(\det A_j[I,I])_{I\subseteq[n]}$ を考える。第\ref{sec:related}節の係数の等式から、これらの間の線形関係は多項式 $\det(I_n+\diag(x)A_j)$ の間の線形関係と一致する。第 $i$ 変数は第 $i$ 行にしか影響しない。したがって、各ベクトルには $2^n$ 個の成分があるが、$d=1$ として系を適用できる。
+
+\appendix
+\Needspace{5\baselineskip}
+\section{共通中心定理の証明}\label{app:center}
+
+Matoya~\cite[第6〜7節]{Bounded} の有限個の観測に基づく議論に沿って、定理~\ref{thm:common} をここで証明する。テスト族の構成が必要になるのはこの付録だけである。課題は、非零性を示す点に必要な座標数を減らすことと、そのために有限個のテストで足りることを示すことである。ブロックの幅はすべて $b$ とし、体は無限体とする。
+
+\Needspace{5\baselineskip}
+\subsection{局所条件と支持の縮小}\label{app:descent}
+
+$k$ 個の添字をもつブロック行列 $A$ に対し、$\phi(R_A(x))\ne0$ を満たす正則点 $x\in E^k$ を $\phi$ の\textbf{証拠点}と呼ぶ。次数 $h$ 以下の目的多項式で証拠点をもつものが必ず一つ以上の座標がゼロである証拠点をもつとき、$A$ は次数 $h$ で\textbf{座標を省略できる}という。省略する座標は多項式に依存してよい。
+
+テスト族 $\B$ を固定する。同じ体上の同じ大きさの行列の間の変化 $A\to A'$ が\textbf{次数 $h$ で安定}であるとは、各 $p\in\B$ とその引数の個数に合う昇順の添字の組 $I$ に対して
+\begin{align*}
+ p(A[I])\ne0&\ \Longrightarrow\ p(A'[I])\ne0,\\
+ p(A[I])=0\ \text{かつ}\ \deg p\le h&\ \Longrightarrow\ p(A'[I])=0
+\end{align*}
+が成り立つことをいう。テストの次数は体に代入する前に $\Z$ 上で測る。このような変化の後の $A'$ が必ず次数 $h$ で座標を省略できるとき、$A$ は\textbf{次数 $h$ で適格}であるという。$A'=A$ も含める。
+
+\Needspace{5\baselineskip}
+\begin{lemma}[有限個の観測]\label{lem:finite}
+$b,h_0$ を与えると、次の性質をもつ $\B$ と $L\ge1$ を固定できる。任意のブロック行列 $C$ とその $L$ 個以上の添字からなる集合に対し、その中に空でない組 $I$ が存在し、ある $h\ge h_0$ で $C[I]$ が適格となる。
+\end{lemma}
+
+まずこの補題から共通中心定理を導く。補題~\ref{lem:finite} 自体は付録\ref{app:pivots}〜\ref{app:tree}で証明する。
+
+\begin{proof}[補題~\ref{lem:finite} を用いた定理~\ref{thm:common} の証明]
+まず中心をゼロとし、次数 $h_0$ 以下の $\phi_0$ が証拠点をもつとする。$\phi_0$ には次数上限 $h_0$ を割り当てる。さらに、初めに値がゼロである観測に対応する目的多項式
+\begin{equation}\label{eq:aux}
+ \phi_{p,I}(Y)=p\big((C+CYC)[I]\big)
+ \quad\bigl(p(C[I])=0\bigr),\qquad\text{割り当てる上限は }\deg p
+\end{equation}
+も許す。これらの証拠点では、初めにゼロだった観測値の一つが非零になる。ここで目的多項式の範囲を広げるのは、中心ではスコアを増やせないという仮定があるためである。どれか一つの目的多項式について支持の小さい証拠点を得れば十分である。
+
+添字集合 $S$ に対し、元の行列 $C$ で $S$ の中に次数 $h$ で適格な空でない組があるような $h\ge h_0$ の最小値を $\beta(S)$ とする。該当する組がなければ $+\infty$ とする。このとき
+\[
+ T\subseteq S\quad\Longrightarrow\quad \beta(T)\ge\beta(S).
+\]
+割り当てた上限が $\beta(S)$ 以下である目的多項式 $\phi$ の一つに対して、支持が $S$ に含まれる証拠点 $x$ があるような $S$ のうち、要素数が最小のものを選ぶ。添字全体は $\phi_0$ について条件を満たすので、この選択は可能である。
+
+$|S|\ge L$ と仮定する。$h=\beta(S)$ を達成する組 $I$ を選び、$x=w+y$ と分ける。$w$ の支持は $S\setminus I$ に、$y$ の支持は $I$ に含まれる。$v=\lambda w$ とおき、$v$ が正則で、初めに非零だったすべての観測値が $C^v$ でも非零であり、さらに $v+y$ が $\phi$ の証拠点となるように $\lambda$ を選ぶ。正則性と元の非零条件は $\lambda=0$ で成り立ち、証拠点の条件は $\lambda=1$ で成り立つ。分母を払えば各条件が除外する値は有限個なので、このような $\lambda$ が取れる。
+
+$I$ の部分組で、初めにゼロだった次数 $h$ 以下のテストが $C^v$ で非零になれば、$v$ は対応する式~\eqref{eq:aux} の証拠点であり、その支持は $S\setminus I$ に含まれる。それ以外なら $C[I]\to C^v[I]$ は次数 $h$ で安定である。補題~\ref{lem:translation} により、$v$ だけ平行移動して $I$ に制限すると、$\phi$ は新しい応答行列の成分について次数 $h$ 以下の多項式となり、$y|_I$ がその証拠点である。適格性から $I$ の1座標を省略できる。外側にゼロを補って $v$ を加えると、$S$ の真部分集合に支持をもつ $\phi$ の証拠点が得られる。どちらの場合にも割り当てた上限は $h$ 以下であり、最小性に矛盾する。ゆえに $|S|<L$ である。ここで用いた単調性には、どの $\beta$ も元の行列を使って定めたことが重要である。
+
+最後に、元の非零の観測値を保ちつつ証拠点を格子に移す。$J_A(x)=\adj(D_A(x))X_b(x)$ と書けば、正則点で $R_A=J_A/\Delta_A$ である。次数が $h_*$ 以下の目的多項式について
+\begin{equation}\label{eq:clear}
+ \Delta_C(x)^{h_*+1}\phi\big(J_C(x)/\Delta_C(x)\big)
+\end{equation}
+は $\Delta_C$ で割り切れる多項式である。行列式と余因子の展開から、その次数は高々 $N+h_*(N+1)$ となる。これが非零になる点は証拠点にちょうど一致する。選んだ目的多項式と、初めに非零であった各観測に対して式~\eqref{eq:clear} を作り、その積を取る。後者にも式~\eqref{eq:aux} と同じ式を使う。$S$ の外をゼロとした座標部分空間で、各因子は多項式として非零である。最初の因子には証拠点があり、残りの因子は原点で非零だからである。積の次数は式~\eqref{eq:bounds} の $B$ 以下である。したがって格子の性質より、支持が $S$ に含まれる格子点ですべてを同時に非零にできる。選んだ目的多項式が補助的なものなら、ここでスコアが増加して仮定に矛盾する。よって $\phi_0$ の格子上の証拠点を得る。
+
+一般の正則な中心 $z$ に対しては $C^z$ から始め、元の目的多項式に式~\eqref{eq:trans} のアフィン写像を合成する。証拠点 $u$ は $u-z$ に移る。式~\eqref{eq:prod}、\eqref{eq:assoc} により正則性とスコアが対応するので、中心がゼロの場合から必要な $z+y$ が得られる。逆向きは明らかである。
+\end{proof}
+
+\Needspace{5\baselineskip}
+\subsection{小行列式による省略可能性の判定}\label{app:pivots}
+
+次数 $h$ を固定し、$k$ 個の添字をもつ $A$ に対してベクトル値多項式
+\begin{equation}\label{eq:tensor}
+ V_{h,A}(x)=\Delta_A(x)\big(\Delta_A(x),\vecop J_A(x)\big)^{\otimes h}
+\end{equation}
+を作る。成分の位置は長さ $h$ の列で指定する。各欄には $\Delta_A$ を表す星印、または行列の位置 $(i,u,j,v)$ を置く。ここで $i,j\in[k]$ はブロックの添字、$u,v\in[b]$ はブロック内の添字である。各欄が指定する成分の積にさらに行列式を掛ける。空のテンソル積は $1$ とする。次数が $h$ 以下の目的多項式に $\Delta_A^{h+1}$ を掛けると、使わない欄に星印を置くことで、このベクトルに線形汎関数を作用させた形に書ける。特異点ではベクトル全体がゼロになる。
+
+式~\eqref{eq:tensor} の係数列ベクトルが張る空間を $U_h(A)$ とする。空の制限を含め、添字の真部分集合へのすべての主ブロック制限について、同様の係数列にゼロを補って元の空間に戻したものが張る空間を $P_h(A)$ とする。狭義単調増加な単射 $\iota$ に沿ってゼロを補うとは、各位置の添字を $\iota$ で置き換えてその位置に元の成分を写し、残りをゼロとする操作である。点にも同じ記号 $\iota_*$ を使う。補題~\ref{lem:translation} により
+\[
+ V_{h,A}(\iota_*x)=\iota_* V_{h,A[\iota]}(x)
+\]
+が正則点でも特異点でも成立する。体は無限体なので、これは多項式の恒等式である。したがって $P_h(A)\subseteq U_h(A)$ である。両者が等しければ次数 $h$ で座標を省略できる。実際、証拠点が存在すれば、対応する線形汎関数は $U_h$ のある係数列で非零であり、したがってある真部分集合からゼロを補って得た係数列でも非零である。その制限上で多項式が非零の値を取る点が必要な証拠点を与える。
+
+$b,h,k$ を固定すると、いずれの空間も $A$ の成分に関する整数係数多項式を並べた有限行列の列空間である。これらの行列は、成分を $\Z$ 上の不定元として、式~\eqref{eq:clear} で $N=kb$、$h_*=h$ とした次数上界までの $x$ の全単項式を使って構成できる。各欄で星印を先頭に置き、位置を辞書式順序で並べる。ある空間のベクトルの最初の非零位置になりうる位置を、その空間のピボットと呼ぶ。列空間の場合、先頭からその位置の行までを取ったときに、その行を追加することでランクが増えることと同値である。実際、これが直前までの行でゼロとなり新しい行で非零になる列の線形結合が存在する条件である。ピボットの個数は次元に等しい。よって二つの係数行列の各小行列式がゼロかどうかから両方のピボット集合が決まる。これらの小行列式を $h,k$ に対する\textbf{小行列式テスト}と呼ぶ。
+
+\Needspace{5\baselineskip}
+\subsection{二つの有限性の議論}\label{app:orders}
+
+Dickson の補題と Higman の補題~\cite{Dickson,Higman} を次の初等的な形で使う。$a$ を固定すると、$\N^a$ の任意の無限列は各成分について非減少な無限部分列をもつ。自然数の列には、同じ値が無限回現れるか、狭義単調増加な無限部分列がある。この事実を各成分に順に使えばよい。有限の文字集合を等号だけで比較する場合も同じ結論が成り立つ。
+
+このいずれかの集合を文字集合とし、有限語を次のように比較する。前の語の各文字をそれ以上の文字に対応させ、順序を保って後の語に埋め込めるとき、前の語は後の語以下とする。任意の無限列には、この順に比較できる二つの語が存在する。そうでない列があると仮定し、そのような無限列へと延長できる範囲で、各位置にできるだけ短い語を選ぶ。得られた列自身にも比較できる対はない。各語は空ではないので、末尾の文字を $a_i$ として $w_i=u_i a_i$ と書ける。末尾の文字が非減少となる添字 $i_1<i_2<\cdots$ を取る。すると列
+\[
+ w_1,\ldots,w_{i_1-1},u_{i_1},u_{i_2},\ldots
+\]
+にも比較できる対はない。最初の部分からの埋め込みは元の列でも成立し、短くした語どうしの埋め込みは末尾の文字を対応させて元の語の埋め込みに延長できるからである。しかしこれは $i_1$ 番目で最短の語を選んだことに矛盾する。
+
+\heading{第1の応用　次数を固定した場合}
+$i$ 個の添字上の位置が $j$ 個の添字上の位置に埋め込めるとは、狭義単調増加な単射 $[i]\to[j]$ で前者を後者に写せることをいう。位置の記録として、どの欄が星印か、それ以外の欄のブロック内添字は何かを記す。$b,h$ を固定すれば、この部分の可能性は有限個である。次に、各ブロック添字に1文字を割り当てる。1文字は $2h$ ビットからなり、各欄にその添字が行と列のどちらで出現したかを記録する。未使用の添字にも全ビットがゼロの文字を残す。最初の有限部分が同じであれば、文字の等号による語の埋め込みが、ちょうど位置の埋め込みである。したがって無限列から最初の有限部分が等しい部分列を選べば、比較可能な対が存在する。
+
+このことから、ある整数 $a(b,h)$ が存在し、大きさ $1,\ldots,a(b,h)$ ごとに位置を一つずつ選ぶと、前の位置を後の位置に埋め込める対が必ず現れる。さもなければ、そのような対のない有限の選択列からなる木は、各節点の子が有限個でありながら、いくらでも長い道をもつ。いくらでも長く延長できる子を毎回選ぶことで無限の道ができ、上の結論に反する。
+
+テスト族の各テストについて、その引数の個数に合うどの昇順の組で評価してもゼロかどうかが同じであるとき、行列がそのテスト族に関して\textbf{斉次}であるという。非零の値そのものは異なってよい。
+
+\Needspace{5\baselineskip}
+\begin{lemma}\label{lem:pivot}
+少なくとも $a(b,h)$ 個の添字があり、次数 $h$、大きさ $a(b,h)$ 以下のすべての小行列式テストに関して斉次であるとする。このときある $1\le k\le a(b,h)$ について、先頭の $k$ 個の添字への制限 $A$ で、$P_h(A)=U_h(A)$ が成り立つ。
+\end{lemma}
+\begin{proof}
+どの大きさでも等式が成り立たないと仮定し、先頭から取った各制限で $U_h$ のピボットのうち $P_h$ にないものを選ぶ。ある前のピボットは後のピボットに埋め込める。前の大きさの小行列式テストに関する斉次性から、この埋め込みの像への制限でも前のピボットを取れる。そのピボットを実現するベクトルにゼロを補って後の大きさの空間に移す。添字の置き換えは順序を保つため、最初の非零位置は後のピボットである。しかも真部分集合から来たベクトルなので $P_h$ に属し、矛盾する。
+\end{proof}
+
+\heading{第2の応用　次数が変わる場合}
+小行列式テストの次数は $h$ を超える場合があるので、安定な変化でも二つの空間の等式が失われうる。$h$ を引き上げれば、調べるべき小行列式自体が変わる。この過程を制御するために、等式が失われた理由を表す多項式方程式を記録する。
+
+$k\ge1$ 個の添字上のテスト $p$ を $p\in\Z[Z][Y]$ と書く。添字 $1$ に接するブロックの成分を変数 $Y$ とする。残りの変数 $Z$ は末尾の $k-1$ 個の添字上の行列にちょうど対応する。$Y$ は、まず対角ブロック、次いで $j=2,\ldots,k$ の順にブロックの対 $(1,j),(j,1)$ を並べ、各ブロック内の順序を固定する。最初の変数を最優先にして、指数ベクトルに辞書式順序を入れる。これは $k$ を固定すると乗法と両立する整列順序となる。$p\ne0$ の先頭係数 $\lc(p)$ は末尾の添字上の多項式である。
+
+非零の $p$ に対する\textbf{規則}とは、すべての昇順の $k$ 個の組で $p=0$ かつ $\lc(p)\ne0$ を要求するものである。後者はその組の末尾の添字で評価する。規則を有限個並べたものを履歴と呼ぶ。履歴を満たすという性質は制限に移っても保たれる。先頭の $Y$ 単項式は、対角ブロックの指数ベクトル $\N^{b^2}$ の元と、ブロックの対の指数ベクトル $\N^{2b^2}$ の元を $k-1$ 個並べた語で記録する。ゼロの文字も残す。対角部分は成分ごとに比較し、語は埋め込みで比較する。上の二つの部分列の議論から、次数を変えても、記録の任意の無限列には比較できる対がある。比較可能であることは、添字 $1$ を固定して他の添字を昇順に写した後、前の先頭単項式が後の先頭単項式を割り切ることを意味する。実際、この置き換えは指数にゼロを挿入するだけなので単項式順序を保ち、$Z$ の置換も単射である。
+
+\Needspace{5\baselineskip}
+\subsection{新しい方程式の取り出し}\label{app:equation}
+
+履歴中のどの規則の記録も、上の比較である規則の記録に埋め込めないとき、その規則は履歴に対して\textbf{新しい}という。
+
+\Needspace{5\baselineskip}
+\begin{lemma}\label{lem:extract}
+履歴と $k$ 個の添字上のテスト $p$ が与えられたとき、新しい規則の有限リストで次を満たすものを作れる。同じ体上の $A,A'$ が履歴を満たし、$p(A)=0$、$p(A')\ne0$ ならば、リスト内のある規則が $A$ のある添字の組で成立する。
+\end{lemma}
+\begin{proof}
+まず $k$ について、次いで先頭の $Y$ 単項式について帰納法を使う。$k=0$ の整数定数なら二つの値は一致する。零多項式でもそのような行列の対は存在しない。それ以外では先頭項を $uY^\beta$ と書く。
+
+古い記録が埋め込める場合は一つの埋め込みを選び、添字を置き換えた方程式を $q$、先頭項を $vY^\gamma$ と書く。成分ごとに $\gamma\le\beta$ である。ここで
+\[
+                        p'=v p-uY^{\beta-\gamma}q
+\]
+とおくと先頭項が消える。古い方程式の値は両方の行列でゼロであり、$v$ は両方で非零である。したがって $p'(A)=0$、$p'(A')=v(A')p(A')\ne0$ となる。$v$ は末尾の添字で評価している。ゆえに $p'$ に対するリストが使える。除算は必要なく、どの標数でも成り立つ。
+
+埋め込めない場合は $p$ 自身の規則が新しい。この規則と次の二つの再帰的なリストをすべて含める。$u(A)\ne0$ なら $p$ 自身の規則が使える。$u(A)=0$、$u(A')\ne0$ なら末尾の $k-1$ 個の添字上の $u$ に対するリストを使う。両者がゼロなら $p-uY^\beta$ は元と同じ二つの値を取るので、これに対するリストを使う。どの再帰呼出しでも添字数が減るか、同じ添字数で先頭単項式が小さくなる。よって体と行列が与えられる前に有限のリストを構成できる。
+\end{proof}
+
+\Needspace{5\baselineskip}
+\subsection{すべての体に共通の有限リスト}\label{app:tree}
+
+\begin{proof}[補題~\ref{lem:finite} の証明]
+空の履歴を根とする木を作る。履歴 $\mathcal H$ をもつ節点で
+\[
+ h=\max\bigl(\{h_0\}\cup\{\deg p:p\text{ は }\mathcal H\text{ 中の方程式}\}\bigr)
+\]
+とおく。この次数について、大きさ $1$ から $a(b,h)$ までの小行列式テストを記録する。各テストに対して補題~\ref{lem:extract} のリストを作る。リスト上の規則ごとに、多項式と先頭係数を記録し、その規則を履歴に追加した子を作る。
+
+各節点の子は有限個である。無限の枝があれば、そこには先頭単項式の記録の比較可能な対がなく、付録\ref{app:orders}の第2の応用に反する。同節と同じ木の議論により、木は有限である。記録したすべてのテストの和集合を $\B$ とし、どのテストの引数の個数以上でもあり、木に現れるどの $a(b,h)$ 以上でもある整数 $k_0\ge1$ を選ぶ。
+
+まず $\B$ に関して斉次な、$k_0$ 個の添字をもつ行列 $A_0$ を考える。$A_0$ が現在の履歴を満たすという条件を保ちながら枝をたどる。現在の次数で、補題~\ref{lem:pivot} により二つの空間が一致する先頭部分 $A$ がある。次数 $h$ で安定なすべての変化の後もこの等式が保たれるなら、付録\ref{app:pivots}によりこの部分は適格である。そうでなければ、等式を壊す安定な変化の後の行列を $A'$ とする。古い方程式はすべて次数 $h$ 以下であり、古い先頭係数の非零性も保たれるので、$A'$ は履歴を満たす。小行列式テストのゼロ・非ゼロがすべて同じなら両方のピボット集合が保たれ、安定性から非零のものは非零のままである。よってある小行列式テストがゼロから非零に変わった。補題~\ref{lem:extract} により、子に対応する規則の一つが $A$ のある組で成立する。方程式とその先頭係数に別々に $A_0$ の斉次性を使うと、$A_0$ のすべての該当する組でこの規則が成り立つ。この子に移り、引き続き元の $A_0$ を使う。木は有限なので、必ず適格な部分が見つかる。
+
+最後に、上で使った斉次な制限の存在を示す。各 $k\ge1$ について、$k$ 個の引数を取る各テストの値がゼロかどうかを並べたベクトルで、$k$ 要素部分集合を彩色する。色の数は高々 $2^{|\B|}$ である。必要な有限 Ramsey の定理~\cite{Ramsey} は $k$ に関する帰納法で示せる。色数を $q$、目標の大きさを $t\ge k$ とする。$k=1$ なら $q(t-1)+1$ 点で足りる。$k>1$ なら $q(t-1)+1$ 点を順に選ぶ。各点を選んだ直後、残りの集合を、そのどの $(k-1)$ 要素部分集合にも今選んだ点を加えると同じ色になるように絞る。最後に $k-1$ 点を残すことから逆算し、必要な大きさ $u$ をそのたびに、$k-1$ 要素部分集合に対して $u$ 点を得るための上界に $1$ を加えたものに置き換えれば、帰納法で実行できる。選んだ点のうち少なくとも $t$ 点は記録した色が同じである。そのどの $k$ 要素部分集合も、最初に選ばれた点によりこの色をもつ。
+
+$\B$ に現れるすべての正の引数個数に対してこの上界を順に用い、必要な大きさを $k_0$ から逆算する。制限を繰り返しても、前に得た斉次性は保たれる。引数の個数がゼロなら組は一つしかない。こうして求めた初期の大きさ $L$ が、任意の $L$ 個以上の添字の集合に対して使えるので、補題が示された。
+\end{proof}
+
+この準備での選択はすべて有限の探索で実現できる。比較できる対を避ける位置の有限な木を列挙して $a(b,h)$ を求め、整数係数多項式の演算で方程式を作り、履歴の木を列挙すればよい。固定パラメータに対する停止性は以上で従うが、$b,h_0$ の関数として実用的に小さな定数が得られるという保証はない。これらのデータは、入力の次元と体が与えられる前に固定する。
+
+\Needspace{24\baselineskip}
+\Needspace{5\baselineskip}
+\section*{形式検証の範囲}
+\phantomsection\label{sec:verification}\addcontentsline{toc}{section}{形式検証の範囲}
+
+以上で定理~\ref{thm:main} の証明は本文と付録だけで完結している。別途、Lean~4.28.0 による形式化では、\texttt{BoundedRank.fixed\_sum\_pit} が定理~\ref{thm:main} を証明している。証明の主要な段階に対応する宣言を下に示す。
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+\textbf{論文中の議論} & \textbf{ファイル} & \textbf{宣言名} \\
+\midrule
+疎な変位（補題~\ref{lem:sparse}） & \texttt{PITShift.lean} & \texttt{sparse\_minor}\\
+列の共通因子（補題~\ref{lem:column}） & \texttt{PITResponse.lean} & \texttt{ratio\_formula}\\
+非零小行列式の保存（第\ref{sec:transfer}節） & \texttt{PITResponse.lean} & \texttt{hit\_minor}\\
+判定の正当性（命題~\ref{prop:correct}） & \texttt{PITSearch.lean} & \texttt{answer\_correct}\\
+計算量を含む主定理（定理~\ref{thm:main}） & \texttt{DetSumPIT.lean} & \texttt{fixed\_sum\_pit}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+判定結果、基本操作数、スカラーの高さの最大値を一つの実行記録から得る。定理は初期計算、入力体上での実装、有理数を直接扱う場合のビット長上界を含む。有限テスト族は次元を受け取る前に固定する。付録\ref{app:center}の具体的な準備手順、支持上界の鋭さの例、系~\ref{cor:relations} の線形関係の基底を出力するアルゴリズムは、本稿で別に論証したものである。
+
+\href{https://github.com/tomabou/math}{\texttt{tomabou/math}} の構成に合わせて、\texttt{determinant-sum-pit} と \texttt{edmonds-coefficient-rank} を同じ階層に置く。前者のディレクトリで \mbox{\texttt{bash scripts/verify.sh -{}-cache}} を実行すればよい。両プロジェクトの検証対象のハッシュ値を \texttt{docs/lean-sources.sha256} に記載した。この一覧の SHA-256 は \texttt{1be94351207a1d6a} で始まる。
+
+\Needspace{5\baselineskip}
+\section*{執筆について}
+\phantomsection\addcontentsline{toc}{section}{執筆について}
+証明の構成、Lean による形式化、文献調査、原稿の執筆と改訂、日本語訳、組版に OpenAI Codex（GPT-6）を利用した。共通中心の議論と一つの行列束に対する手続きは、Kazuki Matoya による文献~\cite{Bounded}（\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}）に基づく。本稿では和の判定に使う有限テスト族と上界を明確にするために、証明を再構成して収録した。
+
+\Needspace{10\baselineskip}
+\begingroup
+\small
+\phantomsection\addcontentsline{toc}{section}{\refname}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt plus .6pt}
+\setlength{\parsep}{0pt}
+\interlinepenalty=10000
+\bibitem{Edmonds}
+J.~Edmonds.
+Systems of distinct representatives and linear algebra.
+\emph{Journal of Research of the National Bureau of Standards, Section B}
+\textbf{71B}(4) (1967), 241--245.
+\doi{10.6028/jres.071B.033}.
+
+\bibitem{Zippel}
+R.~Zippel.
+Probabilistic algorithms for sparse polynomials.
+In \emph{Symbolic and Algebraic Computation}, LNCS \textbf{72},
+Springer, 1979, 216--226.
+\doi{10.1007/3-540-09519-5_73}.
+
+\bibitem{Schwartz}
+J.~T.~Schwartz.
+Fast probabilistic algorithms for verification of polynomial identities.
+\emph{Journal of the ACM} \textbf{27}(4) (1980), 701--717.
+\doi{10.1145/322217.322225}.
+
+\bibitem{Lovasz}
+L.~Lov\'asz.
+Singular spaces of matrices and their application in combinatorics.
+\emph{Boletim da Sociedade Brasileira de Matem\'atica}
+\textbf{20}(1) (1989), 87--99. \doi{10.1007/BF02585470}.
+
+\bibitem{IKS}
+G.~Ivanyos, M.~Karpinski and N.~Saxena.
+Deterministic polynomial time algorithms for matrix completion problems.
+\emph{SIAM Journal on Computing} \textbf{39}(8) (2010), 3736--3751.
+\doi{10.1137/090781231}.
+
+\bibitem{GT}
+R.~Gurjar and T.~Thierauf.
+Linear matroid intersection is in quasi-NC.
+\emph{Computational Complexity} \textbf{29}(2) (2020), article 9.
+\doi{10.1007/s00037-020-00200-z}.
+
+\bibitem{RankTwo}
+K.~Matoya.
+A deterministic algorithm for Edmonds' problem with coefficients of rank at most two.
+\hx{2612.09001v2}, 2026.
+
+\bibitem{Fast}
+K.~Matoya.
+A deterministic subcubic algorithm for Edmonds' problem with rank-two coefficients.
+\hx{2612.12918v1}, 2026.
+
+\bibitem{Bounded}
+K.~Matoya.
+A deterministic polynomial-time algorithm for Edmonds' problem with bounded coefficient rank.
+\hx{2612.09187v2}, 2026.
+\href{https://hexagonmath.org/pdf/2612.09187v2\#page=6}{Theorem~3, p.~6}.
+
+\bibitem{CGGR}
+A.~Chatterjee, S.~Ghosh, R.~Gurjar and R.~Raj.
+Characterizing and testing principal minor equivalence of matrices.
+In \emph{Proceedings of the 57th Annual ACM Symposium on Theory of Computing}
+(STOC), 2025, 1067--1078.
+\doi{10.1145/3717823.3718146}. Full version \arxiv{2410.01961v1}.
+
+\bibitem{ACGGRS}
+A.~Aravind, A.~Chatterjee, S.~Ghosh, R.~Gurjar, R.~Raj and C.~Saha.
+Learning read-once determinants and the principal minor assignment problem.
+In \emph{Proceedings of the 58th Annual ACM Symposium on Theory of Computing}
+(STOC), 2026, 1672--1683.
+\doi{10.1145/3798129.3800875}. Full version \arxiv{2603.04255v1}.
+
+\bibitem{AJ}
+N.~R.~Aravind and P.~S.~Joglekar.
+On the expressive power of read-once determinants.
+In \emph{Fundamentals of Computation Theory}, LNCS \textbf{9210},
+Springer, 2015, 95--105.
+\doi{10.1007/978-3-319-22177-9_8}. Full version \arxiv{1508.06511v1}.
+
+\bibitem{Joglekar}
+P.~S.~Joglekar.
+The permanent as a sum of read-once determinants.
+\arxiv{2612.09083v1}, 2026.
+
+\bibitem{GKST}
+R.~Gurjar, A.~Korwar, N.~Saxena and T.~Thierauf.
+Deterministic identity testing for sum of read-once oblivious arithmetic branching programs.
+\emph{Computational Complexity} \textbf{26}(4) (2017), 835--880.
+\doi{10.1007/s00037-016-0141-z}. Preprint \arxiv{1411.7341v2}.
+
+\bibitem{Kintali}
+S.~Kintali.
+Deterministic polynomial identity testing for bounded-read arithmetic formulas.
+\hx{2612.01020v2}, 2026.
+
+\bibitem{ASS}
+M.~Agrawal, C.~Saha and N.~Saxena.
+Quasi-polynomial hitting-set for set-depth-$\Delta$ formulas.
+In \emph{Proceedings of the 45th Annual ACM Symposium on Theory of Computing}
+(STOC), 2013, 321--330.
+\doi{10.1145/2488608.2488649}. Preprint \arxiv{1209.2333v1}.
+
+\bibitem{FSS}
+M.~A.~Forbes, R.~Saptharishi and A.~Shpilka.
+Hitting sets for multilinear read-once algebraic branching programs, in any order.
+In \emph{Proceedings of the 46th Annual ACM Symposium on Theory of Computing}
+(STOC), 2014, 867--875. \doi{10.1145/2591796.2591816}.
+Full version under the title \emph{Pseudorandomness for Multilinear
+Read-Once Algebraic Branching Programs, in any Order},
+\arxiv{1309.5668v1}, 2013, Corollary~3.22.
+
+\bibitem{Dickson}
+L.~E.~Dickson.
+Finiteness of the odd perfect and primitive abundant numbers with $n$ distinct prime factors.
+\emph{American Journal of Mathematics} \textbf{35}(4) (1913), 413--422.
+\doi{10.2307/2370405}.
+
+\bibitem{Higman}
+G.~Higman.
+Ordering by divisibility in abstract algebras.
+\emph{Proceedings of the London Mathematical Society} (3)
+\textbf{2} (1952), 326--336. \doi{10.1112/plms/s3-2.1.326}.
+
+\bibitem{Ramsey}
+F.~P.~Ramsey.
+On a problem of formal logic.
+\emph{Proceedings of the London Mathematical Society} (2)
+\textbf{30} (1930), 264--286. \doi{10.1112/plms/s2-30.1.264}.
+\end{thebibliography}
+\endgroup
+
+\clearpage
+\end{CJK}
+\end{document}

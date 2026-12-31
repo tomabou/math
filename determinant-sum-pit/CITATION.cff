@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: Please cite the paper and identify the revision of the Lean sources used.
+type: software
+title: Deterministic Identity Testing for Fixed Sums of Determinants with Bounded Coefficient Rank
+repository-code: https://github.com/tomabou/math
+authors:
+- family-names: Matoya
+  given-names: Kazuki
+  orcid: https://orcid.org/0009-0003-6714-827X
+version: 0.1.0
+keywords:
+- polynomial identity testing
+- determinants
+- affine matrix pencils
+- bounded coefficient rank
+- principal minors
+- rank concentration
+- formal verification
+- Lean 4
+preferred-citation:
+  type: unpublished
+  title: Deterministic Identity Testing for Fixed Sums of Determinants with Bounded Coefficient Rank
+  authors:
+  - family-names: Matoya
+    given-names: Kazuki
+    orcid: https://orcid.org/0009-0003-6714-827X
+  year: 2026
+  notes: Preprint of 31 December 2026. English and Japanese manuscripts in determinant-sum-pit/paper.
