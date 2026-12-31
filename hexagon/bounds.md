@@ -124,6 +124,20 @@ Notation is local to each paper. The models count different operations. Read the
 
 [Theorem 1.1 and verification scope](../weighted-linear-matroid-parity/paper/RECORD.md) · [`WeightedLinearMatroidParity.timeBound`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/Lean/PortEpochWeightedParityMain.lean#L9)
 
+### [NR53](../weighted-linear-matroid-parity-nr53/) · Maximum-Weight Independent Pairs with Integer Weights
+
+| Question | Result |
+|---|---|
+| Input representation | An $r\times n$ matrix with $n=2p$ columns in $p$ pairs. Rows may be dependent |
+| Field and weights | Any fixed field $F$ with exact equality. Signed integer pair weights of magnitude at most $W$ |
+| Output | A maximum-weight collection of pairs whose columns are jointly independent, indexed by the original pair labels. A spanning set is optional |
+| Randomness and guarantee | Deterministic for fixed $\varepsilon>0$. The program obtains the weight scale from the input |
+| Cost model | Unit-cost arithmetic, comparisons and single-cell accesses |
+| Worst-case work | $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ for positive dimensions. The hidden logarithms depend only on $n,r$. A zero dimension takes constant time |
+| Bit lengths and space | The bound counts operations. It gives no bit-complexity or word RAM bound |
+
+[Theorem and model](../weighted-linear-matroid-parity-nr53/README.md#the-theorem) · [Verification](../weighted-linear-matroid-parity-nr53/VERIFICATION.md) · [`NR53.weighted_linear_matroid_parity`](https://github.com/tomabou/math/blob/cb518560cf3931b19baabdc307563e84492b56a8/weighted-linear-matroid-parity-nr53/NR53/Main.lean#L32)
+
 ## Delta-matroid intersection
 
 ### [2612.04675](https://hexagonmath.org/2612.04675) · Deterministic Weighted Linear Delta-Matroid Intersection
@@ -211,3 +225,19 @@ Notation is local to each paper. The models count different operations. Read the
 | Bit lengths and space | Polynomial intermediate bit lengths over the rationals for both uniform modes |
 
 [Theorem 1.1 and verification scope](../rank2-edmonds/paper/RECORD.md) · [`Rank2.compiled`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/rank2-edmonds/Rank2/Compiled.lean#L24)
+
+## Polynomial identity testing
+
+### [2612.13433](https://hexagonmath.org/2612.13433) · Identity Testing for a Fixed Sum of Determinants
+
+| Question | Result |
+|---|---|
+| Input representation | A fixed number $s$ of square affine matrices of possibly different orders at most $m$, in $n$ shared commuting variables. Each variable coefficient matrix has rank at most a fixed $d$ |
+| Field and weights | Any field $K$. The scalar weights and constant matrices are unrestricted |
+| Output | $1$ if the weighted sum of determinants is the zero polynomial in $K[X_1,\ldots,X_n]$, and $0$ otherwise |
+| Randomness and guarantee | Deterministic. The algorithm chooses evaluation points using the input matrices |
+| Cost model | Scalar operations, zero tests, indexing, control and single-cell accesses. The general algorithm simulates $K(t)$ over $K$ |
+| Worst-case work | Polynomial in $m+n$ for fixed $s,d$. The exponent and finite test families can depend on both parameters |
+| Bit lengths and space | Over the rationals, inputs of at most $H$ bits per scalar give polynomial intermediate bit lengths in $m+n+H$, including unreduced pairs and gcd remainders |
+
+[Theorem 1.1 and verification scope](../determinant-sum-pit/paper/RECORD.md) · [`BoundedRank.fixed_sum_pit`](https://github.com/tomabou/math/blob/03a08dc173b9beb14ae26e0dd7b71c84de6d29e5/determinant-sum-pit/DetSumPIT.lean#L48)

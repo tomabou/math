@@ -1,16 +1,17 @@
-# Fourteen papers on combinatorial optimization and symbolic matrices
+# Sixteen papers on combinatorial optimization and symbolic matrices
 
 [Kazuki Matoya](https://orcid.org/0009-0003-6714-827X) · [Hexagon profile](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e) · [日本語](README.ja.md) · [Assumptions and bounds](bounds.md) · [BibTeX](matoya.bib) · [LaTeX template](template/)
 
-This guide covers fourteen Hexagon records available on 31 December 2026. The record links give the public version history. The PDFs and reading guides point to repository manuscripts. Lean links open the relevant declaration at a specific commit. For a reproducible citation, identify the paper version and the proof revision separately.
+This guide groups 15 Hexagon papers and the [NR53 manuscript](../weighted-linear-matroid-parity-nr53/) on GitHub by problem. Paper numbers link to the Hexagon version history. Lean declarations link to specific commits. When citing a result, identify the manuscript version and the proof revision separately.
 
 ## Where to start
 
 - **Linear matroid intersection.** Choose 04348 for deterministic word RAM instructions including data movement. Choose 05444 for arbitrary common fields and real weights, with separate expected and worst-case operation counts.
 - **Matching.** Follow the two unweighted searches in 05948 and their replacements in 06996. The general-graph algorithm in 09194 handles odd sets and reuses some of the bipartite routines.
-- **Parity.** Compare paired matrix columns in 04817 with endpoint input in 10384. In 13268 each pair has a cost and the selected columns must form a basis. For the graphic case start with Figure 1, Algorithm 1 and Sections 15 and 16.
+- **Parity.** For the largest number of independent pairs, start with 04817 for matrices or 10384 for graphs given by endpoints. With weights, choose 13268 for a minimum-cost basis or NR53 for a maximum-weight independent set of pairs, even when no parity basis exists.
 - **Delta-matroid intersection.** Compare the deterministic decision and recovery guarantees in 04675 with the high-probability optimality guarantee in 09200. In the latter, a failed trial leaves feasibility unresolved.
 - **Edmonds' problem.** Start at 09001. Continue to 09187 for a fixed coefficient rank bound, 10471 for weighted degree and 12918 for faster rank computation on factors. Check the output mode before comparing bounds.
+- **Polynomial identity testing.** Start with 09187 for a single determinant. [13433](https://hexagonmath.org/2612.13433) tests whether several determinants cancel in a weighted sum.
 
 ## Linear matroid intersection
 
@@ -66,6 +67,12 @@ The [linear matroid parity algorithm](https://hexagonmath.org/2612.04817v1) take
 
 [PDF](../weighted-linear-matroid-parity/paper/main.pdf) · [TeX](../weighted-linear-matroid-parity/paper/main.tex) · [Guarantees and history](../weighted-linear-matroid-parity/paper/RECORD.md) · [`WeightedLinearMatroidParity.timeBound`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/Lean/PortEpochWeightedParityMain.lean#L9)
 
+### [NR53](../weighted-linear-matroid-parity-nr53/) · A deterministic $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ algorithm for weighted linear matroid parity
+
+In the [three-pair example](../weighted-linear-matroid-parity-nr53/README.md#start-with-three-pairs), the pair of weight 5 rules out both pairs of weight 3. The two lighter pairs together give 6. NR53 maximizes total weight subject to joint column independence, even for matrices with dependent rows. Processing signed integer weights one digit at a time gives a running time linear in the column count up to logarithmic factors for fixed row count and weight bound.
+
+[PDF](../weighted-linear-matroid-parity-nr53/paper/main.pdf) · [TeX](../weighted-linear-matroid-parity-nr53/paper/main.tex) · [日本語 PDF](../weighted-linear-matroid-parity-nr53/paper/main-ja.pdf) · [日本語 TeX](../weighted-linear-matroid-parity-nr53/paper/main-ja.tex) · [Proof guide](../weighted-linear-matroid-parity-nr53/paper/README.md) · [`NR53.weighted_linear_matroid_parity`](https://github.com/tomabou/math/blob/cb518560cf3931b19baabdc307563e84492b56a8/weighted-linear-matroid-parity-nr53/NR53/Main.lean#L32)
+
 ## Delta-matroid intersection
 
 ### [2612.04675](https://hexagonmath.org/2612.04675) · A Deterministic Strongly Polynomial Algorithm for Weighted Linear Delta-Matroid Intersection
@@ -105,3 +112,11 @@ This paper optimizes signed integer weights of determinant monomials in a square
 This paper speeds up rank and witness recovery for factored rank-two inputs. For the explicit matrices of [2612.09001](https://hexagonmath.org/2612.09001), reading and factoring the coefficients can cost cubic time. [2612.09187](https://hexagonmath.org/2612.09187) allows any fixed rank bound. [2612.10471](https://hexagonmath.org/2612.10471) optimizes the weight of a determinant monomial, a different objective from lexicographic support recovery.
 
 [PDF](../rank2-edmonds/paper/main.pdf) · [TeX](../rank2-edmonds/paper/main.tex) · [Guarantees and history](../rank2-edmonds/paper/RECORD.md) · [`Rank2.compiled`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/rank2-edmonds/Rank2/Compiled.lean#L24)
+
+## Polynomial identity testing
+
+### [2612.13433](https://hexagonmath.org/2612.13433) · Deterministic Identity Testing for Fixed Sums of Determinants with Bounded Coefficient Rank
+
+Two determinants can differ by $-x_1x_2x_3$ and still agree at every point with a zero coordinate. Figure 1 shows how shifting the center lets a single coordinate change reveal the difference. Using the common center theorem from [09187](https://hexagonmath.org/2612.09187), the algorithm tests a weighted sum over any field in deterministic polynomial time for a fixed number of determinants and a fixed bound on the rank of each variable coefficient matrix.
+
+[PDF](../determinant-sum-pit/paper/main.pdf) · [TeX](../determinant-sum-pit/paper/main.tex) · [日本語 PDF](../determinant-sum-pit/paper/main-ja.pdf) · [日本語 TeX](../determinant-sum-pit/paper/main-ja.tex) · [Guarantees and history](../determinant-sum-pit/paper/RECORD.md) · [`BoundedRank.fixed_sum_pit`](https://github.com/tomabou/math/blob/03a08dc173b9beb14ae26e0dd7b71c84de6d29e5/determinant-sum-pit/DetSumPIT.lean#L48)

@@ -1,16 +1,17 @@
-# 組合せ最適化と記号行列の14本
+# 組合せ最適化と記号行列の16本
 
 [Kazuki Matoya](https://orcid.org/0009-0003-6714-827X) · [Hexagon の投稿者ページ](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e) · [English](README.md) · [計算量・仮定の一覧](bounds.md) · [BibTeX](matoya.bib) · [共通 LaTeX](template/README.ja.md)
 
-2026年12月31日時点で Hexagon に掲載された14本を、問題別に読み比べるための案内です。論文番号は Hexagon の各版に共通のページに、PDF はリポジトリの英語原稿に、Lean の宣言名は特定のコミットでの定義箇所に移動します。投稿後の版の確認には Hexagon の履歴を使ってください。
+Hexagon 掲載の15本と、GitHub で公開している [NR53 の原稿](../weighted-linear-matroid-parity-nr53/README.ja.md) を問題別にまとめました。論文番号からは Hexagon の版履歴を、Lean の宣言名からは検証対象のコミットにある定理を開けます。
 
 ## 読む順序
 
 - **線形マトロイド交差**　決定的な命令数を追うなら 04348、任意の共通体と実数重みなら 05444。前者はデータ移動も数え、後者は期待値と全乱数列の上限を分けます。
 - **マッチング**　05948 の2回の探索を押さえ、06996 で初期化と復元の変更を追います。09194 は一般グラフで奇集合を扱い、二部グラフの手続きも一部再利用します。
-- **パリティ**　列の対を与える 04817 と、端点から森を扱う 10384 を比べます。13268 では対を丸ごと選び、基底の費用を最小化します。10384 は図 1、アルゴリズム 1、第 15 節、第 16 節の順で概要を追えます。
+- **パリティ**　対の個数を最大化するなら、行列入力は 04817、グラフの端点入力は 10384。重みがあるときは、基底の費用を最小化する 13268 と、基底を作れなくても独立な対の総重みを最大化する NR53 を読み比べられます。
 - **デルタマトロイド交差**　04675 の決定的な判定と、09200 の高確率での最適解復元を比較します。09200 の単発の失敗から実行不能は判定できません。
 - **Edmonds 問題**　09001 を入口に、係数ランクを固定上限まで拡張する 09187、重み付きの 10471、因子入力で高速化する 12918 に進めます。ランク、小行列、代入点、辞書順最小の台、指数ベクトルは別の出力です。
+- **行列式の恒等性判定**　09187 で一つの行列式が恒等的にゼロかを判定し、[13433](https://hexagonmath.org/2612.13433) で複数の行列式が互いに打ち消し合う場合に進みます。
 
 ## 線形マトロイド交差
 
@@ -66,6 +67,12 @@
 
 [PDF](../weighted-linear-matroid-parity/paper/main.pdf) · [TeX](../weighted-linear-matroid-parity/paper/main.tex) · [保証範囲と履歴](../weighted-linear-matroid-parity/paper/RECORD.md) · [`WeightedLinearMatroidParity.timeBound`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/Lean/PortEpochWeightedParityMain.lean#L9)
 
+### [NR53](../weighted-linear-matroid-parity-nr53/README.ja.md) · 符号付き整数重みの線形マトロイドパリティ
+
+[4 行 3 対の例](../weighted-linear-matroid-parity-nr53/README.ja.md#原稿の-4-行-3-対の例)では、重み 5 の対を取ると、残りのどちらの対を加えても同じ列が重複します。軽い二対を選べば 4 列が一次独立になり、合計は $3+3=6$ です。NR53 はこのように、選んだ列がすべて一次独立になる範囲で総重みを最大化します。符号付き整数重みを一桁ずつ処理することで、行数と重みの上限が固定なら、計算量は対数因子を除いて列数に比例します。
+
+[日本語 PDF](../weighted-linear-matroid-parity-nr53/paper/main-ja.pdf) · [日本語 TeX](../weighted-linear-matroid-parity-nr53/paper/main-ja.tex) · [English PDF](../weighted-linear-matroid-parity-nr53/paper/main.pdf) · [English TeX](../weighted-linear-matroid-parity-nr53/paper/main.tex) · [論文と Lean の対応](../weighted-linear-matroid-parity-nr53/paper/README.md) · [`NR53.weighted_linear_matroid_parity`](https://github.com/tomabou/math/blob/cb518560cf3931b19baabdc307563e84492b56a8/weighted-linear-matroid-parity-nr53/NR53/Main.lean#L32)
+
 ## デルタマトロイド交差
 
 ### [2612.04675](https://hexagonmath.org/2612.04675) · 決定的な重み付き線形デルタマトロイド交差
@@ -105,3 +112,11 @@
 各変数の係数ランクは2以下。ランク計算は因子入力かつ $0<\varepsilon<0.005$ のとき三次未満。密な入力の走査・因子分解には三次かかり得る。
 
 [PDF](../rank2-edmonds/paper/main.pdf) · [TeX](../rank2-edmonds/paper/main.tex) · [保証範囲と履歴](../rank2-edmonds/paper/RECORD.md) · [`Rank2.compiled`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/rank2-edmonds/Rank2/Compiled.lean#L24)
+
+## 多項式の恒等性判定
+
+### [2612.13433](https://hexagonmath.org/2612.13433) · 係数ランクが有界な行列式の和の恒等性判定
+
+二つの行列式の差が $-x_1x_2x_3$ なら、原点からどの一変数を動かしても差はゼロのままです。図1では、評価の中心を移すと一変数の変更だけで差を検出できる様子を示します。[09187](https://hexagonmath.org/2612.09187) の共通中心の定理を使い、行列式の個数と各変数の係数行列のランク上限を固定すると、任意の体上で重み付き和が零多項式かどうかを決定的多項式時間で判定できます。
+
+[日本語 PDF](../determinant-sum-pit/paper/main-ja.pdf) · [日本語 TeX](../determinant-sum-pit/paper/main-ja.tex) · [English PDF](../determinant-sum-pit/paper/main.pdf) · [English TeX](../determinant-sum-pit/paper/main.tex) · [保証範囲と履歴](../determinant-sum-pit/paper/RECORD.md) · [`BoundedRank.fixed_sum_pit`](https://github.com/tomabou/math/blob/03a08dc173b9beb14ae26e0dd7b71c84de6d29e5/determinant-sum-pit/DetSumPIT.lean#L48)
