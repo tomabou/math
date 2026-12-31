@@ -1,8 +1,10 @@
-# Weighted Linear Delta-Matroid Intersection in Lean
+# A Deterministic Strongly Polynomial Algorithm for Weighted Linear Delta-Matroid Intersection
 
-*A deterministic algorithm with certified operation and space bounds*
+*Strong polynomiality refers to the number of unit-cost arithmetic and comparison operations. The bound is independent of weight magnitudes.*
 
-**KazukiMatoya** · [Repository](https://github.com/tomabou/WeightedLDMI) · [Paper (PDF)](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Main theorem](LDMI/Main.lean#L22) · [Axiom audit](Audit.lean) · [日本語](README.ja.md) · [Verification record](VERIFICATION.md)
+**Kazuki Matoya** · [Repository](https://github.com/tomabou/WeightedLDMI) · [Paper (PDF)](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Main theorem](LDMI/Main.lean#L22) · [Axiom audit](Audit.lean) · [日本語](README.ja.md) · [Verification record](VERIFICATION.md)
+
+[Hexagon 2612.04675](https://hexagonmath.org/2612.04675) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
 
 Given two alternating matrices with twists and private indices, the algorithm finds a maximum-weight common feasible set **and both projection witnesses**, or reports infeasibility. The two matrices use a common field of arbitrary characteristic. Weights can be signed, zero or tied.
 
@@ -18,7 +20,7 @@ bash scripts/verify.sh
 
 The [script](scripts/verify.sh) downloads cached builds of the imported mathlib modules and their dependencies. The first run needs network access. Use `bash scripts/verify.sh --no-cache` to skip this download. Building mathlib from source can take much longer.
 
-The project pins [Lean 4.28.0](lean-toolchain) and [mathlib v4.28.0](lake-manifest.json) at `8f9d9cff6bd728b17a24e163c9402775d9e6a365`. Keep the manifest when reproducing the paper. The [GitHub Actions workflow](.github/workflows/verify.yml) runs the same script.
+The project pins [Lean 4.28.0](lean-toolchain) and [mathlib v4.28.0](lake-manifest.json) at `8f9d9cff6bd728b17a24e163c9402775d9e6a365`. Keep the manifest when reproducing the paper.
 
 | Check | What to inspect |
 |---|---|

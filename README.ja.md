@@ -1,8 +1,10 @@
 # 重み付き線形デルタマトロイド交差の Lean 証明
 
-**KazukiMatoya** · [GitHub](https://github.com/tomabou/WeightedLDMI) · [English](README.md) · [論文 PDF](paper/paper.pdf) · [LaTeX 原稿](paper/paper.tex) · [主定理](LDMI/Main.lean#L22) · [公理の監査](Audit.lean) · [検証記録](VERIFICATION.md)
+**Kazuki Matoya** · [GitHub](https://github.com/tomabou/WeightedLDMI) · [English](README.md) · [論文 PDF](paper/paper.pdf) · [LaTeX 原稿](paper/paper.tex) · [主定理](LDMI/Main.lean#L22) · [公理の監査](Audit.lean) · [検証記録](VERIFICATION.md)
 
-二つの交代行列にツイストと射影を施した表現を入力とし、最大重みの共通実行可能集合と左右の証人を求めます。`N = n + x + y + 1` とすると、単位コスト算術・比較モデルでの上界は基本操作数が `O(N⁵)`、入力を含む記憶語数が `O(N³)` です。
+[Hexagon 2612.04675](https://hexagonmath.org/2612.04675) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [13本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+
+二つの交代行列にツイストと射影を施した表現を入力とし、最大重みの共通実行可能集合と左右の証人を求めます。`N = n + x + y + 1` とすると、単位コスト算術・比較モデルでの上界は基本操作数が `O(N⁵)`、入力を含む記憶語数が `O(N³)` となります。強多項式性は、重みの大きさに依存しない基本操作数についての主張です。一般のビット計算量は保証の対象外です。
 
 [主定理 `LDMI.weighted_ldmi`](LDMI/Main.lean) が、アルゴリズムの存在、決定性、停止性、解の正しさ、基本操作数、記憶語数を一つにまとめています。
 実装は [`solver`](LDMI/Interface.lean) で、`import LDMI` から利用できます。
@@ -15,7 +17,7 @@ Lean と Lake は `lean-toolchain` の Lean 4.28.0、mathlib は `lake-manifest.
 bash scripts/verify.sh
 ```
 
-[検査スクリプト](scripts/verify.sh) は、使用する mathlib のモジュールとその依存先のキャッシュを取得し、ビルド、公理の監査、例の確認、カーネルでの再検査を順に実行します。キャッシュを取得せずに実行するには `--no-cache` を付けます。[GitHub Actions](.github/workflows/verify.yml) でも同じスクリプトを使います。
+[検査スクリプト](scripts/verify.sh) は、使用する mathlib のモジュールとその依存先のキャッシュを取得し、ビルド、公理の監査、例の確認、カーネルでの再検査を順に実行します。キャッシュを取得せずに実行するには `--no-cache` を付けます。
 
 - `lake build` が主定理までを検査します。証明を読むには下の表の順にたどれます。
 - [Audit.lean](Audit.lean) は定理の型と依存公理を表示し、主定理が `propext`、`Classical.choice`、`Quot.sound` 以外の公理に依存すると失敗します。
@@ -97,4 +99,4 @@ sha256sum -c PROOF-SHA256SUMS
 
 ## 引用
 
-論文の著者表記は **KazukiMatoya** です。形式化の引用には [CITATION.cff](CITATION.cff) を利用でき、検査したコミットを併記すると版を特定できます。
+論文の著者表記は **Kazuki Matoya** です。形式化の引用には [CITATION.cff](CITATION.cff) を利用でき、検査したコミットを併記すると版を特定できます。

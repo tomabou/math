@@ -2,28 +2,17 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=29mm,top=28mm,bottom=29mm,headheight=14pt,headsep=13pt]{geometry}
+\usepackage{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{microtype,booktabs,tabularx,array,enumitem,xcolor,fancyhdr,needspace,xurl}
 \usepackage{titlesec,tikz}
 \definecolor{ink}{HTML}{172F48}
 \definecolor{teal}{HTML}{006365}
 \usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
- pdfauthor={KazukiMatoya},pdftitle={Weighted Linear Delta-Matroid Intersection in Lean},
+ pdfauthor={Kazuki Matoya},pdftitle={A Deterministic Strongly Polynomial Algorithm for Weighted Linear Delta-Matroid Intersection},
  pdfsubject={A deterministic algorithm with certified operation and space bounds},
  pdfkeywords={linear delta-matroid, weighted intersection, blossom algorithm, Lean 4}]{hyperref}
 \usepackage{bookmark}
-\renewenvironment{abstract}
-  {\small\begin{list}{}{\leftmargin=1.2em\rightmargin=1.2em\topsep=1pt}\item[]\textbf{Abstract.}}
-  {\end{list}}
-\titleformat{\section}{\normalfont\large\bfseries\color{ink}}{\thesection}{.75em}{}
-\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{ink}}{\thesubsection}{.75em}{}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\color{ink}KazukiMatoya}
-\fancyhead[R]{\small\color{ink}Weighted Linear Delta-Matroid Intersection in Lean}
-\fancyfoot[C]{\small\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
 \setlist{topsep=4pt,itemsep=2pt,parsep=0pt,leftmargin=*}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -41,40 +30,117 @@
 \raggedbottom
 \newcommand{\lean}[1]{\texttt{#1}}
 \newcommand{\repo}{https://github.com/tomabou/WeightedLDMI}
-\newcommand{\module}[1]{\href{\repo/blob/HEAD/LDMI/#1.lean}{\texttt{#1}}}
-\title{Weighted Linear Delta-Matroid Intersection in Lean}
-\author{KazukiMatoya}
-\date{20 December 2026}
+\newcommand{\module}[1]{\href{\repo/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/LDMI/#1.lean}{\texttt{#1}}}
+
+% Manuscript metadata. The date is the preparation date of this revision.
+\newcommand{\MSTitle}{A Deterministic Strongly Polynomial Algorithm for Weighted Linear Delta-Matroid Intersection}
+\newcommand{\MSPaperTitle}{A Deterministic Strongly Polynomial Algorithm for Weighted Linear Delta-Matroid Intersection}
+\newcommand{\MSDisplayTitle}{A Deterministic Strongly Polynomial Algorithm for\\Weighted Linear Delta-Matroid Intersection}
+\newcommand{\MSShortTitle}{Deterministic Weighted Linear Delta-Matroid Intersection}
+\newcommand{\MSRecord}{Hexagon 2612.04675}
+\newcommand{\MSRecordLink}{https://hexagonmath.org/2612.04675}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.04675v2}{v2}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:artifact}
+\newcommand{\MSProofURL}{https://github.com/tomabou/WeightedLDMI/tree/4bf4af0f4c5ce31640b2c1701b77401517dd2573}
+\newcommand{\MSProofID}{4bf4af0f4c5c}
+\newcommand{\MSDeclaration}{LDMI.weighted\_ldmi}
+\newcommand{\MSProofFile}{https://github.com/tomabou/WeightedLDMI/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/LDMI/Main.lean\#L22}
+\newcommand{\MSTextWidth}{158mm}
+
+% BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% The single-file editions contain this block verbatim for offline compilation.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{Formal verification}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={en},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\fontfamily{lmr}\selectfont}
+\newcommand{\MSSans}{\fontfamily{lmss}\selectfont}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{Title and abstract}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{Contact}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}Abstract.}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{Theorem~\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{Proof sources \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+
 \begin{document}
-\thispagestyle{plain}
-\pdfbookmark[1]{Title and abstract}{title}
-\begin{center}
-{\fontsize{21}{25}\selectfont\bfseries\color{ink}Weighted Linear Delta-Matroid\\Intersection in Lean\par}
-\vspace{6pt}
-{\large A deterministic algorithm with certified operation and space bounds\par}
-\vspace{13pt}
-{\large KazukiMatoya\par}
-\vspace{3pt}
-{\small 20 December 2026\par}
-\end{center}
-\medskip
+\maketitle
 \begin{abstract}
-We give a deterministic algorithm for maximum-weight intersection of two
-projected linear delta-matroids represented over a common field. For $n$
-public indices and $x,y$ private indices, put $N=n+x+y+1$. The algorithm
-uses $O(N^5)$ unit-cost arithmetic, comparison and array operations and
-$O(N^3)$ words, including the input. It returns a common optimum and both
-projection witnesses or reports infeasibility. The representation field
-may have characteristic two. Weights may have either sign and belong to a
-separate ordered field. The proof combines principal pivots with a
-primal--dual blossom search. Ordered routes force a unique support
-matching on the pivot set. A discrete potential can stall once but
-cannot stall twice in succession at a fixed site, and one regularity witness per real pair
-bounds the total work of rebuilding nested blossoms. The Lean~4 theorem
-\href{\repo/blob/HEAD/LDMI/Main.lean}{\texttt{LDMI.weighted\_ldmi}}
-relates the answer, operation trace and space charge of the same execution.
+We give a deterministic algorithm for maximum-weight intersection of two projected linear delta-matroids represented by alternating matrices over a common field, including characteristic two. Weights may have either sign and belong to a separate ordered field. For $n$ public indices and $x,y$ private indices, put $N=n+x+y+1$. The algorithm returns a common optimum and both projection witnesses or reports infeasibility. It uses $O(N^5)$ unit-cost arithmetic, comparison and array operations and $O(N^3)$ words including the input. Strong polynomiality refers to the operation count, independent of weight magnitudes. A primal--dual blossom search uses ordered routes to prevent cancellation in principal pivots. A discrete potential bounds repeated searches, and regularity witnesses bound the cost of rebuilding nested blossoms. A Lean 4 proof relates the answer and both resource bounds to the same execution.
 \end{abstract}
-\medskip
+\MSGuide{For the algorithm see Section~\ref{sec:schedule}, for resource bounds Section~\ref{sec:cost}, and for the Lean proof Section~\ref{sec:artifact}.}
+
 \section{Introduction}\label{sec:intro}
 
 Given two matrices, one can test a proposed common nonsingular principal
@@ -195,6 +261,21 @@ fits the model. Given a column representation $B$, use
 $\left(\begin{smallmatrix}0&B^{\mathsf T}\\-B&0\end{smallmatrix}\right)$
 and project the row indices. A column set $J$ has a completion $R$ exactly
 when $B[R,J]$ is square and nonsingular, equivalently when $J$ is independent.
+
+\paragraph{When do small integer weights help?}
+For the same projected problem, Matoya~\cite[Theorem~1 and Corollary~9]{Recovery}
+gives a randomized algorithm for signed integer weights. In our notation,
+its worst-case path length is
+$\widetilde O(N^{\omega-1}(N+\sum_{e\in E}|w_e|))$
+in a nonuniform model with square multiplication cost $O(b^\omega)$
+at order $b$. Thus unit weights give $\widetilde O(N^\omega)$.
+A returned triple is always feasible, but optimality holds with high
+probability and one failure cannot certify infeasibility. That algorithm
+also permits a nonzero diagonal in characteristic two.
+For alternating presentations, Theorem~\ref{thm:main} here gives a
+deterministic answer even for weights in an arbitrary ordered field,
+with a common control tree and a space bound.
+Both methods include the two private index sets in the input size.
 
 \subsection{Proof strategy}
 
@@ -2609,7 +2690,7 @@ The argument gives no corresponding estimate for pivots over a
 rational representation field.
 \section{Guide to the formal proof}\label{sec:artifact}
 
-The main theorem in the \href{\repo}{Lean project} is \href{\repo/blob/HEAD/LDMI/Main.lean}{\lean{LDMI.weighted\_ldmi}}.
+The main theorem in the \href{\repo}{Lean project} is \href{\repo/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/LDMI/Main.lean}{\lean{LDMI.weighted\_ldmi}}.
 Its conclusion first fixes an algorithm $A$ equal to \lean{solver}
 and a control tree. Only then are the two scalar types, their structures,
 the zero test and its correctness proof, the dimensions and the instance
@@ -2674,25 +2755,27 @@ separately from the public Lean theorem.
 
 \subsection{Reproducing the proof}
 
-The source, verification instructions and a copy of this paper are at
+The repository contains the source, verification instructions and manuscript.
 \begin{center}
 \url{https://github.com/tomabou/WeightedLDMI}
 \end{center}
+For the proof inputs, check out
+\href{\repo/tree/4bf4af0f4c5ce31640b2c1701b77401517dd2573}{commit \lean{4bf4af0f4c5c}}.
 Use the pinned Lean~4.28.0 toolchain and mathlib revision
 \href{https://github.com/leanprover-community/mathlib4/commit/8f9d9cff6bd728b17a24e163c9402775d9e6a365}{\lean{8f9d9cff6bd7}}.
-From the repository root, \href{\repo/blob/HEAD/scripts/verify.sh}{\lean{bash scripts/verify.sh}}
-builds the proof, runs \href{\repo/blob/HEAD/Audit.lean}{\lean{Audit.lean}}
-and \href{\repo/blob/HEAD/Checks.lean}{\lean{Checks.lean}}, and invokes
+From the repository root, \href{\repo/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/scripts/verify.sh}{\lean{bash scripts/verify.sh}}
+builds the proof, runs \href{\repo/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/Audit.lean}{\lean{Audit.lean}}
+and \href{\repo/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/Checks.lean}{\lean{Checks.lean}}, and invokes
 the Lean kernel replay tool. The audit rejects any axiom dependency of
 the main theorem outside \lean{propext}, \lean{Classical.choice}
 and \lean{Quot.sound}. The checks derive consequences for characteristic
 two, conflicting twists and signed weights, and evaluate the empty input.
 Neither check file is imported by the main theorem. The
-\href{\repo/blob/HEAD/VERIFICATION.md}{verification record}
+\href{\repo/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/VERIFICATION.md}{verification record}
 also maps section numbers in older source comments to this paper.
 
 The SHA-256 digest of the repository's
-\href{\repo/blob/HEAD/PROOF-SHA256SUMS}{\lean{PROOF-SHA256SUMS}}
+\href{\repo/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/PROOF-SHA256SUMS}{\lean{PROOF-SHA256SUMS}}
 manifest identifies the 168 Lean files and three toolchain and build
 inputs used for this paper. The digest is
 \begin{center}
@@ -2703,6 +2786,9 @@ inputs used for this paper. The digest is
 AI tools assisted with the mathematical arguments, Lean development,
 manuscript preparation and consistency checks. The internal review compared the mathematical
 exposition against the typed program and its proofs.
+OpenAI Codex assisted with the editorial revision and the comparison
+with~\cite{Recovery}. The formal theorem covers the specified execution.
+The exposition and the comparison with other work require separate review.
 \phantomsection
 \pdfbookmark[1]{References}{refs}
 \begin{thebibliography}{9}
@@ -2744,5 +2830,11 @@ Faster algorithms on linear delta-matroids.
 In \emph{42nd International Symposium on Theoretical Aspects of
 Computer Science (STACS 2025)}, LIPIcs 327 (2025), 62:1--62:19.
 \href{https://doi.org/10.4230/LIPIcs.STACS.2025.62}{doi:10.4230/LIPIcs.STACS.2025.62}.
+
+\bibitem{Recovery}
+K.~Matoya.
+Fast witness recovery for weighted linear delta-matroid intersection.
+Preprint, 2026.
+\href{https://hexagonmath.org/2612.09200v1}{Hexagon:2612.09200v1}.
 \end{thebibliography}
 \end{document}

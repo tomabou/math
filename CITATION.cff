@@ -1,19 +1,31 @@
 cff-version: 1.2.0
-message: "Please cite this formalization and specify the commit used."
+message: Please cite the paper and specify the exact revision of the Lean sources used.
 type: software
-title: "Weighted Linear Delta-Matroid Intersection in Lean"
+title: A Deterministic Strongly Polynomial Algorithm for Weighted Linear Delta-Matroid Intersection
 authors:
-  - name: "KazukiMatoya"
-version: "1.0.0"
-repository-code: "https://github.com/tomabou/WeightedLDMI"
-abstract: >
-  Lean 4 formalization of a deterministic algorithm for weighted intersection
-  of two linear delta-matroids given by twisted, projected alternating matrices
-  over a common field. The main theorem covers optimality, recovery of both
-  witnesses, infeasibility, termination and bounds on operations and storage
-  in a unit-cost arithmetic and comparison model.
+- family-names: Matoya
+  given-names: Kazuki
+  orcid: https://orcid.org/0009-0003-6714-827X
+version: 1.0.0
+repository-code: https://github.com/tomabou/WeightedLDMI
+abstract: 'Lean 4 formalization of a deterministic algorithm for weighted intersection of two linear
+  delta-matroids given by twisted, projected alternating matrices over a common field. The main theorem
+  covers optimality, recovery of both witnesses, infeasibility, termination and bounds on operations
+  and storage in a unit-cost arithmetic and comparison model.
+
+  '
 keywords:
-  - delta-matroid intersection
-  - combinatorial optimization
-  - Lean 4
-  - formal verification
+- delta-matroid intersection
+- combinatorial optimization
+- Lean 4
+- formal verification
+preferred-citation:
+  type: unpublished
+  title: A Deterministic Strongly Polynomial Algorithm for Weighted Linear Delta-Matroid Intersection
+  authors:
+  - family-names: Matoya
+    given-names: Kazuki
+    orcid: https://orcid.org/0009-0003-6714-827X
+  year: 2026
+  url: https://hexagonmath.org/2612.04675
+  notes: Hexagon preprint 2612.04675. Lean source revision 4bf4af0f4c5ce31640b2c1701b77401517dd2573.
