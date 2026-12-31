@@ -2,6 +2,8 @@
 
 **Kazuki Matoya** · [英語論文](paper/paper.pdf) · [単独で組版できる TeX](paper/paper.tex) · [主定理](UMP/UnitDeterministic.lean#L118) · [二つの主定理の証明解説](docs/two-bounds-ja.md) · [検証手順](docs/verification-ja.md) · [English](README.md)
 
+[Hexagon 2612.04817](https://hexagonmath.org/2612.04817) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [13本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+
 論文 *Improved Deterministic Time Bounds for Linear Matroid Parity over Arbitrary Fields* の証明と、計算量を定めるプログラムを収録しています。
 
 入力は $r>0$ 行、$M=2n$ 列の行フルランク行列です。列を指定された $n$ ペアに分け、両列を合わせて線形独立になるペアを最大個数選びます。出力は元のペア番号に対応する長さ $n$ の真偽値配列です。重複列や同一のペアがあっても構いません。
@@ -13,7 +15,7 @@
 | 適用範囲 | 決定的計算量 | Lean の定理 |
 |---|---|---|
 | 定理 1.1　任意の体 | $O_{F,\varepsilon}(Mr^{3/2+\varepsilon}+M\sqrt r\log_2 n)$ | [`UMP.any_field_core`](UMP/UnitDeterministic.lean#L118) |
-| 定理 1.2　固定有限体 | $O_{F,\varepsilon}(Mr^{3/2+\varepsilon})$ | [`UMP.deterministic_unit_cost`](UMP/UnitDeterministic.lean#L135) |
+| 定理 1.2　元の列挙を固定した有限体 | $O_{F,\varepsilon}(Mr^{3/2+\varepsilon})$ | [`UMP.deterministic_unit_cost`](UMP/UnitDeterministic.lean#L135) |
 
 定理 1.1 は有理数体と実数体にも適用できます。[実数への特殊化](UMP/UnitDeterministic.lean#L130)も形式化しました。任意の実数の等号判定には理想化された正確な演算を仮定します。浮動小数点演算での数値安定性や、有理数の分子・分母を扱うビット計算量は対象外です。
 

@@ -3,7 +3,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype}
-\usepackage[margin=28mm,top=27mm,bottom=27mm,headheight=15pt,headsep=8mm]{geometry}
+\usepackage{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx,enumitem}
 \usepackage{tikz,fancyhdr,xcolor,titlesec,needspace,xurl}
 \definecolor{ink}{HTML}{16314A}
@@ -19,15 +19,8 @@
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{example}[theorem]{Example}
 \newtheorem{remark}[theorem]{Remark}
-\newcommand{\shortTitle}{Deterministic linear matroid parity over arbitrary fields}
 \linespread{1.023}
-\newcommand{\AuthorName}{Kazuki Matoya}
 
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\color{ink}\sffamily\small\AuthorName}
-\fancyhead[R]{\color{ink}\sffamily\small\shortTitle}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
 \numberwithin{equation}{section}
 \setlist{topsep=4pt,itemsep=2.5pt,parsep=0pt,leftmargin=*}
 \setlength{\parindent}{1.25em}
@@ -44,46 +37,119 @@
 \usepackage{bookmark}
 \hypersetup{pdfsubject={Deterministic bounds over arbitrary and fixed finite fields, formalized in Lean 4},
  pdfkeywords={linear matroid parity, blocking phases, shortest augmenting paths, rectangular matrix multiplication, Lean 4}}
-\titleformat{\section}{\normalfont\large\bfseries\color{ink}}{\thesection}{.7em}{}
-\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{ink}}{\thesubsection}{.7em}{}
 
-\renewenvironment{abstract}{\small\begin{list}{}{\setlength{\leftmargin}{1.3em}\setlength{\rightmargin}{1.3em}\setlength{\topsep}{3pt}}\item[]\textbf{Abstract.}\enspace}{\end{list}}
-\title{Improved Deterministic Time Bounds for Linear Matroid Parity over Arbitrary Fields}
-\author{Kazuki Matoya}
-\date{}
 \newcommand{\repo}{https://github.com/tomabou/linear_matroid_parity_nr32}
-\newcommand{\filelink}[2]{\href{\repo/blob/HEAD/#1}{\code{#2}}}
+\newcommand{\filelink}[2]{\href{\repo/blob/e239aabf281d5200566e0c545d35a6824c868acb/#1}{\code{#2}}}
 \newcommand{\module}[1]{\filelink{UMP/#1.lean}{#1}}
-\begin{document}
-\thispagestyle{plain}
-\pdfbookmark[1]{Title and abstract}{title}
-\begin{center}
-{\fontsize{18.5}{22.5}\selectfont\bfseries\color{ink}Improved Deterministic Time Bounds for\\[3pt]Linear Matroid Parity over Arbitrary Fields\par}
-\vspace{9pt}
-{\large\AuthorName\par}
-\end{center}
 
+% Manuscript metadata. The date is the preparation date of this revision.
+\newcommand{\MSTitle}{Improved Deterministic Time Bounds for Linear Matroid Parity over Arbitrary Fields}
+\newcommand{\MSPaperTitle}{Improved Deterministic Time Bounds for Linear Matroid Parity over Arbitrary Fields}
+\newcommand{\MSDisplayTitle}{Improved Deterministic Time Bounds for\\Linear Matroid Parity over Arbitrary Fields}
+\newcommand{\MSShortTitle}{Linear Matroid Parity over Arbitrary Fields}
+\newcommand{\MSRecord}{Hexagon 2612.04817}
+\newcommand{\MSRecordLink}{https://hexagonmath.org/2612.04817}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.04817v1}{v1}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:lean}
+\newcommand{\MSProofURL}{https://github.com/tomabou/linear_matroid_parity_nr32/tree/e239aabf281d5200566e0c545d35a6824c868acb}
+\newcommand{\MSProofID}{e239aabf281d}
+\newcommand{\MSDeclaration}{UMP.any\_field\_core}
+\newcommand{\MSProofFile}{https://github.com/tomabou/linear_matroid_parity_nr32/blob/e239aabf281d5200566e0c545d35a6824c868acb/UMP/UnitDeterministic.lean\#L118}
+\newcommand{\MSTextWidth}{154mm}
+
+% BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% The single-file editions contain this block verbatim for offline compilation.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{Formal verification}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={en},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\fontfamily{lmr}\selectfont}
+\newcommand{\MSSans}{\fontfamily{lmss}\selectfont}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{Title and abstract}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{Contact}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}Abstract.}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{Theorem~\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{Proof sources \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+
+\begin{document}
+\maketitle
 \begin{abstract}
-Given a full-row-rank $r\times M$ matrix with $M=2n$ columns
-partitioned into pairs, linear matroid parity asks for a maximum
-number of pairs whose columns are jointly independent.
-Over any field $F$ with exact unit-cost arithmetic and equality tests,
-we give a deterministic algorithm using
-$O_{F,\varepsilon}(Mr^{3/2+\varepsilon}+M\sqrt r\log_2 n)$
-operations for every $\varepsilon>0$ and $r\ge1$.
-For $\varepsilon<1/2$ this improves on the deterministic $O(Mr^2)$
-bound of Hamada and Iwata whenever $\log n=o(r^{3/2})$.
-Over a fixed finite field, grouping identical ordered pairs gives
-$O_{F,\varepsilon}(Mr^{3/2+\varepsilon})$ for every input width.
-The main step turns one shortest augmenting path search into a
-phase that exhausts the current shortest length. Disjoint exchanges
-can cancel in a joint determinant. We retain the matrix at the first
-contact between trees and test the cumulative exchange. A tightness
-identity reduces each blossom boundary to a space of signed minors,
-so local decisions can be revised within the same phase.
-For each program a \href{\repo/blob/HEAD/UMP/UnitDeterministic.lean}{Lean~4 proof}
-establishes optimality and the cost bound for the same evaluation.
+Given a full-row-rank $r\times M$ matrix with $r\ge1$ and $M=2n$ columns partitioned into pairs, we find a maximum number of pairs whose columns are jointly independent. Fix a field $F$ with exact unit-cost arithmetic and equality tests, and $\varepsilon>0$. Our deterministic algorithm uses $O_{F,\varepsilon}(Mr^{3/2+\varepsilon}+M\sqrt r\log_2 n)$ operations. For $\varepsilon<1/2$ this improves on the deterministic $O(Mr^2)$ bound of Hamada and Iwata when $\log n=o(r^{3/2})$ as $r$ grows. Over a fixed finite field, grouping identical ordered pairs gives $O_{F,\varepsilon}(Mr^{3/2+\varepsilon})$ for all widths. One shortest augmenting path search can account for several gains. Disjoint exchanges can cancel, so we test the cumulative exchange using signed minors at blossom boundaries. For each program, a Lean 4 proof establishes optimality and the cost bound for the same evaluation.
 \end{abstract}
+\MSGuide{Compare the two field assumptions in Table~\ref{tab:bounds}, then see Section~\ref{sec:schedule} for the algorithm and Section~\ref{sec:lean} for the Lean proofs.}
 
 \section{Introduction}\label{sec:intro}
 
@@ -105,8 +171,10 @@ developed applications of matroid matching~\cite{Lovasz,Applications}.
 Gabow and Stallmann~\cite{GS} gave an augmenting path algorithm.
 Iwata and Kobayashi~\cite{IK} obtained a polynomial algorithm for
 the weighted problem. A separate formalization treats weighted
-parity \emph{bases} with bounded integer weights in a word RAM
-model~\cite{WordParity}. Even rank does not guarantee a parity basis.
+parity \emph{bases} over a fixed finite field with polynomially bounded
+integer weights on a word RAM~\cite{WordParity}. A parity basis must
+span the column space. Even rank does not guarantee one exists.
+Here the empty selection is always feasible.
 
 \paragraph{Comparison of time bounds.}
 Let $M=2n$ be the number of columns, $r$ the rank and
@@ -135,8 +203,11 @@ Cheung, Lau and Leung~\cite{CLL} & Randomized & Large sampling field & $O(Mr^{\o
 \bottomrule
 \end{tabular*}
 \caption{Unweighted linear matroid parity under unit-cost field
-operations. Here $L=\lfloor\log_2 n\rfloor$, $\omega$ is a feasible exponent for square matrix
-multiplication and $\varepsilon>0$ is arbitrary.}\label{tab:bounds}
+operations for a full-row-rank matrix with $r>0$ rows, $M=2n$
+columns and $n$ pairs. Here $L=\lfloor\log_2 n\rfloor$, $\omega$ is a
+feasible exponent for square matrix multiplication and $\varepsilon>0$
+is fixed. The two new bounds include array access and control flow
+under the evaluation rules of Section~\ref{sec:model}.}\label{tab:bounds}
 \end{table}
 
 The deterministic bounds in the arbitrary-field rows treat
@@ -159,8 +230,10 @@ The difficulty lies in the shorter lengths.
 In bipartite matching, Hopcroft and Karp~\cite{HK} exhaust one
 shortest length per phase. The distance estimate suggests the same strategy here. Sharing a search
 is difficult even for graphic matroid parity~\mbox{\cite[Section 1.1]{Terao}}.
-We work with a dense
-matrix representation. Our goal is a phase whose cost grows
+For a graph given by endpoints, the later algorithm of
+Matoya~\cite{Graphic} avoids forming a dense matrix
+(Section~\ref{sec:further}). Here the input is a matrix over an
+arbitrary field. Our goal is a phase whose cost grows
 sublinearly in the number of augmentations that it accounts for.
 
 \paragraph{Why disjointness does not suffice.}
@@ -3340,6 +3413,7 @@ Links refer to the project
 \url{https://github.com/tomabou/linear_matroid_parity_nr32}
 \end{center}
 \noindent
+The proof links point to \href{\repo/tree/e239aabf281d5200566e0c545d35a6824c868acb}{commit \code{e239aabf281d}}.
 The project uses Lean 4.34.1 and pins mathlib to revision\\
 \code{d13f23b723b8a846827a245b89c10fc7d3f11612}.
 
@@ -3358,22 +3432,38 @@ identifies the proof inputs independently of later revisions.
 \footnotesize\texttt{6fda4985399d9d887ea58df4b109d94c18dee051d7b639e0d4cddc7d64e1889b}
 \end{center}
 
-\section{Further directions}
+\section{Graphic inputs and further directions}\label{sec:further}
+
+\paragraph{When the input gives endpoints.}
+The first version of this paper asked how to maintain a positive cut
+on a sparse graph without materializing the dense fundamental matrix.
+For a graph with $v\ge1$ vertices and $n$ prescribed edge pairs,
+the later graphic algorithm~\cite[Theorem~1.1]{Graphic} takes
+$O(v+n\sqrt v\log(2v))$ unit-cost operations. It expresses the
+projected cofactor using at most two original edge labels and
+answers the resulting queries on a tree. Applying
+Theorem~\ref{thm:finite} to the binary incidence matrix uses $M=2n$
+columns and $r=v-c$ rows after removing one row per connected
+component, where $c$ counts components. For $r>0$, its bound on the
+matrix input is $O_\varepsilon(nr^{3/2+\varepsilon})$.
+The graph algorithm exploits the endpoint representation of each
+column, a property unavailable for general linear matroids.
+
+\paragraph{Open questions.}
 Can one remove the additive width term over an arbitrary field?
 For the present method it would suffice to implement the ordering
 and union operations of Section~\ref{sec:phasecost} in $O(Nr)$
-time per search, uniformly in $N$. Another question is whether
-the static representation of a positive cut can be maintained
-for a sparse graphic input without materializing the dense
-fundamental matrix. For practical implementations the choice of
-panel widths and multiplication formulas at moderate ranks remains
-to be studied.
+time per search, uniformly in $N$. For practical implementations the
+choice of panel widths and multiplication formulas at moderate ranks
+remains to be studied.
 
 \paragraph{AI assistance.}
 AI tools assisted with the mathematical arguments, the Lean
 formalization, the drafting and revision of the manuscript, and
-consistency checks. The Lean proof verifies the formal statements.
-The mathematical exposition remains subject to independent review.
+consistency checks. OpenAI Codex assisted with this editorial revision,
+including the discussion of the graphic case. The Lean proofs cover
+the stated formal programs. The mathematical exposition and the
+comparisons with other algorithms require separate review.
 
 \clearpage
 
@@ -3448,8 +3538,14 @@ Colloquia Mathematica Societatis J\'anos Bolyai 25,
 
 \bibitem{WordParity}
 K.~Matoya.
-\href{https://github.com/tomabou/weighted-linear-matroid-parity/tree/word-ram-v1}{Weighted linear matroid parity on a word RAM, verified in Lean}.
-Lean formalization, release \code{word-ram-v1}.
+\href{https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/word-ram}{Weighted linear matroid parity on a word RAM}.
+Lean formalization, \code{tomabou/math}, commit \code{a9c74f3ff31b}.
+
+\bibitem{Graphic}
+K.~Matoya.
+A deterministic algorithm for graphic matroid parity.
+Preprint, 2026.
+\href{https://hexagonmath.org/2612.10384v1}{Hexagon:2612.10384v1}.
 
 \bibitem{OAI}
 OpenAI.

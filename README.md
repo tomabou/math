@@ -1,6 +1,8 @@
-# Linear matroid parity over arbitrary fields in Lean
+# Improved Deterministic Time Bounds for Linear Matroid Parity over Arbitrary Fields
 
 **Kazuki Matoya** · [English paper](paper/paper.pdf) · [Standalone TeX](paper/paper.tex) · [Abstract](paper/abstract.txt) · [Lean theorems](UMP/UnitDeterministic.lean#L118) · [Verification](VERIFICATION.md) · [日本語](README.ja.md) · [日本語の証明解説](docs/two-bounds-ja.md)
+
+[Hexagon 2612.04817](https://hexagonmath.org/2612.04817) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
 
 This repository accompanies *Improved Deterministic Time Bounds for Linear Matroid Parity over Arbitrary Fields*.
 
@@ -13,7 +15,7 @@ Fix a field $F$ with decidable equality and a real $\varepsilon>0$. The program 
 | Field | Deterministic time | Paper and proof |
 |---|---|---|
 | Arbitrary | $O_{F,\varepsilon}(Mr^{3/2+\varepsilon}+M\sqrt r\log_2 n)$ | Theorem 1.1, [`UMP.any_field_core`](UMP/UnitDeterministic.lean#L118) |
-| Fixed finite | $O_{F,\varepsilon}(Mr^{3/2+\varepsilon})$ | Theorem 1.2, [`UMP.deterministic_unit_cost`](UMP/UnitDeterministic.lean#L135) |
+| Fixed finite with a fixed enumeration | $O_{F,\varepsilon}(Mr^{3/2+\varepsilon})$ | Theorem 1.2, [`UMP.deterministic_unit_cost`](UMP/UnitDeterministic.lean#L135) |
 
 The first bound improves on $O(Mr^2)$ as $r$ grows whenever $0<\varepsilon<1/2$ and $\log n=o(r^{3/2})$. For instance, for every fixed integer $b\ge 0$ the same program takes at most $K(b+1)Mr^{3/2+\varepsilon}$ on $n\le 2^{br}$, with the same $K$ for all $b$. The [exact-real specialization](UMP/UnitDeterministic.lean#L130) is included.
 

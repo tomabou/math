@@ -15,7 +15,7 @@ Use one of the following commands at the repository root. The first build needs 
 | `bash scripts/verify.sh --archives` | Linux x86-64, Bash, Python 3.11+, curl, tar, zstd and a working C toolchain. Fetches checksummed archives, installs the pinned local Lean toolchain and runs with Lake package overrides. |
 | `bash scripts/verify.sh --check-files` | Checks hashes and the recorded module inventory locally. This mode needs Bash and Python only. It stops before building or checking a proof. |
 
-Keep archive and Git builds in different fresh checkouts. Archive mode uses [checksums for the distributions](scripts/dist.sha256) and creates `.lake/overrides.json`. An existing dependency directory without the expected digest is deliberately left untouched. The [CI configuration](.github/workflows/verify.yml) uses archive mode. Set `LEAN_NUM_THREADS` to limit build parallelism on smaller machines.
+Keep archive and Git builds in different fresh checkouts. Archive mode uses [checksums for the distributions](scripts/dist.sha256) and creates `.lake/overrides.json`. An existing dependency directory without the expected digest is deliberately left untouched. Set `LEAN_NUM_THREADS` to limit build parallelism on smaller machines.
 
 ## What the full command checks
 
@@ -46,11 +46,11 @@ sha256sum sources.sha256
 sha256sum --quiet -c PROOF-SHA256SUMS
 ```
 
-[sources.sha256](sources.sha256) covers 1,700 release inputs. Its digest is `ac8d20daf500c4e5f8b40accea0f07c93cc2c833da99663f36507e5f60ef50c9`. The outer manifest includes these inputs plus the inner manifest, the separate review, the example enumerator, the snapshot checker, the verification wrapper and the executable examples. It covers 1,706 files. The paper, documentation, CI configuration and generated files are outside these two manifests. The printed digest is independent of ZIP metadata.
+[sources.sha256](sources.sha256) covers 1,700 release inputs. Its digest is `ac8d20daf500c4e5f8b40accea0f07c93cc2c833da99663f36507e5f60ef50c9`. The outer manifest includes these inputs plus the inner manifest, the separate review, the example enumerator, the snapshot checker, the verification wrapper and the executable examples. It covers 1,706 files. The paper, documentation and generated files are outside these two manifests. The printed digest is independent of ZIP metadata.
 
 ## Recorded check
 
-The local Linux x86-64 run used the pinned archive dependencies, an existing mathlib cache and a new project build directory. The release check and the independent review both passed. The audit covered **1,686 modules, 44,289 declarations and 28,638 theorem declarations**. Of these modules, 1,496 are in `UMP/`, one is `UMP.lean` and 189 are in `OAI/`. This record describes a local execution, separate from GitHub Actions.
+The local Linux x86-64 run used the pinned archive dependencies, an existing mathlib cache and a new project build directory. The release check and the independent review both passed. The audit covered **1,686 modules, 44,289 declarations and 28,638 theorem declarations**. Of these modules, 1,496 are in `UMP/`, one is `UMP.lean` and 189 are in `OAI/`. This record describes a local execution.
 
 The [audit transcript](docs/replay-archives.txt) contains the counts for all modules, the axiom reports, the test output and the kernel replay result. Test files, the review, the audit script itself and external packages are outside the project module count. Both main theorems, the specialization to exact real numbers and the two review theorems report only `propext`, `Classical.choice` and `Quot.sound`.
 
