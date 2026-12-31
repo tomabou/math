@@ -18,7 +18,7 @@
 
 The [arbitrary-field algorithm](https://hexagonmath.org/2612.05444v2) permits real weights and also optimizes common independent sets. It gives an expected arithmetic operation count and a separate worst-case bound. The present result concerns a size-r common basis, polynomially bounded signed integer weights and deterministic instructions on logarithmic words.
 
-[Compare the thirteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
 
 ## From the paper to Lean
 
@@ -42,7 +42,7 @@ bash replay.sh --release
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.04348v2](https://hexagonmath.org/2612.04348v2). Stated the full-row-rank and weight assumptions, compared word RAM instructions with the Las Vegas arithmetic bound, and linked the execution proof at word-ram-v1. The main theorem and Lean proof are unchanged.
+This manuscript revises [Hexagon 2612.04348v2](https://hexagonmath.org/2612.04348v2). Added the four-column example to the abstract. Stated the full-row-rank and weight assumptions, compared word RAM instructions with the Las Vegas arithmetic bound, and linked the execution proof at word-ram-v1. The main theorem and Lean proof are unchanged.
 
 [v1](https://hexagonmath.org/2612.04348v1) → [v2](https://hexagonmath.org/2612.04348v2) · Version 2 reorganized the exposition and added a guide to the Lean correspondence and replay in Appendix A.
 

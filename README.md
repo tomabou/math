@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · **[Project website](https://tomabou.github.io/weighted-linear-matroid-intersection/) · [日本語](https://tomabou.github.io/weighted-linear-matroid-intersection/ja.html)**
 
-[Hexagon 2612.04348](https://hexagonmath.org/2612.04348) · [PDF](paper/main.pdf) · [TeX](paper/main.tex) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.04348](https://hexagonmath.org/2612.04348) · [PDF](paper/main.pdf) · [TeX](paper/main.tex) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
 
 Given two full-row-rank $r\times N$ matrices over the same fixed finite field, with $1\le r\le N$, a deterministic program finds a **maximum-weight common basis** or reports that none exists. For polynomially bounded signed integer weights and every fixed $\varepsilon>0$, Lean proves correctness and a worst-case bound of **$O_{F,d,\varepsilon}(N r^{3/2+\varepsilon})$ scalar instructions** for the same run on logarithmic-bit words.
 
