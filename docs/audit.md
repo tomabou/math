@@ -30,10 +30,9 @@ size *r* by *n*, with 1 ≤ *r* ≤ *n* and signed weights of magnitude at most
    for very wide inputs. When *n* is proportional to *r*, this gives
    exponent 5/2 + ε, not an exact exponent of 5/2.
 
-The paper draft uses *n*^*d*; the formal target allows the slightly larger
-(*n* + 2)^*d*. These versions both express polynomially bounded weights.
-This project is about **intersection**, not the separate paired-column
-parity theorem. A scalar executable, a conditional cost inequality and a
+The manuscript uses *N* for the number of columns and states the same
+weight bound, (*N* + 2)^*d*. This project treats **intersection**.
+The paired-column parity theorem is separate. A scalar executable, a conditional cost inequality and a
 terminal certificate, even taken together, do not witness the program.
 
 ## Reproducing the checks
@@ -99,8 +98,9 @@ and output, and time model still requires human review.
 The [vendored sources](../OAI/LinearAlgebra/MatrixExponent/Integral/UpperBound.lean)
 are the transitive OAI import closure of `Integral.witness` (189 modules).
 These files are unmodified copies from the
-[parity distribution](https://github.com/tomabou/weighted-linear-matroid-parity/tree/efff007da34a149359b557cfe18f01ed099141c6/word-ram/Lean/OAI),
-not a dependency on any parity result. Their [origin record](../LICENSES/OAI-ORIGIN)
+parity distribution (revision `efff007da34a149359b557cfe18f01ed099141c6`).
+An [identical OAI source tree](https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/word-ram/Lean/OAI) is available in the consolidated repository.
+The intersection proof uses no parity result. Their [origin record](../LICENSES/OAI-ORIGIN)
 identifies upstream snapshot `0a7d702ba75db81ba09de7600adeefcd637588c1`.
 The [Apache-2.0 license](../LICENSES/OAI-Apache-2.0.txt) accompanies this
 tree. The vendor library retains its own build options; warnings remain

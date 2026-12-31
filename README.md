@@ -1,8 +1,10 @@
-# Weighted Linear Matroid Intersection on a Word RAM, Verified in Lean
+# Deterministic Weighted Linear Matroid Intersection on a Word RAM
 
-**[Project website](https://tomabou.github.io/weighted-linear-matroid-intersection/) · [日本語](https://tomabou.github.io/weighted-linear-matroid-intersection/ja.html)**
+**Kazuki Matoya** · **[Project website](https://tomabou.github.io/weighted-linear-matroid-intersection/) · [日本語](https://tomabou.github.io/weighted-linear-matroid-intersection/ja.html)**
 
-Given two full-row-rank $r\times N$ matrices over the same fixed finite field, a deterministic program finds a **maximum-weight common basis** or reports that none exists. For polynomially bounded signed integer weights and every fixed $\varepsilon>0$, Lean proves correctness and a worst-case bound of **$O_{F,d,\varepsilon}(N r^{3/2+\varepsilon})$ scalar instructions** for the same run on logarithmic-bit words.
+[Hexagon 2612.04348](https://hexagonmath.org/2612.04348) · [PDF](paper/main.pdf) · [TeX](paper/main.tex) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+
+Given two full-row-rank $r\times N$ matrices over the same fixed finite field, with $1\le r\le N$, a deterministic program finds a **maximum-weight common basis** or reports that none exists. For polynomially bounded signed integer weights and every fixed $\varepsilon>0$, Lean proves correctness and a worst-case bound of **$O_{F,d,\varepsilon}(N r^{3/2+\varepsilon})$ scalar instructions** for the same run on logarithmic-bit words.
 
 **[Main theorem](WMI/DeterministicWordRAM.lean)** · **[Exact statement](WMI/Contract.lean)** · **[Technical note](docs/technical-note.md)** · **[Reproduce the proof](docs/audit.md)**
 
@@ -14,13 +16,13 @@ Both projects study exact deterministic algorithms. Here $N$ counts columns, $r$
 |---|---|---|---|
 | [Intersection](https://github.com/tomabou/weighted-linear-matroid-intersection#readme) | [Gabow–Xu](https://doi.org/10.1006/jcss.1996.0054), integer scaling | $O(Nr^{1.77}\log(rW))$ | $O(N^{2.77}\log(NW))$ |
 | | **[Lean · Word RAM](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/WMI/DeterministicWordRAM.lean)** | **$O(Nr^{3/2+\varepsilon})$** | **$O(N^{5/2+\varepsilon})$** |
-| [Parity](https://github.com/tomabou/weighted-linear-matroid-parity#readme) | [Iwata–Kobayashi](https://arxiv.org/abs/1905.13371), arithmetic operations | $O(rN^3)$ | $O(N^4)$ |
-| | [Lean · arithmetic RAM](https://github.com/tomabou/weighted-linear-matroid-parity/blob/main/Lean/PortEpochWeightedParityMain.lean) | $O(rN^{5/2+\varepsilon})$ | $O(N^{7/2+\varepsilon})$ |
-| | **[Lean · Word RAM](https://github.com/tomabou/weighted-linear-matroid-parity/blob/main/word-ram/Lean/WordCPUMain.lean)** | **$O(rN^{5/2+\varepsilon})$** | **$O(N^{7/2+\varepsilon})$** |
+| [Parity](https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity#readme) | [Iwata–Kobayashi](https://arxiv.org/abs/1905.13371), arithmetic operations | $O(rN^3)$ | $O(N^4)$ |
+| | [Lean · arithmetic RAM](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/Lean/PortEpochWeightedParityMain.lean) | $O(rN^{5/2+\varepsilon})$ | $O(N^{7/2+\varepsilon})$ |
+| | **[Lean · Word RAM](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/word-ram/Lean/WordCPUMain.lean)** | **$O(rN^{5/2+\varepsilon})$** | **$O(N^{7/2+\varepsilon})$** |
 
 The **Word RAM** rows count instructions on logarithmic-bit words for a fixed finite field, a fixed polynomial weight bound and any fixed $\varepsilon>0$. The table suppresses constants depending on fixed parameters. The two cited papers give historical benchmarks in their respective models.
 
-Intersection maximizes the weight of a common basis in two matrices. [Weighted linear matroid parity](https://github.com/tomabou/weighted-linear-matroid-parity#readme) minimizes the weight of whole pairs forming a basis in one matrix. For intersection, the new bound is linear in $N$ at fixed rank, even for very wide matrices.
+Intersection maximizes the weight of a common basis in two matrices. [Weighted linear matroid parity](https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity#readme) minimizes the weight of whole pairs forming a basis in one matrix. For intersection, the new bound is linear in $N$ at fixed rank, even for very wide matrices.
 
 ## One set of labels, two bases
 
@@ -96,6 +98,6 @@ This repository distributes the formal proof and replay tools. The theorem estab
 
 ## Related work and provenance
 
-[Weighted linear matroid parity](https://github.com/tomabou/weighted-linear-matroid-parity) asks for whole pairs of columns in a single representation. Here the same labels must form a basis in two representations.
+[Weighted linear matroid parity](https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity) asks for whole pairs of columns in a single representation. Here the same labels must form a basis in two representations.
 
-The proof development used AI assistance. The [origin record](LICENSES/OAI-ORIGIN) and [Apache-2.0 notice](LICENSES/OAI-Apache-2.0.txt) cover the vendored tensor-geometry sources under [OAI](OAI/).
+The formal development used AI assistance. OpenAI ChatGPT drafted the original exposition and its Japanese translation. OpenAI Codex assisted with the editorial revision. The [origin record](LICENSES/OAI-ORIGIN) and [Apache-2.0 notice](LICENSES/OAI-Apache-2.0.txt) cover the vendored tensor-geometry sources under [OAI](OAI/).

@@ -1,0 +1,797 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\linespread{1.075}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{geometry}
+\usepackage{xcolor,fancyhdr,enumitem,titlesec,needspace,array}
+\usepackage[unicode,colorlinks,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\definecolor{accent}{HTML}{154D6B}
+\definecolor{ink}{HTML}{151F2B}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{1.8pt plus .8pt}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=1.7em,itemsep=2pt,topsep=4pt,parsep=1pt}
+\raggedbottom
+\widowpenalty=10000 \clubpenalty=10000
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\lab}[1]{\par\smallskip\needspace{2.4\baselineskip}\noindent{\bfseries #1}\enspace\ignorespaces}
+\newcommand{\src}[1]{\href{https://github.com/tomabou/weighted-linear-matroid-intersection/blob/word-ram-v1/WMI/#1.lean}{\texttt{\footnotesize #1}}}
+\newcommand{\pname}[1]{\texttt{\footnotesize #1}}
+\newcommand{\Lg}{\mathcal L}
+\theoremstyle{definition}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\interfootnotelinepenalty=10000
+\hypersetup{pdfkeywords={matroid intersection, weight scaling, rectangular matrix multiplication, 05B35, 90C27}}
+
+% Manuscript metadata. The date is the preparation date of this revision.
+\newcommand{\MSTitle}{Deterministic Weighted Linear Matroid Intersection on a Word RAM}
+\newcommand{\MSPaperTitle}{Deterministic Weighted Linear Matroid Intersection on a Word RAM}
+\newcommand{\MSDisplayTitle}{Deterministic Weighted Linear Matroid\\Intersection on a Word RAM}
+\newcommand{\MSShortTitle}{Weighted Linear Matroid Intersection on a Word RAM}
+\newcommand{\MSRecord}{Hexagon 2612.04348}
+\newcommand{\MSRecordLink}{https://hexagonmath.org/2612.04348}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.04348v2}{v2}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSMain}{main}
+\newcommand{\MSProofSection}{audit}
+\newcommand{\MSProofURL}{https://github.com/tomabou/weighted-linear-matroid-intersection/tree/8cd450e01a02f2328b3f5060ef1c69c02cdb700a}
+\newcommand{\MSProofID}{8cd450e01a02}
+\newcommand{\MSDeclaration}{WMI.deterministic\_word\_ram}
+\newcommand{\MSProofFile}{https://github.com/tomabou/weighted-linear-matroid-intersection/blob/8cd450e01a02f2328b3f5060ef1c69c02cdb700a/WMI/DeterministicWordRAM.lean\#L18}
+\newcommand{\MSTextWidth}{158mm}
+
+% BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% The single-file editions contain this block verbatim for offline compilation.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{Formal verification}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={en},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\fontfamily{lmr}\selectfont}
+\newcommand{\MSSans}{\fontfamily{lmss}\selectfont}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{Title and abstract}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{Contact}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}Abstract.}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{Theorem~\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{Proof sources \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Given two full-row-rank $r\times N$ matrices over the same fixed finite field $F$, with $1\le r\le N$, we seek $r$ columns forming a basis in both matrices with maximum total weight. For signed integer weights of magnitude at most $(N+2)^d$ and fixed nonnegative integer $d$ and $\varepsilon>0$, a deterministic algorithm returns an optimal basis in the original labels or reports infeasibility in $O_{F,d,\varepsilon}(Nr^{3/2+\varepsilon})$ instructions on a scalar word RAM with logarithmic word length. We batch exchange tests in depth-first order. A bound on the sum of the square roots of the search limits accounts for failed trials as well as successful augmentations. On wide inputs a weight-ordered basis of tensor columns preserves the optimum using at most $r^2$ labels. Lean 4 proves correctness and the instruction bound for the same execution, including data movement, retries and control flow.
+\end{abstract}
+\MSGuide{Table~\ref{tab:prior} compares the models, Section~\ref{ram} specifies the machine and Appendix~\ref{audit} connects the proof to Lean.}
+
+\section{Introduction}
+Consider $r$ workers, $r$ jobs and $N$ permitted worker--job pairs. Represent an assignment by the unit vector of its worker in one matrix and the unit vector of its job in a second matrix. Selecting a basis in both matrices assigns each worker and each job exactly once. Replacing these unit vectors by arbitrary vectors gives the maximum-weight common basis problem for two linear matroids.
+
+A single exchange can now change which exchanges are possible elsewhere. A search that first lists all legal exchanges may take $\Theta(Nr)$ time, and the list may already be obsolete after a single augmentation. The scaling algorithm of Gabow and Xu \cite{GX} controls how often a basis changes. The question we address is how to discover just the exchanges needed by that algorithm while the matrices are changing.
+
+There is a second difficulty even when the rank is small. If $N$ is unrestricted, a scan of every column at every weight digit can cost $\Theta(Nr\log N)$ for polynomially bounded weights. For fixed $r$ this already exceeds a linear bound in $N$. We separate the cost of following a search from the cost of carrying the input through the scales.
+
+\subsection{Problem and main result}
+Let $A,B\in F^{r\times N}$ each have rank $r$, with $1\le r\le N$. Their columns have the common label set $E=\{0,\ldots,N-1\}$. Write $A_I$ and $B_I$ for the respective submatrices in increasing label order. For $w:E\to\Z$, our objective is
+\begin{equation}\label{problem}
+ \max_{I\subseteq E}\ \sum_{e\in I} w(e)
+ \quad\text{subject to}\quad |I|=r,\quad\det A_I\ne0,\quad\det B_I\ne0 .
+\end{equation}
+Even with all weights negative, exactly $r$ labels must be returned. Full rank on each side alone does not guarantee feasibility. Write $q=|F|$ and $\Lg(x)=1+\floor{\log_2(x+2)}$.
+\begin{thm}\label{main}
+Fix a finite field $F$ with a bijective encoding by $\{0,\ldots,q-1\}$, a nonnegative integer $d$ and a real $\eps>0$. There exist a finite deterministic word RAM program and positive integer constants $c_b,c_t$ such that, for every input above satisfying $|w(e)|\le (N+2)^d$, the program returns a maximizer of \eqref{problem} in the original labels or correctly reports infeasibility. Its word length $b$ and instruction count $t$ satisfy
+\begin{equation}\label{bound}
+ b=c_b\Lg(N),\qquad t\le c_t N r^{3/2+\eps}.
+\end{equation}
+\end{thm}
+The program is chosen before either dimension is known. For $r=\Theta(N)$ the bound is $O(N^{5/2+\eps})$, and for fixed $r$ it is $O(N)$. Input entries occupy individual words. The cost includes constructing the packed representation, moving data, retrying searches and returning the answer. Section~\ref{ram} specifies the instruction set. We use implementation lemmas from the accompanying Lean development \cite{WMI}, with the correspondence given in Appendix~\ref{audit}.
+
+\subsection{Related work}
+Edmonds \cite{Edmonds70,Edmonds79} established the polyhedral and min--max foundations of matroid intersection. Lawler \cite{Lawler} developed algorithms for both cardinality and weighted objectives. Frank's weight splitting \cite{Frank} provides the dual viewpoint used below. In the cardinality problem Cunningham \cite{Cunningham} bounded the total length of augmenting paths, a distinction between path length and search time that also matters here.
+
+Scaling for assignment and network problems was developed by Gabow and Tarjan \cite{GT}. Iri and Tomizawa \cite{IT} studied assignment with matroidal constraints on both sides. Scaling methods for matroid intersection include those of Gabow and Xu \cite{GX,GX89}, Fujishige and Zhang \cite{FZ}, and Shigeno and Iwata \cite{SI}. Our combinatorial algorithm follows Gabow and Xu closely. In particular, feasibility up to one unit, temporary parallel copies, the topological ordering of exchanges and the harmonic bound on the number of swaps all occur in their analysis. We give the versions needed to account for the cost of searching both representations.
+
+\lab{Linear representations.} Harvey \cite{HarveyU} and Cheung, Kwok and Lau \cite{CKL} obtained fast algebraic algorithms for the unweighted problem. For weighted inputs, Harvey \cite{Harvey} uses polynomial matrices, while Huang, Kakimura and Kamiyama \cite{HKK} decompose the objective into unweighted problems. Furue and Hirai \cite{FH} relate determinant degrees to Frank's algorithm. Terao \cite{Terao} gives an approximation algorithm with nearly linear dependence on the input size. Table~\ref{tab:prior} distinguishes the dependence on weight magnitude from the dependence on rank.
+\begin{table}[htbp]
+\centering\small
+\caption{Selected bounds for two explicit matrices. Here $W\ge2$ bounds the weight magnitudes, $r_*$ is the maximum common independent size, $s$ counts input nonzeros, $\omega$ is the square matrix multiplication exponent and $\delta>0$ is fixed. Tildes suppress logarithmic factors.}\label{tab:prior}
+\medskip
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.26}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Work & Guarantee & Bound\\
+\midrule
+Gabow--Xu \cite{GX} & exact & $O(Nr^{1.77}\log(rW))$\\
+Harvey \cite{Harvey} & exact & $\widetilde O(Nr^{\omega-1}W^{1+\delta})$\\
+Huang et al.\ \cite{HKK} & exact & $\widetilde O(Nr+WNr_*^{\omega-1})$\\
+Terao \cite{Terao} & $(1-\delta)$ approx. & $\widetilde O_\delta(s+r_*^\omega)$\\
+\midrule
+Matoya \cite{WLMI} & exact, Las Vegas & $\widetilde O(Nr^{3/2})$ expected\\
+Theorem~\ref{main} & exact, deterministic & $O_{F,d,\eps}(Nr^{3/2+\eps})$ instructions\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The first row quotes the historical exponent as published. The rank exponent in the square-product analysis is $(7-\omega)/(5-\omega)$ up to logarithms \cite[Table~3]{HKK}. Substituting $\omega=9/4$ \cite{OAI} gives $19/11$. Reaching $3/2$ with arbitrarily small slack requires a different use of rectangular products in our analysis. The small-weight bounds in the next two rows can be better when $W$ is constant.
+
+These are bounds in the respective papers' models. In particular, algorithms for a maximum-weight common independent set may choose fewer than $r$ columns. To use such an exact solver for \eqref{problem}, add $2rW+1$ to each weight. A gain of one element then outweighs any possible difference in original weight, so the solver first maximizes cardinality. This conversion can enlarge $W$ by a factor of order $r$. Nor does a multiplicative approximation automatically survive subtracting the shift.
+
+\lab{Which bound applies?} The last two rows count different operations. The Las Vegas algorithm \cite[Theorems~1.1 and~1.2]{WLMI} works over any common field with exact zero tests and allows arbitrary real weights. For positive dimensions its expected cost hides only powers of $\log(2r)$, and it uses $O(Nr^3)$ unit-cost operations on every random tape. It also solves the two common independent set problems, with and without the maximum-cardinality constraint. Here both matrices must have full row rank, the field encoding and the degree $d$ of the integer weight bound are fixed, and the goal is a basis of size $r$. Theorem~\ref{main} then gives a deterministic bound in scalar instructions on logarithmic words. Even on inputs admissible for both algorithms, a unit-cost operation on an exact real number need not fit in one such instruction.
+
+\lab{Oracle bounds.} Ene and Nguyen \cite{EN} give a randomized scaling algorithm using $\widetilde O(Nr\log W)$ independence queries. Terao \cite{TeraoOracle} reports an expected $N^{1+o(1)}\sqrt r\log W$ such queries for a Las Vegas algorithm. Implementing a query on an evolving linear representation is itself part of the cost in Theorem~\ref{main}.
+
+\subsection{Where the running time comes from}
+\lab{Searching a changing matrix.} The two current bases determine two exchange matrices. A pivot adds a rank-one correction to one of them. If we defer $k$ corrections, then a request for rows $I$ and columns $J$ amounts to reading a submatrix and adding a product of shape $|I|\times k$ by $k\times|J|$. At $k\simeq\sqrt r$, the rectangular bound of OpenAI \cite{OAI,Rect} allows an entire $r\times r$ block to be refreshed in $O(r^{2+\eta})$ operations for any fixed $\eta>0$. Yet a search chooses its next row adaptively. To batch requests, we cut the acyclic search graph by priority and evaluate the requests crossing each cut together. We preserve the chronological order of the first successful search, including its failed branches.
+
+\lab{How large a batch?} An epoch ends at the first augmentation or when the search exhausts all candidates. We double a limit $h$ on the amount of search until a trial finishes. Write $X\lesssim_r Y$ if $X\le C\Lg(r)^aY$ for fixed $C,a$. Counting unpacked operations for now, we will prove
+\[
+\underbrace{\sum_{\text{trials in one digit}}\sqrt h}_{\text{Section \ref{work}}}
+ \ \lesssim_r\ r,\qquad
+\underbrace{\text{cost of a trial at limit }h}_{\text{Section \ref{products}}}
+ \ \lesssim_r\ Nr^{1/2+\eta}\sqrt h .
+\]
+The first estimate uses the deficit of a partial solution at each price adjustment. The second uses the disjoint intervals at each depth of the search recursion. Together they give a per-digit cost of order $Nr^{3/2+\eta}$ up to rank logarithms. The bound on the total number of pivots alone does not pay for unsuccessful branches.
+
+\lab{Avoiding a factor of $\log N$.} For $N$ polynomial in $r$, the digit count can be absorbed in the exponent slack. Beyond that range, we first exploit parallelism within a word. If even the per-digit scalar work becomes too expensive, we instead select a representative set of labels once, before the first digit. Section~\ref{profile} explains the $r^2$ bound by a determinant argument. Section~\ref{dispatch} combines the regimes for one fixed program.
+
+\section{Common bases and weight scaling}\label{cert}
+We first describe the algorithm without search limits or delayed updates. Sections~\ref{work} and \ref{products} will change the way the search is evaluated while retaining its outcome. In this section a price is an integer attached to a label on one side of the problem.
+
+\subsection{Weight splitting on four columns}\label{example}
+To illustrate the upper bound behind Frank's weight splitting \cite{Frank}, take the following instance over $\F_2$.
+\[
+ A=\begin{pmatrix}1&1&0&0\\0&0&1&1\end{pmatrix},\qquad
+ B=\begin{pmatrix}1&0&1&0\\0&1&0&1\end{pmatrix},\qquad
+ w=(9,7,5,-1).
+\]
+Label $0$ excludes $1$ in $A$ and $2$ in $B$. Its only completion is $\{0,3\}$, worth $8$. The other common basis $\{1,2\}$ is worth $12$. A split of prices already proves optimality. Assign $x=(4,4,0,0)$ and $y=(5,3,5,3)$. Each basis of $A$ has $x$-sum $4$ and each basis of $B$ has $y$-sum $8$. Since $x+y\ge w$, every common basis has weight at most $12$. The two chosen labels attain equality. Section~\ref{cert} allows one unit of error per label, which greatly simplifies scaling.
+
+\subsection{Padding and the optimality certificate}
+The certificate below is the basis form of the one-unit relaxation of Gabow and Xu \cite[Lemma~2.1 and the Double Step]{GX89}. We distinguish two kinds of extra columns to handle infeasibility.
+\lab{Two kinds of extra columns.} Write $W=(N+2)^d$. Adjoin the same $r$ identity columns to both matrices. These dummy labels are permanent for the duration of the algorithm. On the enlarged ground set $P$, write $c=w$ on original labels and $c=-(2rW+1)$ on dummies. Any basis containing a dummy has value at most
+\[
+ (r-1)W-(2rW+1)<-rW .
+\]
+Every all-original basis is heavier. The padded instance is always feasible. The temporary copies used inside one digit will be removed before this test.
+\lab{Dictionaries.} For a representation $D$ and ordered basis $S=(s_1,\ldots,s_r)$, its dictionary $X$ satisfies $D_S X=D$ and $X_S=I_r$. A nonbasic label $e$ can replace $s_i$ exactly when $X_{ie}\ne0$, by expansion in this coordinate system.
+\begin{lem}\label{dom}
+If $X_{ie}\ne0$ implies $x(e)\le x(s_i)$ for all allowed nonbasic columns, then $x(T)\le x(S)$ for every basis $T$ using only allowed and basic columns. Here $x(T)$ denotes the sum of the prices on $T$.
+\end{lem}
+\begin{proof}
+Since $D_S X_T=D_T$, the determinant of $X_T$ is nonzero. At least one permutation term is nonzero. Match its columns to the corresponding rows and sum the inequalities. Basic columns contribute equalities. The converse assertion that a supported permutation suffices is unnecessary and can fail by cancellation.
+\end{proof}
+\lab{A one-unit certificate.} Give the two dictionaries prices $x,y$ satisfying Lemma~\ref{dom} on their respective sides. For an integer objective $z$ suppose they have the same basis $S$ up to order, and
+\begin{equation}\label{dual}
+ x(e)+y(e)\ge z(e)-1\quad(e\in P),\qquad
+ x(e)+y(e)=z(e)\quad(e\in S).
+\end{equation}
+For any common basis $T$, summing gives $z(T)-r\le x(T)+y(T)\le z(S)$. We run the last digit with $z=(r+1)c$. A strictly better basis would improve $z$ by at least $r+1$, a contradiction. Thus the result is exact, including for negative weights and ties.
+\lab{Signed digits.} Put $z_i(e)=\operatorname{sgn}(c(e))\floor{(r+1)|c(e)|/2^i}$. Starting at $K=1+\floor{\log_2((r+1)(2rW+1))}$ gives $z_K=0$. Each update has the form $z=2z_{\rm old}+\beta$ with $\beta(e)\in\{-1,0,1\}$. There are at most $(d+3)\Lg(N)$ updates. The initial identity bases have zero prices.
+\lab{Why $r+1$?} If the multiplier were $r$, an improvement of one in the integral objective could exactly equal the total allowed slack. The extra unit rules out this tie. It costs only $O(\Lg(r))$ additional digits. The formal argument is in \src{GXCertificate} and \src{CostChain}.
+
+\lab{Putting the digits together.} Start with both bases equal to the dummy identity and both prices zero. For $i=K-1,K-2,\ldots,0$, run Algorithm~1 on $z_i$ with the basis and prices returned for $z_{i+1}$. At $i=0$, return the labels if all are original. Otherwise report infeasibility. In the reduced instance, the same rule uses the original weight bound and the saved map of column labels.
+
+\subsection{A scaling round and its potential}\label{round}
+Let $Q$ be the preceding common basis and $u,v$ its prices. On each side introduce a private copy of every basis column, in that side's slot order. Initially these copies form the two bases. The dictionary on $P$ is inherited. Copies can leave but never enter. At a search boundary the two bases consist of the same permanent labels $M$ and $f=r-|M|$ surviving copies on each side. The left copies are roots and the right copies are terminals. Their labels need not correspond.
+\lab{Invariants.} Initialize prices $x^0=2u+1$ and $y^0=2v+1$, copying each price to its private copy. Keep dictionary dominance toward permanent labels and \eqref{dual} with equality on $M$. A live root has price $x^0(s)-\Delta$ and a live terminal has price $y^0(t)$, where $\Delta$ is the sum of distance adjustments in this round. These conditions hold initially by the signed digit bound and the old inequalities.
+
+We adapt the deficit argument of \cite[Lemma~2.2]{GX89}. Keeping track of the $r-f$ matched labels gives a bound that also carries information when $\Delta=0$.
+\begin{lem}\label{pot}
+At every such boundary, $f(\Delta+1)\le5r$.
+\end{lem}
+\begin{proof}
+Let $V$ be the sum of current prices on the two current bases and let $V^0$ evaluate those same bases at initial prices. Compare with the permanent basis $Q$ by Lemma~\ref{dom} to get $V\ge z(Q)-r$. On matched labels the price sum is $z(e)\le x^0(e)+y^0(e)+1$. Only the $f$ roots lose $\Delta$ among surviving copies. Therefore
+\[
+ V\le V^0+(r-f)-f\Delta,\qquad
+ V^0\le x^0(Q)+y^0(Q)=2z_{\rm old}(Q)+2r\le z(Q)+3r.
+\]
+The second bound uses initial dominance on the enlarged dictionaries, where each copy is a duplicate. Combining the inequalities proves the claim.
+\end{proof}
+\needspace{4\baselineskip}
+\subsection{The directed graph}
+For each permanent label $e$ create a left vertex $L_e$ and a right vertex $R_e$. Each surviving private copy has a vertex on its own side. Call an unmatched permanent label free. Let $S_i,T_j$ be the current left and right basic labels and $X,Y$ the dictionaries. Use the following arcs, all of nonnegative length.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Arc & Condition & Length\\
+\midrule
+$L_{S_i}\to L_e$ & $e\in P\setminus M,\ X_{ie}\ne0$ & $x(S_i)-x(e)$\\
+$L_e\to R_e$ & $e\in P\setminus M$ & $x(e)+y(e)-z(e)+1$\\
+$R_e\to R_{T_j}$ & $e\in P\setminus M,\ Y_{je}\ne0$ & $y(T_j)-y(e)$\\
+$R_e\to L_e$ & $e\in M$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A tight path consists of zero-length arcs. It inserts a free label on both sides, displaces a matched label or reaches a terminal, and repeats through the displaced label. A successful path reduces $f$ by one.
+
+Consider a path from a root $s$ to a terminal $t$ with entering labels $e,g$ and departing label $a$.
+\[
+ L_s\longrightarrow L_e\longrightarrow R_e\longrightarrow R_a
+ \longrightarrow L_a\longrightarrow L_g\longrightarrow R_g\longrightarrow R_t .
+\]
+On the left we exchange $s$ for $e$ and $a$ for $g$. On the right we exchange $a$ for $e$ and $t$ for $g$. The common permanent set becomes $(M\setminus\{a\})\cup\{e,g\}$. A nonzero entry needed by the second exchange could in principle vanish under the first pivot. The next section explains how the choice of path prevents this.
+
+\section{Ordered augmentation and price adjustment}\label{search}
+
+We follow the topological numbering and swap rule of Gabow and Xu \cite[Section~2, Lemmas~2.5--2.7]{GX89}. A target is the head of an exchange arc. A mate arc joins the two endpoints of a permanent label. Additional marks will let us evaluate many exchange tests on one snapshot.
+
+A \emph{step} starts at initialization or immediately after a distance adjustment. An \emph{epoch} searches one frozen dictionary until success or exhaustion. Several successful epochs can belong to a single step. The distinction is essential because a successful epoch changes the dictionary without paying for an entirely new distance computation.
+
+\subsection{The order of operations in a digit}
+\begin{center}
+\begin{minipage}{.97\linewidth}
+\hrule\smallskip
+\textbf{Algorithm 1}\quad One digit, from the previous basis $Q$ and prices $u,v$
+\smallskip\hrule\smallskip
+\begin{enumerate}[leftmargin=1.75em,label=\arabic*.,itemsep=3pt,topsep=2pt]
+\item Form $z=2z_{\rm old}+\beta$. Introduce the two sets of copies, double prices and add one. Set $M=\varnothing$, $f=r$, $\Delta=0$.
+\item Start a step. Clear the marks and reset the root cursor.
+\item Start an epoch. Search the tight graph in priority order until the first success or exhaustion. Replay the edits in visit order.
+\item On success, pivot on both sides and decrease $f$ by one. If $f=0$, return the common basis, its dictionaries and prices. Otherwise continue at line 3 with the remaining roots.
+\item On exhaustion, compute capped distances, apply \eqref{adjust}, reorder priorities and return to line 2.
+\end{enumerate}
+\smallskip\hrule
+\end{minipage}
+\end{center}
+In line 3 the matrices are fixed until the first success. We call this the frozen search. Section~\ref{retry} implements line 3 by trials, each of which may stop early. A rejected trial executes neither line 4 nor line 5.
+
+\subsection{Tight arcs and the pivot rule}
+Orient exchange tables from source to target. On the left a source is basic, on the right it is free. Write $p=x$ on the left and $p=-y$ on the right. Each endpoint also has a priority $t$ and an edit bit. On every nonzero exchange $s\to a$ maintain
+\[
+ p_s\ge p_a,\qquad p_s=p_a\ \Longrightarrow\
+ t_s\ge t_a\ \quad\text{and}\quad \operatorname{edited}(a)\le\operatorname{edited}(s).
+\]
+Here an edit sets the bit to one. Across a mate arc the priority strictly decreases. Initially $t=1$ on the left and $0$ on the right. Ranks $2t+1$ for sources and $2t$ for targets strictly decrease on the tight graph. Thus the graph is acyclic even when many prices tie.
+\lab{One search.} Visit the roots in increasing order of the left basis slots. Scan tight, unspent targets in nonincreasing priority, breaking ties by label tag. Mark a target spent when taken. A free pair can be followed only at $x+y=z-1$. Rejecting an ineligible free pair lowers its left price by one. Otherwise descend to the mate, or stop on a terminal. When a pair fails on backtracking, lower both oriented prices by one, preserving their difference. A failed root is left at its root price.
+Lowered endpoints are marked edited. At a failed live source every formerly consumed target is edited or higher on the current stack. Neither can be tight by the ordering invariant. The source can therefore lose a unit safely, with priority set by the return time. More precisely, add the event's zero-based position in the transcript to the old priority ceiling. The source returns immediately before its failed mate, so the mate receives priority one higher. A lowered target loses all tight incoming arcs from unchanged sources. These observations justify testing the remaining candidates on a frozen dictionary until the first success.
+\begin{lem}\label{pivot}
+Let $(g,h)$ be a maximum-priority tight exchange at a live source $g$. Pivoting on $(g,h)$ preserves the tight choices of every later source $s$ with $t_s<t_h$.
+\end{lem}
+\begin{proof}
+Let $D$ be the exchange table, with rows indexed by sources and columns by targets. In either orientation the off-axis correction is
+\[
+ D'_{sa}=D_{sa}-D_{sh}D_{ga}/D_{gh}.
+\]
+If $p_s=p_a$ and both factors are nonzero, $p_s\ge p_h=p_g\ge p_a$ forces equality, hence $t_s\ge t_h$, impossible. In the pivot column the new target is the old source with price $p_g-1$, strictly below every incident source. The new source inherits $h$'s key, which dominates the pivot row by maximality. Any new off-axis nonzero inherits the order by transitivity through $h$. This proves both preservation and validity.
+\end{proof}
+Each intervening mate strictly drops priority. Apply the lemma in path order on both sides. A newly matched pair gains one in $y$, a departing pair loses one in $x$. The retired endpoint receives priority one above its mate. The two slot orders realign by rotating the displaced slots. Keep spent marks until the next distance adjustment, but refresh the dictionary after every success.
+
+\lab{Roots that have already returned.} A root with no tight exchange remains in that state through every later successful epoch of the step. Indeed, for such a root $s$ a newly tight off-axis entry in the formula above would force $D_{sh}\ne0$ and $p_s=p_h$, contradicting the hypothesis. The pivot column cannot help because its new target has strictly lower price. Lowering other target prices cannot create a tight first arc either. Thus it is safe to move the root cursor forward after a success. It is reset when distances change.
+
+\subsection{Exhaustion and the next augmentation}\label{exhaust}
+\lab{Why the next adjustment is positive.} Assume $f>0$ and a search ends without success. Every root has returned. At that return, every tight alternative has been tried or excluded by the ordering invariant. Later edits can only lower target prices in the oriented convention. No pivot occurs on this unsuccessful search. Thus no root has a tight first arc at the end. This argument uses the returned events, including those for roots with no children.
+\lab{Saturated distances.} Use the graph in Section~\ref{round} at the resulting prices. Initialize the roots at zero and every other vertex at $H=5r+1$. Let $d_a$ be shortest distances capped at $H$ and let $D$ be their minimum on live terminals. Set $\lambda_a=(D-d_a)_+$ and perform
+\begin{equation}\label{adjust}
+ x'_e=x_e-\lambda_{L_e},\qquad
+ y'_e=y_e+\lambda_{R_e},\qquad \Delta'=\Delta+D .
+\end{equation}
+For every arc $a\to b$ of length $\ell$, the Bellman inequality gives $\lambda_a-\lambda_b\le\ell$. This proves both exchange inequalities and the free-pair lower bound. A matched right vertex is the only possible predecessor of its left mate, with arc length zero. Their saturated distances agree. Roots lose $D$ and terminals gain zero. All invariants hold even if $D=H$.
+\begin{prop}\label{progress}
+Every deficient exhaustion gives $0<D<H$ and the first epoch after the update succeeds.
+\end{prop}
+\begin{proof}
+Positivity follows from the absence of a tight first arc. If $D=H$, Lemma~\ref{pot} after \eqref{adjust} would give $f(\Delta+D+1)\le5r$, impossible. A shortest route to a minimum terminal now exists. Every arc on it attains equality in the distance inequality and has both ends at distance at most $D$. Thus it becomes tight.
+Replace priorities by the compressed order of $(\lambda_a,t_a)$, larger first. A newly tight exchange of positive old length has larger $\lambda$ at its source. At equal adjustments the old order suffices. A free right endpoint has only its left mate as predecessor, so $\lambda_L\ge\lambda_R$. Matched mates have equal adjustments. Reset the edit and spent marks. The fresh acyclic search must reach some terminal, since otherwise its visited set would be closed under all tight arcs while missing the end of the route.
+\end{proof}
+There are exactly $r$ successes and at most $r$ exhausted epochs. At deficit zero, discard temporary columns. The two resulting dictionaries certify \eqref{dual} for this digit and initialize the next. Induction and Section~\ref{cert} prove correctness.
+
+\section{Amortized cost of the search}\label{work}
+
+We need three counts per digit. Distance computations depend on the number of steps, dictionary updates depend on the total length of successful paths, and search depends on the vertices visited before each success. The first two bounds follow \cite[Lemmas~2.2--2.4]{GX89}. The third count will also cover rejected trials.
+
+\subsection{Steps, successful paths and pivots}
+Number steps from $0$ through $s-1$. Let $f_j$ be the deficit at entry, $k_j$ the number of successes and $\Delta_j$ the cumulative adjustment. Write $H_a=\sum_{i=1}^a1/i$. Then
+\[
+ f_0=r,\quad f_s=0,\quad f_j-f_{j+1}=k_j,\quad
+ \Delta_j\ge j,\quad f_j(j+1)\le5r .
+\]
+By Proposition~\ref{progress}, $k_j\ge1$ for $j>0$. At $j=\floor{s/2}>0$ the remaining $s-j$ steps use at least $s-j$ units of deficit. Thus $j(s-j)\le5r$, giving $s^2\le20r+1$, also true for $s=1$. Summing the deficit sequence by parts gives
+\begin{equation}\label{defsum}
+ \sum_{j<s}(j+1)k_j=\sum_{j<s}f_j\le5rH_s .
+\end{equation}
+\lab{Total number of dictionary pivots.}
+Index the successes by $i=0,\ldots,r-1$. Let $m_i$ be the number of entering labels on path $i$, $a_i$ the cumulative adjustment, and $b_i$ the sum of the two removed copies' initial prices. Write $Z_i=z(M)$ just before success $i$ and $Z_r$ for its final value. Along the path, every entering pair has weight equal to the sum of its prices plus one. Every departing pair has weight equal to its price sum. The exchange equalities cancel intermediate prices. Consequently
+\begin{equation}\label{gain}
+ Z_{i+1}-Z_i=m_i+b_i-a_i .
+\end{equation}
+To see the cancellation explicitly, write the entering labels as $e_1,\ldots,e_m$ and put $u_0=s$, $u_m=t$, where $s,t$ are the two copies that leave. Let $u_1,\ldots,u_{m-1}$ be the displaced permanent labels. Tightness gives
+\[
+ z(e_j)=x(u_{j-1})+y(u_j)+1,\qquad
+ z(u_j)=x(u_j)+y(u_j)\quad(1\le j<m),
+\]
+where the first identity holds also for $j=m$. Summing leaves $m+x(s)+y(t)$. Only the root's price has moved from its initial value, by $-a_i$, which proves \eqref{gain}.
+
+Each copy leaves once, so $\sum_i b_i=x^0(Q)+y^0(Q)$. Initial dominance and $z\le x^0+y^0+1$ give $Z_r\le\sum_i b_i+r$. Using $Z_0=0$ and Lemma~\ref{pot} at deficit $r-i$ gives the two-sided pivot count
+\begin{equation}\label{piv}
+ P_{\rm piv}=2\sum_i m_i\le2r+2\sum_i a_i
+             \le2r+10rH_r .
+\end{equation}
+\subsection{When to materialize updates}
+Each side stores a baseline and a list of rank-one corrections. Flush at capacity $K_0=\floor{\sqrt r}+1$ and at step boundaries. For $P_j^L,P_j^R$ pivots in a step, the number of flushes is at most $\floor{P_j^L/K_0}+\floor{P_j^R/K_0}+2$. Hence there are at most
+\[
+ P_{\rm piv}/K_0+2s=O(\sqrt r\,\Lg(r))
+\]
+such operations. Flushing after each successful epoch could cost a factor of order $\sqrt r$ more. Bound \eqref{piv} alone says nothing about the work spent on paths that fail. We account for those next.
+
+\subsection{Capped searches and retries}\label{retry}
+Put $n=N+r$ for the number of permanent labels in a full instance. A source entry on the left is charged against $r$ slots, one on the right against $n$ labels. The controlling quantities count first entries up to the first success or exhaustion, excluding repeated visits and speculative work beyond the committed prefix.
+\lab{The search rule.} At each epoch try $h=1,2,4,\ldots$ clipped at $r$. Allow $h$ entries on the left and $\ceil{nh/r}$ on the right. A trial exceeding either limit is rejected. Only the accepted trace updates the live state. At $h=r$ both budgets suffice. A visit returning without success is represented explicitly even if it produces no numerical pivot.
+
+\lab{Why the deficit matters.} A per-step bound $\sum_{e\in j}h_e=O(r)$ and Cauchy--Schwarz would give $O(\sqrt{r(k_j+1)})$ for the sum of square roots in that step. Applying Cauchy--Schwarz again over $O(\sqrt r)$ steps gives only $O(r^{5/4})$. The factor $j+1$ in \eqref{defsum} prevents the late steps, which have small deficits, from being charged as if they could still have many successes.
+\begin{lem}\label{mass}
+Let $h_e$ be the accepted limit in epoch $e$. In a single digit,
+\[
+ \sum_e\ \sum_{h\ {\rm tried\ in}\ e}\sqrt h
+ \ \le\ 5\sum_e\sqrt{h_e}=O(r\Lg(r)).
+\]
+\end{lem}
+\begin{proof}
+Fix a step. Let $q_{0e},q_{1e}$ be the two counts on the reference prefix. The first-entry inventory gives $\sum q_{0e}\le r$ and $\sum q_{1e}\le n$ within this step. Count only the live root suffix. Available sources are the remaining roots at or beyond a cursor and mates of unspent permanent targets. First entries are distinct. After success the cursor passes the winning root and all earlier returns. Every surviving unspent target was in the same slot before the search, and its mate was never charged. Thus each new inventory is a subset of the preceding one minus the entries charged. See \cite{WMI} (\src{SearchDebit}, \src{CostLiveLedger}).
+If $h_e>1$, the preceding limit $g$ failed, so $g<q_{0e}$ or $ng<rq_{1e}$, and $h_e\le2g$. In all cases
+\[
+ nh_e\le n+2nq_{0e}+2rq_{1e}.
+\]
+There are at most $k_j+1\le2r$ epochs in step $j$, so $\sum_{e\in j}h_e\le6r$. Apply $\sqrt x\le t+x/t$ with $t=j+1$ to obtain
+\[
+ \sum_{e\in j}\sqrt{h_e}\le(j+1)(k_j+1)+\frac{6r}{j+1}.
+\]
+Sum using \eqref{defsum}, $s^2\le20r+1$ and $H_s=O(\Lg(r))$. Finally the powers of two up to the penultimate trial sum in square root to at most $\sqrt{h_e}/(1-2^{-1/2})$. Adding the last, possibly clipped, trial proves the result.
+\end{proof}
+For example, with $r=10,n=40$ and counts $(3,17)$, the right budget still fails at $h=4$. The accepted limit is $8$. The charge includes $1+\sqrt2+2+\sqrt8$, even though only the last trace is applied.
+
+\subsection{Evaluating a frozen search in batches}\label{frozen}
+In a frozen epoch the expensive question is which entries of an exchange row are nonzero. Querying each row separately would discard the advantage of fast rectangular multiplication. We group queries crossing a cut in the priority order. The point of the ordering is that a lower call cannot affect control in the higher region, except by ending the entire search.
+\lab{Separators from the current bases.}
+Insert a cut at $2t+1$ for each of the $r$ left basic sources and the $r$ right basic targets. A cut at $k$ puts ranks at least $k$ in the upper part. Every exchange arc crosses at least one cut. For a left arc its source is exactly at its cut and its target below. For a right arc its target is one below its cut and its source at or above. This argument does not require distinct priorities.
+Sort the separators, pad the list by zeros to a power of two and use an exclusive upper sentinel. The resulting binary subdivision has depth $D_*=1+\floor{\log_2(2r)}$. Empty intervals do no mathematical work. A leaf may still contain mate arcs, which are handled directly. The separator list is reconstructed from the current basis slots after a successful exchange.
+\lab{Chronological order and clipping.}
+\begin{enumerate}
+\item Traverse the upper part, retaining entry, return and success markers. Suspend the lower calls. For an exchange row its lower candidates form a suffix because targets are ordered.
+\item Evaluate the crossing rows together. Filter their supports by equality of prices and by the spent mask. Retain the first request to each lower vertex in encounter order. Duplicate requests would see a visited vertex. Preserve separate markers even when a request disappears.
+\item Run the lower part on the resulting ordered stream with shared visit marks. Splice the results at the markers, testing the parent budgets and stopping at the first success or overflow.
+\end{enumerate}
+Without clipping, equality with depth-first order follows by induction on the subdivision. High visits are unaffected by a lower excursion and the lower visits occur in precisely their original order. For clipping, give each child the full two limits privately. A child cannot omit an event needed by an accepted parent prefix, since the child entries preceding that event form a subsequence of the parent prefix. Conversely a parent overflow must still be detected after splicing. The event before which a child stops, and the external markers, distinguish overflow from an empty return. The two directions are formalized in \src{FrozenSearch} and \src{SearchNestedJoin}.
+
+\lab{Why the return markers matter.} Suppose two suspended rows request $(a,b)$ and $(b,c)$ in that order. The requests to the lower part reduce to $(a,b,c)$. If visiting $a$ has already reached $b$, the request to $b$ has no effect. If $c$ is the first success, the first row must nevertheless have returned before entering the second. A union of supports would lose this return and could change prices. A marker preserves it even for a row whose entire request list disappears.
+
+\section{Rectangular products and delayed updates}\label{products}
+
+\subsection{Two multiplication shapes}
+For positive exponents sorted as $x\ge y\ge z$, write
+\[
+ U(x,y,z)=x+y+\frac{\max\{0,(x+y)z-xy\}^2}{4xyz}.
+\]
+Extend $U$ symmetrically. The rectangular exponent formula is stated in \cite{Rect}. We use its upper bound via the integer-coefficient witness bundled with \cite{WMI}. It yields a finite table of products of linear forms for any strictly larger exponent. For $(2,2,1)$ the numerator vanishes. For $(C,1,1)$ it equals one. The first case is used to query a live dictionary and the second to eliminate rows of a very wide matrix.
+Write $\langle a,b,c\rangle$ for multiplication of an $a\times c$ matrix by a $c\times b$ matrix. Here $\operatorname{rank}_{\Z}$ is the least number of products of integral linear forms from which all outputs can be recovered by integral linear combinations. For every $\delta>0$ the two finite bilinear formulas needed here have, for arbitrarily large choices of their respective base sizes $m$, the bounds
+\begin{align}
+ \operatorname{rank}_{\Z}\langle m^2,m^2,m\rangle &< m^{4+\delta},\label{narrow}\\
+ \operatorname{rank}_{\Z}\langle m,m^C,m\rangle &< m^{1+C+\delta}
+ \qquad (C\in\Z_{>0},\ 1/(4C)<\delta).\label{wide}
+\end{align}
+These are the specializations $U(2,2,1)=4$ and $U(1,C,1)=1+C+1/(4C)$ in \src{TensorSeeds}. Equality of integer coefficient tensors survives reduction to $F$. One formula for each shape can be fixed before the input. Recursing on blocks, with padding to the next power, gives $O(u^{2+\eta})$ for $\langle u,u,\floor{\sqrt u}\rangle$ and $O(u^{1+C+\eta})$ for $\langle u,u^C,u\rangle$ by taking smaller internal slack. At a node the linear combinations have cost bounded by a fixed multiple of the input and output sizes. The geometric recurrence, including a polynomial in the depth for index generation, fits in the slack.
+\lab{Physical tiles.} For $p$ rows, $w$ output packets and inner dimension $k$, set $u=\min(p,w)$, $v=\max(p,w)$. When $u>0$, slice the long dimension into pieces of length $u$ and the inner dimension into pieces of length $\floor{\sqrt u}$. Multiplying and adding the tiles costs
+\begin{equation}\label{tile}
+ O\bigl(1+(pw+k\,v\sqrt u)\,u^\eta\bigr)
+\end{equation}
+by multiplying the two ceiling counts by $O(u^{2+\eta})$. The area term pays for writing the output even for a short inner dimension. The native version, including the empty case, is \src{PackedTileFamily}.
+\subsection{Maintaining the dictionary}
+Gabow and Xu \cite[Section~4]{GX89} use products of elementary matrices to track swaps between rebuilds of the basis representation. We store pending changes as the product of two thin factors and retrieve only the submatrices requested by the search.
+Store the all-column dictionary as $X=X_0+UV$, with $k$ pending corrections. If column $e$ enters at row $i$, let $a=X_{:e}$, $\alpha=a_i\ne0$. The exact update is
+\[
+ X' = X + \frac{\mathbf e_i-a}{\alpha} X_{i:}.
+\]
+Indeed it normalizes row $i$ and eliminates the entering column elsewhere. Compute the column and row from the pending factors, append one factor pair and update both slot maps. For $L$ lanes a move costs $O((k+1)(r+\ceil{(n+r)/L}))$ up to fixed field constants. A flush groups $r$ packets at a time. Extent $r+1$ and the padded kernel accommodate $K_0$ even at a square rank. In the ordinary regimes this gives $O(nr^{1+\eta}/L)$ per flush since $rL=O(n)$.
+For example, the standalone command in \src{PivotPackedMove} has an explicit upper bound, including halt, of
+\[
+ (200+43q+24q^2)\left(r+\ceil{(n+r)/L}\right)(k+1).
+\]
+The multiplier $k+1$ pays for reading the current corrections before appending the new one.
+
+\subsection{The cost of a crossing query}\label{cross}
+Consider one level of the binary subdivision at cap $h$. For each call let $a$ be its number of active source rows and $z$ its target interval width. Sources are charged on first entry. The high prefixes of distinct calls at a fixed depth have disjoint source ranges and their lower target intervals are disjoint. Applying private caps within a call can shorten its list. The two orientations give the following bounds for logical labels.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& $\sum a$ & $\sum z$ & $\max a$\\
+\midrule
+Left & $\le r$ & $\le n$ & $\le h$\\
+Right & $\le n$ & $\le r$ & $\le\ceil{nh/r}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Physical intervals may include holes. The corresponding left width is bounded by $N+2r$, still $O(n)$. Only the active rows and the indicated interval are multiplied. In particular, a trial does not materialize the entire support graph.
+\begin{lem}\label{rectangle}
+For $a,z\ge0$, $\gamma\ge1$ and $a\le\gamma h$ with $h>0$,
+\[
+ R(a,z):=\max(a,z)\sqrt{\min(a,z)}\le(a+\gamma z)\sqrt h .
+\]
+\end{lem}
+\begin{proof}
+For $a\le z$, use $\sqrt a\le\gamma\sqrt h$. Otherwise multiply by $\sqrt h$ and use $a\sqrt{zh}\le a(h+z)\le ah+\gamma hz$.
+\end{proof}
+With $\gamma=1$ and $2n/r$ the sums of $R$ are at most $2n\sqrt h$ and $3n\sqrt h$. Also $\sum az=O(nh)$ by the row caps. Since $k\le2\sqrt r$, \eqref{tile} yields $O(n\sqrt{rh}\,r^\eta)$ per level before packing. This uses $h\le r$ and the fact that one axis is bounded by $r$.
+
+\lab{Packing the label dimension.} In the left query set $(u,v)=(a,z)$, and in the right query transpose the output and set $(u,v)=(z,a)$. Thus $\sum u=O(r)$ and $\sum v=O(n)$ in either orientation. On the left $\sum v\sqrt u\le n\sqrt h$. On the right the cap is on $v$, so instead we use
+\[
+ \left(\sum v\sqrt u\right)^2
+ \le \left(\sum v\right)\left(\sum vu\right)
+ \le n\cdot r\ceil{nh/r}\le 2n^2 h .
+\]
+Put $w=\ceil{v/L}$ for $L$ lanes per packet. For nonempty blocks, $R(u,w)\le u^{3/2}+w\sqrt u$. Consequently
+\[
+ uw+kR(u,w)\le \frac{uv+kv\sqrt u}{L}+u+2ku^{3/2}.
+\]
+The rounding terms sum to $O(r^2)$ since $k\le2\sqrt r$ and $\sum u=O(r)$. In the packed regime $n\ge r^2$ and $L=O(\sqrt r)$, so even for $h=1$ this is $O(n\sqrt{rh}/L)$. If $L=1$, use the direct unpacked estimate above. Since $\min(u,w)\le r$, the arithmetic cost is
+\begin{equation}\label{num}
+ O\left(n\sqrt{rh}\,r^\eta/L\right)\quad\text{per level}.
+\end{equation}
+Bound \eqref{num} concerns arithmetic on the panels. The next section accounts for producing the panels and consuming their results.
+
+\section{Counting word RAM instructions}\label{ram}
+
+\subsection{Model and representation}
+\lab{Machine.} A word is an unsigned residue modulo $2^b$. The program has 256 registers, flat word-addressed memory and separate finite code. Scalar operations include literals, moves, addition, subtraction, low-word multiplication, Boolean operations, logical shifts, comparisons, loads and stores. A shift by at least $b$ gives zero. Conditional and unconditional jumps and the final halt are charged. Code length, literal values and jump targets must fit. There is no division instruction.
+At program counter zero, registers and unused memory are zero. The initial words are $r,N$, the $N$ codes $2|w(e)|+\mathbf{1}_{\{w(e)<0\}}$, then $A,B$ in row-major order. No basis witnesses are supplied. At halt, address zero contains $0$ for infeasibility or $1$ for success. In the latter case addresses $1,\ldots,r$ contain the original zero-based labels.
+\lab{Fixed-field arithmetic.} A packet holds one bit plane per field symbol. At lane $j$ exactly the plane coding its value has bit $j$ set. For a binary field operation $\star$, output plane $c$ is
+\[
+ Z_c=\bigvee_{a\star b=c}(X_a\mathbin{\&} Y_b).
+\]
+This costs $O(q^2)$ word operations for all planes. The zero plane uses the actual encoding of zero. Scalar coefficients can be broadcast across a packet. The recursive product tape, its operands, field constants and result addresses are generated by the program. For a fixed seed of rank $R_0$ at depth $j$, \src{PackedBilling} accounts for an index overhead of order $(j+1)^2R_0^j$ in addition to the arithmetic recurrence. The slack in \eqref{narrow} and \eqref{wide} covers this overhead.
+\subsection{Static distances and control flow} Process integer thresholds below $5r+1$. At a fixed threshold, settle the ready vertices together and relax their outgoing arcs. Order the four vertex types as free left, free right, basic right and basic left. Only arcs leaving a basic left slot can go backwards. Thus a sequence of nonempty waves either settles a new such slot or advances through the four types. Each vertex settles once. Including empty threshold advances, $5(5r+1)+4r$ waves suffice \cite{WMI} (\src{GXWaveCost}, \src{GXWaveNet}).
+The implementation masks unsupported exchanges and relaxes multiple distances in parallel. Large prices are compared using compressed quotient ranks and low bits sufficient for the capped difference. The support reads, activation scans, mate transfers and writeback are included in \src{GXSerial}, \src{GXBulkCost} and \src{GXCompactClock}. Enumerating all arcs anew in every wave would invalidate the bound.
+\lab{Compilation.} In \src{Machine} a loop with $j$ iterations pays $j+1$ condition tests and $j$ backward jumps in addition to its bodies. If the resulting command costs $m$ and its emitted span fits, \src{Compiler} proves that the flat code reaches the same final state in exactly $m+1$ instructions, the last being the halt. Sequential composition passes the actual memory and register state to the next command.
+
+\subsection{The full instance}\label{ordinary}
+Fix $0<\eta\le1/2$. In the two full-width regimes of Section~\ref{dispatch}, let $L$ be the physical number of lanes and $\rho=r^\eta/L$. Suppress only fixed constants and fixed powers of $\Lg(r)$ by writing $\lesssim_r$. In particular, this notation does not hide a logarithm of $N$.
+
+\lab{Why the two charges differ.} A static search may inspect all $nr$ positions. An epoch with a small limit must avoid doing that. For instance, at $h=1$ and $L=1$, scanning the full array at the start of every trial would cost $\Theta(nr^2)$ over $r$ successes. The implementation below charges a full pass only at the initial layout, a restart or a flush. A trial uses the pending factors and the selected intervals in the existing layout.
+\begin{prop}[{\cite{WMI}}]\label{native}
+On a full instance with $r\ge2$, set
+\[
+ U=n+nr\rho,\qquad V=n+n\sqrt r\,\rho .
+\]
+Up to $\lesssim_r$, the implementation charges $U$ for a full layout, a static restart or a flush, $V$ for a pivot or an epoch's fixed work, and $V\sqrt h$ for a trial of limit $h$.
+\end{prop}
+\lab{A full update, including transfers.} At a flush, process the columns in panels of at most $r$ packets. Gathering the factors for one panel touches $O_F(rk+r)$ words. The padded product costs $O_{F,\eta}((r+1)^{2+\eta/2})$ instructions, and adding it back to the resident dictionary takes $O_F(r^2)$ further instructions. There are $O(1+n/(rL))$ panels. The full regimes have $rL=O(n)$, so the ceiling contributes at most a constant factor. This proves the flush charge in Proposition~\ref{native} with room for the recurrence overhead. The factors themselves were built at the preceding pivots and are charged there.
+\lab{Traversal and data movement.} The physical slot maps and pending factors are updated by \src{PivotPackedMove} and \src{PivotFlushCost}. A numerical panel must be placed, transposed when needed, filtered and routed. Writing $D_*$ for the cut depth, the bound in \src{SearchPriceOverheadWhole} for the grid and recursive traversal has the form
+\[
+ 65536(D_*+1)^2n+D_*\,\Gamma\,n\sqrt{rh}/L,
+ \qquad \Gamma=O\bigl(\Lg(r)^2+r^\eta\bigr).
+\]
+The first term includes routing the actual marker streams. The second combines \eqref{num} with staging and filtering. The filter coefficient contains $(1+\floor{\log_2(b-1)})b/L$. In singleton mode $b=O(\Lg(r))$. In packed mode $b/L=O(1)$ and $b=O(\sqrt r)$. This explains the rank logarithms in \src{SearchPriceAmbientRate}. The bound for startup includes classification of signed keys, sorting, separator generation and both panel descriptors (\src{SearchPriceCanonicalTrial}). The fixed program joining these estimates, including restarts and transitions between digits, is supplied by \src{PivotAxisFamily} and \src{PivotAxisMobile}.
+
+\lab{Failure and rollback.} Rejected trials do not need to restore an entire exchange matrix. A trial computes an event stream in its own work region. It either signals overflow or returns a bounded prefix to the caller. Only after acceptance does the caller change the prices and replay the stack of pivots. The next trial can reuse the work region because it reads only the portion initialized for that trial. Thus the doubling argument pays for actual rejected computations, including the construction of the next request.
+\lab{Summation.} Let $B$ be the number of flushes and $E_*$ the number of epochs. With one initial layout and two full charges per step the normalized cost per digit is bounded by
+\[
+ (1+2s+B)U+\left(P_{\rm piv}+E_*+5\sum_e\sqrt{h_e}\right)V
+ \ \lesssim_r\ nr+n r^{3/2+\eta}/L .
+\]
+Indeed the multipliers are $O(\sqrt r\,\Lg(r))$ and $O(r\Lg(r))$ by Sections~\ref{work} and \ref{retry}. Summing the digits and using $n\le2N$ gives
+\begin{equation}\label{full}
+ T_{\rm full}\lesssim_r \Lg(N)\left(Nr+Nr^{3/2+\eta}/L\right).
+\end{equation}
+The charge uses the same search histories as the price proof. The correspondence is made explicit by \src{GXBilled} and \src{PivotRegisterLedger}.
+
+\section{A weight-preserving reduction for wide inputs}\label{profile}
+
+The main obstruction for very wide inputs is the term $Nr\Lg(N)$ in \eqref{full}. Increasing the packet width cannot remove it. We instead exploit the fact that we only need to preserve the possibility of completing $r-1$ chosen labels by one more label of sufficient weight.
+
+View each label $e$ as a pair of columns $(A_{:e},0)$ and $(0,B_{:e})$ in $F^r\oplus F^r$. Selecting whole pairs is a special case of linear matroid parity \cite{IK}. The reduction below is a weighted representative-family argument \cite{FLPS,BTZ}. In the direct sum the exterior product of the pair has support only on mixed coordinates. One therefore needs just $r^2$ coordinates, and the proof can be given using ordinary determinants.
+\subsection{A representative set of column labels}
+On the original labels form the vectors
+\[
+ t_e=A_{:e}\otimes B_{:e}\in F^{r^2},\qquad
+ (t_e)_{ij}=A_{ie}B_{je}.
+\]
+Order labels by nonincreasing weight, breaking ties stably. Retain a label if its vector increases the span of previously retained vectors. The retained set $S$ has size at most $r^2$. Its useful property is stronger than spanning the full tensor matrix. For every discarded $e$,
+\begin{equation}\label{span}
+ t_e\in\operatorname{span}_F\{t_j:j\in S,\ w(j)\ge w(e)\}.
+\end{equation}
+\begin{lem}\label{rep}
+Restriction to $S$ preserves feasibility and the optimum value of \eqref{problem}.
+\end{lem}
+\begin{proof}
+Let $I$ be any common basis containing a discarded $e$. Hold the other $r-1$ columns fixed in their slots. The two determinants become linear forms $\ell_A,\ell_B$ of the replacement column. Hence $\ell_A\otimes\ell_B$ is linear on the tensor space and
+\[
+ (\ell_A\otimes\ell_B)(t_e)=\det A_I\,\det B_I\ne0 .
+\]
+By \eqref{span} some retained $j$ of no smaller weight has nonzero image. Such a $j$ cannot already occupy another slot, since repeated columns give a zero determinant. Replace $e$ by $j$ and repeat. Each replacement reduces $|I\setminus S|$. In the reverse direction a restricted common basis is already a common basis of the full instance.
+\end{proof}
+\lab{What can be lost.} The separate row ranks may decrease. For example, $A=(1,0)$ and $B=(0,1)$ have zero tensor columns. The retained set is empty. The reduced computation therefore starts from the padded identity and does not assume full row rank of the retained matrices. Its weight bound and bit counter still refer to the original $N$.
+\lab{Why separate filtering fails.} In the example of Section~\ref{example}, greedy selection in $A$ retains $\{0,2\}$ and in $B$ retains $\{0,1\}$. Their intersection loses the optimum. All four tensors are distinct coordinate vectors and all four survive. If a lighter duplicate of label $1$ is appended, its tensor is dependent at the time of inspection and it can safely be discarded.
+The direct formation of $Nr^2$ scalar entries would be too expensive. The next construction works on packets from the start.
+\lab{A consequence.} The same set $S$ works simultaneously for every weight threshold $\tau$. Indeed, if $I$ uses only labels of weight at least $\tau$, so does every intermediate basis in the proof. This explains why it is essential to preserve prefix spans, even though the final output is just one basis. See \src{TensorPrune} and \src{TensorProfile} for the replacement argument.
+
+\subsection{Computing the retained labels}\label{schur}
+
+Finding the retained labels is a column rank profile problem in the sense of rank-profile revealing elimination \cite{JPS}. There is a subtle ordering issue. A pivot found in the top half may lie far to the right of columns examined in the bottom half. The lemma below shows why eliminating it cannot corrupt an earlier prefix.
+\lab{Ordered elimination.} The column profile of a matrix is the set of indices at which the rank of its prefix increases. After sorting the weights, pad the tensor matrix with zero rows to a power of two $M_0$ with $r^2\le M_0<2r^2$. Recursively split by rows into equal halves $U,V$. Compute the profile $J$ of $U$. Choose rows $I$ such that $U_{I,J}$ is invertible, and recurse on
+\begin{equation}\label{res}
+ V'=V-V_{:,J}(U_{I,J})^{-1}U_{I,:}.
+\end{equation}
+When $J$ is empty take $V'=V$. Return the ordered union of $J$ and the profile of $V'$. At a one-row leaf take the first nonzero column if there is one.
+\begin{lem}
+For every prefix $D$, its rank in the stacked matrix equals $|J\cap D|+\operatorname{rank}V'_{:,D}$.
+\end{lem}
+\begin{proof}
+Equation \eqref{res} is a row operation on the stacked matrix. Its lower block vanishes at $J$. Every upper column in $D$ is a combination of columns in $J\cap D$, by the prefix property. Subtract that combination from the other columns in $D$. This clears their upper block and leaves their lower block unchanged. The two ranks now add. In particular the two returned sets are disjoint and their union gives exactly the desired profile.
+\end{proof}
+\lab{Width of a group.} In the wide regime $\floor{\sqrt r}\le\floor{\log_2 N}$. Use $\floor{\sqrt r}$ lanes and $P_*=\ceil{N/\floor{\sqrt r}}$ packets. Form tensor rows by fixed-field operations on packets. The scalar columns are never expanded into $Nr^2$ individual words. A stable radix sort takes a constant number of passes for fixed $d$, using digits of order $\log N$ bits.
+For half-height $m$, process groups of $m^C$ packets with \eqref{wide}. The top minor is selected and inverted once per node. Its scalar coefficients are reused for the groups. Including the incomplete final group, \src{CostProfileGroupFee} bounds the node by
+\[
+ O(P_* m^{1+\eta}+m^\nu),\qquad \nu=C+3+\eta .
+\]
+Indeed $\ceil{P_*/m^C}\le P_*/m^C+1$. There are $M_0/(2m)$ nodes of this size. Summing over dyadic $m$ gives $O_\eta(P_*M_0^{1+\eta}+M_0^\nu)$, whose first term is $O_\eta(Nr^{3/2+2\eta})$. The second is a fixed polynomial envelope in $r$. It will be paid by the cutoff.
+\lab{Recovering the input indices.} Keep the stable sorting permutation and the ordered list of selected positions. A retained basis index is mapped first to its position in the sorted list and then through the permutation. Two lookups per returned label suffice. The construction of the residual and the full selection routine are in \src{CostProfileSchur} and \src{CostProfileGroupAt}.
+
+\section{One program for all input dimensions}\label{dispatch}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Take $\eta=\min(\eps/4,1/4)$. Choose the two rectangular formulas and the fixed routines for ordinary and reduced computations. Let $Q_*$ be a sufficiently large integer, set $J_*=Q_*+4$ and fix the cutoff $r^{3J_*}$. These choices precede $N,r$. Rank one is solved by a single scan, including the case with no common nonzero position. For $r\ge2$ use the following exhaustive cases.
+\lab{I. Bounded aspect, $N\le r^{3J_*}$.} Set $L=1$. Then $\Lg(N)=O_{J_*}(\Lg(r))$. Formula \eqref{full} gives $T\lesssim_r Nr^{3/2+\eta}$.
+\lab{II. Packed, $N>r^{3J_*}$ and $\floor{\log_2 N}^2<r$.} Use the largest power of two $L\le\Lg(N)$. Now $\Lg(N)/L<2$ and $\Lg(N)\le4\sqrt r$. Thus both terms of \eqref{full} fit, since
+\[
+ \Lg(N)\,Nr\le4Nr^{3/2},\qquad
+ \frac{\Lg(N)}{L}\,Nr^{3/2+\eta}\le2Nr^{3/2+\eta}.
+\]
+\lab{III. Very wide, $N>r^{3J_*}$ and $r\le\floor{\log_2 N}^2$.} Use Sections~\ref{profile} and \ref{schur}. Solve on the retained labels and restore their original indices. The reduced instance contains at most $r^2$ labels before padding. Its complete cost, apart from the linear input and recovery passes, is bounded by a fixed polynomial in $r$ and $\Lg(N)$ by \src{CostReducedWired} and \src{CostReducedBillPoly}. This deliberately retains the original word width.
+In II and III, additional setup and boundary terms have the common envelope $N^{1/3}r^{J_*}\Lg(N)^p$ for some fixed $p$, up to rank logarithms. Choose $J_*$ to cover $2\nu$ and the rank degree of the reduced computation. Since $r^{J_*}<N^{1/3}$ and $\Lg(N)^p=O_p(N^{1/3})$, this envelope is $O_p(N)$. The total in all regimes is at most
+\[
+ O\bigl(Nr^{3/2+2\eta}\Lg(r)^a\bigr)
+ = O\bigl(Nr^{3/2+\eps}\bigr).
+\]
+\lab{Uniformity.} The reduced routine's rank degree is fixed before the cutoff. Both routines are then instantiated, the guarded code is assembled, and a common width factor is chosen to cover that code and all workspace bounds. The trial journal starts at $2^{b-1}-1$. The used buffers have separate location bounds, so the proof never substitutes $\log r$ for the width of an original address. These choices and the shared final run are supplied by \src{PivotAxisBridge}, \src{CostRankPolyFrame} and \src{DeterministicWordRAM}. Correctness follows from Sections~\ref{cert}--\ref{search} and Lemma~\ref{rep}.
+\end{proof}
+
+\subsection{Scope and consequences}
+When a common basis exists, the output also yields a maximum-weight common independent set among sets of maximum cardinality. For instances of smaller common rank the specified output is just the infeasibility flag. In particular the dummy test does not by itself produce a maximum-weight common independent set of unrestricted size.
+
+The rank exponent $3/2$ comes from two distinct uses of a square root. The update list can hold about $\sqrt r$ corrections at nearly linear cost per matrix entry when flushed. The search analysis uses a sublinear charge proportional to $\sqrt h$. Improving the update formula alone would leave the charge for static restarts. A further reduction in the exponent would therefore also have to address how often the static data are rebuilt, or how much of them must be read at each restart.
+
+\appendix
+\small\setlength{\parskip}{1.2pt plus .5pt}
+\section{Formal statement and reproducibility}\label{audit}
+The development uses Lean 4 \cite{Lean} and mathlib \cite{Mathlib}. The version used in this article is the source release \cite{WMI}. The mathematical proof above invokes its implementation results for the ordered traversal, the cost of the machine routines and the composition of their memory bounds. The declaration \pname{WMI.deterministic\_word\_ram} has conclusion \pname{WMI.Contract.EpsilonUniform}. With the field encoding, $d$ and $\eps$ fixed, its quantifiers have the order
+\[
+ \exists\,\mathcal P,c_b,c_t\quad
+\forall\,r,N,A,B,w\ \text{admissible}\quad
+ \exists\,t,\sigma,\text{answer}.
+\]
+The program $\mathcal P$ executes $t$ instructions and halts in state $\sigma$. The output decoded from that very state solves \eqref{problem}, and that same $t$ satisfies \eqref{bound}. Both the program length and the constants can depend on the fixed parameters. No claim about their practical size is made. Neither arbitrary real weights nor $\eps=0$ are covered.
+
+\subsection{From the paper to the Lean sources}
+Each module name below links to the corresponding file at tag \pname{word-ram-v1}. The entries identify the interfaces used in the proof, so that one can follow the cost argument without starting at the compiler.
+\begin{center}
+\small\renewcommand{\arraystretch}{1.17}
+\begin{tabular}{@{}p{.31\linewidth}@{\hspace{.035\linewidth}}>{\raggedright\arraybackslash}p{.64\linewidth}@{}}
+\toprule
+Argument & Source modules\\
+\midrule
+Statement and execution & \src{Contract}, \src{DeterministicWordRAM}, \src{Machine}, \src{Compiler}\\
+Certificate and potential & \src{GXCertificate}, \src{GXBudget}, \src{CostChain}\\
+Search and progress & \src{GXPlayback}, \src{GXDark}, \src{GXProgress}, \src{SearchPriority}\\
+Limits and event order & \src{SearchDebit}, \src{FrozenSearch}, \src{SearchNestedJoin}, \src{SearchPriceRetry}\\
+Products and transfers & \src{TensorSeeds}, \src{TensorGrowth}, \src{PackedBilling}, \src{PackedTileFamily}\\
+Full solver & \src{GXBilled}, \src{PivotRegisterLedger}, \src{PivotAxisFamily}, \src{PivotAxisMobile}\\
+Column selection & \src{TensorPrune}, \src{TensorProfile}, \src{CostProfileSchur}, \src{CostProfileGroupFee}\\
+Reduced solver and cutoff & \src{CostReducedWired}, \src{CostReducedBillPoly}, \src{CostRankPolyFrame}, \src{PivotAxisBridge}\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the two bounds on $U$, see \pname{TensorSeeds.narrow\_value} and \pname{TensorSeeds.wide\_value}. The exact coefficient theorem is \pname{Integral.witness} in the bundled OpenAI source snapshot \pname{0a7d702}. The full identifier is recorded in \pname{LICENSES/OAI-ORIGIN}.
+
+\lab{Reading the execution proof.} Start with \pname{Commit.debit} in \src{SearchDebit}. Its inequality is the first-entry count on one accepted prefix plus the remaining inventory at the next cursor, bounded by the inventory at entry. The rejected prefixes are paid for separately by \pname{price\_retries} in \src{SearchPriceRetry}. The grid bound \pname{actual\_grid\_tariff} in \src{SearchPriceOverheadWhole} accounts for the physical traversal. The top-level proof then invokes \pname{Axis.assembled} with the full and reduced programs at one word width. This last step connects bounds for the component routines to an execution on the original input.
+
+\subsection{Replay and scope of verification} In a clean checkout of tag \pname{word-ram-v1}, use Bash, Python 3.10 or later, Lean 4.34.1 and the pinned Lake dependencies. The cache command is optional.
+\begin{quote}\small\ttfamily
+lake exe cache get\\
+bash replay.sh -{}-release
+\end{quote}
+The release script checks the manifest, builds the project, audits declarations and axiom dependencies, checks the expanded statement and invokes \pname{leanchecker -{}-fresh}. For a direct check of the interface, compare the predicates in \src{Contract} with Theorem~\ref{main}. The full-rank witnesses occur in \pname{Problem.admissible}. The input layout \pname{inputWords} contains only the dimensions, signed weights and matrices. Thus the program receives no bases for free. The replay checks the formal proof. The correspondence of these definitions to the prose requires separate review.
+\needspace{4\baselineskip}
+\section*{AI assistance} The formal development used AI assistance. OpenAI ChatGPT drafted the original exposition and its Japanese translation from the public source release. OpenAI Codex assisted with this editorial revision, including the comparison of computational models and the explanation of the Lean interface.
+\begingroup
+\small
+\phantomsection
+\addcontentsline{toc}{section}{\refname}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{7pt plus 1pt}
+\interlinepenalty=10000
+\bibitem{GX} H. N. Gabow and Y. Xu.
+\href{https://doi.org/10.1006/jcss.1996.0054}{Efficient theoretic and practical algorithms for linear matroid intersection problems}.
+\emph{J. Comput. System Sci.} 53(1), 129--147, 1996.
+
+\bibitem{WMI} K. Matoya.
+\href{https://github.com/tomabou/weighted-linear-matroid-intersection/releases/tag/word-ram-v1}{Weighted linear matroid intersection on a word RAM, verified in Lean}.
+Software and proof artifact, GitHub repository \texttt{tomabou/weighted-linear-matroid-intersection}, tag \texttt{word-ram-v1}, commit \texttt{8cd450e}, 2026.
+
+\bibitem{Edmonds70} J. Edmonds.
+Submodular functions, matroids, and certain polyhedra.
+In \emph{Combinatorial Structures and Their Applications}, Gordon and Breach, 69--87, 1970. \href{https://doi.org/10.1007/3-540-36478-1_2}{Reprinted in LNCS 2570}, 2003.
+
+\bibitem{Edmonds79} J. Edmonds.
+\href{https://doi.org/10.1016/S0167-5060(08)70817-3}{Matroid intersection}.
+\emph{Ann. Discrete Math.} 4, 39--49, 1979.
+
+\bibitem{Lawler} E. L. Lawler.
+\href{https://doi.org/10.1007/BF01681329}{Matroid intersection algorithms}.
+\emph{Math. Programming} 9, 31--56, 1975.
+
+\bibitem{Frank} A. Frank.
+\href{https://doi.org/10.1016/0196-6774(81)90032-8}{A weighted matroid intersection algorithm}.
+\emph{J. Algorithms} 2(4), 328--336, 1981.
+
+\bibitem{Cunningham} W. H. Cunningham.
+\href{https://doi.org/10.1137/0215066}{Improved bounds for matroid partition and intersection algorithms}.
+\emph{SIAM J. Comput.} 15(4), 948--957, 1986.
+
+\bibitem{GT} H. N. Gabow and R. E. Tarjan.
+\href{https://doi.org/10.1137/0218069}{Faster scaling algorithms for network problems}.
+\emph{SIAM J. Comput.} 18(5), 1013--1036, 1989.
+
+\bibitem{IT} M. Iri and N. Tomizawa.
+\href{https://doi.org/10.15807/jorsj.19.32}{An algorithm for finding an optimal ``independent assignment''}.
+\emph{J. Oper. Res. Soc. Japan} 19(1), 32--57, 1976.
+
+\bibitem{GX89} H. N. Gabow and Y. Xu.
+\href{https://spl.cde.state.co.us/artemis/ucbserials/ucb51110internet/1989/ucb51110424internet.pdf}{Efficient theoretic and practical algorithms for linear matroid intersection problems}.
+Technical Report CU-CS-424-89, University of Colorado, Boulder, 1989. Our numbered citations to the scaling lemmas use this version of \cite{GX}.
+
+\bibitem{FZ} S. Fujishige and X. Zhang.
+\href{https://doi.org/10.15807/jorsj.38.124}{An efficient cost scaling algorithm for the independent assignment problem}.
+\emph{J. Oper. Res. Soc. Japan} 38(1), 124--136, 1995.
+
+\bibitem{SI} M. Shigeno and S. Iwata.
+\href{https://doi.org/10.1016/0167-6377(95)00047-X}{A dual approximation approach to weighted matroid intersection}.
+\emph{Oper. Res. Lett.} 18(3), 153--156, 1995.
+
+\bibitem{HarveyU} N. J. A. Harvey.
+\href{https://doi.org/10.1137/070684008}{Algebraic algorithms for matching and matroid problems}.
+\emph{SIAM J. Comput.} 39(2), 679--702, 2009.
+
+\bibitem{CKL} H. Y. Cheung, T. C. Kwok and L. C. Lau.
+\href{https://doi.org/10.1145/2528404}{Fast matrix rank algorithms and applications}.
+\emph{J. ACM} 60(5), 2013.
+
+\bibitem{Harvey} N. J. A. Harvey.
+\href{https://people.csail.mit.edu/nickh/Publications/WMI/WMI.pdf}{An algebraic algorithm for weighted linear matroid intersection}.
+In \emph{Proc. SODA}, 444--453, 2007.
+
+\bibitem{HKK} C.-C. Huang, N. Kakimura and N. Kamiyama.
+\href{https://doi.org/10.1007/s10107-018-1260-x}{Exact and approximation algorithms for weighted matroid intersection}.
+\emph{Math. Programming} 177, 85--112, 2019. See also the \href{https://www.di.ens.fr/~cchuang/work/matroid_intersection.pdf}{author manuscript}, Table~3 and Theorem~6.
+
+\bibitem{FH} H. Furue and H. Hirai.
+\href{https://arxiv.org/abs/1908.11529}{On a weighted linear matroid intersection algorithm by deg-det computation}.
+arXiv:1908.11529, 2019.
+
+\bibitem{Terao} T. Terao.
+\href{https://doi.org/10.4230/LIPIcs.SWAT.2026.39}{Faster approximate linear matroid intersection}.
+In \emph{Proc. SWAT}, LIPIcs 370, article 39, 2026.
+
+\bibitem{OAI} OpenAI.
+\href{https://github.com/openai/math/blob/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/README.md}{The matrix multiplication exponent is nine fourths}.
+Preprint, 24 November 2026.
+
+\bibitem{EN} A. Ene and H. L. Nguyen.
+\href{https://arxiv.org/abs/2611.15822}{A faster scaling algorithm for maximum weight matroid intersection}.
+arXiv:2611.15822, 2026.
+
+\bibitem{TeraoOracle} T. Terao.
+\href{https://hexagonmath.org/2612.02222v1}{Weighted matroid intersection in $n^{1+o(1)}\sqrt{r}\log(W)$ independence queries}.
+Hexagon preprint 2612.02222v1, 2026.
+
+\bibitem{Rect} OpenAI.
+\href{https://github.com/openai/math/blob/main/lean/docs/107.md}{Exact square and rectangular matrix multiplication exponents over every field}.
+Lean formalization, scope document 107, 2026. The \href{https://github.com/tomabou/weighted-linear-matroid-intersection/blob/word-ram-v1/OAI/LinearAlgebra/MatrixExponent/Integral/UpperBound.lean}{integral upper bound} used here is included in \cite{WMI}.
+
+\bibitem{IK} S. Iwata and Y. Kobayashi.
+\href{https://doi.org/10.1137/17M1141709}{A weighted linear matroid parity algorithm}.
+\emph{SIAM J. Comput.} 51, STOC17-238--STOC17-280, 2022.
+
+\bibitem{FLPS} F. V. Fomin, D. Lokshtanov, F. Panolan and S. Saurabh.
+\href{https://doi.org/10.1145/2886094}{Efficient computation of representative families with applications in parameterized and exact algorithms}.
+\emph{J. ACM} 63(4), article 29, 2016.
+
+\bibitem{BTZ} R. van Bevern, O. Y. Tsidulko and P. Zschoche.
+\href{https://doi.org/10.1016/j.dam.2021.03.014}{Representative families for matroid intersections, with applications to location, packing, and covering problems}.
+\emph{Discrete Appl. Math.} 298, 110--128, 2021.
+
+\bibitem{JPS} C.-P. Jeannerod, C. Pernet and A. Storjohann.
+\href{https://doi.org/10.1016/j.jsc.2013.04.004}{Rank-profile revealing Gaussian elimination and the CUP matrix decomposition}.
+\emph{J. Symbolic Comput.} 56, 46--68, 2013.
+
+\bibitem{Lean} L. de Moura and S. Ullrich.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{The Lean 4 theorem prover and programming language}.
+In \emph{Proc. CADE-28}, LNCS 12699, 625--635, 2021.
+
+\bibitem{Mathlib} The mathlib Community.
+\href{https://doi.org/10.1145/3372885.3373824}{The Lean mathematical library}.
+In \emph{Proc. CPP}, 367--381, 2020.
+
+\bibitem{WLMI} K. Matoya.
+\href{https://hexagonmath.org/2612.05444v2}{A strongly polynomial Las Vegas algorithm for weighted linear matroid intersection over arbitrary fields}.
+Hexagon preprint 2612.05444v2, 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

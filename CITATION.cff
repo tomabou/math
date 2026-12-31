@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: Please cite the paper and specify the exact revision of the Lean sources used.
+type: software
+title: Deterministic Weighted Linear Matroid Intersection on a Word RAM
+authors:
+- family-names: Matoya
+  given-names: Kazuki
+  orcid: https://orcid.org/0009-0003-6714-827X
+keywords:
+- matroid intersection
+- word RAM
+- Lean 4
+repository-code: https://github.com/tomabou/weighted-linear-matroid-intersection
+preferred-citation:
+  type: unpublished
+  title: Deterministic Weighted Linear Matroid Intersection on a Word RAM
+  authors:
+  - family-names: Matoya
+    given-names: Kazuki
+    orcid: https://orcid.org/0009-0003-6714-827X
+  year: 2026
+  url: https://hexagonmath.org/2612.04348
+  notes: Hexagon preprint 2612.04348. Lean source revision 8cd450e01a02f2328b3f5060ef1c69c02cdb700a.
