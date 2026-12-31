@@ -1,0 +1,84 @@
+% BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% The single-file editions contain this block verbatim for offline compilation.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{Formal verification}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={en},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\fontfamily{lmr}\selectfont}
+\newcommand{\MSSans}{\fontfamily{lmss}\selectfont}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{Title and abstract}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{Contact}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}Abstract.}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{Theorem~\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{Proof sources \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES

@@ -161,10 +161,13 @@ name by the SHA-256 digest of its source inventory \code{SHA256SUMS}.
 \begin{center}
 \code{97304a068cd1d7e339f29020d94deb808e37c5a815828e1fc5e30dc4d9c9e4ba}
 \end{center}
-Running \texttt{bash replay.sh} checks the source inventory, builds
-the theorem and runs the audit and boundary cases. The option
-\code{--release} also requests a fresh kernel replay of the import
-closure. The axiom dependencies of the joint theorem are
+From the project root, \texttt{bash replay.sh -{}-check} checks
+the source inventory and local import closure offline. Run
+\texttt{bash replay.sh -{}-release} to build the theorem, audit the
+declarations, test boundary cases and request a fresh kernel replay.
+The replay record for the joint statement is
+\code{docs/verification-v2.txt}. The older \code{verification.txt}
+documents the first version. The axiom dependencies of the joint theorem are
 \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
 Classical choice fixes finite witnesses outside the generated
 instructions. The integral tensor results used by Lemma~\ref{p:fixed}
@@ -182,6 +185,9 @@ signed real weights.
 \paragraph{Use of AI tools.}
 OpenAI Codex was used extensively to develop the Lean formalization
 from a Japanese mathematical draft, draft the exposition and prepare
-the reproducibility checks. The formal verification applies to the
+the reproducibility checks. The Hexagon record also lists OpenAI
+ChatGPT. OpenAI Codex assisted with this editorial revision, including
+the account of the two versions and the comparison with the matching
+algorithms. The formal verification applies to the
 Lean statements. The interpretation of the computational model and
 the mathematical exposition remain matters for scholarly review.

@@ -12,8 +12,9 @@ For the main result, start with [the complete statement](../WLMI.lean) and [its 
 
 | Paper | Lean declaration | Source file |
 |---|---|---|
-| [§1.3](../paper/intro.tex#L253) | [`WLMI.uniform_rational`](../WLMI.lean#L120) | `WLMI.lean:120` |
-| [§1.3](../paper/intro.tex#L254) | [`WLMI.uniform`](../WLMI.lean#L145) | `WLMI.lean:145` |
+| [§1.1](../paper/intro.tex#L123) | [`WLMI.uniform_rational`](../WLMI.lean#L120) | `WLMI.lean:120` |
+| [§1.3](../paper/intro.tex#L251) | [`WLMI.uniform_rational`](../WLMI.lean#L120) | `WLMI.lean:120` |
+| [§1.3](../paper/intro.tex#L252) | [`WLMI.uniform`](../WLMI.lean#L145) | `WLMI.lean:145` |
 
 ## 2 A costed arithmetic language
 

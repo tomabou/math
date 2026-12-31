@@ -1,34 +1,8 @@
-\thispagestyle{plain}
-\begin{center}
-{\fontsize{18.5}{24}\selectfont\bfseries\color{ink}
-A Strongly Polynomial Las Vegas Algorithm for\\
-Weighted Linear Matroid Intersection\\
-over Arbitrary Fields\par}
-\vspace{11pt}
-{\large\PaperAuthor\par}
-\vspace{4pt}
-{\small Version 2\par}
-\end{center}
-\vspace{0.5em}
+\maketitle
 \begin{abstract}
-Given two $r\times n$ matrices over an arbitrary common field and signed
-real weights on their columns, we find a maximum-weight common basis or
-certify infeasibility. The same algorithm also returns a heaviest common
-independent set of maximum size and a heaviest one of unrestricted size.
-For positive dimensions the expected number of unit-cost arithmetic,
-comparison and indexing operations is
-$O(nr^{3/2}\log^{O(1)}(2r))$. Every random tape gives correct answers
-within $O(nr^3)$ operations. Neither the characteristic nor a field sampler
-is supplied. The construction combines recursive refinement of weight
-classes, batched searches in changing linear representations and a
-certificate checked over the input field. A separate reduction for very
-wide matrices removes logarithmic dependence on the column count from
-the per-column bound. We prove that the program can be chosen so that
-for rational entries and rational weights, every intermediate numerator
-and denominator has polynomial bit length on every tape, including in
-aborted trials. One theorem in Lean~4 establishes the
-arithmetic guarantees and the rational bit bound for the same program.
+Given two $r\times n$ matrices over any common field with exact zero tests and signed real weights on their columns, we find a maximum-weight common basis of size $r$ or certify infeasibility. The same run finds a heaviest common independent set of maximum size and a heaviest one of unrestricted size. For positive dimensions our Las Vegas algorithm uses $O(nr^{3/2}\log^{O(1)}(2r))$ unit-cost arithmetic, comparison and indexing operations in expectation. It returns correct answers within $O(nr^3)$ operations on every random tape. Recursive refinement of price classes removes dependence on weight precision. We batch exchange searches and check candidates over the input field. For rational matrices and weights, intermediate numbers have polynomial bit length on every tape, including in rejected trials. A single Lean 4 theorem establishes the arithmetic and bit-length bounds for the same program.
 \end{abstract}
+\MSGuide{Table~\ref{tab:comparison} compares models, Section~\ref{sec:bits} treats rational data and Section~\ref{sec:audit} gives the formal scope.}
 
 \section{Introduction}\label{sec:intro}
 How much work beyond reading two $r\times n$ matrices is needed to find
@@ -140,6 +114,17 @@ fallback. With binary arithmetic the worst-case running time is
 polynomial in $\ell_{\rm in}$.
 \end{theorem}
 
+\paragraph{What changed in the second version?}
+\href{https://hexagonmath.org/2612.05444v1}{Version~1} gave the
+arithmetic bounds and left the sizes of intermediate rationals open.
+Version~2 added Theorem~\ref{thm:strong}. The key point is that a
+single choice of program satisfies both the arithmetic bounds and
+the bit-length bound, even on trials that are interrupted or rejected.
+The Lean declaration \code{WLMI.uniform_rational} proves these
+guarantees together. The last sentence of Theorem~\ref{thm:strong}
+then follows by the multitape simulation in Section~\ref{sec:bits},
+which is a separate mathematical argument.
+
 There is no test for rational input. The extra checks in
 Section~\ref{sec:bits} are field operations, comparisons and index
 tests used over every field. In particular the two bounds
@@ -200,6 +185,19 @@ $nr^{3/2}$ is polylogarithmic in $r$ and the constants are independent
 of the field. We use the thin-product ideas of Tunc \cite{Tunc}.
 Section~\ref{sec:products} accounts for construction, indexing and
 coefficient handling.
+
+\paragraph{When the columns describe edges.}
+For a bipartite graph with $r$ vertices per side and $n$ edges,
+the unit columns above give a special case. Negating the weights
+in~\eqref{eq:primary} finds a minimum-cost perfect matching, whereas
+objective~(iii) with the original weights gives a maximum-weight
+matching of unrestricted size. With the endpoints as input, the
+specialized deterministic algorithms of~\cite{Bipartite,Isolation}
+solve both objectives in one run, in $O(1+n\sqrt r)$ and
+$O_\varepsilon(1+n^{1+\varepsilon})$ operations, respectively.
+The first relates its price fitting rule to
+Lemma~\ref{w:quantile}. The second uses binary costs to recover a
+matching. Neither needs to form two dense matrices.
 
 \paragraph{Approximation and oracle access.}
 Terao \cite{Terao} obtains a $(1-\varepsilon)$-approximation for

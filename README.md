@@ -2,15 +2,17 @@
 
 **Kazuki Matoya** · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Main theorem](WLMI.lean) · [Expanded statement](Audit.lean) · [Paper to Lean](docs/paper-map.md) · [Proof guide](docs/technical-note.md) · [Reproduction](docs/audit.md) · [Citation](CITATION.cff) · [日本語](README.ja.md)
 
+[Hexagon 2612.05444](https://hexagonmath.org/2612.05444) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 13 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+
 Given two matrices with the same column labels, which labels should we keep so that both sets of columns are independent and the selected labels have the largest possible total weight?
 
-This repository contains the version 2 manuscript and its Lean 4 development. One finite program handles two $r\times n$ matrices over any common field with exact zero tests and arbitrary signed real weights. It returns **three optimal answers on every random tape**. Randomness affects running time and may also affect which tied optimum is returned.
+The manuscript revises [Hexagon 2612.05444v2](https://hexagonmath.org/2612.05444v2) and accompanies its Lean 4 development. One finite program handles two $r\times n$ matrices over any common field with exact zero tests and arbitrary signed real weights. It returns **three optimal answers on every random tape**. Randomness affects running time and may also affect which tied optimum is returned.
 
 For positive dimensions the expected cost is $O(nr^{3/2}\operatorname{polylog}(2r))$ and the worst-case cost is $O(nr^3)$ in the unit-cost arithmetic and comparison model. At fixed row count the dependence on the number of columns is linear. The constants and the logarithmic exponent are independent of the field and of the magnitudes of the inputs.
 
-[Table 1 of the paper](paper/main.pdf#page=1) compares the bounds for real and integer weights. With $n=2r$, the fast matrix multiplication implementation of Frank’s algorithm has an $O(n^{1+\omega})$ bound, where $\omega$ is a square matrix multiplication exponent. The expected bound here is $\widetilde{O}(n^{5/2})$, with no dependence on the weight magnitudes.
+[Table 1 of the paper](paper/main.pdf) compares the bounds for real and integer weights. With $n=2r$, the fast matrix multiplication implementation of Frank’s algorithm has an $O(n^{1+\omega})$ bound, where $\omega$ is a square matrix multiplication exponent. The expected bound here is $\widetilde{O}(n^{5/2})$, with no dependence on the weight magnitudes.
 
-## Version 2 and rational inputs
+## Rational inputs and the result added in version 2
 
 Theorems 1.1 and 1.2 hold for the **same program**. If both matrices and all weights are rational, every intermediate scalar has at most $M s^e$ bits on **every random tape**, including in rejected and interrupted trials. Here $s$ is the [explicit input length](WLMI/History/Inputs.lean). The constants $M,e$ are independent of the instance. The program never needs to decide whether its inputs are rational.
 

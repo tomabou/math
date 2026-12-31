@@ -1,9 +1,9 @@
 % Compile with pdfLaTeX until references stabilize. No shell escape or BibTeX.
-\documentclass[11pt,letterpaper]{article}
+\documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
-\usepackage[margin=1.05in,top=1.08in,bottom=1.05in,headheight=15pt,headsep=18pt]{geometry}
+\usepackage{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs,array,tabularx,enumitem}
 \usepackage{microtype,graphicx,xcolor}
@@ -26,16 +26,7 @@
  pdfsubject={Exact combinatorial optimization and formal verification},
  pdfkeywords={weighted matroid intersection, strongly polynomial algorithms, Lean 4, Las Vegas algorithms, matrix multiplication},
  colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,bookmarksnumbered=true}
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\itshape Weighted linear matroid intersection over arbitrary fields}
-\fancyhead[R]{\small \PaperAuthor}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.35pt}
-\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.72em}{}
-\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{0.65em}{}
 \titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{3.1ex plus .6ex minus .4ex}{1.45ex}
-\titlespacing*{\subsection}{0pt}{2.4ex plus .5ex minus .4ex}{1ex}
 \setlist{itemsep=2pt,topsep=5pt,leftmargin=1.65em}
 \setlength{\emergencystretch}{2em}
 \setlength{\parindent}{1.3em}
@@ -68,9 +59,25 @@
 \newcommand{\abs}[1]{\left|#1\right|}
 \newcommand{\polylog}{\operatorname{polylog}}
 \newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}}
-\title{\PaperTitle}
-\author{\PaperAuthor}
-\date{}
+
+% Manuscript metadata. The date is the preparation date of this revision.
+\newcommand{\MSTitle}{A Strongly Polynomial Las Vegas Algorithm for Weighted Linear Matroid Intersection over Arbitrary Fields}
+\newcommand{\MSPaperTitle}{A Strongly Polynomial Las Vegas Algorithm for Weighted Linear Matroid Intersection over Arbitrary Fields}
+\newcommand{\MSDisplayTitle}{A Strongly Polynomial Las Vegas Algorithm for\\Weighted Linear Matroid Intersection\\over Arbitrary Fields}
+\newcommand{\MSShortTitle}{Las Vegas Weighted Linear Matroid Intersection}
+\newcommand{\MSRecord}{Hexagon 2612.05444}
+\newcommand{\MSRecordLink}{https://hexagonmath.org/2612.05444}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.05444v2}{v2}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:audit}
+\newcommand{\MSProofURL}{https://github.com/tomabou/WMI_strong_nr32/tree/d7cf401f7be6f7259050771471047ce02cb5deed}
+\newcommand{\MSProofID}{d7cf401f7be6}
+\newcommand{\MSDeclaration}{WLMI.uniform\_rational}
+\newcommand{\MSProofFile}{https://github.com/tomabou/WMI_strong_nr32/blob/d7cf401f7be6f7259050771471047ce02cb5deed/WLMI.lean\#L120}
+\newcommand{\MSTextWidth}{162.6mm}
+\input{matoya-series}
+
 \begin{document}
 \input{intro}
 \input{cost}
@@ -88,6 +95,5 @@
 \input{pivotbits}
 \input{binary}
 \input{audit}
-\clearpage
 \input{refs}
 \end{document}
