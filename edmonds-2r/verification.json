@@ -1,0 +1,76 @@
+{
+  "seed": 20261226,
+  "passed": true,
+  "by_characteristic": {
+    "0": {
+      "expanded_instances": 400,
+      "rank_augmentations": 144,
+      "bordered_minors": 55142,
+      "edge_probes": 2554,
+      "graph_grows": 10,
+      "transfer_examples": 12,
+      "input_grows": 48,
+      "zero_shortcuts": 52,
+      "output_grows": 26,
+      "output_examples": 4,
+      "large_pencils": 2,
+      "delayed_examples": 1
+    },
+    "2": {
+      "expanded_instances": 400,
+      "rank_augmentations": 184,
+      "bordered_minors": 56470,
+      "edge_probes": 732,
+      "graph_grows": 12,
+      "transfer_examples": 12,
+      "input_grows": 48,
+      "zero_shortcuts": 52,
+      "output_grows": 26,
+      "output_examples": 4,
+      "large_pencils": 2,
+      "delayed_examples": 1
+    },
+    "3": {
+      "expanded_instances": 400,
+      "rank_augmentations": 153,
+      "bordered_minors": 55142,
+      "edge_probes": 2554,
+      "graph_grows": 10,
+      "transfer_examples": 12,
+      "input_grows": 48,
+      "zero_shortcuts": 52,
+      "output_grows": 26,
+      "output_examples": 4,
+      "large_pencils": 2,
+      "delayed_examples": 1
+    },
+    "5": {
+      "expanded_instances": 400,
+      "rank_augmentations": 144,
+      "bordered_minors": 55142,
+      "edge_probes": 2554,
+      "graph_grows": 10,
+      "transfer_examples": 12,
+      "input_grows": 48,
+      "zero_shortcuts": 52,
+      "output_grows": 26,
+      "output_examples": 4,
+      "large_pencils": 2,
+      "delayed_examples": 1
+    },
+    "101": {
+      "expanded_instances": 400,
+      "rank_augmentations": 144,
+      "bordered_minors": 55142,
+      "edge_probes": 2554,
+      "graph_grows": 10,
+      "transfer_examples": 12,
+      "input_grows": 48,
+      "zero_shortcuts": 52,
+      "output_grows": 26,
+      "output_examples": 4,
+      "large_pencils": 2,
+      "delayed_examples": 1
+    }
+  }
+}

@@ -1,0 +1,1763 @@
+% PDFLaTeX, self-contained. Run three times to resolve references.
+% The implementation and Lean development are distributed separately.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array,enumitem}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{microtype,xcolor,fancyhdr,titlesec,needspace,tikz,xurl}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{ink}{HTML}{192F46}
+\definecolor{sea}{HTML}{005D60}
+\definecolor{rust}{HTML}{9A431D}
+\definecolor{wash}{HTML}{EFF6F4}
+\definecolor{line}{HTML}{B7CACD}
+\usepackage[unicode,colorlinks=true,citecolor=sea,urlcolor=sea,linkcolor=sea,
+  pdfauthor={Kazuki Matoya},
+  pdftitle={A Deterministic Algorithm for Edmonds' Problem with Coefficients of Rank at Most Two},
+  pdfsubject={Commutative symbolic rank over an arbitrary field},
+  pdfkeywords={Edmonds' problem, symbolic rank, polynomial identity testing, matrix completion, Lean 4},
+  pdfdisplaydoctitle=true]{hyperref}
+\usepackage{bookmark}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2pt}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\widowpenalty=9000\clubpenalty=9000\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\ad}{\operatorname{adj}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\e}{e_1}
+\newcommand{\g}{e_2^{\mathsf T}}
+
+\newcommand{\repository}{https://github.com/tomabou/edmonds-2r}
+\newcommand{\leanfile}[1]{\href{\repository/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/lean/#1.lean}{\texttt{#1.lean}}}
+
+% Manuscript metadata. The date is the preparation date of this revision.
+\newcommand{\MSTitle}{A Deterministic Algorithm for Edmonds' Problem with Coefficients of Rank at Most Two}
+\newcommand{\MSPaperTitle}{A Deterministic Algorithm for Edmonds' Problem with Coefficients of Rank at Most Two}
+\newcommand{\MSDisplayTitle}{A Deterministic Algorithm for Edmonds' Problem\\with Coefficients of Rank at Most Two}
+\newcommand{\MSShortTitle}{Edmonds' Problem with Coefficient Rank at Most Two}
+\newcommand{\MSRecord}{Hexagon 2612.09001}
+\newcommand{\MSRecordLink}{https://hexagonmath.org/2612.09001}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.09001v2}{v2}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:formal}
+\newcommand{\MSProofURL}{https://github.com/tomabou/edmonds-2r/tree/4627b6452ae9a4ae4dc472280da5f849c7d0e064}
+\newcommand{\MSProofID}{4627b6452ae9}
+\newcommand{\MSDeclaration}{SymbolicRank.edmonds\_rank\_two}
+\newcommand{\MSProofFile}{https://github.com/tomabou/edmonds-2r/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/lean/Edmonds.lean\#L75}
+\newcommand{\MSTextWidth}{158mm}
+
+% BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% The single-file editions contain this block verbatim for offline compilation.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{Formal verification}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={en},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\fontfamily{lmr}\selectfont}
+\newcommand{\MSSans}{\fontfamily{lmss}\selectfont}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{Title and abstract}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{Contact}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}Abstract.}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{Theorem~\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{Proof sources \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+
+\begin{document}
+\maketitle
+\begin{abstract}
+In 2015, Aravind and Joglekar listed identity testing for read-twice determinants as an open problem. We give a deterministic polynomial-time test over every field. The matrix entries are constants or variables, and each variable occurs in at most two positions. More generally, we compute the commutative rank of an explicit $n\times p$ affine matrix in $m$ commuting variables. Each variable coefficient has rank at most two and the constant matrix is unrestricted. We track canceling terms in a Schur complement to measure progress while rank stays fixed. The algorithm returns a maximum-order nonzero minor and a point witnessing it, over an extension if needed. For $N=1+n+p+m$, it uses $O(N^{14})$ instructions over the rationals or with a supplied grid of $32(m+2)^3$ distinct field elements, and $O(N^{155})$ over arbitrary fields without a grid. Lean 4 verifies correctness, termination, instruction bounds and rational intermediate sizes.
+\end{abstract}
+\MSGuide{Section~\ref{sec:overview} illustrates the search, and Sections~\ref{sec:formal} and~\ref{sec:code} separate the formal guarantees from the Python examples.}
+
+\section{Introduction}\label{sec:intro}
+In 1967 Edmonds asked for a good algorithm to compute the rank of a
+matrix whose entries are \textquotedblleft zeros and indeterminates not necessarily
+distinct\textquotedblright{} \cite[p.~244]{edmonds}. The last three words matter. With
+a different indeterminate in each occupied position, the rank is the
+maximum size of a matching between rows and columns. Each perfect
+matching in a square submatrix contributes a different monomial to
+its determinant. Repeating a symbol allows two such terms to cancel.
+In the matrix with both rows equal to $(x,y)$, the two matchings
+contribute $xy$ and $-yx$.
+
+What if each symbol can occur twice? Aravind and Joglekar
+\cite[\S5]{aj} recorded the determinant identity test for this case as
+open in 2015. We solve it in a form invariant under changes of row
+and column bases.
+
+Let $\F$ be a field, let $x_1,\ldots,x_m$ be independent commuting
+indeterminates, and put
+\begin{equation}\label{eq:pencil}
+ A(x)=A_0+\sum_{i=1}^{m} x_i A_i,\qquad A_i\in\F^{n\times p}.
+\end{equation}
+Given the matrices explicitly, we seek the \emph{commutative rank}
+$r_*=\rk_{\F(x_1,\ldots,x_m)} A(x)$.
+
+\begin{theorem}\label{thm:main}
+Suppose $\rk A_i\le 2$ for $1\le i\le m$. Set $N=m+n+p+1$ and
+\[
+ \mathcal W=N^4+np(1+\min(n,p))(m+1)^{11}.
+\]
+A deterministic algorithm computes $r_*$, row and column indices of
+a minor of order $r_*$, and a point where that minor is nonzero.
+With $32(m+2)^3$ distinct field elements supplied, it uses
+$O(\mathcal W)$ instructions, hence $O(N^{14})$. The output point
+uses only the first three elements. Over $\Q$ it constructs its grid
+within the same bound and returns a point in $\{0,1,2\}^m$.
+
+Without a grid, $O(\mathcal W N^{141})$ base-field instructions
+suffice, hence $O(N^{155})$, with a witness in $\{1,u,u^2\}^m$ for one
+indeterminate $u$. For dense inputs the bit complexity over $\Q$ and
+explicit finite fields with efficient arithmetic is polynomial.
+\end{theorem}
+The bounds include zero tests, index arithmetic and single-cell array
+operations (Section~\ref{sec:complexity}). They allow arbitrary $A_0$ and
+all characteristics. When $n=p$, the test $r_*=n$ decides whether
+$\det A(x)$ is a nonzero polynomial.
+
+\paragraph{Which algorithm to use.}
+Here one can follow a rank increase through a small interaction graph
+and run the examples in Section~\ref{sec:code}. For a faster asymptotic
+bound with the same outputs, the later algorithm
+in~\cite[Theorem~1.1]{matoyaFast} takes
+$O_\varepsilon(N^{2.995+\varepsilon})$ operations on inputs given as
+$A_i=U_iV_i$ with inner dimension two. Starting from the explicit
+matrices of Theorem~\ref{thm:main} adds $O((1+m)np+N)$ for reading and
+factoring, which can be cubic. A separate result~\cite[Theorem~1]{matoyaBounded}
+computes the rank for any fixed coefficient rank bound $d$, with a
+polynomial that depends on $d$. Section~\ref{sec:limits} illustrates
+why our local argument does not directly extend to $d=3$.
+
+\subsection{From rank-two coefficients to read-twice determinants}\label{sec:occurrences}
+Call a matrix \emph{read-twice} if its entries are field elements or
+indeterminates and each indeterminate occurs in at most two positions.
+Its variable coefficients have rank at most two. Conversely, even a
+dense pencil satisfying Theorem~\ref{thm:main} admits a read-twice
+representation after adding rows and columns. The determinant
+conversion is due to Anderson, Shpilka and Volk, as recorded by
+Ikenmeyer and Landsberg \cite[Rem.~2.10]{il}. We give the rank
+identity using the block construction in Soma \cite[\S3.1]{soma}.
+
+Factor $A_i=U_iV_i$ through $d_i=\rk A_i$ coordinates. Discard zero
+terms, concatenate the $U_i$ horizontally into $U$ and the $V_i$
+vertically into $V$, and put
+\[
+ d=\sum_i d_i\le 2m,\qquad X=\bigoplus_i x_i I_{d_i},
+ \qquad A(x)=A_0+UXV .
+\]
+Use one copy of $x_i$ for each of its $d_i$ coordinates. Then
+\begin{equation}\label{eq:twice}
+ D(x)=\begin{pmatrix}
+ I_d&0&V\\ X&I_d&0\\ 0&U&A_0
+ \end{pmatrix},
+ \qquad \rk D(x)=2d+\rk A(x).
+\end{equation}
+Indeed, the leading $2d\times 2d$ block has determinant one and its
+inverse replaces $X$ by $-X$. The resulting Schur complement is
+$A_0+UXV$. Hence $D$ is read-twice and, in the square case,
+$\det D(x)=\det A(x)$. The construction adds at most $4m$ rows and
+columns and works even when some $x_i$ are zero.
+
+Even an identity test for square read-twice determinants would suffice
+to compute the rank of $D$. Starting with the empty minor, extend a
+nonzero minor by one row and one column whenever possible. A nonzero
+entry of its Schur complement would give such an extension, so this
+process stops exactly at the symbolic rank.
+
+\subsection{When does a maximizing assignment exist in the base field?}
+In 2006 Harvey, Karger and Yekhanin
+\cite[Fig.~1]{hky} charted the complexity of matrix completion by field
+size and number of occurrences. Their chart left open, for example,
+the case of two occurrences over the three-element field. They proved
+that deciding whether a read-twice matrix has a nonsingular completion
+over $\F_2$ is NP-complete \cite[Cor.~3, 10]{hky}. Theorem~\ref{thm:main}
+gives a sharp boundary for two occurrences.
+
+\begin{corollary}\label{cor:completion}
+Over any explicitly represented finite field with efficient arithmetic
+and at least three elements, maximum-rank completion of read-twice
+matrices is in deterministic polynomial time. The assignment may use
+any prescribed set of three distinct field elements.
+\end{corollary}
+\begin{proof}
+Take the minor returned by Theorem~\ref{thm:main}. In its determinant
+each variable has degree at most two. Holding all other coordinates
+fixed, try the three prescribed values and keep one for which the
+determinant stays nonzero. At most $3m$ evaluations yield a base-field
+assignment of rank $r_*$. Every larger minor vanishes
+identically, so no assignment can have larger rank.
+\end{proof}
+Over $\F_2$ the read-twice matrix
+$[x]\oplus\left(\begin{smallmatrix}x&1\\1&1\end{smallmatrix}\right)$
+has determinant $x(x-1)$, hence rank three over $\F_2(x)$. Both
+base-field evaluations have rank two. Section~\ref{sec:complexity}
+explains how to obtain a witness over a small extension.
+
+\subsection{Earlier algorithms and the obstruction at rank two}\label{sec:prior}
+The general deterministic problem has a history of nearly six decades.
+Random specialization has been available since the work of
+Lov\'asz \cite{lov79} and the polynomial identity tests of
+Zippel and Schwartz \cite{zippel,schwartz}. A nonzero minor of order $r_*$
+has total degree at most $r_*$. Independent uniform
+sampling from a set of size $s$ misses that minor with probability at
+most $r_*/s$. The difficulty is to find a good point deterministically
+without knowing which minor to preserve. The algorithm here makes
+adaptive choices using the given coefficient matrices.
+
+\paragraph{Rank one.}
+For $A_0=0$ and $A_i=u_i v_i^{\mathsf T}$, let $U$ have columns $u_i$
+and $V$ have rows $v_i^{\mathsf T}$. For $|I|=|J|=k$, Cauchy--Binet gives
+\[
+ \det A[I,J]=\sum_{|S|=k}\det U[I,S]\det V[S,J]\prod_{i\in S}x_i .
+\]
+Distinct index sets contribute distinct monomials.
+Maximizing $k$ amounts to finding a largest set independent in both
+vector families. This is linear matroid intersection \cite{lov89}.
+Ivanyos, Karpinski and Saxena \cite[Thm.~1.1]{iks} allowed an
+arbitrary constant matrix.
+
+\paragraph{Two summands with one variable.}
+A rank-two coefficient is a sum of two rank-one matrices. Giving
+each summand its own indeterminate can change the answer. For example,
+\[
+ T(x,y,z)=\begin{pmatrix}0&x&y\\-x&0&z\\-y&-z&0\end{pmatrix}
+ \quad\text{has rank }2,\qquad
+ \det\begin{pmatrix}0&x&y\\-x'&0&z\\-y&-z&0\end{pmatrix}
+ =(x'-x)yz .
+\]
+Setting $x'=x$ cancels the two terms in every characteristic.
+
+Two important settings impose further structure. If $A_0=0$ and
+$A_i=u_i v_i^{\mathsf T}-v_i u_i^{\mathsf T}$, the rank is twice
+the maximum number of pairs $(u_i,v_i)$ whose vectors are jointly
+independent. This is linear matroid parity \cite{lov80,lov89}. Soma \cite{soma}
+treated the case with an alternating constant. Pak \cite{pak} recently
+gave an elementary algorithm using $O(mn^3)$ arithmetic operations
+and comparisons over $\Q$ for that case. A different class
+assigns a distinct variable to each block of a partition into
+$2\times2$ blocks. Iwata and Murota \cite{im} established a min--max theorem
+there, and Hirai and Iwamasa \cite{hi} gave a combinatorial algorithm.
+Theorem~\ref{thm:main} allows both kinds of structure to be absent.
+
+\paragraph{Why noncommutative rank does not suffice.}
+Deterministic algorithms for noncommutative rank \cite{ggow,iqs}
+compute an upper bound on $r_*$. For rank-two coefficients Iwamasa
+\cite[Thm.~1.1]{iwamasa} proved that the generic second blow-up of
+the homogenized pencil attains that bound after division by two. For $T$ above, substitute the $2\times2$
+matrices $I,E_{12},E_{21}$ for $x,y,z$, where $E_{ij}$ are matrix
+units. The resulting $6\times6$ matrix is nonsingular since eliminating
+the first two block rows leaves
+$E_{21}E_{12}-E_{12}E_{21}=\diag(-1,1)$. Thus the normalized rank
+is three, whereas the commutative rank of $T$ is two.
+
+\paragraph{Progress at fixed rank.}
+Geelen's matching algorithm \cite{geelen} and Pak's bordered matrices
+\cite{pak} illustrate how a change can improve an auxiliary quantity
+while preserving rank. We count ordered terms in a Schur complement
+expansion. Even if the coefficient of $x_i x_j$ vanishes, the two orders
+$i,j$ and $j,i$ may each contribute a nonzero term.
+Section~\ref{sec:overview} explains how to use this cancellation.
+
+\section{How to make progress when the rank stays fixed}\label{sec:overview}
+
+Suppose we have found a point $t$ at which $A(t)$ has rank $r$.
+A nonzero minor of order $r$ certifies the lower bound. How can we tell
+whether any larger minor survives? One would like to change a few
+coordinates of $t$ and try again. Even when every variable has coefficient
+rank two, every point of higher rank may differ from $t$ in \emph{all}
+coordinates. We will track a second quantity that small changes can
+increase while we keep the same pivot.
+
+\subsection{A single entry after elimination}
+With the notation of Section~\ref{sec:occurrences}, the perturbation at $t$ is $A(t+x)-A(t)=UXV$. Thus $x_i$ acts
+by the same scalar on both coordinates when $d_i=2$. Eliminate the
+rows and columns of an invertible pivot of order $r$. Each entry of
+the Schur complement is a \emph{scalar transfer} of the form
+\[
+ h(x)=aX(I-CX)^{-1}b
+ =\sum_i x_i a_i b_i+\sum_{i,j}x_i x_j\,a_i C_{ij} b_j+\cdots .
+\]
+Here $a_i,b_i$ are a row and a column of length $d_i$, respectively,
+and $C_{ij}$ maps block $j$ to block $i$. We use the series at zero to
+explain the algorithm. Computing its higher terms is unnecessary. We call a
+point $x$ \emph{regular} if $\det(I-CX)\ne0$, so the pivot stays invertible.
+A nonzero value of one such $h$ at a regular point raises the rank.
+If all these functions vanish identically, $r$ is the answer.
+Section~\ref{sec:reduction} proves this reduction.
+
+\subsection{Keeping track of the terms that cancel}
+For distinct $i,j$ the coefficient of $x_i x_j$ is
+$H_{ij}+H_{ji}$, where $H_{ij}=a_i C_{ij} b_j$. The sum can vanish
+even if both terms are nonzero. Record each nonzero ordered term as an \emph{interaction}. Once the tests on pairs vanish, $H_{ij}=-H_{ji}$,
+so we may draw a single edge $ij$ for the two interactions. The graph
+retains information that is lost in the coefficients of the commutative
+power series.
+
+Call the rows $a_i$ and columns $b_i$ the \emph{terminals}. First suppose
+they are all nonzero, so the system is \emph{active}. Work over a field
+with the grid in Theorem~\ref{thm:main}. Repeat the following search.
+\begin{enumerate}[leftmargin=1.65em,label=\arabic*.]
+\item \textbf{Test the scalar.} Set all but at most five variables to zero
+and test each resulting restriction. If a restriction of $h$ is nonzero, find a regular
+point witnessing it, raise the rank and choose a new pivot.
+\item \textbf{Grow the graph.} Look for a change on at most three
+coordinates that exposes a missing interaction $H_{ij}$ between two
+other vertices. The new point must be regular, all old interactions must
+survive, and all blocks must remain active. If successful, move to that
+point and repeat.
+\item \textbf{Stop.} If both searches fail, $h$ vanishes identically by
+Theorem~\ref{thm:alternative}. Continue with the next residual entry.
+\end{enumerate}
+Step 2 changes the origin locally for this entry. Since step 1 failed,
+the move $z$ satisfies $h(z)=0$. We expand around $z$ by replacing
+$a,b,C$ with
+\[
+ a'=a(I-ZC)^{-1},\qquad b'=(I-CZ)^{-1}b,\qquad
+ C'=(I-CZ)^{-1}C,\qquad Z=X(z).
+\]
+In particular, $h(z+x)=a'X(I-C'X)^{-1}b'$ and the new interactions
+are $H'_{ij}=a'_i C'_{ij} b'_j$. A newly exposed interaction can still
+cancel with its reverse. Its purpose is to measure progress. Each move
+adds a directed interaction and there are at most $m(m-1)$ of them.
+If a later test succeeds at $y$, the point $t+\sum z+y$ has rank
+greater than $r$.
+
+
+\subsection{Two moves in a seven-variable example}\label{sec:walk}
+Work over $\Q$. In every block take $b_i=e_1$ and $a_i=e_2^{\mathsf T}$.
+With $E_{pq}$ denoting a $2\times 2$ matrix unit, the nonzero blocks are
+\[
+ C_{12}=-C_{21}=E_{21},\qquad C_{77}=E_{12},\qquad
+ C_{k,k+1}=E_{11},\quad C_{k+1,k}=E_{22}\quad(2\le k\le6).
+\]
+Use $X=\bigoplus_{i=1}^7 x_i I_2$ and form the $15\times15$ pencil
+\[
+ B(x)=\begin{pmatrix}I-CX&b\\-aX&0\end{pmatrix}.
+\]
+Each variable occurs in two columns. To compute $\det B(x)$, write the
+$i$th block of $w=X(I-CX)^{-1}b$ as $(s_i,y_i)^{\mathsf T}$.
+We can solve $w=X(b+Cw)$ in the following order.
+\begin{align*}
+ s_1&=x_1, & y_2&=-x_1x_2, & y_k&=x_k y_{k-1}\quad(3\le k\le7),\\
+ s_7&=x_7(1+y_7), & s_k&=x_k(1+s_{k+1})\quad(6\ge k\ge2),
+ & y_1&=x_1s_2.
+\end{align*}
+The same ordering makes $I-XC$ and $I-CX$ unit triangular. With $p_k=x_1\cdots x_k$ we get
+$y_k=-p_k$ for $k\ge2$ and $y_1=\sum_{k=2}^7 p_k+p_7y_7$. Hence
+\[
+ \det B(x)=h(x)=\sum_{i=1}^7 y_i=-p_7^2.
+\]
+The initial rank is 14. Fixing even one coordinate at zero keeps it there.
+
+For one possible sequence of moves, shift the origin to $z=(0,u,v,0,0,0,0)$. Since $(CZ)^3=0$,
+we have $C'=C+CZC+CZCZC$. Its first block row has just three
+potentially nonzero blocks,
+\[
+ C'_{12}=E_{21},\qquad C'_{13}=C_{12}uC_{23}=uE_{21},\qquad
+ C'_{14}=C_{12}uC_{23}vC_{34}=uvE_{21}.
+\]
+Also $a'_1=(-u(1+v),1)$, $b'_2=(1+v)e_1$ and $b'_k=e_1$ for $k\ge3$.
+On indices $2,\dots,7$, all blocks remain upper triangular and the
+output rows are multiples of $e_2^{\mathsf T}$. Every two-variable test
+still vanishes, so the reverse interactions have opposite signs.
+The only possible edges have weights
+\[
+ H'_{12}=1+v,\qquad H'_{13}=u,\qquad H'_{14}=uv .
+\]
+\begin{center}
+\begin{tikzpicture}[x=.95cm,y=.95cm,
+  site/.style={circle,inner sep=0pt,minimum size=16pt,draw=ink,
+    line width=.55pt,fill=white,text=ink,font=\footnotesize},
+  old/.style={draw=ink,line width=.95pt},
+  added/.style={draw=sea,line width=1.5pt}]
+\foreach \loc/\panel/\minimum/\point in
+ {0/0/7/{(0,0)},5.25/1/6/{(1,0)},10.5/2/5/{(1,1)}} {
+ \begin{scope}[shift={(\loc,0)}]
+  \coordinate (hub) at (0,0);
+  \foreach \k in {2,...,7} {
+   \coordinate (p\k) at ({210-60*(\k-2)}:1.22);
+  }
+  \draw[old] (hub)--(p2);
+  \ifnum\panel=1 \draw[added] (hub)--(p3);\fi
+  \ifnum\panel=2
+      \draw[old] (hub)--(p3);
+      \draw[added] (hub)--(p4);
+  \fi
+  \node[site] at (hub) {1};
+  \foreach \k in {2,...,7} {
+    \node[site] at (p\k) {\k};
+  }
+  \ifnum\panel>0 \node[site,fill=ink,text=white] at (p2) {2};\fi
+  \ifnum\panel>1 \node[site,fill=ink,text=white] at (p3) {3};\fi
+  \node[font=\small] at (0,1.87) {$(u,v)=\point$};
+  \node[font=\small] at (0,-1.87) {$\minimum$ changes needed};
+ \end{scope}}
+\foreach \xx in {1.85,7.10}{
+ \draw[-{Stealth[length=2mm]},line width=.75pt,draw=ink] (\xx,0) -- ++(1.55,0);
+}
+\end{tikzpicture}
+
+{\small\textbf{Figure 1.} Filled vertices have value one. The labels below
+the graphs count the remaining coordinate changes needed for rank 15.}
+\end{center}
+After setting $x_2=1$ and then $x_3=1$, the five coordinates
+$\{1,4,5,6,7\}$ suffice. Setting them to one gives determinant $-1$.
+The second move illustrates a precaution. Taking $v=-1$ would also
+expose $\{1,4\}$, but would erase $\{1,2\}$ and deactivate block 2.
+
+
+\subsection{Why do five variables and three coordinates suffice?}
+The example suggests trying to predict which coordinates a witness
+will use. That set can be large, and even a prescribed missing edge can
+require arbitrarily many coordinates to appear (Section~\ref{sec:limits}).
+When a nonzero scalar escapes the five-variable test, must \emph{some}
+missing edge be easy to expose? Two choices, made in order, give the
+bounds.
+
+\paragraph{First minimize a scalar restriction.}
+Suppose the scalar test fails although $h\ne0$. Choose an
+inclusion-minimal set $S$ on which the restriction is nonzero. Then
+$|S|\ge6$. Leave three of its variables free, treating the other variables
+of $S$ as indeterminates in the coefficient field. The resulting transfer
+on three vertices is nonzero, yet it vanishes on every pair. Its graph
+can be neither empty nor complete by Lemma~\ref{lem:triple}. The empty
+case follows from upper triangularity. In the complete case, the
+two-variable identities force the two blocks on each edge to be
+adjugates in suitable coordinates, which makes the entire scalar cancel.
+
+Since a nonzero interaction persists under formal elimination, no
+original triple in $S$ forms a triangle. A triangle-free graph on at
+least six vertices contains an independent triple by $R(3,3)=6$.
+Leave this triple free. Its graph must acquire an edge. This explains
+the cutoff of five and gives an initial bound of $|S|-3$ on the number of
+coordinates needed to expose \emph{some} edge.
+
+\paragraph{Then minimize the number of coordinates exposing any edge.}
+Choose a smallest exposing set $W$ over all missing pairs $ij$ in $S$.
+The bound just proved makes $W\cup\{i,j\}$ a proper subset of $S$,
+so the scalar vanishes on it. Minimality of $W$ keeps the graph on
+remaining vertices unchanged after any smaller elimination inside $S$.
+Each vertex of $W$ must be adjacent to $i$, to $j$, or to both. A vertex
+adjacent to neither would leave three pairwise nonadjacent vertices just
+before its own elimination if we saved it for last. The upper triangular
+blocks on that triple could expose no edge. Two vertices of the same
+type share a neighbor and hence are nonadjacent.
+Lemma~\ref{lem:independent} rules out such a pair by eliminating all the
+other vertices of $W$ first. Its key fact is specific to dimension two.
+If $a_i b_i=0$ and $a_i,b_i$ are nonzero, then $\ker a_i$ is precisely the
+line spanned by $b_i$. This turns a zero interaction into a dependence
+of two columns. At most one vertex of each type remains, giving $|W|\le3$.
+
+\subsection{From the proof to a finite search}
+The algorithm never constructs $S$. It tries supports of size at most
+five. Three values per variable detect a nonzero numerator, possibly
+at a pole. A line through that point finds a regular witness.
+Nine values detect a new interaction at a regular point. A second
+line search preserves the old interactions. The verified program
+simplifies both local tests by using 42 values and checking regularity
+directly (Sections~\ref{sec:algorithm} and~\ref{sec:complexity}).
+
+There are $O((m+1)^5)$ constant-size scalar tests. Trying all triples
+and ordered pairs has the same cost. With at most $m(m-1)$ changes,
+this gives $O((m+1)^7)$ instructions per active transfer.
+
+What if a terminal vanishes? First keep only blocks with nonzero
+inputs, then only those with nonzero outputs among the survivors.
+When a restricted scalar vanishes, ask whether moving on these blocks
+can activate another terminal. Each coordinate of that terminal is again
+a scalar transfer. If none can be activated, elimination certifies that
+the full scalar vanishes (Section~\ref{sec:activation}).
+
+Each of these two levels makes $O((m+1)^2)$ calls to the next.
+This gives $O((m+1)^{11})$ per entry. We test at most $np$ entries
+on each of at most $1+\min(n,p)$ passes, including the final one.
+
+\linespread{1.05}\selectfont
+\section{From rank augmentation to a scalar transfer}\label{sec:reduction}
+Keep the factorization from Section~\ref{sec:occurrences}. We work directly
+with $A(x)=A_0+UXV$ in its original dimensions. For a block of size
+$d_i\in\{1,2\}$, $X=X(x)$ acts by $x_i I_{d_i}$. Write
+$d=\sum_i d_i$ and $[m]=\{1,\ldots,m\}$.
+
+Take a numeric base point $t$ and a pivot $P=M[I,J]$ of order
+$r=\rk M$ in $M=A(t)$. Start with $t=0$. Let
+\[
+ C=-V_{:,J}P^{-1}U_{I,:},\quad
+ L=U-M_{:,J}P^{-1}U_{I,:},\quad
+ R=V-V_{:,J}P^{-1}M_{I,:}.
+\]
+The empty pivot is allowed. The Schur complement of
+$P+U_{I,:}XV_{:,J}$ in $A(t+x)$ equals the complementary rows and
+columns of
+\begin{equation}\label{eq:schur}
+ L X(I-CX)^{-1}R .
+\end{equation}
+Indeed, first use constant row and column operations on $M$ to leave only
+$P$ and zeros. The lower-right block of the update becomes
+$L_{\bar I,:}X R_{:,\bar J}$. Eliminating the perturbed pivot gives
+\eqref{eq:schur} by $(I+DE)^{-1}=I-D(I+ED)^{-1}E$.
+The determinant of that pivot is $\det P\det(I-CX)$.
+
+\subsection*{The task at one residual entry}
+For a row $a$ of $L$ and a column $b$ of $R$, set
+\begin{equation}\label{eq:h}
+ h(x)=aX(I-CX)^{-1}b,\qquad
+ v=X(I-CX)^{-1}b=X(b+Cv).
+\end{equation}
+All functions are regular at zero. We seek either an identity $h=0$, or
+a point with $h\ne0$ and $\det(I-CX)\ne0$, called a \emph{regular witness}.
+For a residual position $(i,j)$ the determinant on the pivot rows and
+columns extended by $i,j$, with these indices last, is
+\[
+ \det P\cdot\det(I-CX)\,h(x).
+\]
+A regular witness therefore increases the numeric rank. Conversely, over
+$\F(x)$ the perturbed pivot is invertible since its determinant is
+nonzero at zero. If every residual entry is identically zero, block
+elimination gives rank $r$ over that field. In particular, even a
+specialization at which the pivot becomes singular cannot give higher
+rank, since all larger minors vanish as polynomials. There are at most
+$\min(n,p)$ increases.
+
+\subsection*{Translation and restriction}
+For a regular point $z$ let $Z=X(z)$ and define
+\begin{equation}\label{eq:translate}
+ b'=(I-CZ)^{-1}b,\qquad a'=a(I-ZC)^{-1},\qquad C'=(I-CZ)^{-1}C .
+\end{equation}
+The resolvent identity gives
+\[
+ h(z+x)=h(z)+a' X(I-C'X)^{-1}b',\qquad
+ \det(I-C(Z+X))=\det(I-CZ)\det(I-C'X).
+\]
+Translations compose by addition. In particular, a witness in translated
+coordinates lifts by addition whenever $h(z)=0$.
+
+Write $h_S$ for setting variables outside $S$ to zero. Only the blocks in
+$S$ are needed. To \emph{eliminate} a set $W$, translate by indeterminates
+on $W$ and keep only the remaining blocks. This is an argument over a
+rational function field. The algorithm uses numeric translations.
+
+\section{The interaction graph}\label{sec:interaction}
+A vertex $i$ is active on the input side if $b_i\ne0$ and active on the
+output side if $a_i\ne0$. For now assume all vertices are active on both
+sides. We remove this assumption in Section~\ref{sec:activation}. Define
+\[
+ H_{ij}=a_i C_{ij} b_j,\qquad H^W_{ij}=a_i^W C_{ij}^W b_j^W
+ \quad(i,j\notin W).
+\]
+Superscript $W$ denotes elimination. Let $X_W$ be the block diagonal
+matrix on $W$ and put $R_W=X_W(I-C_{WW}X_W)^{-1}$. Block
+elimination in \eqref{eq:translate} gives
+\begin{align}
+ b_i^W&=b_i+C_{iW}R_W b_W,& a_i^W&=a_i+a_W R_W C_{Wi},\nonumber\\
+ C_{ij}^W&=C_{ij}+C_{iW}R_W C_{Wj}.\label{eq:elim}
+\end{align}
+Setting the eliminated variables back to zero recovers the original blocks.
+Thus a nonzero block or interaction persists under formal elimination.
+A numeric choice of values could destroy it. This is why the algorithm
+must check preservation when it chooses those values.
+
+If all one- and two-variable restrictions of $h$ vanish, the coefficients
+of $x_i,x_i^2,x_i x_j$ give
+\begin{equation}\label{eq:jets}
+ a_i b_i=0,\quad H_{ii}=0,\quad H_{ij}=-H_{ji}\quad(i\ne j).
+\end{equation}
+Consequently $d_i=2$. Draw the undirected edge $ij$ when $H_{ij}\ne0$.
+In each block choose the first basis vector $b_i$ and a second vector on
+which $a_i$ takes value one. Hence
+\begin{equation}\label{eq:frame}
+ b_i=\e,\qquad a_i=\g,\qquad
+ C_{ij}=\begin{pmatrix}P_{ij}&Q_{ij}\\ H_{ij}&K_{ij}\end{pmatrix}.
+\end{equation}
+The symbols $P,Q,K$ in local arguments refer to these scalar arrays.
+
+\subsection*{A normalization that preserves all relevant tests}
+The proofs of the next two sections are simpler when a walk cannot
+stay in the same block for two consecutive steps in the series for $h$.
+We may arrange $C_{ii}=0$ simultaneously. First replace $C$ by $C+b f$
+for a row $f$, with $f_i=(K_{ii}-P_{ii},-Q_{ii})$. Now $C_{ii}=K_{ii}I$.
+Subtracting these scalar diagonal blocks amounts to the invertible changes
+$x_i\mapsto x_i/(1-K_{ii}x_i)$ in the sense that the transfer with the
+scalar blocks equals the transfer without them evaluated at the new variables.
+Each change fixes zero.
+
+For clarity, the feedback $C\mapsto C+bf$ divides $h$ by
+$1-fX(I-CX)^{-1}b$. With $Z$ supported on $W$, set
+$\beta=(1-fZ b')^{-1}$ and $g=f(I-ZC)^{-1}$. The new translated data are
+\[
+ b'_*=\beta b',\qquad a'_* =a'+\beta h(z)g,\qquad
+ C'_* =C'+\beta b'g .
+\]
+These follow by the rank-one inverse formula. If $h_W=h_{W\cup\{i\}}=0$,
+then $h(z)=0$ and $a'_i b'_i=0$. Hence for $i,j\notin W$ the new
+$H_{ij}^W$ is $\beta H_{ij}^W$. Eliminating scalar diagonal blocks has
+just the indicated change of variables on $W$ for off-diagonal $H_{ij}^W$.
+This proves preservation in every use below. Basis changes within the
+blocks preserve the quantities exactly.
+
+\section{Eliminating all but three vertices}\label{sec:triple}
+\begin{lemma}[Pair and triangle]\label{lem:triple}
+Suppose all vertices are active on both sides and each restriction to at
+most two vertices vanishes. In the frame \eqref{eq:frame} with
+$C_{ii}=0$, every edge satisfies
+\begin{equation}\label{eq:adj}
+ C_{ji}=\ad(C_{ij}).
+\end{equation}
+If the graph is complete or has no edges, then $h=0$.
+\end{lemma}
+\begin{proof}
+For an edge $ij$ write
+\[
+ C_{ij}=\begin{pmatrix}p&q\\u&t\end{pmatrix},\qquad
+ C_{ji}=\begin{pmatrix}r&s\\-u&w\end{pmatrix},\qquad u\ne0 .
+\]
+In $h_{\{i,j\}}$ the respective coefficients of $x_i^2x_j$ and
+$x_ix_j^2$ are $u(r-t)$ and $u(w-p)$ by expanding \eqref{eq:h}.
+Thus $r=t,w=p$. The coefficient of $x_i^2x_j^2$ is now
+$u^2(q+s)$, so $s=-q$, proving \eqref{eq:adj} in every characteristic.
+
+If there are no edges, all $C_{ij}$ are upper triangular. Each block of
+$v$ remains in $\F(x)\e$, and $h=0$. For a complete graph write
+$v_i=(s_i,y_i)\T$. Since $v_i$ is proportional to $(b+Cv)_i$,
+\[
+ y_i=s_i(Hs+Ky)_i-y_i(Ps+Qy)_i.
+\]
+Summing gives
+\[
+ h=\sum_i y_i=s\T Hs+s\T(K-P\T)y-y\T Qy .
+\]
+Equation~\eqref{eq:adj} and the zero diagonal blocks make $H,Q$ alternating
+and $K=P\T$. All three terms vanish.
+\end{proof}
+
+\begin{lemma}[Minimal nonzero scalar restriction]\label{lem:scalar}
+Suppose $S$ is inclusion-minimal with $h_S\ne0$, $|S|\ge6$ and all
+initial input and output blocks are nonzero. Then $H[S]$ has no triangle.
+There exist a nonedge $ij$ of $H[S]$ and
+$W\subseteq S\setminus\{i,j\}$ with $|W|\le |S|-3$ and $H_{ij}^W\ne0$.
+\end{lemma}
+\begin{proof}
+Leave any three vertices $T\subset S$ and eliminate $S\setminus T$,
+always restricting initially to $S$. The constant term is zero, the residual
+transfer is nonzero, and every proper restriction of it is zero. Activity
+persists. Lemma~\ref{lem:triple} forbids both a triangle and an empty graph
+on the three remaining vertices. Original edges persist, so $H[S]$ is
+triangle-free.
+
+Every triangle-free graph on six vertices has three pairwise nonadjacent
+vertices. Indeed, for one vertex, either three neighbors are independent
+or three nonneighbors contain a nonadjacent pair. Leave such a triple
+$T$ and eliminate the others. Some edge must appear, proving the claim
+with $W=S\setminus T$.
+\end{proof}
+
+The order of the quantifiers matters. We now know that \emph{some}
+missing interaction can be exposed without using all the vertices of
+$S$ outside its two endpoints. We can therefore work inside a proper
+restriction where the scalar is identically zero. The next lemma uses
+that identity to shorten the exposing set.
+
+\section{A local lemma for independent vertices}\label{sec:local}
+The following lemma is applied after a first group of vertices has been
+eliminated. All data in it can therefore be over a rational function field.
+We ask whether a set $D$ of independent vertices can create an interaction
+between two endpoints $i,j$ even though no member of $D$ does so by itself.
+The second hypothesis below tests the same phenomenon in the other
+direction by eliminating a common neighbor of two members of $D$.
+
+\begin{lemma}\label{lem:independent}
+Consider a transfer on $\{i,j\}\cup D$ with all blocks active and $h=0$.
+Suppose $i,j$ are nonadjacent, $|D|\ge2$, $D$ is independent, every
+$k\in D$ is adjacent to $j$, and either all or none of $D$ are adjacent
+to $i$. Assume
+\begin{align}
+ H_{ij}^{\{k\}}&=0 &&(k\in D),\label{eq:first-test}\\
+ H_{kl}^{\{j\}}&=0 &&(k,l\in D,\ k\ne l).\label{eq:second-test}
+\end{align}
+Then $H_{ij}^{D}=0$. The reverse interaction vanishes as well.
+\end{lemma}
+\begin{proof}
+The normalization of Section~\ref{sec:interaction} applies since $h=0$
+on this whole vertex set. Put $e=\e$ and $u=\g$.
+
+\smallskip\noindent\textbf{One common endpoint.}
+If $i$ is isolated,
+$C_{ik}$ and $C_{ij}$ are upper triangular. The coefficient of $x_k$ in
+$H_{ij}^{\{k\}}$ from \eqref{eq:elim} is
+\[
+ H_{ik}(P_{kj}-P_{ij})+H_{kj}(K_{ik}-K_{ij}).
+\]
+Consequently $K_{ik}=K_{ij}$ and $uC_{iD}=K_{ij}a_D$.
+Because the $D$ blocks are upper triangular, $a_i^D$ is proportional to
+$u$. Now $u C_{ij}^D=K_{ij} a_j^D$ by \eqref{eq:elim}, and
+$a_j^D b_j^D=0$ gives the result.
+
+\smallskip\noindent\textbf{Two common endpoints.}
+Suppose both endpoints see every member of $D$. For this proof only,
+write $M_k=C_{kj}$, and put
+\[
+ c_k=M_k e,\qquad \delta_k=\det M_k .
+\]
+Then $C_{jk}=\ad M_k$ by Lemma~\ref{lem:triple}, and $e,c_k$ form a
+basis since $H_{kj}\ne0$. The key identity is
+\begin{equation}\label{eq:key}
+ C_{kl}c_l+M_k(\ad M_l)e=P_{kl}c_k+\delta_l e\qquad(k,l\in D).
+\end{equation}
+For $k=l$ it follows from $C_{kk}=0$. For $k\ne l$ eliminate $j$ at
+$x_j=z$. The input at $k$ is $e+zc_k$, its output is a nonzero row
+annihilating that vector, and the new block is
+$C_{kl}+zM_k\ad M_l$. By \eqref{eq:second-test} the following two columns
+are dependent over $\F(z)$.
+\[
+ e+zc_k,\qquad
+ (C_{kl}+zM_k\ad M_l)(e+zc_l)
+ =P_{kl} e+z B+z^2 \delta_l c_k,
+ \quad B=C_{kl}c_l+M_k(\ad M_l)e.
+\]
+Write $B=\alpha e+\gamma c_k$. In the basis $e,c_k$, dependence says
+\[
+ 0=\det\begin{pmatrix}1&P_{kl}+z\alpha\\ z&z\gamma+z^2 \delta_l\end{pmatrix}
+   =z(\gamma-P_{kl})+z^2(\delta_l-\alpha).
+\]
+Comparing coefficients gives $\gamma=P_{kl}$ and $\alpha=\delta_l$.
+This proves \eqref{eq:key} without dividing by any $\delta_k$.
+
+\noindent\textbf{Eliminating all of $D$.}
+Write $v_D=R_D b_D$. Its $k$th block is $s_k e$ since the internal
+blocks are upper triangular. Write $P_D=(P_{kl})_{k,l\in D}$, so that
+\begin{equation}\label{eq:s}
+ s_k=x_k\big(1+(P_Ds)_k\big).
+\end{equation}
+The $s_k$ can be used as independent variables because
+$x_k=s_k/(1+(P_Ds)_k)$ is the rational inverse. This correspondence
+also works on every coordinate axis.
+
+Put $\delta=\sum_l \delta_l s_l$. We claim that the $k$th block of
+$w=R_D C_{Dj} b_j^D$ is
+\begin{equation}\label{eq:w}
+ w_k=s_k(c_k+\delta e).
+\end{equation}
+Indeed $b_j^D=e+\sum_l(\ad M_l)e\,s_l$. Substitute the proposed $w$ in
+its defining system $w=X_D(C_{Dj} b_j^D+C_{DD}w)$. Before multiplication
+by $x_k$, the right-hand side in block $k$ equals
+\begin{align*}
+ c_k+\sum_l s_l\big(M_k(\ad M_l)e+C_{kl}c_l\big)
+       +\delta\sum_l P_{kl}s_l e
+   &=c_k+(P_Ds)_k c_k+\delta e+\delta(P_Ds)_k e\\
+   &=(1+(P_Ds)_k)(c_k+\delta e)
+\end{align*}
+by \eqref{eq:key}. Equation~\eqref{eq:s} and uniqueness give \eqref{eq:w}.
+
+Let $p=P_{ij}$, $u_k=C_{ik}e$ and $U=\sum_k s_k u_k$. Then
+\begin{equation}\label{eq:axes}
+ b_i^D=e+U,\qquad
+ C_{ij}^D b_j^D=p e+\sum_k s_k V_k+\delta U,\qquad
+ V_k=C_{ij}(\ad M_k)e+C_{ik}c_k.
+\end{equation}
+Crucially, $e,u_k$ are independent for every $k$ since $H_{ik}\ne0$.
+On the $s_k$-axis the two columns in \eqref{eq:axes} are dependent by
+\eqref{eq:first-test} and the fact that $a_i^{\{k\}}$ annihilates
+$b_i^{\{k\}}$. In the basis $e,u_k$ their determinant has the same form
+as in the proof of \eqref{eq:key}. Writing $V_k=\alpha_k e+\gamma_k u_k$, the determinant on this axis is
+\[
+ s_k(\gamma_k-p)+s_k^2(\delta_k-\alpha_k)=0 .
+\]
+Thus $V_k=p u_k+\delta_k e$. Substituting for every $k$ proves the exact identity
+\[
+ C_{ij}^D b_j^D=(p+\delta)b_i^D.
+\]
+Testing the individual axes alone would miss products $s_k s_l$ for
+$k\ne l$. Equation~\eqref{eq:w} has already collected all quadratic
+terms in $\delta U$. These are precisely the products needed for the
+factorization above. Left multiplication by $a_i^D$ gives $H_{ij}^D=0$. Finally
+$H_{ji}^D=-H_{ij}^D$ by the coefficient of $x_ix_j$ after eliminating
+$D$, since $h=0$ on the full system.
+\end{proof}
+
+\noindent\textbf{Where dimension two enters.}
+A nonzero output row annihilating a nonzero input determines its line.
+Each pair of columns above can therefore be tested for dependence by a
+single determinant. In larger dimension annihilation by the same row need
+not imply dependence.
+
+\section{The five-variable test and three-variable shifts}\label{sec:finite}
+\begin{theorem}[Local alternative]\label{thm:alternative}
+Assume all input and output blocks are active. If $h\ne0$, then at least
+one of the following holds.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Some $h_T$ with $|T|\le5$ is nonzero.
+\item There are distinct $i,j$ with $H_{ij}=0$ and a set
+$W\subseteq [m]\setminus\{i,j\}$ of size at most three with $H_{ij}^W\ne0$.
+\end{enumerate}
+The second outcome can also occur when $h=0$ (see Section~\ref{sec:limits}
+with three intermediate vertices).
+\end{theorem}
+\begin{proof}
+Suppose (i) fails. Choose $S$ inclusion-minimal with $h_S\ne0$.
+By Lemma~\ref{lem:scalar} choose a pair $i,j$ and a set $W$ exposing a
+nonedge in $S$, minimizing $|W|$ \emph{over all pairs in $S$}. Then
+$|W|\le |S|-3$. Thus every set of vertices used in eliminating
+$W$ while retaining $i,j$ lies in the proper restriction
+$W\cup\{i,j\}\subsetneq S$. The scalar transfer there is identically zero.
+For any smaller elimination set in $S$ all interactions between remaining
+vertices keep their zero/nonzero pattern.
+
+No $k\in W$ can be adjacent to neither endpoint. Otherwise first eliminate
+$W\setminus\{k\}$. On the remaining three vertices $i,j,k$ all the
+interactions are zero. The upper triangular blocks in \eqref{eq:frame}
+then keep $H_{ij}$ zero on eliminating $k$, a contradiction.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,vertex/.style={draw=sea,circle,fill=white,inner sep=2pt,minimum size=17pt,font=\small},
+ ed/.style={line width=.95pt,draw=sea},none/.style={dotted,draw=gray,line width=.7pt}]
+\foreach \offset/\cap/\a/\b in {0/{$i$ only}/1/0,5/{$j$ only}/0/1,10/{both}/1/1}{
+ \begin{scope}[shift={(\offset,0)}]
+ \draw[none] (0,0)--(3.25,0);
+ \ifnum\a=1 \draw[ed] (0,0)--(1.625,.68) (0,0)--(1.625,-.68);\fi
+ \ifnum\b=1 \draw[ed] (3.25,0)--(1.625,.68) (3.25,0)--(1.625,-.68);\fi
+ \node[vertex] at (0,0) {$i$};\node[vertex] at (3.25,0) {$j$};
+ \node[vertex] at (1.625,.68) {$k$};\node[vertex] at (1.625,-.68) {$l$};
+ \node[font=\sffamily\small,color=ink] at (1.625,-1.35) {\cap};
+ \end{scope}}
+\end{tikzpicture}
+
+{\small\textbf{Figure 2.} The three possible types for $k,l$. The dotted
+pair $ij$ is the missing edge. Vertices of the same type share a neighbor
+and are therefore nonadjacent.}
+\end{center}
+Classify $W$ by these three adjacency types. If two vertices $k,l$ have
+the same type, first eliminate $W\setminus D$ where $D=\{k,l\}$. They
+remain independent because the original graph is triangle-free and smaller
+eliminations preserve the pattern. Call their common neighbor $j$,
+swapping endpoints if needed. The target interaction is still nonzero
+after the full elimination in either orientation. To apply Lemma~\ref{lem:independent}, check its two
+hypotheses separately.
+\begin{itemize}
+\item Eliminating $k$ or $l$ next uses $|W|-1$ vertices altogether.
+By minimality the missing edge $ij$ stays absent. This is
+\eqref{eq:first-test}.
+\item Eliminating $j$ next also uses $|W|-1$ vertices. Now the
+missing edge $kl$ stays absent by the same minimality, giving
+\eqref{eq:second-test}.
+\end{itemize}
+The lemma shows that eliminating both $k$ and $l$ cannot expose $ij$,
+a contradiction. Thus $W$ contains at most one vertex of each type,
+as required.
+\end{proof}
+
+\section{Turning the alternative into an algorithm}\label{sec:algorithm}
+
+\subsection*{Interpolation and regular points}
+Use a grid of $B=32(m+2)^3$ distinct elements. The constants $0,1$
+are available separately. Put $\Delta=\det(I-CX)$. The bordered determinant
+\[
+ P_h(x)=\det\begin{pmatrix}I-CX&b\\-aX&0\end{pmatrix}=\Delta h(x)
+\]
+has individual degree at most $d_i\le2$ in $x_i$ by column multilinearity.
+So does $\Delta$. A restriction to five or fewer variables is zero precisely
+when $P_h$ vanishes on a three-point grid in those variables. A nonzero
+evaluation $y$ of $P_h$ may have $\Delta(y)=0$. On the line $\lambda y$,
+$P_h$ is nonzero at $1$ and $\Delta$ at $0$, so trying distinct scalars
+finds a regular witness.
+
+For a translation on $W$, the entries of $a',b',C'$ have denominator
+$\Delta_W$ and numerators of individual degree at most two by Cramer's
+rule. Thus $H^W_{ij}$ has numerator of individual degree at most six over
+$\Delta_W^3$. Multiplying that numerator by $\Delta_W$ gives individual
+degree at most eight. A nine-point grid per variable finds a regular point
+exposing any interaction that can appear. Testing $H'$ only at regular grid
+points suffices.
+
+\subsection*{Preserving earlier progress}
+After finding a desired translation $y$, test $\lambda y$. Keep one
+nonzero coordinate of every previously active block and all previously
+nonzero directed interactions, together with the new interaction.
+For the block test the code need only check that the block stays nonzero. Each old
+condition has a nonzero numerator at $\lambda=0$ and the new one at
+$\lambda=1$. On this line the degrees of the numerators of individual
+entries are at most $d\le 2m$, those of interactions at most $3d$.
+The degree of the product of these constraints, including regularity,
+is bounded by
+\[
+ d\left(1+2m+3(m(m-1)+1)\right) < B-1.
+\]
+This also covers the simpler preservation tests used below. Evaluate
+conditions separately. There is no need to form the product.
+A nonzero value of $h$ at any regular trial ends the search.
+
+\subsection*{All blocks active}
+First test the scalar restrictions on up to five variables. If all are zero,
+search for a missing interaction exposed by up to three other variables.
+If none exists, Theorem~\ref{thm:alternative} certifies $h=0$. Otherwise
+translate while preserving progress and repeat. A translation with zero
+constant preserves the identity question by \eqref{eq:translate}.
+At most $m(m-1)$ iterations can strictly increase the directed interaction
+count. We use directed counts to avoid assuming skew symmetry at a new
+point before the next restriction test.
+
+\smallskip
+\noindent\textbf{Algorithm 1. Search for a regular witness with all blocks active.}
+\begin{enumerate}[label=\arabic*.,leftmargin=1.75em,itemsep=1pt,topsep=4pt]
+\item Set the accumulated displacement $t=0$.
+\item Compute the translated data at $t$ from the original transfer.
+If a scalar test succeeds, find a regular witness $y$ in these coordinates
+and return $t+y$.
+\item For each support $W$ of size at most three, try the regular grid
+points on $W$ and test all missing pairs outside $W$. If none appears,
+return the identity $h=0$.
+\item On the first successful line choose a regular shift $z$ preserving
+activity, old interactions and a new interaction. Set $t\gets t+z$
+and go back to step 2.
+\end{enumerate}
+
+\section{Removing the activity hypothesis}\label{sec:activation}
+Write $h(C,a,b)$ to display the dependence on the terminal vectors.
+The preceding algorithm accepts a transfer on any subset, provided its
+input and output blocks are all nonzero. We use it in two further routines.
+After any successful activation, update the current base point. If the
+constant at a regular trial is nonzero, return that witness immediately.
+
+\subsection*{Every input active, arbitrary output}
+Let $L=\{j:a_j\ne0\}$. If $L$ is empty the answer is zero. First test
+$h_L=h(C_{LL},a_L,b_L)$ by the all-active algorithm. Any witness lifts
+by setting the other variables to zero. If $h_L=0$, for each $i\notin L$
+and each coordinate column $e$ of block $i$ test whether
+\begin{equation}\label{eq:newout}
+ a_L R_L C_{Li} e
+\end{equation}
+is identically zero. This is a coordinate of the new output $a_i^L$.
+Its input $C_{Li}e$ might have zero blocks. Choose a nonzero scalar $c$
+such that
+\[
+ \widetilde b_L=b_L+c C_{Li}e
+\]
+has all blocks nonzero. Each block forbids at most one scalar. The transfer
+with $\widetilde b_L$ is $c$ times \eqref{eq:newout} by linearity, and its
+denominator is unchanged. This is a valid all-active call.
+
+A nonzero answer yields a translation activating $a_i$ while retaining
+all the old active input and output blocks by the line procedure. Repeat
+with the larger $L$. If every test is zero, formally eliminate $L$.
+The constant term is $h_L=0$ and the output on the complement vanishes,
+so the full transfer is identically zero.
+
+\subsection*{Arbitrary input and output}
+Let $D=\{i:b_i\ne0\}$. If $D$ is empty the answer is zero. Test $h_D$
+by the preceding routine. If it vanishes, for each $j\notin D$ and each
+coordinate row $e^\mathsf{T}$ of block $j$, test
+\[
+ e^\mathsf{T} C_{jD}R_D b_D .
+\]
+This transfer has all inputs active and its output is allowed to be sparse.
+It is a coordinate of $b_j^D$. A witness activates the new input block by
+a translation preserving the old inputs. The verified program also
+preserves the old nonzero outputs in this step. If all tests vanish,
+eliminating $D$ leaves zero constant and zero input on the complement.
+
+\subsection*{Implementing a restriction}
+The Lean program factors every coefficient through two coordinates, padding
+unused columns of $U_i$ and rows of $V_i$ with zeros. A Boolean mask
+selects the blocks. In an all-active call we disconnect each excluded
+block by zeroing its block row and column of $C$ and giving it
+$b_i=e_1$, $a_i=e_2^\mathsf{T}$. That block is active and contributes
+$x_i e_2^\mathsf{T} e_1=0$. We discard its coordinate on return.
+A useful early exit on a retained set $S$ tests $a_i b_i=0$ and
+$a_i C_{ij}=0$ for all $i,j\in S$. The first conditions kill the
+linear term and the second give $a_S X_S C_{SS}=0$, killing all
+higher terms. Both tests just scan the indicated blocks.
+
+\subsection*{Termination}
+Each routine enlarges its own active set at most $m$ times. A call in a
+lower routine is made with its own local copy of the data, and only its
+returned witness is used by the caller. In particular, zero answers on
+the perturbed inputs in \eqref{eq:newout} do not change the caller's
+current base point. These two nested reductions have fixed depth.
+Together with Section~\ref{sec:reduction} this proves correctness.
+
+\section{Complexity and fields}\label{sec:complexity}
+\subsection*{Unit-cost model}
+A scalar operation in $\F$ costs one instruction, as does a zero test.
+An index operation, comparison, branch or access to one array cell also
+costs one instruction. A cell contains a scalar, an index or a handle.
+We represent a set of blocks by a Boolean mask. Membership reads
+one cell and building the mask inspects each candidate. We use no
+operation that compares entire arrays or encodes a collection of entries
+in one integer. The input consists of the $m+1$ dense sheets of
+\eqref{eq:pencil} and, when supplied, the grid of Section~\ref{sec:algorithm}.
+Copying them takes $O((m+1)np+B)$ instructions.
+
+\paragraph{Dense subroutines.}
+For dimensions at most $s$, a dot product uses at most $s$
+multiplications and $s$ additions, with a bounded number of accesses
+and index operations per term. A product computes at most $s^2$ dots.
+At each pivot, scan at most $s^2$ cells for a nonzero residual,
+record its row and column and apply a rank-one update to each of a
+constant number of tables. Each cell needs only a bounded number
+of old entries and arithmetic operations. There are at most $s$
+pivots and one unsuccessful scan. This proves an $O((s+1)^3)$ bound
+for either product or elimination, including the padded inverse.
+The same order covers a translation on $s$ blocks.
+
+\paragraph{Active search.}
+For these cost estimates put $M=m+1$. The verified program tests regularity directly on the
+first 42 grid values. A local test involves at most five blocks, hence
+dimension $d\le10$. On a line a scalar numerator times its denominator
+has degree at most $2d$, and an interaction numerator times the regularity
+determinant has degree at most $4d$. Even excluding zero costs just one
+more value. Successive coordinate choices therefore need at most
+$4d+2\le42$ distinct values. The individual degree bounds in
+Section~\ref{sec:algorithm} also justify this choice.
+
+Scan padded tuples of five block--value pairs, or two endpoints and
+three such pairs. Both scans have length $O(M^5)$. Each tuple uses
+bounded work by restricting to its support and the endpoints.
+Once an interaction is found, try at most $B=O(M^3)$ line parameters.
+For each, test the old terminals and all ordered pairs in $O(M^2)$
+work, using only the changed blocks and the endpoints of each test.
+This includes endpoints touched by the shift. Rebuilding the center
+costs $O(M^3)$ per round. At most $m(m-1)+1$ rounds cost $O(M^7)$.
+
+\paragraph{Activation and rank.}
+With lower-level cost $T$, a round tries at most $2m$ terminal
+coordinates and one direct call. At each coordinate, choosing a legal
+probe costs $O(M^4)$ by a grid scan. One lower-level call and a line
+scan of $B$ full translations cost $O(T+M^6)$. At most $M$ rounds
+give $O(M^2(T+M^6))$. The two levels thus cost $O(M^9)$ and
+$O(M^{11})$, respectively. The rank search uses at most
+$np(1+\min(n,p))$ calls. Factoring all coefficients, rebuilding the
+shared matrices on each pass and testing at most $3m$ changes of point
+take $O(N^4)$ more. This gives $O(\mathcal W)$, hence $O(n^{14})$ for
+square pencils with $m=O(n)$ and $O(n^{25})$ for $m=O(n^2)$.
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Computation & Repetitions & Total cost\\
+\midrule
+Active search & $\le m(m-1)+1$ rounds & $O(M^7)$\\
+Output activation & $\le M$ rounds & $O(M^9)$\\
+Input activation & $\le M$ rounds & $O(M^{11})$\\
+Testing residual entries & $\le np(1+\min(n,p))$ calls &
+  $O(np(1+\min(n,p))M^{11})$\\
+Shared tables and final point & $O(N)$ dense solves & $O(N^4)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Why the intermediate sizes stay polynomial}\label{sec:height}
+A direct bound on one update can lose a factor polynomial in $N$.
+Repeating such a bound at every pivot or change of center would give
+no useful estimate. We use two invariants. Each pivot is described by
+a minor of the matrix at the start of its elimination. Each center is
+described by the sum of the displacements accepted since the start of
+its own call.
+
+For $a/b\in\Q$ in lowest terms, $b>0$, define its height as the least
+$H$ with $|a|,b\le2^H$. For a fraction in $\F(u)$, use the least
+common upper bound on the degrees of a polynomial numerator and
+a nonzero polynomial denominator representing it. In both cases
+an operation on heights $H,K$ gives height at most $H+K+1$.
+A dot product of length $s$ therefore costs at most $1+s(H+K+2)$
+in height, including partial sums. For a determinant of order $s$ with
+entry heights at most $H$, the bound
+\[
+                     8(s+1)^4(H+1)
+\]
+suffices. Clear denominators separately in each column. In the rational
+case each resulting integer has magnitude at most $2^{sH}$ and there
+are at most $s!$ products in the determinant. In the polynomial case
+each entry has degree at most $sH$ and addition preserves the maximum
+degree bound. Dividing by the product of the column denominators gives
+the assertion in both cases.
+
+\paragraph{Elimination and translation.}
+For a matrix $M$, let $G$ denote the inverse of its current pivot
+submatrix, extended by zeros. The other three tables are $I-MG$, $I-GM$ and $M-MGM$.
+The entries of $G$ are ratios of minors of $M$. The preceding estimates
+give $64(s+1)^6(H+1)$ for all four tables when the dimensions are
+at most $s$. The temporary values in a pivot update, including division by
+the pivot, fit $512(s+1)^6(H+1)$. Substitution in \eqref{eq:translate}
+gives $10^8 N^{10}(H+1)$ for a translation on at most $m$ blocks when
+the old data and displacement have heights at most $H$.
+
+\paragraph{Position versus temporary storage.}
+Let $H_0$ bound the input heights and $L$ the grid heights. Bound the
+returned displacements of the active solver and the two activation
+layers, in order, by
+\[
+ Y_0=1+((N-1)^2+1)(2L+3),\qquad
+ Y_{i+1}=1+N(L+Y_i+2)\quad (i=0,1).
+\]
+The first solver adds at most $(N-1)^2+1$ vectors formed from grid
+values and line parameters. Each activation layer adds at most $N$
+scaled answers from the preceding level. The rank loop adds at most
+$N-1$ displacements of height $Y_2$. All the other tables are rebuilt.
+In particular, the temporary height of a failed line test never becomes
+the input height of a later round.
+
+More precisely, write $H$ for the height supplied to one scalar
+search. With the corresponding $Y_i$ above, the three peak bounds are
+\[
+ \begin{array}{ll}
+ \text{All terminals active} &10^{26}N^{10}(H+Y_0+1),\\
+ \text{Every input active}   &10^{36}N^{20}(H+Y_1+1),\\
+ \text{General terminals}    &10^{46}N^{30}(H+Y_2+1).
+ \end{array}
+\]
+The first uses one dense translation and solves on at most five blocks.
+Each additional layer passes the translated system, possibly with a
+perturbed input, down one level. Its own line search needs a second
+translation, whose result stays local. The rank pass contributes one
+more factor of $N^{10}$ for evaluation, elimination and shared products.
+Expanding these fixed layers in \leanfile{Peak} gives the common bound
+\begin{equation}\label{eq:height}
+ 10^{54}N^{40}(H_0+Y_2+L+1)
+       \ \le\ 10^{60}N^{44}(H_0+L+1).
+\end{equation}
+
+\subsection*{Rational inputs}
+Use the grid $0,1,\ldots,B-1$. Let $\ell$ be the maximum binary length
+of a reduced input fraction, counting one bit for the sign and one
+digit for zero. Take $\ell=0$ on an empty array. Put
+\[
+          d_*=10^{64}N^{47},\qquad D=(\ell+1)d_* .
+\]
+Since $B\le256N^3$, substituting $H_0=\ell$ and $L=B$ in
+\eqref{eq:height} bounds the height of every stored rational by $D$.
+Its binary length is at most $2D+3$.
+
+For each gate, form the ordinary cross products, normalize
+the sign and divide numerator and denominator by their positive gcd.
+Each product has magnitude at most $2^{2D}$, the unreduced numerator
+at most $2^{2D+1}$. The Euclidean algorithm starts with the absolute
+raw denominator as divisor. In two divisions the positive divisor at
+least halves, giving at most $4D+1$ Euclidean rounds per gate. Dividends,
+divisors, quotients, products of quotient and divisor, and remainders
+are all bounded by $2^{2D+1}$. These estimates concern the arithmetic
+on the executed path. Ordinary binary multiplication and long division
+now give polynomial bit cost per gate.
+
+\subsection*{An arbitrary field without a grid}
+Introduce one indeterminate $u$ and use $1,u,\ldots,u^{B-1}$. Extension
+preserves symbolic rank since it preserves the vanishing of each minor.
+The entries of $\F$ have height zero in $\F(u)$. With $H_0=1$ and
+$L=B$, \eqref{eq:height} gives height at most $d_*$ throughout.
+Store each fraction as two coefficient arrays of length $d_*+1$.
+A zero test scans the numerator. A gate uses convolution to form
+$P/Q$ with $\deg P,\deg Q\le2d_*$ and $Q\ne0$. To restore the storage
+bound solve the homogeneous linear system
+\[
+             RQ-SP=0,\qquad \deg R,\deg S\le d_* .
+\]
+The height bound supplies a nonzero solution among $2d_*+2$
+unknowns and $3d_*+1$ equations. Any such solution has $S\ne0$,
+since $S=0$ forces $R=0$. Elimination and a free column therefore
+recover a short representation $R/S$ using $O((d_*+1)^3)$ instructions
+over $\F$. Including initialization, the cost is
+$O(\mathcal W N^{141})$. This conservative simulation avoids any
+assumption on the number or enumeration of base-field elements.
+
+\paragraph{The final point.}
+At a maximizing point some minor of order $r_*$ is nonzero.
+Its degree in $x_i$ is at most two. By multilinearity, a term taking
+three or more columns from $A_i$ vanishes by dependence. Replace one coordinate
+at a time by one of three distinct values, testing the rank after each
+trial. One trial keeps this minor nonzero. The program may accept
+any trial maintaining rank, so the minor used to justify the next
+step may change. A last elimination returns its indices. We return
+these indices, the rank and one of three labels per variable.
+
+Over an explicit finite field with efficient arithmetic, one also gets
+polynomial bit time. Using $\F_4(u)$ over $\F_2$ permits a final point
+in $\F_4^m$. A prescribed triple works as in Corollary~\ref{cor:completion}.
+
+\paragraph{Bit-time interpretation.}
+Indices are positions, counts, strides and fixed powers of dimensions.
+Loops carry masks, indices and addresses. Array lengths and loop bounds
+are polynomial in $N$, so indices use $O(\log(N+2))$ bits. Even scanning
+the records at each access takes polynomial time on a Turing machine.
+If $np>0$, the dense input length dominates $N$ up to a constant.
+For $np=0$ return rank zero and empty index lists immediately, counting
+the $m$ output labels in the length if requested.
+This proves Theorem~\ref{thm:main}.\hfill$\square$
+
+\section{Two extensions}\label{sec:extensions}
+\subsection{Binary weights on rank-one updates}
+For context on weights on minors see \cite{hirai}. Weighted linear
+delta-matroid intersection \cite{matoya} provides a related algorithm
+for alternating data. Here only the rank-one variables receive weights.
+Allow any number of independently weighted rank-one terms alongside an
+arbitrary rank-two pencil $B(x)$ as in Theorem~\ref{thm:main}. Put
+\[
+ A(x,y)=B(x)+U\diag(y_1,\ldots,y_t)V,
+\]
+where the $y$ variables are distinct and disjoint from $x$. Give $x$
+weight zero. Fix an order $0\le k\le\min(n,p)$ and allow row scores $\rho_i$, column scores
+$\gamma_j$, and variable weights $w_s$, all signed binary integers.
+
+\begin{corollary}\label{cor:weights}
+One can deterministically maximize
+$\rho(I)+\gamma(J)+w(S)$ over $|I|=|J|=k$ and
+$[y^S]\det A[I,J]\ne0$ as a polynomial in $x$. A maximizing triple
+and an evaluation of $x$ witnessing its coefficient can be found in
+polynomial time, or infeasibility certified.
+\end{corollary}
+\begin{proof}
+By determinant expansion the coefficient, up to sign, is
+\begin{equation}\label{eq:mix}
+ \det\begin{pmatrix} B[I,J]&U[I,S]\\V[S,J]&0\end{pmatrix}.
+\end{equation}
+For example, take the Schur complement of $\diag(y_s^{-1})$ in a matrix
+bordered by $U,-V$ and expand its diagonal. Construct the column matroid
+over $\F(x)$ of
+\[
+ \left[\, I_{n+t}\ \middle|\ 
+ \begin{matrix}B(x)&U\\V&0_{t\times t}\end{matrix}\,\right].
+\]
+Intersect it with the partition matroid having the following quotas.
+\begin{center}
+\begin{tabular}{@{}p{.58\linewidth}cc@{}}
+\toprule
+Part & Quota & Column weight\\
+\midrule
+First $n$ identity columns & $n-k$ & $-\rho_i$\\
+First $p$ columns of the right block & $k$ & $\gamma_j$\\
+Each remaining identity column paired with its corresponding right-block column
+& $1$ & $0,\ w_s$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Seek a common independent set of size $n+t$, so every quota is tight.
+Let $I$ be the original rows whose identity columns were omitted, $J$ the
+original columns chosen, and $S$ the pairs choosing the right-hand option.
+Expanding on the selected unit columns gives \eqref{eq:mix}. The objective
+differs by the fixed constant $-\rho([n])$. Each independence query restricts
+columns of a rank-two pencil and is answered by Theorem~\ref{thm:main}.
+Apply weighted matroid intersection \cite[\S41.3]{schrijver}, then Theorem~\ref{thm:main}
+to the final coefficient.
+\end{proof}
+For a homogeneous $B$, one may assign all its variables a common weight
+$c$ by adding $ck$ and replacing $w_s$ by $w_s-c$, since the coefficient
+in \eqref{eq:mix} has $x$-degree $k-|S|$ when nonzero.
+
+\subsection{Independent nonlinear responses of size two}
+Let $S_i(y_i)$ be rational $2\times2$ matrices in pairwise disjoint groups
+of variables. Work over a common field large enough for sampling,
+passing to an extension if necessary. This preserves the symbolic rank.
+Assume we can compute in polynomial time regular samples whose vectors
+\[
+ \pi(S)=(1,S,\det S)\in\F\oplus\F^{2\times2}\oplus\F
+\]
+span the coefficient space of $\pi(S_i)$ after clearing denominators.
+For a fixed number of variables per group and polynomial degree bounds
+on numerators and denominators, evaluate on a sufficiently large grid,
+discarding poles. Indeed, a linear functional vanishing on all regular
+samples gives a polynomial after clearing denominators. Multiplying
+by the common denominator once more makes it vanish on the entire
+grid, so interpolation proves the required identity.
+
+\begin{corollary}\label{cor:ports}
+For $A=B(x)+\sum_i U_i S_i(y_i)V_i$, with $B$ as above and independent
+of every $y_i$, the commutative rank reduces in polynomial time to
+Theorem~\ref{thm:main}, given such sampling procedures.
+\end{corollary}
+\begin{proof}
+Each minor of $A$ is separately linear in each vector $\pi(S_i)$ by the
+minor expansion of a rank-two update. Clearing denominators and using
+disjoint variable groups shows that vanishing depends only on their
+respective spans $W_i$. We give a replacement for one group, writing $W$.
+
+If $\det(Q-P)=0$ for all sampled pairs, fix a sample $P$ and let $L$ be
+the linear span of the differences $Q-P$. Each difference is singular,
+and pairwise differences are singular. Polarizing the determinant shows
+that $\det$ vanishes on $L$. Thus $P+Z$ with $Z$ a generic linear
+combination of a basis of $L$ gives the same span. Each basis
+direction has rank at most one, as does its image under multiplication
+by $U_i,V_i$ on the left and right.
+
+Otherwise take $P,Q$ with $K=(Q-P)^{-1}$ defined. Let $D(X,P)$ be the
+polar form $\det(X+P)-\det X-\det P$, and set
+\[
+ T_P(a,X,b)=(a,X+aP,b+D(X,P)+a\det P),\qquad
+ J(a,X,b)=(b,\ad X,a).
+\]
+The maps are linear and invertible, preserving $ab-\det X$.
+The composition $T=T_P J T_K J$ sends $(1,0,0),(0,0,1)$ to
+$\pi(P),\det K\,\pi(Q)$. Hence
+$T^{-1}W=\F\oplus L\oplus\F$ for some matrix space $L$.
+The determinant cannot vanish identically on $L$. Otherwise the outer
+coordinates of $T^{-1}\pi(S_i)$ have product zero in the rational
+function field. One coordinate is then identically zero, contradicting
+the two sampled points. For a generic linear combination $Z$ of a basis of
+$L$, $\pi(Z)$ thus spans this entire space by its constant, linear and
+quadratic terms. The identity
+\[
+ T\pi(Z)=\det(I+KZ)\,\pi\big(P+Z(I+KZ)^{-1}\big)
+\]
+follows by inversion or polynomial expansion. For an external matrix $E$,
+implement the replacement by
+\[
+ \begin{pmatrix}E+UPV&UZ\\-V&I+KZ\end{pmatrix}.
+\]
+The lower-right block is generically invertible. Its Schur complement
+is the desired replacement and its rank contribution is two. Each new
+variable occurs in only two columns. Applying this construction separately
+for each group and subtracting the known auxiliary ranks proves the result.
+\end{proof}
+
+\section{Limits of the local argument}\label{sec:limits}
+\subsection*{A nonzero scalar may require every variable}
+For $m\ge2$ order the first and second coordinates separately and use
+$b_i=e_1,\ a_i=e_2^{\mathsf T}$. Let $E_{ij}$ denote a matrix unit and set
+\[
+ C=\begin{pmatrix}P&Q\\H&P\T\end{pmatrix},\quad
+ P=\sum_{k=2}^{m-1}E_{k,k+1},\quad Q=E_{mm},\quad H=E_{12}-E_{21}.
+\]
+In $v=(s,y)$ we have $s_1=x_1$, $y_2=-x_1x_2$ and
+$y_k=x_k y_{k-1}$ for $k\ge3$. The identity used in
+Lemma~\ref{lem:triple} gives $h=-y_m^2=-(x_1\cdots x_m)^2$.
+Every proper restriction vanishes. This example needs the graph step in
+Theorem~\ref{thm:alternative} when $m>5$.
+
+\subsection*{Why the scalar support is minimized first}
+Take $r\ge3$ intermediate vertices and two more vertices $i,j$. Again
+$b_k=e_1$, $a_k=e_2^{\mathsf T}$. With $T=[r]$, set
+\[
+ C_{TT}=\begin{pmatrix}P&Q\\H&P\T\end{pmatrix},\quad
+ P=E_{31}+\sum_{k=4}^r E_{k,k-1},\quad Q=E_{12}-E_{21},
+\]
+where $H$ is alternating with upper entries one. Set $C_{ik}=\alpha_k E_{21}$
+and $C_{jk}=g_k E_{21}$ using $2\times2$ matrix units, $\alpha=\mathbf1$,
+$g=\mathbf1+e_r$. Use adjugates in reverse and zero blocks between the two
+endpoints and on their diagonals. The scalar transfer is zero by the
+summation identity of Lemma~\ref{lem:triple}, since all pairs obey
+\eqref{eq:adj}, including the nonedge.
+
+Let $D=\diag(x_1,\ldots,x_r)$, $A=(D^{-1}-P)^{-1}$ and
+$B=AQA\T$. The upper-right block of $R_T$ is $(I-BH)^{-1}B$ by block
+elimination. Writing $B=u v\T-v u\T$ with $u=Ae_1,\ v=Ae_2$ shows
+$BHB=(v\T H u) B$. The translated $C_{ij}^T$ is a multiple of
+$E_{21}$ because the two exterior blocks are multiples of $E_{21}$.
+The translation changes only the first component of the row $a_i$
+and the second component of the column $b_j$. Hence
+\[
+ H_{ij}^{T}=-\alpha\T(I-BH)^{-1}B g
+ =\frac{x_1x_2\cdots x_r}{1-v\T H u}.
+\]
+Here $v=x_2 e_2$ and $u_r=x_1x_3\cdots x_r$. This particular interaction
+first appears with all $r$ intermediate vertices. Its denominator is a
+unit at the origin. This proves that no uniform bound can hold for a prescribed missing interaction.
+
+\subsection*{Dimension three defeats the same local alternative}
+Take the direct sum at each vertex of a two-dimensional zero transfer
+with complete graph ($P=Q=K=0$ and $H$ alternating with upper entries one)
+and a one-dimensional directed path with input at vertex $1$, output at
+$m$ and transitions $k\to k+1$ of value one. Share the variable at each
+vertex. For $m>5$ all blocks are active, $h=x_1\cdots x_m$, and the
+initial interaction graph is complete. Neither outcome of
+Theorem~\ref{thm:alternative} holds. This example rules out this particular test. It gives no general lower bound.
+
+\section{Formal verification of the algorithm}\label{sec:formal}
+The main theorem is \texttt{SymbolicRank.edmonds\_rank\_two}
+in \leanfile{Edmonds}. Its conclusion has the following form.
+\begin{center}
+\begin{minipage}{.89\linewidth}
+\ttfamily\small
+\textcolor{sea}{theorem} edmonds\_rank\_two\\
+\hspace*{1em}$\colon$ $\exists$ c $\colon$ Indexed.Controllers, c = Indexed.algorithms $\land$\\
+\hspace*{3.5em}Indexed.Specification c
+\end{minipage}
+\end{center}
+The tuple in \leanfile{RPrograms} contains three executable commands.
+Each is fixed before the dimensions, scalar field or input entries
+are given. The specification quantifies over all $m,n,p$, including
+zero, and all matrices satisfying the rank promise. The routines take
+no pivot, factorization, oracle for the scalar problem or a priori
+input bit bound. A supplied grid must have pairwise distinct elements.
+These input conditions are promises.
+
+\subsection*{Inputs, outputs and guarantees}
+The initial array stores $A_0,A_1,\ldots,A_m$ by rows and then the
+grid, if supplied. The output is an integer $r$ and three arrays.
+The first two list $r$ row and $r$ column indices. The third gives
+one label in $\{0,1,2\}$ per variable. With $I,J$ the listed indices
+and $t$ the decoded point, the proof establishes
+\[
+       \rk_{\F(x)}A(x)=r,\qquad \rk A(t)=r,\qquad
+       \det A(t)[I,J]\ne0 .
+\]
+A minor witnesses the lower bound. The implication from a failed
+search to vanishing of all residual entries gives the upper bound.
+The code writes each index separately.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Command & Input field & Label values & Event bound $U$\\
+\midrule
+\texttt{withGrid} & Any, with grid $g$ & $g_0,g_1,g_2$ & $10^{29}\mathcal W$\\
+\texttt{overQ} & $\Q$ & $0,1,2$ & $10^{29}\mathcal W$\\
+\texttt{anyField} & Any, no grid & $1,u,u^2$ & $10^{230}\mathcal W N^{141}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{How the count is tied to the answer}
+A command in \leanfile{RCore} is a finite tree of returns, arithmetic
+gates, tests, sequencing, branches, bounded loops and calls to fixed
+subcommands. Index literals are below 128. An expression can project one component, do elementary
+arithmetic or a comparison on indices, construct a pair of handles,
+read one array cell, or append one cell. It cannot invoke a host
+function. Arrays are indexed buffers. A checked
+read past the length returns a reference to the scalar constant zero.
+This implements implicit zero vectors and the tails of constant polynomials. Reads of field elements
+are checked separately and must always be valid. Each array handle
+carries a logical length. An append writes one new cell and advances
+that length. The long arrays grow along a single sequence of appends,
+so no step needs to copy a prefix.
+
+The interpreter in \leanfile{RCostExec} computes the output, final
+scalar array and time together. For instance, if two operand
+expressions take $u,v$ instructions, a gate uses $10+u+v$,
+including the scalar reads, arithmetic and append. A test uses $7+u$.
+Each branch charges its condition and the selected arm. No constructor
+accepts a user-supplied running time. Height measurements and validity
+assertions are used in the proof alone.
+
+\subsection*{Why two descriptions of the computation are useful}
+The algebraic proofs are simplest when a matrix is a typed family of
+addresses and every arithmetic result has a new address. The type
+\texttt{Job} in \leanfile{UCore} implements this convention. It records
+arithmetic gates, zero tests and explicit visits. The inductive relation
+\texttt{Stops} in \leanfile{UTermination} witnesses a finite execution.
+It has no rule for division by zero or an invalid scalar read. Each
+gate adds one scalar cell. Thus a run with $g$ gates ends with exactly
+$g$ more scalar cells than it started with.
+
+There is a potential accounting issue here. A function from index pairs
+to addresses could hide an arbitrarily long computation. The proof
+therefore constructs a first-order command for each procedure. A row of
+a matrix, for example, is a base offset and an array handle. Reading
+its $j$th entry computes the offset and accesses just that cell.
+An entire new row must be tabulated by a loop if it is to be stored.
+
+Forgetting the index charges of a command gives a job. The relation
+\texttt{Same} in \leanfile{RReal} matches this job to the typed one
+gate by gate, including the operands and continuations for each test
+outcome. A visit remains for each loop iteration, including one that
+exits early. If there are $g$ gates, $z$ tests and $v$ visits, put
+$E=6g+4z+4v$. For a fixed command $c$,
+\leanfile{RCost} proves that the same execution has instruction count
+$T$ satisfying
+\[
+                 E\le T\le K_c(E+1),\qquad K_c=\texttt{c.factor}.
+\]
+Indeed, each expression has a fixed maximum cost. Sequencing adds the
+two allowances, branching adds the test and the larger allowance,
+and each loop visit pays for a body execution. Induction over the syntax
+and the remaining loop count proves the inequality. The event bounds for the three commands give $E\le U$. The factor $K_c$ is independent of the
+dimensions, field, data and input bit lengths.
+
+\subsection*{From the local lemma to the main theorem}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xll@{}}
+\toprule
+Proof obligation & Typed computation & First-order code\\
+\midrule
+Pivots and rank-one updates & \leanfile{UElim} & \leanfile{RElim}\\
+Factorization & \leanfile{UFactor} & \leanfile{RFactor}\\
+Shared matrices & \leanfile{UFacEntry} & \leanfile{RFacEntry}\\
+Active search & \leanfile{UTinySolve} & \leanfile{RTinyJob}\\
+Two levels of activation & \leanfile{UScalar} & \leanfile{RScalar}\\
+Rank increases & \leanfile{URank} & \leanfile{RRank}\\
+Three-value point and final minor & \leanfile{UShort} & \leanfile{RShort}\\
+Base-field simulation & \leanfile{USim} & \leanfile{RSim}\\
+All three calling conventions & \leanfile{UEntry} & \leanfile{REntry}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+In \leanfile{RProof}, \texttt{Finishes} combines the valid finite
+execution, instruction bound and result. For the rational command,
+\texttt{SmallRationals} covers the same path and the final scalar
+array, including the normalization bounds in \leanfile{UGcd}.
+The compiled examples in \leanfile{UseTheorem} recover the exponents
+$14,155,25$ from the main theorem. The toolchain and manifest in
+\texttt{lean/} pin Lean~4.28.0 and mathlib v4.28.0. After fetching
+the mathlib cache as described in the repository's README, run \href{\repository/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/lean/recheck.sh}{\texttt{bash lean/recheck.sh}}
+from the repository root to replay the proofs, print the axiom dependencies of
+\texttt{SymbolicRank.edmonds\_rank\_two} and run the execution checks.
+
+The kernel proof uses only propositional extensionality, classical
+choice and quotient soundness. The claims about Turing machines,
+the Python implementation and Section~\ref{sec:extensions} are outside
+the Lean theorem. The abstract model leaves memory layout, compiler
+behavior and host runtime unspecified.
+
+\section{Implementation and reproducibility}\label{sec:code}
+The paper, Lean proofs, Python code and test cases are in the companion repository.
+\begin{center}
+\url{https://github.com/tomabou/edmonds-2r}
+\end{center}
+The program \href{\repository/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/rank2.py}{\texttt{rank2.py}}
+uses rational arithmetic from the Python standard library or
+\texttt{python-flint}. For finite fields it accepts prime-field inputs
+and constructs a sufficiently large extension deterministically.
+The output gives a rank, row and column indices, and a specialization.
+Evaluating the indicated minor checks the lower bound. The upper
+bound follows from the stopping criterion proved in
+Sections~\ref{sec:algorithm} and~\ref{sec:activation}.
+
+\subsection*{Reproducing the examples}
+From the repository root, use Python 3.10 or later.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Input & Command\\
+\midrule
+Alternating triangle & \texttt{python rank2.py -{}-stdlib triangle.json}\\
+Seven variables & \texttt{python rank2.py -{}-stdlib -{}-no-shortcuts chain7.json}\\
+Characteristic two & \texttt{python rank2.py extension.json}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first example has rank two. The last requires \texttt{python-flint}.
+Its determinant is $x(x+1)$ and an extension point witnesses rank two.
+
+In the seven-variable example, Figure~1 moves $x_2,x_3$ to illustrate
+the risk of losing an edge. The program tries supports in index order
+and moves $x_1,x_2$ first. Both paths take two moves at rank 14 and
+reach rank 15 at the all-ones point. The command
+\href{\repository/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/scripts/check_walkthrough.py}{\mbox{\texttt{python scripts/check\_walkthrough.py}}}
+uses SymPy~1.14.0 to verify the determinant and both sets of interactions
+symbolically from \texttt{chain7.json}.
+
+\subsection*{Checks by expansion}
+With \texttt{python-flint} 0.9.0, the command
+\texttt{python verify.py -{}-full} runs the checks below.
+The same 400 integer instances are used in each characteristic.
+They have at most five rows, five columns and four variables.
+The test driver expands minors by permutations to find the target
+rank, then independently verifies the returned minor at the given point.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Characteristic & Expanded instances & Augmentations & Structured transfers\\
+\midrule
+$0$   &400&144&12\\
+$2$   &400&184&12\\
+$3$   &400&153&12\\
+$5$   &400&144&12\\
+$101$ &400&144&12\\
+\bottomrule
+\end{tabular}
+\end{center}
+An augmentation is one successful rank pass, even if the gain exceeds one.
+The last column counts four sizes each of the squared-product example,
+a path, and a cancellation between opposite orders. Further checks cover
+sparse outputs and delayed edge creation. The seed $20261226$ is used
+only for test data. The rank algorithm makes no random choices.
+
+\paragraph{Preparation of the manuscript.}
+OpenAI Codex assisted with the exposition, reference checks, figures,
+Python changes and tests, and development of the Lean programs and
+proofs of correctness, instruction bounds and rational size bounds.
+In this revision OpenAI Codex helped compare the related algorithms
+and align the description of formal verification with the Lean specification.
+
+\phantomsection
+\pdfbookmark[1]{References}{refs}
+\begingroup
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{aj}
+N.~R. Aravind and P.~S. Joglekar.
+\href{https://doi.org/10.1007/978-3-319-22177-9_8}{On the expressive power of read-once determinants}.
+In \emph{FCT 2015}, LNCS 9210, 95--105, 2015.
+Full version, \href{https://arxiv.org/abs/1508.06511v1}{arXiv:1508.06511v1}, \S5.
+
+\bibitem{edmonds}
+J.~Edmonds.
+\href{https://doi.org/10.6028/jres.071B.033}{Systems of distinct representatives and linear algebra}.
+\emph{J. Res. Nat. Bur. Standards Sect. B} 71B(4), 241--245, 1967.
+
+\bibitem{ggow}
+A.~Garg, L.~Gurvits, R.~Oliveira and A.~Wigderson.
+\href{https://doi.org/10.1007/s10208-019-09417-z}{Operator scaling: theory and applications}.
+\emph{Found. Comput. Math.} 20, 223--290, 2020.
+
+\bibitem{geelen}
+J.~F. Geelen.
+\href{https://doi.org/10.1007/s004930070031}{An algebraic matching algorithm}.
+\emph{Combinatorica} 20, 61--70, 2000.
+
+\bibitem{hky}
+N.~J.~A. Harvey, D.~R. Karger and S.~Yekhanin.
+\href{https://doi.org/10.1145/1109557.1109679}{The complexity of matrix completion}.
+In \emph{Proc. 17th ACM--SIAM Symposium on Discrete Algorithms}, 1103--1111, 2006.
+
+\bibitem{hirai}
+H.~Hirai. On integral polytopes related to Edmonds' problem.
+\href{https://arxiv.org/abs/2609.19703}{arXiv:2609.19703}, 2026.
+
+\bibitem{hi}
+H.~Hirai and Y.~Iwamasa.
+\href{https://doi.org/10.1007/s10107-021-01676-5}{A combinatorial algorithm for computing the rank of a generic partitioned matrix with $2\times2$ submatrices}.
+\emph{Math. Program.} 195, 1--37, 2022.
+
+\bibitem{il}
+C.~Ikenmeyer and J.~M. Landsberg.
+\href{https://doi.org/10.1016/j.jpaa.2017.02.008}{On the complexity of the permanent in various computational models}.
+\emph{J. Pure Appl. Algebra} 221, 2911--2927, 2017.
+\href{https://arxiv.org/abs/1610.00159v1}{arXiv:1610.00159v1}, Rem.~2.10.
+
+\bibitem{iks}
+G.~Ivanyos, M.~Karpinski and N.~Saxena.
+\href{https://doi.org/10.1137/090781231}{Deterministic polynomial time algorithms for matrix completion problems}.
+\emph{SIAM J. Comput.} 39, 3736--3751, 2010.
+
+\bibitem{iqs}
+G.~Ivanyos, Y.~Qiao and K.~V. Subrahmanyam.
+\href{https://doi.org/10.1007/s00037-018-0165-7}{Constructive non-commutative rank computation is in deterministic polynomial time}.
+\emph{Comput. Complexity} 27, 561--593, 2018.
+
+\bibitem{iwamasa}
+Y.~Iwamasa. Blow-up size for the noncommutative rank of linear symbolic matrices with low-rank coefficients.
+\href{https://arxiv.org/abs/2611.31963v2}{arXiv:2611.31963v2}, 2026.
+
+\bibitem{im}
+S.~Iwata and K.~Murota.
+\href{https://doi.org/10.1137/S0895479893255901}{A minimax theorem and a Dulmage--Mendelsohn type decomposition for a class of generic partitioned matrices}.
+\emph{SIAM J. Matrix Anal. Appl.} 16, 719--734, 1995.
+
+\bibitem{lov79}
+L.~Lov\'asz. On determinants, matchings, and random algorithms.
+In \emph{Fundamentals of Computation Theory}, Akademie-Verlag, Berlin, 565--574, 1979.
+
+\bibitem{lov80}
+L.~Lov\'asz.
+\href{https://doi.org/10.1016/0095-8956(80)90066-0}{Matroid matching and some applications}.
+\emph{J. Combin. Theory Ser. B} 28, 208--236, 1980.
+
+\bibitem{lov89}
+L.~Lov\'asz.
+\href{https://doi.org/10.1007/BF02585470}{Singular spaces of matrices and their application in combinatorics}.
+\emph{Bol. Soc. Brasil. Mat.} 20, 87--99, 1989.
+
+\bibitem{matoya}
+K.~Matoya. A deterministic strongly polynomial algorithm for weighted linear delta-matroid intersection.
+\href{https://hexagonmath.org/2612.04675v2}{Hexagon 2612.04675v2}, 2026.
+
+\bibitem{matoyaBounded}
+K.~Matoya. A deterministic polynomial-time algorithm for Edmonds' problem
+with bounded coefficient rank.
+\href{https://hexagonmath.org/2612.09187v2}{Hexagon 2612.09187v2}, 2026.
+
+\bibitem{matoyaFast}
+K.~Matoya. A deterministic subcubic algorithm for Edmonds' problem
+with rank-two coefficients.
+\href{https://hexagonmath.org/2612.12918v1}{Hexagon 2612.12918v1}, 2026.
+
+\bibitem{pak}
+I.~Pak. Elementary algorithms for skew-symmetric matrix completion and linear matroid parity.
+\href{https://hexagonmath.org/2612.04991v1}{Hexagon 2612.04991v1}, 2026.
+
+\bibitem{schrijver}
+A.~Schrijver. \emph{Combinatorial Optimization: Polyhedra and Efficiency}.
+Springer, 2003, Chapter~41.
+
+\bibitem{schwartz}
+J.~T. Schwartz.
+\href{https://doi.org/10.1145/322217.322225}{Fast probabilistic algorithms for verification of polynomial identities}.
+\emph{J. ACM} 27, 701--717, 1980.
+
+\bibitem{soma}
+T.~Soma.
+\href{https://doi.org/10.1137/130909214}{Fast deterministic algorithms for matrix completion problems}.
+\emph{SIAM J. Discrete Math.} 28, 490--502, 2014.
+
+\bibitem{zippel}
+R.~Zippel.
+\href{https://doi.org/10.1007/3-540-09519-5_73}{Probabilistic algorithms for sparse polynomials}.
+In \emph{Symbolic and Algebraic Computation}, LNCS 72, 216--226, 1979.
+\end{thebibliography}
+\endgroup
+\end{document}

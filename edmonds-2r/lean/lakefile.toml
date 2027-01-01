@@ -1,0 +1,46 @@
+name = "symbolic-rank-two"
+version = "0.2.0"
+defaultTargets = ["RankTwo"]
+
+[leanOptions]
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.28.0"
+
+[[lean_lib]]
+name = "RankTwo"
+roots = [
+  "Activate", "Active", "AuxReduce", "Axis", "Blocks", "Budget",
+  "Compress", "Curves", "Edmonds", "Elim", "ElimHeight", "Eliminate",
+  "Equiv", "Extension", "FactorArrays", "FactorBase", "FactorBounds", "Generic",
+  "Grid", "Height", "HeightAux", "HeightQ", "InputFields", "Interaction",
+  "Interface", "Jets", "Laws", "Layer", "Lines", "Local",
+  "Minors", "Move", "NetOps", "Normalize", "Pad", "Peak",
+  "Pivot", "RActive", "RArrays", "RAux", "RAuxKernel", "RAuxOps",
+  "RAuxReduce", "RAuxRep", "RBounds", "RBranches", "RBuild", "RComplete",
+  "RCore", "RCost", "RCostExec", "RCostTerm", "RElim", "RElimState",
+  "RElimTables", "REntry", "RFacEntry", "RFacViews", "RFactor", "RGrid",
+  "RGrowth", "RInit", "RInput", "RLayer", "RLoop", "RMatrix",
+  "RMove", "RPack", "RPrograms", "RProof", "RQuick", "RRank",
+  "RReal", "RRec", "RScalar", "RSheets", "RShort", "RShortTrial",
+  "RSim", "RSimLoop", "RSimPrim", "RSimRead", "RSimState", "RSlice",
+  "RSum", "RTerminals", "RTests", "RTiny", "RTinyCut", "RTinyJob",
+  "RTinyJobAction", "RTinyJobFinish", "RTinyJobFlags", "RTinyJobLines", "RTinyJobRound", "RTinyJobScans",
+  "RTinyJobTests", "RTinyList", "RTinyNodes", "RTinyProbe", "RUnpack", "RValues",
+  "Raise", "RankBounds", "RankStep", "RankTwo", "RatTrace", "Restriction",
+  "Search", "ShortPoint", "Solve", "Tiny", "TinyBounds", "TinyGrid",
+  "TinyProgress", "Transfer", "UActive", "UAux", "UAuxBounds", "UAuxKernel",
+  "UAuxOps", "UAuxReduce", "UAuxRep", "UComplete", "UCore", "UElim",
+  "UElimBounds", "UElimOps", "UElimState", "UElimTables", "UEntry", "UFacBounds",
+  "UFacEntry", "UFacViews", "UFactor", "UFields", "UGcd", "UGrid",
+  "UGrowth", "UInput", "UIx", "ULayer", "ULoop", "UMap",
+  "UMatrix", "UMove", "UNet", "UPad", "UQuick", "URank",
+  "URankBounds", "URankPass", "URankRun", "URatTrace", "URational", "UScalar",
+  "UShort", "UShortTrial", "USim", "USimCode", "USimInit", "UTerminals",
+  "UTermination", "UTinyBounds", "UTinyFlags", "UTinyLines", "UTinyNetwork", "UTinyPlan",
+  "UTinyProgress", "UTinyRound", "UTinyScans", "UTinySolve", "UTinyStep", "UTinyTests",
+  "Uniform", "UseTheorem"
+]

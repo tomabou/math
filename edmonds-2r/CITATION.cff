@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+type: software
+version: 0.2.0
+message: Please cite the paper and specify the exact revision of the Lean sources used.
+title: A Deterministic Algorithm for Edmonds' Problem with Coefficients of Rank at Most Two
+authors:
+- family-names: Matoya
+  given-names: Kazuki
+  orcid: https://orcid.org/0009-0003-6714-827X
+repository-code: https://github.com/tomabou/edmonds-2r
+keywords:
+- commutative rank
+- Edmonds’ problem
+- polynomial identity testing
+- symbolic matrices
+- Lean
+preferred-citation:
+  type: unpublished
+  title: A Deterministic Algorithm for Edmonds' Problem with Coefficients of Rank at Most Two
+  authors:
+  - family-names: Matoya
+    given-names: Kazuki
+    orcid: https://orcid.org/0009-0003-6714-827X
+  year: 2026
+  url: https://hexagonmath.org/2612.09001
+  notes: Hexagon preprint 2612.09001. Lean source revision 4627b6452ae9a4ae4dc472280da5f849c7d0e064.
