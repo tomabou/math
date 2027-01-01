@@ -1,0 +1,138 @@
+\section{Transportation with integral balances and price recovery}\label{app:transport}
+Each trial solves one transportation problem for prices. On passing the test it solves a second one for marks. This appendix gives the common routine. For arc \(e=ij\), write \((\partial z)_e=z_i-z_j\), so \(\partial^\top f\) is outflow minus inflow. The following result is also verified separately as \code{GM.Directed.transport}.
+
+\begin{theorem}\label{thm:transport}
+Let \(q\ge1\). Vertex indices and distinct arc identifiers lie in \(0,\ldots,q-1\), and there are at most \(q\) arcs and at most \(q\) integral supply entries. Parallel arcs are allowed and loops excluded. Let \(d\) aggregate the entries at each vertex, and let \(\lambda_e\) be real pairs. Assume that the sum of positive entries is at most \(q^2\), there is a feasible nonnegative real flow, and there is no lexicographically negative directed cycle. For every fixed \(\eta>0\), a deterministic program uses \(O_\eta(1+q^{1+\eta})\) operations to attain
+\[
+  \min\{\lambda^\top f:\partial^\top f=d,\ f\ge0\}
+    =\max\{d^\top z:\partial z\le\lambda\}
+\]
+with an integral flow \(f\) and canonical prices \(z\). The minimum is over real flows.
+\end{theorem}
+
+\subsection{Existence and normalization}
+Sets without outgoing arcs have nonpositive supply, so the unit Hall argument of Lemma~\ref{lem:twins} gives an integral flow. Subtracting the minimum flow on a positive directed cycle shrinks the support without increasing cost. In an acyclic flow each arc carries at most \(U=q^2\). Indeed take a topological prefix of the positive arcs up to the tail of that arc. Inflow is zero, and outflow is at most the sum of positive supplies. Thus some integer optimum exists among bounded integer flows.
+
+For such a flow \(f\), retain all arcs and add a reverse arc with negated cost for every positive arc. A negative cycle would give a one-unit improvement. Add zero-cost exits from all vertices to a new sink \(o\), and let \(z_v\) be the shortest distance to \(o\), a minimum over finitely many simple paths. Triangle inequalities give \(\partial z\le\lambda\), and reverse arcs give equality wherever \(f_e>0\). For every feasible real flow \(g\),
+\begin{equation}\label{eq:dual}
+      \lambda^\top g-d^\top z=\sum_e g_e(\lambda_e-(\partial z)_e)\ge0 .
+\end{equation}
+Equality for \(g=f\) proves optimality over real flows. Every optimal price is tight on the positive arcs of every optimal flow. Every nonpositive optimal price is bounded above by the cost of every residual path to the sink. Since \(z\) itself is nonpositive, it is componentwise greatest. This proves uniqueness of the normalization.
+
+\subsection{A row with two destinations for each arc}\label{app:rows}
+Make a left vertex for each arc \(e=ij\) and a right vertex for each original vertex. Each row supplies \(U\) units, sending \(U-f_e\) to its tail \(i\) at cost zero and \(f_e\) to its head \(j\) at cost \(\lambda_e\). Right vertex \(v\) demands \(U\deg^+(v)-d_v\). Its receipt is
+\[
+       \sum_{e:\,\mathrm{tail}(e)=v}(U-f_e)+
+       \sum_{e:\,\mathrm{head}(e)=v} f_e
+       =U\deg^+(v)-(\partial^\top f)_v .
+\]
+This is a cost-preserving bijection with bounded flows. Even parallel arcs have separate rows, so the bipartite graph is simple. The program divides quantities by \(U\), starting with the balances of sending the whole row to its tail and adding \(d/U\) on the right. It never constructs \(U\) copies.
+
+\input{figures/transport}
+
+Handle a cost pair in two stages. First run the filter of the next subsection on the first cost. It preserves the supports of \emph{all} integral optima for this cost and expresses the first cost on all surviving edges as vertex price differences. Thus every feasible solution on the survivors optimizes the first cost. Replace their costs by the second coordinates and find an integral solution for the same balances. This gives a lexicographic optimum. Selecting just one first-stage optimum could lose the best second coordinate.
+
+\subsection{A filter for integral balances}\label{app:filter}
+Use scalar costs \(c\) and orient bipartite edges from left to right. The parameter \(S=2^h\) bounds the number of edges plus vertices on both sides, and also the length of the balance list. We have \(U\le S^2\) and \(h\ge16\). For analysis fix any integral optimum divided by \(U\), denoted by \(x^*\), and complementary prices \(\pi^*\). With normalized balances \(b\),
+\begin{equation}\label{eq:cert}
+ x_e^*\in\{0\}\cup[S^{-2},1],\quad
+ \partial^\top x^*=b,\quad r^*=c-\partial\pi^*\ge0,\quad (x^*)^\top r^*=0 .
+\end{equation}
+The first condition follows from integrality and the row sum \(U\). The others follow by the residual price argument on the bipartite graph. This certificate does not require unit demands.
+
+\lead{Imported routines}
+We use Matoya's dynamic routines~\cite{matoyaFirst,matoya} through the pinned \code{WM.Engine} and \code{WM.Near} specifications~\cite{wmcode}. They approximate a price difference and a direction detecting imbalance. On live edges put \(\|a\|_w=\sum_e w_e|a_e|\), \(g=b-\partial^\top w\), and suppose \(g\) is the divergence of a real edge vector. The routines provide implicit representations and scalars satisfying, for every \(z\),
+\begin{equation}\label{eq:queries}
+\begin{aligned}
+   r&=c-\partial\pi,  & \|r\|_w&\le\Gamma\le K\|c-\partial z\|_w,\\
+   \|\partial a\|_w&\le J,\quad J>0, & J|g^\top z|&\le K(g^\top a)\|\partial z\|_w,\quad g^\top a\ge0 .
+\end{aligned}
+\end{equation}
+Here \(1\le K\le S\) is an approximation factor determined by the fixed parameters and depth below. While the support of \(x^*\) remains live, \eqref{eq:cert} gives \(g=\partial^\top(x^*-w)\). Initialize gains from the balance list by adding \(-1,+1\) at the endpoints of each actual edge. A change of \(w_e\) likewise changes its two endpoint gains by opposite amounts. This initialization and conservation argument are what allow general balances in the imported routines.
+
+\lead{Update}
+Initialize the scale \(t_e\) and coefficient \(w_e\) to one. Set \(A(t)=\max(1/4,t)\), \(\delta=(16K^2)^{-1}\), \(\tau=\delta/8\) and \(\mu=\delta/64\). At each query maintain
+\begin{equation}\label{eq:approx}
+   u_e=1/A(t_e),\qquad |u_e-w_e|\le\tau w_e,\qquad S^{-4}/2\le w_e\le5 .
+\end{equation}
+Stop if \(\Gamma=0\). Otherwise use the target increment
+\begin{equation}\label{eq:target}
+   \Delta=
+   \begin{cases}
+     -\mu\,\partial a/J & (g^\top a\ge\delta J),\\
+     \mu r/\Gamma & (g^\top a<\delta J)
+   \end{cases}
+\end{equation}
+For each edge reported by the dynamic routine, delete it if the new \(t_e>S^4\). Otherwise round \(1/A(t_e)\) down to the \(S^{-30}\) grid to obtain \(w_e\). Unreported changes to scales are held implicitly. Rounding uses \(O(h+1)\) binary-search steps. The addition and reporting estimates of~\cite{matoya,wmcode} preserve \eqref{eq:approx} and bound the number of reports through \(j\) updates by a constant times \(j\), depending only on the fixed parameters. Each edge uses a fixed number of accumulators. Their weighted sum grows by only \(O(\mu)\) per update, and a report removes at least a fixed fraction of \(\mu\). We allow the full error \(\|v-\Delta\|_1\le S^{-40}\) of the formal specification for the actual increment \(v\).
+
+\begin{lemma}\label{lem:filter}
+The filter stops within \(1+2^{15}K^4 S(1+7h)\) queries. Every integral optimum remains supported on the survivors, whose costs are the differences of a single price vector.
+\end{lemma}
+\begin{proof}
+While the support of \(x^*\) survives, \eqref{eq:queries} gives \(\|\Delta\|_w\le\mu\). In the first branch \((w-x^*)^\top\Delta=\mu g^\top a/J\ge\mu\delta\). In the second take \(z=\pi^*-\pi\), \(W=\|r^*\|_w\). Then \(r=r^*+\partial z\), \(\Gamma\le KW\) and \(\|\partial z\|_w\le W+\Gamma\). Consequently
+\[
+   (w-x^*)^\top r=W-g^\top z\ge(1-K\delta)W-K\delta\Gamma
+   \ge\Gamma/(2K).
+\]
+Replacing \(w\) by \(u\) loses at most \(\tau\mu\), and replacing \(\Delta\) by \(v\) loses at most \(5S^{-40}\). Also \(\sum_e u_e|v_e|\le2\mu\). Freeze deleted scales and consider the potential over all initial edges,
+\[
+  P(t)=\log A(t)+\frac{t-A(t)}{A(t)},\qquad
+  \Psi=\sum_e\big(P(t_e)-x_e^* t_e\big).
+\]
+The logarithm appears only in the proof. Since \(|v_e|\le A(t_e)/2\), integrating the change of \(P'(t)=1/A(t)\) gives
+\(P(t_e+v_e)-P(t_e)\ge u_ev_e-2(u_ev_e)^2\).
+The increase of \(\Psi\) is therefore at least
+\[
+  7\mu\delta/8 -5S^{-40}-8\mu^2\ \ge\ \mu\delta/2 .
+\]
+Initially \(\Psi\ge-S\). By \eqref{eq:approx} and the increment bound, every scale remains at most \(5S^4\) after an update. Each summand is at most \(7h\). For negative scales use slope four of \(P\) and \(x_e^*\le1\). For nonnegative scales use \(P(t_e)\le\log(5S^4)\). If \(t_e>S^4\) on the support, then \(x_e^*t_e>S^2\) and \(\Psi\le7Sh-S^2<-S\), a contradiction. Induction keeps the support live. The run never reads \(x^*\), so the same argument applies to every integral optimum. The increase bound and \(\Psi\le7Sh\) give the query count. At termination \(\Gamma=0\) and positive coefficients imply \(c=\partial\pi\) on every surviving edge.
+\end{proof}
+
+\subsection{Binary costs leave a forest}\label{app:binary}
+Once the costs are price differences it suffices to recover any integral feasible solution. Apply the binary separation of Matoya~\cite{matoya} with the present balances. Split the edge set into a forest \(F_0\), initially empty, and remaining edges \(E_0\). The key of an edge is its unique address from the left and right indices, below \(2^{2h}\).
+\[
+        r=h+2,\qquad t=4rh+1,\qquad B_0=8(t+1)^2 .
+\]
+A pass tries all pairs \(1\le a\le B_0,\ 0\le b'<B_0\). Give cost one precisely to edges of \(E_0\) whose key is \(b'\) modulo \(a\) and cost zero to all other edges. Apply Lemma~\ref{lem:filter} and remove deleted edges from both sets. Feasibility survives every test. A representation by price differences on the survivors of one test remains valid after later deletions.
+
+Among at most \(2r\) distinct keys, a test selects any specified one alone. Each difference from the chosen key has at most \(2h\) distinct prime factors, so fewer than \(t\) primes divide any of the differences in total. There are at least \(t\) primes up to \(B_0\). Indeed, with \(a_0=4(t+1)^2\) and prime-counting function \(\pi_{\rm pr}\),
+\[
+  2^{a_0}\le \binom{2a_0}{a_0}
+       \le (2a_0)^{\pi_{\rm pr}(2a_0)},\qquad
+  t\log_2(2a_0)\le t(3+2t)\le a_0 .
+\]
+The lower bound uses the largest term of the binomial expansion. For the upper bound each prime power contributes at most one to the factorial valuation difference. A prime avoiding every difference supplies the desired modulus. The program scans all small moduli without testing for primality.
+
+Contract the surviving \(F_0\) components at the end of the pass. An undirected cycle of at most \(2r\) edges of \(E_0\) after contraction would admit a test selecting just one of its edges. Prices for that test are constant within forest components. The signed sum of price differences around the cycle must be zero, yet the selected edge contributes \(\pm1\) and all others zero. This also excludes loops and parallel pairs.
+
+With \(v\) nonisolated vertices after contraction, there are at most \(2v\) edges. In a subgraph of minimum degree three, growing a tree to depth \(r\) with the parent edge excluded either produces a repetition, hence a cycle of length at most \(2r\), or requires \(2^r>S\) vertices. We can therefore repeatedly remove a vertex of degree at most two. Now greedily move edges joining different components into \(F_0\). A maximal forest is incident to all \(v\) vertices, so at least \(v/2\) edges move. The nonforest count drops to at most \(3/4\) of its former value each pass and vanishes within \(3(h+1)\) passes.
+
+On a forest, the balance of a leaf and the orientation of its unique edge determine the flow. Store it, add the leaf supply to its neighbor and remove the leaf. Feasibility ensures nonnegativity and the values are integral in units scaled by \(U\). Isolates have zero remaining balance. The result lies on the survivors of the original filter and is optimal for the desired cost.
+
+\subsection{Extracting prices from the residual graph}\label{app:price}
+Return to the full directed arc list and construct the residual graph and sink \(o\) described at the beginning of this appendix. Put one unit of supply at each old vertex and demand \(q\) at \(o\). Run the two-cost flow calculation again, with size \(3q+1\). Only a flow is needed on this call. Routing one unit from each vertex along a shortest path costs the sum of distances. Equation~\eqref{eq:dual} proves its optimality. Thus every positive arc of the computed optimum is tight for these distances. As in Section~\ref{sec:slopes}, every vertex reaches \(o\) on positive arcs.
+
+Scan each positive arc \(ij\) once, joining components while storing price differences. If \(i,j\) have representatives \(I,J\) and differences \(a_i=z_i-z_I,\ a_j=z_j-z_J\), the required difference between representatives is
+\[
+                   z_I-z_J=\lambda_{ij}-a_i+a_j .
+\]
+Attach the smaller component to the larger one with the corresponding sign. Skip equal representatives. Each added ancestor at least doubles the component size at the time of the merge. A path has \(O(h+1)\) steps, each costing \(O(h+1)\) table operations. Subtract the sink offset from all final offsets to obtain the canonical prices.
+
+\subsection{Accounting for the operations}\label{app:transport-cost}
+Choose an integer \(k_0\ge1\) for the dynamic routines before seeing the input. To distinguish these parameters from the phase parameter \(k\) and the minimum depth \(H\), write
+\[
+ H_0=16k_0,\quad J_0=96k_0,\quad D_0=H_0J_0,\quad
+ V_0=2^{5+\floor{h/D_0}},\quad K=V_0^{2H_0+2}.
+\]
+For sufficiently large \(h\) all conditions of the imported dynamic routines hold and \(K\le S\)~\cite{matoya,wmcode}. Up to fixed polynomial factors in \(h+2\), the bounds for initialization, one query and amortized work per report are respectively
+\[
+        V_0^{D_0+J_0+12+2H_0},\qquad V_0^3,\qquad
+        V_0^{2J_0+12+2H_0}.
+\]
+These are \code{init_bound}, \code{query_bound} and \code{price_bound} in \code{WM.Near}, including the changes to the data structures. By Lemma~\ref{lem:filter}, queries and total reports are each bounded by \(K^4 S\) times a polylogarithmic factor. In powers of \(V_0\) the exponent is at most \(D_0+8H_0+8\). Multiplication by the report cost gives exponent
+\[
+              e_0=D_0+2J_0+10H_0+20 .
+\]
+Computing keys, recoloring and restoring survivors take a constant number of operations and table accesses per entry per test. Forest merging and price recovery cost \(O((h+1)^2)\) per edge, and leaf removal costs \(O(h+1)\) per edge. There are at most \(3(h+1)B_0^2\) tests, polynomial in \(h\). The total is \(O_{k_0}((h+2)^\beta V_0^{e_0})\) for a fixed \(\beta\).
+
+Set \(p_0=4k_0\). Then \((e_0+1)p_0\le D_0(p_0+1)\). Since \(V_0^{D_0}\le 2^{5D_0}S\), the spare exponent absorbs logarithmic factors and fixed constants. For all sufficiently large \(h\), the \(p_0\)-th power of the cost is at most \(S^{p_0+1}\). Choose \(k_0\) with \(1/p_0\le\eta\) and add the required lower bound \(H\) to the depth. As in \eqref{eq:depth}, for standalone transportation we can take \(S\le800000\cdot2^H(q+1)\). The same program covers small inputs, proving Theorem~\ref{thm:transport}. In the main theorem we use \(\eta=\eps/2\) and apply the same estimate to the total cost of a trial.

@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering\small
+\caption{\ed{同じ第二成分から生じる二つの経路。\(d\) は検査後に保存された状態での未被覆数である。}{Two outcomes with the same auxiliary edge labels. The last two columns count exposed roots in the saved state and subsequent augmentations.}}
+\label{tab:trials}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccc@{}}
+\toprule
+\kw{\ed{正規化入力}{Normalized input}} &
+\kw{\ed{試行中の記録}{Candidate record}} &
+\kw{\ed{判定}{Test}} &
+\kw{\ed{保存後の \(d\)}{Saved \(d\)}} &
+\kw{\ed{増加回数}{Augmentations}} \\
+\midrule
+\ed{橋で結んだ三角形}{Triangles with a bridge} & \ed{二つの奇閉路}{Two odd cycles} & \ed{合格}{Pass} & \(2\) & \(1\) \\
+\ed{全辺が費用零の四角形}{Zero-cost four-cycle} & \ed{一つの偶閉路}{One even cycle} & \ed{棄却}{Reject} & \(4\) & \(2\) \\
+\bottomrule
+\end{tabular*}
+\end{table}

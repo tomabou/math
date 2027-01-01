@@ -1,0 +1,29 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+   base/.style={circle,minimum size=19pt,inner sep=0,thick,draw=Slate,fill=white},
+   outer/.style={base,draw=MainLine,fill=Pale},inner/.style={base,draw=AltLine,fill=Shade},
+   free/.style={draw=Slate,line width=.8pt},
+   matched/.style={draw=MainLine,line width=2.3pt},text=Ink,font=\small]
+\node[outer] (p) at (-.05,0) {\(P\)};
+\node[inner,minimum size=30pt] (b) at (1.95,0) {\(B\)};
+\node[outer] (q) at (3.95,0) {\(Q\)};
+\draw[free] (p)--(b);
+\draw[matched] (b)--(q);
+\node[above=.12 of b] {\(y_B=0\)};
+\draw[Slate,thick,-{Stealth[length=2.2mm]}] (4.83,0)--(6.07,0);
+\begin{scope}[shift={(7,0)}]
+\node[outer] (l) at (0,0) {\(P\)};
+\node[inner] (a) at (1.55,0) {\(0\)};
+\node[outer] (b1) at (3.1,.95) {\(1\)};
+\node[inner] (c) at (4.65,0) {\(2\)};
+\node[base] (d) at (4.05,-1.15) {\(3\)};
+\node[base] (e) at (2.15,-1.15) {\(4\)};
+\node[outer] (r) at (6.2,0) {\(Q\)};
+\draw[free] (l)--(a) (b1)--(c);
+\draw[matched] (a)--(b1) (c)--(r) (d)--(e);
+\draw[Slate,dashed] (c)--(d) (e)--(a);
+\end{scope}
+\end{tikzpicture}
+\caption{\ed{内側の根 \(B\) を開く。太線はマッチング辺、破線は探索木に入らない閉路辺である。入口 \(0\) から出口 \(2\) までの偶数長の道を木に組み込み、\(3,4\) は対にして未到達に戻す。}{Opening an inner root \(B\). Thick edges are matched. Dashed cycle edges stay out of the search tree. Splice the even path from entry \(0\) to exit \(2\) into the tree and leave \(3,4\) as an unreached pair.}}\label{fig:open}
+\end{figure}

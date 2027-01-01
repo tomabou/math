@@ -1,0 +1,12 @@
+100 / 1051 modules replayed
+200 / 1051 modules replayed
+300 / 1051 modules replayed
+400 / 1051 modules replayed
+500 / 1051 modules replayed
+600 / 1051 modules replayed
+700 / 1051 modules replayed
+800 / 1051 modules replayed
+900 / 1051 modules replayed
+1000 / 1051 modules replayed
+Replayed 27694 declarations from 351 local and 700 imported matching modules.
+Kernel replay passed, including GM.main. Axioms: #[propext, Quot.sound, Classical.choice]

@@ -1,0 +1,136 @@
+GM.main {ε : ℝ} (hε : 0 < ε) : ∃ p H C K, 0 < C ∧ 0 < K ∧ GM.StronglyPolynomial ε C K (GM.program p H)
+structure GM.StronglyPolynomial {f : WM.Machine.Effect GM.Fresh.Memory GM.Input GM.Output} (ε C : ℝ) (K : ℕ)
+  (P : WM.Machine.Cmd ℝ f) : Prop
+number of parameters: 5
+fields:
+  GM.StronglyPolynomial.execution : GM.Guarantee ε C P
+  GM.StronglyPolynomial.edgeBound : ∀ (G : GM.Graph) (s : GM.Fresh.Scratch) (a b : GM.Fresh.Stream),
+      (P.run G.input (GM.Fresh.state s a b)).time ^ 10 ≤ K * (G.m + 1) ^ 21
+  GM.StronglyPolynomial.trace : ∀ (G : GM.Graph) (s : GM.Fresh.Scratch) (a b : GM.Fresh.Stream),
+      let L := P.trace G.input (GM.Fresh.state s a b);
+      L.length ≤ 3 * (P.run G.input (GM.Fresh.state s a b)).time ∧
+        L =
+          P.trace G.input
+            (GM.Fresh.state default (GM.Fresh.streamOf (GM.Fresh.cut (GM.Fresh.perfectSide G) a))
+              (GM.Fresh.streamOf (GM.Fresh.cut (GM.Fresh.freeSide G) b)))
+  GM.StronglyPolynomial.intermediate : GM.Bits.LengthBound K P
+  GM.StronglyPolynomial.output : ∀ (G : GM.Bits.RationalGraph) (s : GM.Fresh.Scratch) (a b : GM.Fresh.Stream),
+      let y := (P.run (GM.Bits.embed G).input (GM.Fresh.state s a b)).val.1;
+      ∃ z, GM.Bits.liftAnswers z = y ∧ GM.Bits.CorrectQ G z ∧ GM.Bits.outputBits z ≤ 4 * GM.Bits.inputBits G
+constructor:
+  GM.StronglyPolynomial.mk {f : WM.Machine.Effect GM.Fresh.Memory GM.Input GM.Output} {ε C : ℝ} {K : ℕ}
+    {P : WM.Machine.Cmd ℝ f} (execution : GM.Guarantee ε C P)
+    (edgeBound :
+      ∀ (G : GM.Graph) (s : GM.Fresh.Scratch) (a b : GM.Fresh.Stream),
+        (P.run G.input (GM.Fresh.state s a b)).time ^ 10 ≤ K * (G.m + 1) ^ 21)
+    (trace :
+      ∀ (G : GM.Graph) (s : GM.Fresh.Scratch) (a b : GM.Fresh.Stream),
+        let L := P.trace G.input (GM.Fresh.state s a b);
+        L.length ≤ 3 * (P.run G.input (GM.Fresh.state s a b)).time ∧
+          L =
+            P.trace G.input
+              (GM.Fresh.state default (GM.Fresh.streamOf (GM.Fresh.cut (GM.Fresh.perfectSide G) a))
+                (GM.Fresh.streamOf (GM.Fresh.cut (GM.Fresh.freeSide G) b))))
+    (intermediate : GM.Bits.LengthBound K P)
+    (output :
+      ∀ (G : GM.Bits.RationalGraph) (s : GM.Fresh.Scratch) (a b : GM.Fresh.Stream),
+        let y := (P.run (GM.Bits.embed G).input (GM.Fresh.state s a b)).val.1;
+        ∃ z, GM.Bits.liftAnswers z = y ∧ GM.Bits.CorrectQ G z ∧ GM.Bits.outputBits z ≤ 4 * GM.Bits.inputBits G) :
+    GM.StronglyPolynomial ε C K P
+def GM.program : (p : WM.Near.Plan) → (H : ℕ) → WM.Machine.Cmd ℝ (GM.Fresh.solve (GM.cleanup.kernel p H)) :=
+fun p H => GM.Fresh.P.program (GM.cleanup.kernel p H)
+def WM.Machine.Cmd.time : {σ Γ A W : Type} →
+  [inst : Zero W] →
+    [inst_1 : One W] →
+      [inst_2 : Mul W] →
+        [inst_3 : Div W] →
+          [inst_4 : Add W] →
+            [inst_5 : Sub W] →
+              [inst_6 : LinearOrder W] → {f : WM.Machine.Effect σ Γ A} → WM.Machine.Cmd W f → Γ → σ → ℕ :=
+fun {σ Γ A W} [Zero W] [One W] [Mul W] [Div W] [Add W] [Sub W] [LinearOrder W] {f} p x s => (p.run x s).time
+def GM.Guarantee : {f : WM.Machine.Effect GM.Fresh.Memory GM.Input GM.Output} → ℝ → ℝ → WM.Machine.Cmd ℝ f → Prop :=
+fun {f} ε C p =>
+  ∀ (G : GM.Graph),
+    have run := fun t => p.run G.input (GM.Fresh.state default (GM.Fresh.streamOf t.1) (GM.Fresh.streamOf t.2));
+    (∀ (a b : GM.Fresh.Stream) (s : GM.Fresh.Scratch),
+        have z := run (GM.Fresh.cut (GM.Fresh.perfectSide G) a, GM.Fresh.cut (GM.Fresh.freeSide G) b);
+        ∃ answer s' ticks,
+          p.run G.input (GM.Fresh.state s a b) = { val := (answer, GM.Fresh.state s' a b), time := ticks } ∧
+            GM.Correct G answer ∧ ↑ticks ≤ C * GM.rate (1 + ε) G ∧ (answer, ticks) = (z.val.1, z.time)) ∧
+      (Finset.univ.expect fun t => ↑(run t).time) ≤ C * GM.rate (1 / 2 + ε) G
+def GM.Correct : GM.Graph → GM.Output → Prop :=
+fun G y =>
+  (y.1 = none ↔ ¬∃ M, GM.Perfect G M) ∧ (∀ (M : GM.Edges), y.1 = some M → GM.Cheapest G M) ∧ GM.Best G.edges WM.wt y.2
+def GM.rate : ℝ → GM.Graph → ℝ :=
+fun z G => 1 + ↑G.m * ↑G.n ^ z
+structure GM.Bits.RationalGraph : Type
+number of parameters: 0
+fields:
+  GM.Bits.RationalGraph.n : ℕ
+  GM.Bits.RationalGraph.edges : WM.Edges ℚ
+  GM.Bits.RationalGraph.numbered : (List.map WM.number self.edges).Nodup
+  GM.Bits.RationalGraph.bounds : ∀ e ∈ self.edges, WM.src e < self.n ∧ WM.dst e < self.n
+constructor:
+  GM.Bits.RationalGraph.mk (n : ℕ) (edges : WM.Edges ℚ) (numbered : (List.map WM.number edges).Nodup)
+    (bounds : ∀ e ∈ edges, WM.src e < n ∧ WM.dst e < n) : GM.Bits.RationalGraph
+def GM.Bits.embed : GM.Bits.RationalGraph → GM.Graph :=
+fun H =>
+  let x := WM.Bits.embed H.split;
+  { n := H.n, edges := x.edges, numbered := ⋯, bounds := ⋯ }
+def WM.Bits.embedEdge : WM.Edge ℚ → WM.Edge ℝ :=
+fun e => (WM.number e, WM.src e, WM.dst e, ↑(WM.wt e))
+def GM.Bits.inputBits : GM.Bits.RationalGraph → ℕ :=
+fun H => WM.Bits.digits H.n + List.length H.edges + (List.map WM.Bits.recordBits H.edges).sum
+def WM.Bits.recordBits : WM.Edge ℚ → ℕ :=
+fun e =>
+  WM.Bits.digits (WM.number e) + WM.Bits.digits (WM.src e) + WM.Bits.digits (WM.dst e) +
+      WM.Bits.digits (WM.wt e).num.natAbs +
+    WM.Bits.digits (WM.wt e).den
+def WM.Bits.digits : ℕ → ℕ :=
+fun n => n.log2 + 1
+def GM.Bits.LengthBound : {f : WM.Machine.Effect GM.Fresh.Memory GM.Input GM.Output} → ℕ → WM.Machine.Cmd ℝ f → Prop :=
+fun {f} K p =>
+  ∀ (H : GM.Bits.RationalGraph) (a b : GM.Fresh.Stream),
+    ∃ Z,
+      (∀ (s : GM.Fresh.Scratch),
+          p.trace (GM.Bits.embed H).input (GM.Fresh.state s a b) = List.map (fun q => ↑q) Z ∧
+            Z.length ≤ 3 * p.time (GM.Bits.embed H).input (GM.Fresh.state s a b)) ∧
+        (∀ q ∈ Z, GM.Bits.bitLength q ≤ K * (GM.Bits.inputBits H + 1) ^ 19) ∧
+          (List.map GM.Bits.bitLength Z).sum ≤ K * (GM.Bits.inputBits H + 1) ^ 21
+def GM.Bits.bitLength : ℚ → ℕ :=
+fun q => 1 + WM.Bits.digits q.num.natAbs + WM.Bits.digits q.den
+def GM.Bits.liftAnswers : GM.Bits.RationalOutput → GM.Output :=
+fun b => (Option.map (List.map WM.Bits.embedEdge) b.1, List.map WM.Bits.embedEdge b.2)
+structure GM.Bits.MatchingQ (H : GM.Bits.RationalGraph) (P : WM.Edges ℚ) : Prop
+number of parameters: 2
+fields:
+  GM.Bits.MatchingQ.sub : P ⊆ H.edges
+  GM.Bits.MatchingQ.once : (GM.Bits.endsQ P).Nodup
+constructor:
+  GM.Bits.MatchingQ.mk {H : GM.Bits.RationalGraph} {P : WM.Edges ℚ} (sub : P ⊆ H.edges)
+    (once : (GM.Bits.endsQ P).Nodup) : GM.Bits.MatchingQ H P
+structure GM.Bits.PerfectQ (H : GM.Bits.RationalGraph) (P : WM.Edges ℚ) : Prop
+number of parameters: 2
+parents:
+  GM.Bits.PerfectQ.toMatchingQ : GM.Bits.MatchingQ H P
+fields:
+  GM.Bits.MatchingQ.sub : P ⊆ H.edges
+  GM.Bits.MatchingQ.once : (GM.Bits.endsQ P).Nodup
+  GM.Bits.PerfectQ.cover : ∀ v < H.n, v ∈ GM.Bits.endsQ P
+constructor:
+  GM.Bits.PerfectQ.mk {H : GM.Bits.RationalGraph} {P : WM.Edges ℚ} (toMatchingQ : GM.Bits.MatchingQ H P)
+    (cover : ∀ v < H.n, v ∈ GM.Bits.endsQ P) : GM.Bits.PerfectQ H P
+field notation resolution order:
+  GM.Bits.PerfectQ, GM.Bits.MatchingQ
+def GM.Bits.CorrectQ : GM.Bits.RationalGraph → GM.Bits.RationalOutput → Prop :=
+fun H b =>
+  (b.1 = none ↔ ¬∃ P, GM.Bits.PerfectQ H P) ∧
+    (∀ (M : WM.Edges ℚ),
+        b.1 = some M →
+          GM.Bits.PerfectQ H M ∧ ∀ (P : WM.Edges ℚ), GM.Bits.PerfectQ H P → WM.total WM.wt M ≤ WM.total WM.wt P) ∧
+      GM.Bits.MatchingQ H b.2 ∧ ∀ (P : WM.Edges ℚ), GM.Bits.MatchingQ H P → WM.total WM.wt P ≤ WM.total WM.wt b.2
+def GM.Bits.outputBits : GM.Bits.RationalOutput → ℕ :=
+fun b => 1 + b.1.elim 0 GM.Bits.listBits + GM.Bits.listBits b.2
+def GM.Bits.listBits : WM.Edges ℚ → ℕ :=
+fun P => 2 * (List.length P + (List.map WM.Bits.recordBits P).sum) + 1
+'GM.main' depends on axioms: [propext, Classical.choice, Quot.sound]

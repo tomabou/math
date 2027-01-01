@@ -1,0 +1,40 @@
+\section{The Lean 4 statement and verification}\label{app:verification}
+\lead{Reading the theorem}With the implicit parameter displayed, the type of \code{GM.main} in \sourcefile{GeneralMatching/Main.lean}{GeneralMatching/Main.lean} has the following form.
+\[
+\begin{aligned}
+ &\forall\,\eps:\R,\quad 0<\eps\ \longrightarrow\
+   \exists\,(p:\code{WM.Near.Plan})\,(H:\N)\,(C:\R)\,(K:\N),\\[-2pt]
+ &\hspace{2em} 0<C\ \land\ 0<K\ \land\ \code{GM.StronglyPolynomial}\ \eps\ C\ K\ (\code{GM.program}\ p\ H).
+\end{aligned}
+\]
+The field \code{execution} contains \code{GM.Guarantee} from \sourcefile{GeneralMatching/Fresh/Guarantee.lean}{Fresh/Guarantee.lean}, with correctness and both rates for real weights. The field \code{edgeBound} gives~\eqref{eq:tenth} with the enlarged constant \(K\). The syntax is in \wmfile{WeightedMatching/Code.lean}{Code.lean} and \wmfile{WeightedMatching/RAM/Code.lean}{RAM/Code.lean} of~\cite{wmcode}.
+
+\lead{Numerical bounds}For \code{trace} see \wmfile{BitBound/Trace.lean}{BitBound/Trace.lean} and \sourcefile{GeneralMatching/Bits/Invariance.lean}{Bits/Invariance.lean}. For \code{intermediate} see \sourcefile{GeneralMatching/Bits/Certificate.lean}{Bits/Certificate.lean} and \sourcefile{GeneralMatching/Bits/Length/Measure.lean}{Bits/Length/Measure.lean}. The rational \code{output} guarantee is in \sourcefile{GeneralMatching/Bits/Length.lean}{Bits/Length.lean}.
+
+\lead{Accounting}For a single call to \code{GM.attempt} and the budget \(B_h\) in \eqref{eq:budget}, the bounds in \sourcefile{GeneralMatching/Step/Run.lean}{Step/Run.lean} and \sourcefile{GeneralMatching/Core/Kernel.lean}{Core/Kernel.lean} read as follows, suppressing parameters \(p,h\).
+\[
+\begin{aligned}
+ \code{stepCost}&=\code{Twin.cost}+\code{checkCost}+60000(h+1)^2 2^h+7000,\\
+ \code{cleanup.fee}&=\code{Driver.fee}+33000(h+1)^2 2^h+500,\\
+ B_h&=\code{stepCost}+\code{cleanup.fee}+300000(h+1)2^h+50000.
+\end{aligned}
+\]
+The terms charge transportation, record testing, mark selection and finishing. The proof \code{local_spec} in \sourcefile{GeneralMatching/Core/Link.lean}{Core/Link.lean} feeds into \sourcefile{GeneralMatching/ScheduleBound.lean}{ScheduleBound.lean} and \sourcefile{GeneralMatching/Fresh/Bound.lean}{Fresh/Bound.lean}, giving
+\[
+ \begin{aligned}
+   \E T_J&\le220000(\floor{\sqrt N}+1)(2B_h+1)+85000N,\\
+   T_J&\le230000(N+1)(2B_h+1).
+ \end{aligned}
+\]
+\sourcefile{GeneralMatching/Bits/Timing.lean}{Bits/Timing.lean} chooses the parameters and applies \code{Fresh.combine} to both calls.
+
+\lead{Reproduction}The \href{https://github.com/tomabou/weighted-matching/tree/6953bc2c1e196ed761f5c06e2924056fe3f61ad1}{proof snapshot at commit \code{6953bc2c1e19}} in \url{https://github.com/tomabou/weighted-matching} pins Lean 4.24.0 and the dependencies in \code{lake-manifest.json}. The bipartite library is fixed at the revision in~\cite{wmcode}. From the project root run
+\begin{quote}\ttfamily\small
+bash scripts/cache.sh\\
+bash scripts/verify.sh
+\end{quote}
+\sourcefile{Statement.lean}{Statement.lean} prints the specification. \sourcefile{Audit.lean}{Audit.lean} prints dependencies. The run of \sourcefile{Replay.lean}{Replay.lean} recorded in \sourcefile{Kernel.txt}{Kernel.txt} rechecked 27\,694 declarations from 351 local and 700 imported matching modules in a kernel environment initially free of these modules. The axioms are \code{propext}, \code{Classical.choice} and \code{Quot.sound}. Replay excludes \code{unsafe} and \code{partial} compiler declarations. See \sourcefile{docs/proof-map.md}{docs/proof-map.md} for the correspondence to the text.
+
+\lead{Scope of verification}The evaluator counts the operations in Section~\ref{sec:cost}. The rational trace bounds measure the sizes of the numbers used by that evaluator. They give neither a count of bit operations nor a running time for a floating-point implementation. Checking the correspondence between the prose and the formal specification requires a separate review.
+
+\lead{AI assistance}The original Hexagon record lists OpenAI ChatGPT, and the original manuscript credits OpenAI Codex for assistance with preparation. OpenAI Codex also assisted with the editorial revision, including the abstract, comparison of algorithms and reproduction instructions. Lean~4 checks the formal declarations.

@@ -1,0 +1,115 @@
+\section{Halving the deficiency}\label{sec:progress}
+Consider one successful update in a fixed phase. Write \(A,\D\) and \(A',\D'\) for the old and new decompositions, \(d,d'\) for their deficiencies, and \(t_*,t'_*\) for total marks before and after the update, counted before a possible phase reset. Our goal for the number \(I\) of additions is
+\begin{equation}\label{eq:progress}
+ d'\le d,\qquad t_*+I\le t'_*+L(d-d'),\qquad 8I>k .
+\end{equation}
+The second inequality limits losses. The third forces additions. The two arguments may use different assignments.
+
+\subsection{Load from increasing roots}
+Set \(P=\{B\in\B:b_B>0\}\). Among roots outside \(P\), put in \(Q\) those receiving at least one unit of external multiplier \(x\) from \(P\). Put the rest in \(Z\). An old recorded external edge incident to \(P\) must have a positive decrease on its opposite path. Otherwise its tight constraint would be violated.
+
+In any root with a decrease, designate all nodes having positive decrease and no strict descendant with positive decrease. These disjoint parts each receive at least one unit by \eqref{eq:loads}. An external edge ending in such a part sees a strict decrease on this side. Since an edge with positive \(x_e\) is tight after the update, it needs an increase on the opposite side. Hence all positive load on a designated part comes from \(P\). In particular any root with a decrease belongs to \(Q\), and \(Z\) is unchanged. For each root in \(Q\) with no decrease, designate the whole root as one part. Let \(j_B\ge1\) count the parts in \(B\in Q\).
+
+\begin{lemma}\label{lem:parts}
+Every designated part can receive a tight edge from a distinct member of \(P\). For any specified \(H\subseteq P\), the assignment can leave at least \(\sum_{B\in H}w_B/L\) members of \(H\) unused. The new roots inside each \(B\in Q\) can then be covered with at most \(j_B-1\) exceptions.
+\end{lemma}
+\begin{proof}
+Use the parts on the left and \(P\) on the right, with adjacencies given by positive \(x_e\). Each left vertex receives at least one unit. The entire load at a right vertex \(B\) is \(1-w_B/L\). Thus for any left subset \(S\) whose neighbors are confined to \(J\subseteq P\),
+\[
+ L|S|\le \sum_{B\in J}(L-w_B).
+\]
+Apply Lemma~\ref{lem:room} with counts \(w_B\) to obtain the first two assertions.
+
+Strictly inside a designated part there is no decrease. Even if the part opens, its cycle can accept the entering edge and pair the remaining children. All strict ancestors of a part open by Lemma~\ref{lem:push}. Suppose \(h\ge1\) children of such an ancestor contain parts. Omit one of these children, pair around the designated cycle and remove pairs incident to any of the other \(h-1\) children. An edge between unaffected branches stays tight because neither endpoint path decreased below its common ancestor, whose price does not enter the edge constraint. At most \(h-1\) further roots are exposed at this level. If the affected children contain \(j_1,\ldots,j_h\) parts, induction gives \((h-1)+\sum_{\ell=1}^h(j_\ell-1)=\sum_\ell j_\ell-1\) exceptions.
+\end{proof}
+
+\subsection{An upper bound on lost marks}
+Members of \(P\) remain roots and receive \(w_B\) tentative marks. Delete old marks in \(Q\) and retain the old marks in \(Z\). Any newly contracted root of \(Z\) immediately reopens at price zero, so its old roots reappear. The tentative marks satisfy the individual caps, and
+\[
+      I=\sum_{B\in P} a_B,\qquad D_1=\sum_{B\in Q}t_B,\qquad
+      \sum_v u_v=t_*+I-D_1 .
+\]
+Run the selection of Section~\ref{sec:selection} on the new decomposition, losing a further \(D_2\) marks.
+
+\begin{lemma}\label{lem:saved}
+ \(d'\le d\) and \(D_1+D_2\le L(d-d')\).
+\end{lemma}
+\begin{proof}
+Fix the cut \(S\subseteq A'\), \(J\subseteq\D'\) from Lemma~\ref{lem:cut} and put \(U=A'\cup\bigcup J\). We construct a matching exposing many vertices of \(U\).
+
+From the old \(\D\) select the components in \(Q\), together with those in \(Z\) having an old mark in \(U\). Apply Lemma~\ref{lem:room} to this set. Let \(f,z\) count the unused components of the two kinds. In each of the second kind choose a vertex of \(U\) to expose. With \(Z^*\) denoting the new roots inside \(Z\), this gives
+\begin{equation}\label{eq:fz}
+        L(f+z)\ge D_1+u(U\cap Z^*).
+\end{equation}
+
+View the old assignment as a matching on temporary roots and keep only the edges within \(Z\). All \(a\) removed edges meet \(Q\), so \(a\le |Q|-f\). Apply Lemma~\ref{lem:parts} with \(H=U\cap P\) and attach the designated parts. The number \(p_U\) of unused members of \(H\) satisfies \(Lp_U\ge u(U\cap P)\). In \(Z\), expand the surviving edges and unused components of the old assignment. Every edge used belongs to \(\T'\). Subtract one temporary vertex per member of \(Q\), subtract the members of \(P\) attached to parts, then add back the internal exceptions. The resulting deficiency \(d_0\) satisfies
+\begin{equation}\label{eq:d0}
+ d'\le d_0\le d+2a-|Q|-\sum_{B\in Q}j_B+\sum_{B\in Q}(j_B-1)
+       \le d-2f .
+\end{equation}
+
+Components of \(\D'\setminus J\) have external neighbors only in \(A'\setminus S\). Thus at least \(|\D'\setminus J|-|A'\setminus S|=d'-(|J|-|S|)\) exposures must lie outside \(U\). The \(z+p_U\) exposures secured above lie inside \(U\), so
+\[
+ z+p_U\le d_0-d'+|J|-|S|.
+\]
+Tentative marks lie only in \(P\) and \(Z^*\). Combining \eqref{eq:loss}, \eqref{eq:fz} and \eqref{eq:d0} gives
+\[
+ D_1+D_2\le L(f+z+p_U-|J|+|S|)\le L(f+d_0-d')\le L(d-d').
+\]
+This proves the first two inequalities in \eqref{eq:progress}.
+\end{proof}
+
+\subsection{A lower bound on additions}
+Maintain one more invariant on the marks at the start of a trial. If \(H\subseteq\D\) consists of marked singleton components, some assignment of \(A\) leaves at most \(2N/L\) of \(H\) unused. Initially \(H=\varnothing\) in each phase. A singleton here is one vertex of the record and can be an internal forest node.
+
+\begin{lemma}\label{lem:first}
+For any old assignment leaving \(p\) members of \(P\) unused, \(d\le2p+2N/L\).
+\end{lemma}
+\begin{proof}
+By \eqref{eq:weight} and \eqref{eq:loads}, at least \(|F_0|-2N/L\) units of external load enter \(F_0=\D\setminus P\). If the other end is also outside \(P\), neither endpoint contribution increased. An edge of positive load is tight after the update and hence was tight as a pair before it. It cannot join distinct old components directly, so its other end is in \(A\).
+
+Suppose that end belongs to \(A\cap Q\). If it has a decrease, every leaf path there has a positive decrease, since the root is a leaf or an old internal node. Indeed the root itself decreased, or a descendant decreased and the formerly positive root had to open. All positive load must then come from \(P\). If it has no decrease, load from \(P\) already fills its unit capacity. Thus the contribution to \(F_0\) from outside \(P\) is at most \(|A\cap Z|\).
+
+All of \(P\) sends at most \(|P|\). The assigned partners of the covered members of \(P\) are distinct members of \(Q\), each receiving at least one unit from \(P\). A partner in \(F_0\) requires its mate to belong to \(A\). Hence at least \(|P|-p-|A\cap P|\) units must go outside \(F_0\). Also, the covered members of \(\D\cap P\) need distinct partners in \(A\cap Q\). We have obtained
+\[
+   |F_0|-2N/L\le |A\cap Z|+p+|A\cap P|,
+   \qquad |\D\cap P|\le p+|A\cap Q|.
+\]
+Add and subtract \(|A|\) to conclude.
+\end{proof}
+
+\begin{lemma}\label{lem:second}
+The new marks admit an assignment missing at most \(2N/L\) marked singletons.
+\end{lemma}
+\begin{proof}
+Let \(H'\) be the new marked singletons and take any \(J\subseteq H'\). As a vertex set of \(\T'\), \(J\) is independent and all its neighbors are in \(A'\). For each immediately reopened new root \(U\in Z\), let \(J_U\) be the children in \(J\), and call the remainder \(J_0\). There are no marks in \(Q\), and \(A\) held no old marks. Thus \(J_0\) consists of increased roots or unchanged old singletons of \(\D\). By \eqref{eq:loads}, \(J_0\) sends at least \(|J_0|-2N/L\) to its neighbors, each of which now has capacity one.
+
+If \(J_U\ne\varnothing\), it has at least \(|J_U|+1\) neighbors on the odd cycle of \(U\). Indeed, even after removing any one such neighbor, a perfect matching on the remaining path needs a distinct neighbor for each vertex of \(J_U\). Positive load from \(J_0\) to \(U\) can come only from \(P\), since two different unchanged old components have no old pair-tight external edge between them. This load is less than one by \(U\in Z\). Even after charging \(J_0\), at least \(|J_U|\) units of neighbor capacity remain inside \(U\). The different \(U\)'s are disjoint, whence
+\begin{equation}\label{eq:hall}
+      |\Nbh_{\T'}(J)|\ge |J|-2N/L .
+\end{equation}
+Add \(\floor{2N/L}\) common dummy neighbors to \(H'\), apply Hall's theorem and remove the dummies. Extend the resulting matching on \(A',\D'\) by augmenting paths. Until it is maximum, the symmetric difference with a larger matching supplies an augmenting path. Flipping it preserves every covered component. Lemma~\ref{lem:record} guarantees saturation of \(A'\).
+\end{proof}
+
+Apply Lemma~\ref{lem:first} to the old assignment supplied by Lemma~\ref{lem:second}, using any assignment on the first trial of a phase. An exposed root in \(P\) fails to gain a mark only if it is an already marked old singleton. Since \(2d>k\) and \(Lk\ge64N\),
+\begin{equation}\label{eq:gain}
+       I\ge p-2N/L \ge d/2-3N/L > k/8 .
+\end{equation}
+This completes \eqref{eq:progress}.
+
+\subsection{Summing the phases}
+\begin{proposition}\label{prop:fuel}
+There are at most \(\floor{1072N/(\floor{\sqrt N}+1)}\) successes. Thus \(F\) rows in \eqref{eq:table} suffice to reach rejection or \(k^2\le N\).
+\end{proposition}
+\begin{proof}
+Sum \eqref{eq:progress} over any sequence of successes within one phase. Initially there are no marks and at most \(2N\) remain before a reset. Total deficiency drop is at most \(k\), and \(Lk\le64N+k\le65N\). Thus at most \(67N\) additions occur, giving at most \(536N/k\) successes. Each following starting value is at most half its predecessor and each active phase has \(k\ge\floor{\sqrt N}+1\). Sum the reciprocals backwards from the last active phase using a geometric series of ratio \(1/2\). A rejection ends all trials, so one extra row suffices.
+\end{proof}
+
+\lead{A single integer for the loop}In Lean the same estimate is encoded by \code{Phase.progress}. For \(k^2>N\) it is
+\[
+                  \floor{\frac{1056N+8t_*-8Ld}{k}} .
+\]
+The numerator lies between \(536N\) and \(1072N\), and increases by more than \(k\) before any reset by \eqref{eq:progress}. When another phase is active, a reset at least halves the denominator, compensating even for a drop of the numerator from its upper to its lower bound. For \(k^2\le N\) use the constant \(F-1\). Thus the value increases by at least one at every success and never exceeds \(F-1\).
+
+\lead{One trial on Figure~\ref{fig:triangles}}
+Feed the six vertices directly to Algorithm 1, so \(k=d=6\) and \(L=64\). Consider a row with \(\rho_e=2\) on every edge. Setting \(b=(0,1),r=0\) at every leaf makes all six triangle edges tight. Give each triangle edge multiplier \((1-1/64)/2\) and the bridge zero. Every vertex receives \(1-1/64\). With multiplier \(1/64\) on each lower bound \(r_i\ge0\), the weighted constraints certify optimality. Positive multipliers force the six tight equalities and \(r_i=0\), and each odd cycle determines \(b\) uniquely. The new record consists of two triangles, with \(d'=2\). After the reset \(k^2=4\le6\), so one final augmentation uses the bridge.

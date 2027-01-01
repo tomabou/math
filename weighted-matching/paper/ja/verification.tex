@@ -1,0 +1,40 @@
+\section{Lean 4 での定理と再検証}\label{app:verification}
+\lead{主定理の読み方}付属ソースの \sourcefile{GeneralMatching/Main.lean}{GeneralMatching/Main.lean} にある \code{GM.main} の型は、暗黙引数も書くと次の形である。
+\[
+\begin{aligned}
+ &\forall\,\eps:\R,\quad 0<\eps\ \longrightarrow\
+   \exists\,(p:\code{WM.Near.Plan})\,(H:\N)\,(C:\R)\,(K:\N),\\[-2pt]
+ &\hspace{2em} 0<C\ \land\ 0<K\ \land\ \code{GM.StronglyPolynomial}\ \eps\ C\ K\ (\code{GM.program}\ p\ H).
+\end{aligned}
+\]
+欄 \code{execution} は \sourcefile{GeneralMatching/Fresh/Guarantee.lean}{Fresh/Guarantee.lean} の \code{GM.Guarantee} で、実数重みでの正当性と二つの操作数上界を含む。\code{edgeBound} は定数を \(K\) に広げた式~\eqref{eq:tenth} である。構文は依存先~\cite{wmcode} の \wmfile{WeightedMatching/Code.lean}{Code.lean} と \wmfile{WeightedMatching/RAM/Code.lean}{RAM/Code.lean} にある。
+
+\lead{数値の上界}欄 \code{trace} は \wmfile{BitBound/Trace.lean}{BitBound/Trace.lean} と \sourcefile{GeneralMatching/Bits/Invariance.lean}{Bits/Invariance.lean} を使う。\code{intermediate} が \sourcefile{GeneralMatching/Bits/Certificate.lean}{Bits/Certificate.lean} のランクの証明と \sourcefile{GeneralMatching/Bits/Length/Measure.lean}{Bits/Length/Measure.lean} の長さの計算をまとめる。\code{output} は有理数上の正当性と \sourcefile{GeneralMatching/Bits/Length.lean}{Bits/Length.lean} の出力長の上界を与える。
+
+\lead{操作数の対応}プログラム \code{GM.attempt} の一試行と、反復に共通の予算 \(B_h\) について、\sourcefile{GeneralMatching/Step/Run.lean}{Step/Run.lean} と \sourcefile{GeneralMatching/Core/Kernel.lean}{Core/Kernel.lean} は次の上界を使う。\(p,h\) の引数は省く。
+\[
+\begin{aligned}
+ \code{stepCost}&=\code{Twin.cost}+\code{checkCost}+60000(h+1)^2 2^h+7000,\\
+ \code{cleanup.fee}&=\code{Driver.fee}+33000(h+1)^2 2^h+500,\\
+ B_h&=\code{stepCost}+\code{cleanup.fee}+300000(h+1)2^h+50000.
+\end{aligned}
+\]
+\code{Twin.cost} は符号付き輸送、\code{checkCost} は記録の検査と印の選択、\code{cleanup.fee} は付録~\ref{app:search} の探索を含む仕上げに対応する。\sourcefile{GeneralMatching/Core/Link.lean}{Core/Link.lean} の \code{local_spec} が不変条件、棄却時の期待損失、各部の費用をまとめる。\sourcefile{GeneralMatching/ScheduleBound.lean}{ScheduleBound.lean} と \sourcefile{GeneralMatching/Fresh/Bound.lean}{Fresh/Bound.lean} を通すと、乱数の読出しを含む一つの正規化入力での上界は
+\[
+ \begin{aligned}
+   \E T_J&\le220000(\floor{\sqrt N}+1)(2B_h+1)+85000N,\\
+   T_J&\le230000(N+1)(2B_h+1).
+ \end{aligned}
+\]
+となる。\sourcefile{GeneralMatching/Bits/Timing.lean}{Bits/Timing.lean} がパラメータを選び、\code{Fresh.combine} で二つの呼出しを合成する。
+
+\lead{再現手順}\url{https://github.com/tomabou/weighted-matching} の\href{https://github.com/tomabou/weighted-matching/tree/6953bc2c1e196ed761f5c06e2924056fe3f61ad1}{コミット \code{6953bc2c1e19}} で、Lean 4.24.0 と \code{lake-manifest.json} に記載の依存関係を固定している。二部マッチングのライブラリには文献~\cite{wmcode} の版を用いる。このコミットのプロジェクトルートで次を実行する。
+\begin{quote}\ttfamily\small
+bash scripts/cache.sh\\
+bash scripts/verify.sh
+\end{quote}
+\sourcefile{Statement.lean}{Statement.lean} は仕様を表示し、\sourcefile{Audit.lean}{Audit.lean} は公理への依存関係を表示する。\sourcefile{Kernel.txt}{Kernel.txt} に記録された \sourcefile{Replay.lean}{Replay.lean} の実行では、本体の 351 モジュールと依存先のマッチング関連 700 モジュールを除いた環境から始め、計 27\,694 宣言をカーネルで再検証した。依存公理は \code{propext}、\code{Classical.choice}、\code{Quot.sound} である。コンパイラ用の \code{unsafe}、\code{partial} 宣言は再検証の対象から除く。本文との対応は \sourcefile{docs/proof-map.md}{docs/proof-map.md} でたどれる。
+
+\lead{検証範囲}評価器は第~\ref{sec:cost} 節に定めた操作を数える。有理数入力の算術記録に対する上界は、評価器が扱う数値の長さを測る。ビット演算の回数と浮動小数点実装の実行時間は評価の対象外である。本文の記述と形式仕様との対応には別途確認が必要である。
+
+\lead{AI の利用}Hexagon の初版には OpenAI ChatGPT の使用が記録され、初版の原稿には OpenAI Codex による作成支援の記載がある。今回の改訂では、要旨、アルゴリズムの比較、再現手順および日本語版の編集にも OpenAI Codex を用いた。Lean~4 の検査対象は形式化した宣言である。

@@ -1,0 +1,105 @@
+\section{One price update}\label{sec:update}
+
+\subsection{Temporary contractions and a second coordinate}
+Contract each odd cycle of \(\D\) to a new root of price zero, leaving singletons and vertices of \(A\) alone. Write \(\B\) for the temporary roots and identify \(\D\) with a subset of \(\B\). Let \(t_B\) count the marks of the old roots in \(B\in\B\). The weights used to price an update are
+\begin{equation}\label{eq:bonus}
+a_B=\one\{B\text{ is new or }t_B=0\},\qquad w_B=t_B+a_B .
+\end{equation}
+A new root has at least three children, giving \(t_B\le 2|B|-3\). Together with the old caps this yields
+\begin{equation}\label{eq:weight}
+       1\le w_B\le 2|B|-1,\qquad \sum_{B\in\B} w_B\le 2N.
+\end{equation}
+
+For this trial only, prices and costs are lexicographically ordered pairs. Let \(\Rec\) be the union of old designated cycles and old record edges. Assign \(\theta_i\) to each old internal node \(i\) and \(\rho_e\) to each \(e\notin\Rec\) from distinct slots of the row. Each is independently uniform on \(\{1,\ldots,R^{40}\}\). Set the remaining \(\theta_i,\rho_e\) to zero. Node and edge indices were fixed independently of this row. Form the pairs
+\begin{equation}\label{eq:perturb}
+  \widehat y_i=(y_i,\theta_i),\qquad
+  \widehat c_e=\left(c_e,\rho_e+\sum_{i:\ e\in\delta(i)}\theta_i\right).
+\end{equation}
+The second slack is \(\rho_e\), so exactly the edges of \(\Rec\) are tight as pairs. Each old internal node has positive pair price even if its original price was zero. We suppress hats in this and the next section, using comparisons and zero tests on pairs.
+
+\subsection{External constraints and a penalty}
+Edges joining different temporary roots are external. Allow increases \(b_B\ge0\) at roots and decreases \(r_i\ge0\) at all nodes, subject to \(r_i\le y_i\) at internal nodes. Let \(B(u)\) be the root of leaf \(u\) and let \(\mathcal P(u)\) be the inclusive root-to-leaf path. Solve
+\begin{align}
+ \max\ \Phi(b,r)&=\sum_{B\in\B}(1-w_B/L)b_B-\sum_i r_i,\label{eq:objective}\\
+ z_u&=b_{B(u)}-\sum_{i\in\mathcal P(u)}r_i,\qquad
+z_u+z_v\le s_{uv}\quad(uv\text{ external}).\label{eq:external}
+\end{align}
+Zero is feasible. The external slacks remain nonnegative by \eqref{eq:external}. Increases at a common root do not affect internal edges, so internal slacks cannot decrease. The new prices are dual feasible. The objective is at most the increase in the price sum, hence bounded above by the lower-bound argument of Lemma~\ref{lem:expand} and existence of a perfect matching. The term \(w_B/L\) penalizes increasing a root that already has many marks. It will provide capacity for leaving that root unused.
+
+\subsection{Transportation on signed copies}\label{sec:twin}
+Put a dummy parent \(\bar B\) above each root \(B\) and set \(z_{\bar B}=b_B\). Write \(\pi(i)\) for a parent and set \(r_i=z_{\pi(i)}-z_i\) at every node. The \(z\)'s are free variables with constraints
+\begin{equation}\label{eq:rows}
+\begin{aligned}
+ -z_{\bar B}-z_{\bar B}&\le0,             & z_i-z_{\pi(i)}&\le0,\\
+z_{\pi(i)}-z_i&\le y_i\quad(i\text{ internal}), & z_u+z_v&\le s_{uv}\quad(uv\text{ external}).
+\end{aligned}
+\end{equation}
+In \(L\Phi\) the coefficient \(p_i\) is \(-w_B\) at the dummy parent and \(L(1-c(i))\) at a node with \(c(i)\) children.
+
+\begin{lemma}\label{lem:twins}
+Give variable \(z_i\) two vertices \(i^+,i^-\) with supplies \(p_i,-p_i\). For each row \(\sigma z_i+\tau z_j\le h\) with \(\sigma,\tau\in\{+1,-1\}\), insert two arcs of cost \(h\),
+\begin{equation}\label{eq:arcs}
+     i^\sigma\longrightarrow j^{-\tau}, \qquad j^\tau\longrightarrow i^{-\sigma}.
+\end{equation}
+This transportation problem is feasible. Optimal prices \(q\) yield an optimum of \eqref{eq:objective} via \(z_i=(q_{i^+}-q_{i^-})/2\).
+\end{lemma}
+\begin{proof}
+With \(q_{i^\pm}=\pm z_i\) each price difference is the left side of its row. Conversely, adding the two price inequalities and dividing by two gives back the row. The supply-price product sums to \(2L\Phi\). The duplicate arcs in the first row receive distinct identifiers.
+
+All arc costs are lexicographically nonnegative. If a set with no outgoing arc had positive net supply, starting at zero prices we could increase the first prices of that set without limit, contradicting boundedness. Split positive supplies into units and connect each unit to every reachable demand unit in a bipartite graph. The vertices reachable from any subset of positive units have no outgoing arc, so their demand is at least the size of that subset. Hall's theorem pairs units that can then be routed on paths. This proves integral feasibility and allows application of the transportation theorem of Appendix~\ref{app:transport}.
+\end{proof}
+
+\subsection{Inequalities certified by the flow}
+Divide the sum of the two optimal integral arc flows of each row by \(2L\) to obtain its multiplier. Denote an external edge multiplier by \(x_e\) and the sum on external edges with one endpoint in node \(i\) by \(X_i\). Externality is still measured using temporary roots. In particular \(2Lx_e\) is a nonnegative integer. Conservation makes the weighted sum of left sides identically \(\Phi\), and the weighted sum of right sides equals its optimum. A row with positive multiplier is thus tight at every optimum. Indeed the products of multipliers and slacks are lexicographically nonnegative and sum to zero.
+
+Denote the multipliers of \(-2b_B\le0\), \(-r_i\le0\) and \(r_i\le y_i\) by \(\alpha_B,\beta_i,\gamma_i\), respectively, taking \(\gamma_i=0\) at a leaf. Comparing coefficients of \(b_B,r_i\) gives
+\[
+ X_B-2\alpha_B=1-w_B/L,\qquad -X_i-\beta_i+\gamma_i=-1 .
+\]
+It follows that
+\begin{equation}\label{eq:loads}
+\begin{aligned}
+ &X_B\ge1-w_B/L,       & b_B>0&\ \Longrightarrow\ X_B=1-w_B/L,\\
+ &r_i>0\ \Longrightarrow\ X_i\ge1, &
+i\text{ a leaf or }r_i<y_i &\ \Longrightarrow\ X_i\le1 .
+\end{aligned}
+\end{equation}
+Every external edge with \(x_e>0\) is tight after the update.
+
+\subsection{Moving decreases upward to protect internal cycles}\label{sec:push}
+If \(b_B>0\), every \(r_i\) below or at \(B\) is zero. Otherwise reducing both \(b_B\) and \(r_i\) by the same positive amount would never increase a leaf's net increment and would improve the objective by \(w_B/L\) times the amount. Now keep \(b\) fixed and redistribute decreases. Let \(S_i\) sum the original \(r\)'s in the subtree including \(i\), and \(g_i\) sum \(y_j-r_j\) over the strict ancestors of \(i\). Only upward and downward scans are needed for
+\begin{equation}\label{eq:push}
+   R_i=\pos{S_i-g_i},\qquad
+   \widetilde r_i=
+   \begin{cases}
+   R_i & (i\text{ a leaf}),\\
+   \min(y_i,R_i)&(i\text{ internal}).
+   \end{cases}
+\end{equation}
+
+\begin{lemma}\label{lem:push}
+Formula \eqref{eq:push} preserves optimality. All strict descendants of an internal node with positive updated price keep their original prices.
+\end{lemma}
+\begin{proof}
+Each child \(j\) of \(i\) satisfies \(g_j=g_i+y_i-r_i\ge0\). For nonnegative \(a_j,g\), the inequality \(\sum_j(a_j-g)_+\le(\sum_j a_j-g)_+\) gives
+\[
+   \sum_{j:\ \pi(j)=i} R_j
+   \le (S_i-g_i-y_i)_+
+   =R_i-\widetilde r_i .
+\]
+Induction bounds the new subtree total by \(R_i\), so the total decrease cannot grow.
+
+On a root-to-leaf path take the first internal node \(i\) with \(\widetilde r_i<y_i\), or the leaf if there is none. Its ancestors have saturated their caps and hence decreased by \(g_i\) more in total than before. At \(i\) we use \(R_i\), with \(g_i+R_i\ge S_i\). Thus every path's total decrease is at least its former value. External constraints are preserved and the objective cannot get worse, so the new solution is optimal. If \(\widetilde r_i<y_i\), the displayed bound forces every child remainder \(R_j\) to vanish. An increased root already has no decreases below it.
+\end{proof}
+
+Use \(r\) henceforth for the redistributed values. The same multipliers apply. Update the prices and open every internal node whose pair price is zero. Each surviving designated cycle stays tight since prices below its branching node are unchanged. By \eqref{eq:loads} each new root receives at most one unit of external load. Collect all pair-tight edges joining distinct new roots in \(\T'\) and apply Lemma~\ref{lem:record}. Reject the trial on failure. On success select marks as in the next section and store the forest, designated cycles, record, marks and first prices. Keep even nodes retained solely because their second coordinate was positive. Projection to the first coordinate preserves dual feasibility and all recorded equalities.
+
+\begin{algo}{Algorithm 2 \quad A trial using one random row (Algorithm 1, line 5)}
+\algline{1}{Temporarily contract odd cycles of \(\D\). Compute \(w_B\) in \eqref{eq:bonus} and the pairs in \eqref{eq:perturb}.}
+\algline{2}{Convert \eqref{eq:rows} to arcs by \eqref{eq:arcs} and solve transportation. Read \(b,r\) from price differences and \(2Lx_e\) from flow sums.}
+\algline{3}{Redistribute decreases by \eqref{eq:push}. Add \(b_B\) at each root and subtract \(\widetilde r_i\) at each node.}
+\algline{4}{Put increasing roots in \(P\). Of the others, put those receiving at least \(2L\) in total \(2Lx_e\) from \(P\) in \(Q\), and the rest in \(Z\).}
+\algline{5}{Open zero-price nonleaves and build \(\T'\). Return rejection if the test in Lemma~\ref{lem:record} fails.}
+\algline{6}{Offer \(w_B\) marks on members of \(P\), zero inside \(Q\), and the old counts at the old roots inside \(Z\).}
+\algline{7}{Solve the mark selection problem of Section~\ref{sec:selection} on the new decomposition. Return \(d'\) and the updated state, projecting prices to first coordinates.}
+\end{algo}

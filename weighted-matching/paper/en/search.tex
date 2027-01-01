@@ -1,0 +1,79 @@
+\section{One augmenting search}\label{app:search}
+\begin{lemma}\label{lem:finish}
+Suppose a normalized instance admits a perfect matching. Given a forest satisfying \eqref{eq:slack} with tight designated cycles and a tight inter-root matching exposing \(d>0\) roots, one can reduce \(d\) by two while preserving these properties. One such search costs \(O((h+1)^2 2^h)\) operations at the depth in \eqref{eq:depth}.
+\end{lemma}
+Start with the matching of Lemma~\ref{lem:record}, retaining even nodes of price zero. From now on we drop the component condition on \(\T\) and apply Edmonds' search~\cite{edmondsPaths,edmondsPoly} to all input edges. The following argument proves the lemma.
+
+\subsection{Events that change the alternating forest}
+Build a second forest on the roots of the odd-set forest. Each exposed root starts a tree. Vertices at even and odd depths are outer and inner, respectively. An unmatched edge enters each inner vertex from its parent, and a matched edge leaves it for its unique child. Unreached roots are matched to one another. All tree edges are tight.
+
+\lead{Growth}A tight edge from an outer vertex to an unreached vertex extends the tree by this edge and then by the matching edge of the latter. The two new vertices become inner and outer, in that order.
+
+\lead{Contact}Suppose a tight edge joins distinct outer roots. In different trees, the two paths to the starts and this edge give an augmenting path. Flip the matching along it and stop. Within a tree, contract the edge and the two paths to the lowest common ancestor. This ancestor is outer since inner vertices have just one child. Both paths have even length. Make their odd cycle a new outer root of price zero. The cycle covers all its members except the ancestor, whose parent edge is inherited. Parent edges of children outside the cycle enter the new root at their original endpoints.
+
+\lead{Expansion}If an inner nonleaf \(B\) has zero price, take the even route around its designated cycle from the child where the parent edge enters to the child where the matching edge leaves. This route has length zero if the children coincide. The internal matching omitting the exit uses the first, third and subsequent alternate edges. Insert the route with both ends inner and restore the remaining pairs as unreached (Figure~\ref{fig:open}). Removing a zero price leaves slack unchanged between the newly exposed roots.
+
+\input{figures/expand}
+
+\lead{Changing prices}Raise all outer root prices by \(\delta\) and lower inner ones by the same amount. The candidates for \(\delta\) are the slack from outer to unreached, half the slack between distinct outer vertices, and the price of an inner nonleaf. The quantities constrained to be nonnegative decrease at rates \(1,2,1\), respectively. Every other constraint gains slack or stays fixed. A root price makes no contribution inside the root, and changes on tree edges cancel. Taking the minimum candidate preserves feasibility and the required tightness and triggers an event. With no candidates one could take arbitrary \(\delta\ge0\). There are \(d>0\) more outer than inner vertices, so the price sum would be unbounded, contrary to the lower bound in Lemma~\ref{lem:expand} and existence of a perfect matching.
+
+\subsection{Scheduling times}
+Let \(\tau\) be the total price advance and \(p_u(\tau)\) the price sum from leaf \(u\) through its current root \(B\). Give each leaf its root's status. Once outer, it stays outer even under contraction. At this transition alone set \(a_u\gets p_u(\tau)-\tau\), starting with \(a_u=p_u(0)\). Root prices can be stored as intercepts with speeds \(1,-1,0\) for outer, inner and unreached roots. Store an additional intercept \(g_B\) for each nonouter root, so that
+\[
+ p_u(\tau)=\begin{cases}
+ a_u+\tau & \text{outer},\\
+ a_u+g_B-\tau & \text{inner},\\
+ a_u+g_B & \text{unreached} .
+ \end{cases}
+\]
+At a change of status choose intercepts by continuity, passing the correction to the children on expansion. Every root added or removed at the transition has zero price at that instant.
+
+Scan the incident edges of each newly outer leaf \(v\) once. For each nonouter \(u\), maintain
+\[
+ K_u=\min_{uv\in E,\ v\ \text{outer}}\{c_{uv}-a_u-a_v\}
+\]
+together with a minimizing edge. An empty minimum produces no appointment. Between different roots \(s_{uv}=c_{uv}-p_u-p_v\), giving three possible times.
+\begin{equation}\label{eq:appointments}
+\begin{array}{ll}
+ \text{Reach an unreached root \(B\)} &
+                \min_{u\in B}K_u-g_B ,\\
+ \text{Contact of outer \(u,v\)} &
+                (c_{uv}-a_u-a_v)/2 ,\\
+ \text{Open an inner nonleaf \(B\)} &
+                \tau+y_B(\tau) .
+\end{array}
+\end{equation}
+Store times and actions in two binary trees. One is keyed by root and replaces arrival and opening entries as the data change. Values \(K_u\) are updated even during inner periods, so they remain available for children that become unreached on expansion. The other tree is keyed by original edge for contacts. If a minimum entry now has both ends in one root, erase it without advancing time. Outer roots never split, so this loses no valid contact. For a valid event of minimum time, advance the clock and perform the event in the same iteration.
+
+\subsection{Ownership and subtree minima}
+Choose a representative leaf bottom up. A leaf represents itself. Every nonleaf inherits the representative of a child of largest subtree size, counting all nodes. Link a child's representative to its parent's only if the representatives differ. At such a change the subtree size at least doubles, giving at most \(h+1\) hops. Store the root identifier at the end of the chain. Reading each pointer from a depth-\(h\) binary tree gives an ownership query in \(O((h+1)^2)\) operations. Contraction and expansion reconnect only representatives of immediate children.
+
+A representative's row contains its own bid and one minimum for each representative pointing directly to it. A row is itself a binary tree, storing the better child at each branch. The minimum of the final row is the minimum for the root. A leaf change propagates up the same representative chain, repairing one path per row for \(O((h+1)^2)\) operations.
+
+To climb the alternating forest two edges at a time, query the current owners of original endpoints of saved edges. No list of outside children needs scanning at contraction. Ascend simultaneously from the two ends of a contact, waiting on a side that reaches its start. On each side save visited vertices and paths to them with shared list tails. Stop at the first common vertex and trim the paths there. Within a tree the search stops by the time the farther side reaches the common ancestor, so total travel is at most twice the sum of the retained lengths. In different trees both paths end at their starts.
+
+\subsection{Termination and amortized cost}
+Let \(I_0\) consist of all nodes whose current root is not outer, with leaf subset \(V_0\). Write \(C_i\) for the children of \(i\), \(r\) for the number of roots and \(q\) for the number of booked contacts. At most one entry per edge identifier gives \(q\le 2^h\). Measure remaining work by
+\[
+  b=\sum_{i\in I_0}(1+|C_i|),\qquad
+  P=4b+r,\qquad U=P+2\sum_{u\in V_0}\deg(u)+q.
+\]
+The total number of children is at most the number of nodes, the sum of degrees is \(2M\), and the node and edge counts are each at most \(2^h\). Thus \(U\le14\cdot2^h\).
+
+Let \(S_1\) be the newly outer leaves, with degree sum \(a\). The number \(k_1\) of registrations to revisit is \(2\) for growth, \(j+1\) for contraction of \(j\) roots and \(j+2\) for opening a node with \(j\) children. The set \(I_0\) only shrinks and its surviving nodes have unchanged children. Always \(b-b'\ge|S_1|\). Growth turns at least one node outer. Contraction removes \(j-1\) roots. Expansion adds \(j-1\) roots but the deleted node alone removes \(j+1\) from \(b\). Thus in each case
+\[
+        3P'+k_1+|S_1|+1\le 3P .
+\]
+At most \(a\) contact entries can be added. Together with the drop in remaining degree sum this gives
+\begin{equation}\label{eq:rank}
+       3U'+c\le 3U,\qquad c=k_1+|S_1|+a+1 .
+\end{equation}
+A stale deletion satisfies the same inequality with \(c=1\) since \(q\) drops by one.
+
+Newly outer subtrees have at most twice as many nodes as leaves. Enumerating them, scanning adjacencies, climbing the forest, repairing ownership and updating appointments together cost \(O(c(h+1)^2)\) per step. Only initial nonleaves can be opened. Each contraction removes at least two roots, and opening adds at most the original total child count over the search. Thus \(4N\) identifiers suffice for initial nodes and new contractions without reusing deleted identifiers. The final augmenting step scans the history to recover live nodes and cycles and outputs prices and the matching. This step can use \(c=2^h\).
+
+A program state can have several mathematical forests as witnesses. In the termination proof take the least \(3U\) among them. Applying \eqref{eq:rank} at a minimizing witness gives the same inequality for the next minimum. This minimization requires no runtime computation. A loop allowance of \(42\cdot2^h+1\) therefore guarantees an augmentation. The formal bound per step including control is \(50000010(h+1)^2 c\). Including initialization and the final step, the bound for a search is
+\[
+             \code{Driver.fee}(h)=(44\cdot50000010)(h+1)^2 2^h .
+\]
+The flip newly covers just the two starts and preserves the invariants for the next search. This proves the lemma. The cost per search is \(O_H((M+N+1)\log^2(N+2))\). Both logarithms, for representative depth and table access per level, fit within \eqref{eq:budget}.\hfill\qedsymbol

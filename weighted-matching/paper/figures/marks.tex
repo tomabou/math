@@ -1,0 +1,29 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm, dot/.style={circle,fill=Ink,minimum size=5pt,inner sep=0pt},
+ member/.style={circle,draw=MainLine,fill=Pale,minimum size=17pt,text=MainLine,inner sep=0pt},
+ txt/.style={font=\small,text=Ink}, emblem/.style={fill=black,rectangle,minimum size=4.5pt,inner sep=0pt}]
+\foreach \i/\x in {1/0,2/2.32,3/5.1,4/6.55}{
+ \node[txt] at (\x,-1.05) {$D_{\i}$};
+}
+\foreach \x in {0,2.32,6.55}{
+ \draw[fill=Pale,draw=Hair] (\x,0) circle (.33);
+}
+\draw[fill=Pale,draw=Hair] (5.1,0) ellipse (.84 and .78);
+\draw[Slate,line width=.85pt] (0,0)--(4.64,0)--(5.47,.46)--(5.47,-.46)--(4.64,0);
+\foreach \x/\y in {0/0,2.32/0,6.55/0,4.64/0,5.47/.46,5.47/-.46} \node[dot] at (\x,\y) {};
+\foreach \x/\t in {1.16/p,3.48/q} \node[member] at (\x,0) {$\t$};
+\foreach \x/\y in {0/.18,2.32/.18,5.47/.625} \node[emblem] at (\x,\y) {};
+\draw[Hair] (7.46,-1.15)--(7.46,1.04);
+\node[anchor=west,inner sep=0pt] at (8,0) {%
+\small\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{7pt}%
+\begin{tabular}{ccc}
+\(\boldsymbol{p}\)&\(\boldsymbol{q}\)&\kw{\ed{空く成分}{Unused}}\\
+\midrule
+\(D_2\)&\(D_3\)&\(\boldsymbol{D_1},D_4\)\\
+\(D_1\)&\(D_3\)&\(\boldsymbol{D_2},D_4\)\\
+\(D_1\)&\(D_2\)&\(\boldsymbol{D_3},D_4\)
+\end{tabular}};
+\end{tikzpicture}
+\caption{\ed{印を置いた三つの根と \(A=\{p,q\}\) の割当て。\(d=4-2=2\) で、毎回 \(D_4\) とほかの一成分が空く。\(L\ge3\) なら図の三回を含めて三個の印を同時に満たせる。\(D_3\) が空く回は、印のある頂点を残して反対側の辺を選ぶ。}{Three marked roots and assignments of \(A=\{p,q\}\). Here \(d=4-2=2\). Every assignment misses \(D_4\) and one further component. For \(L\ge3\) the three displayed assignments suffice to honor all three marks. When \(D_3\) is unused, the opposite edge exposes its marked vertex.}}\label{fig:marks}
+\end{figure}

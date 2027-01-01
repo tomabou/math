@@ -1,0 +1,69 @@
+\section{Algorithm overview and key ideas}\label{sec:overview}
+A price change can be arbitrarily small. We bound the number of changes by counting exposed roots in the graph of tight edges we maintain. On a normalized graph with \(N\) vertices, \(O(N/k)\) successful updates suffice to reduce their number from \(k\) to at most \(k/2\). At \(k\le\sqrt N\) we switch to individual augmentations. A forest of odd sets lets us finish even if an update fails its structural test. Integer marks on the roots measure progress between successive halvings.
+
+\subsection{One procedure for two objectives}
+Write \(c_e\) for the input values and put \(B=1+2\sum_e|c_e|\). Maximizing the score \(B-c_e\) per selected edge gives priority to cardinality and then to lower cost. Checking whether the result covers all vertices settles feasibility for the perfect problem. Using the score \(c_e\) itself solves the unrestricted maximum-weight problem.
+
+For either score, take two copies of the graph and join corresponding vertices at zero cost. Negate the scores inside each copy to obtain costs. Vertices left over by a matching can be paired across the copies, and the joining edges alone give a perfect matching. Hence the rest of the algorithm minimizes cost on an instance \emph{known to admit a perfect matching}. Section~\ref{sec:reduction} explains why reading one side suffices to recover an answer and how to handle isolated vertices. Write \(N,M\) for the resulting numbers of vertices and edges.
+
+\input{figures/overview}
+
+\subsection{What must be saved to finish at any time?}
+Replace a triangle in Figure~\ref{fig:triangles} by a contracted odd cycle. Once an external edge enters, removing its endpoint leaves a path on an even number of vertices, which we can pair in order. The argument recurses if each vertex itself represents a smaller odd cycle. We keep the contraction history in a forest and call the outermost sets \emph{roots}. When the roots are paired, we can expand their interiors.
+
+The saved prices satisfy the dual constraints on every input edge. Each designated cycle in the forest keeps the tight edges needed for expansion. Between roots we record a subset of the tight edges in a graph \(\T\). Its \emph{deficiency} \(d\) is the number of roots left exposed by a maximum-cardinality matching of \(\T\). It can be positive even though the underlying graph admits a perfect matching. At \(d=0\), expansion gives a matching whose cost equals the dual lower bound. For \(d>0\), deterministic searches using edges both inside and outside the record can finish from the recorded partial solution, reducing the number exposed by two at a time.
+
+\Needspace{10\baselineskip}
+\subsection{Two transportation problems per successful update}
+\lead{The first chooses prices}
+Raising several root prices at once makes the two ends of an edge compete for slack. We jointly choose increases at roots and allowed decreases at nodes of the forest, keeping every external slack nonnegative. An increase at a root that already has many marks receives a smaller coefficient in the objective. Each edge constraint involves a \emph{sum} of price changes. Two signed copies of each variable convert these sums into \emph{differences} of prices on directed arcs. In the resulting transportation problem, optimal prices give the update, while the optimal flow certifies how much room the tight edges leave for assignments. Section~\ref{sec:update} gives this reduction.
+
+\lead{The second chooses marks}
+As roots merge or open, we may be unable to preserve all previous marks. Once the updated record passes a structural test, we keep as many of the old and proposed marks as possible. The transportation problem in Section~\ref{sec:selection} charges one unit for each discarded mark. A cut expressing the minimum cost lets us bound the unavoidable loss in terms of the change in deficiency. This is where the two uses of transportation come together.
+
+\subsection{Progress at unchanged cardinality}
+Consider four roots \(a,b,c,u\). If the only recorded edge is \(ab\), the only roots that a maximum-cardinality matching can expose are \(c,u\). Adding \(bc\) leaves the maximum size at one but lets us expose \(a\) in place of \(c\). Exposing both \(a\) and \(c\) would reduce the size to zero. Listing the individually exposable roots misses this competition.
+
+\input{figures/freedom}
+
+Imagine choosing \(L\) maximum-cardinality matchings of the same record, with repetitions allowed. Placing \(t_v\) marks on a root \(v\) means that the matchings can be chosen to expose \(v\) at least \(t_v\) times, simultaneously for all roots. On the path in Figure~\ref{fig:freedom}, choosing \(ab\) on \(j\) occasions and \(bc\) on the other \(L-j\) exposes \(a\) on \(L-j\) occasions and \(c\) on \(j\). The two requirements are compatible exactly when \(t_a+t_c\le L\). The Hall inequalities in~\eqref{eq:room} generalize this calculation. The program never needs to construct the \(L\) matchings.
+
+\lead{How much room remains in a phase?}
+Start a phase with \(d=k\), fix \(L=\ceil{64N/k}\) and clear the marks. The phase ends when \(d\le k/2\). The total number \(t_*=\sum_v t_v\) of marks cannot exceed the \(Ld\) available exposures. Thus
+\[
+                         \Psi=Ld-t_*
+\]
+is nonnegative. Suppose a successful update adds \(I\) marks and then discards \(D_{\rm loss}\). Use primes for the new values before any reset. The two estimates in Section~\ref{sec:progress} give
+\[
+ I>k/8,\qquad D_{\rm loss}\le L(d-d')
+ \quad\Longrightarrow\quad
+ \Psi-\Psi'=L(d-d')+I-D_{\rm loss}> k/8 .
+\]
+At \(d'=d\) no mark can be lost. When \(d'<d\), the drop in deficiency pays for every loss. Initially \(\Psi=Lk\le65N\), so a phase takes \(O(N/k)\) successful updates. The numerical distance traveled by the prices never enters this estimate.
+
+\Needspace{10\baselineskip}
+\subsection{The square-root threshold and the role of randomness}
+Suppose first that all tests succeed. Switch to deterministic searches at the first phase boundary with deficiency at most \(h_0\ge1\). Each new phase starts with at most half the preceding value of \(k\). Summing \(N/k\) backwards from the last active phase gives a geometric series. We obtain
+\[
+ \underbrace{O(N/h_0)}_{\text{joint updates}}
+       \;+\; \underbrace{O(h_0)}_{\text{remaining augmentations}} .
+\]
+We have a common operation bound for one trial and one augmentation. Choosing \(h_0=\sqrt N\) balances the two terms. The actual procedure tests the integer inequality \(k^2\le N\) at a phase boundary.
+
+\lead{What the test checks}
+If every component of the record is a tree or has just one cycle of odd length, peeling leaves and examining the remaining cycles gives both \(d\) and the decomposition needed to assign marks. With arbitrary ties, keeping all tight edges can destroy this property. For a single trial, we add a random second coordinate to the costs and compare pairs lexicographically. The auxiliary order acts only in a tie and never overrides a strict comparison of original costs.
+
+\lead{Rejection changes the search count}
+On a failed test, discard the proposed changes and end the update loop in the preceding state. Up to \(N/2\) augmentations may now be needed, but every random tape still leads to a finite computation and an optimum. Section~\ref{sec:isolation} bounds the probability of rejection at any trial by \(1/N\) for \(N>0\), even conditional on the entire past. Thus each trial contributes at most \(O(1)\) additional searches in expectation, for an expected \(O(\sqrt N)\) overall.
+
+Finally, \(O_\eps(1+M^{1+\eps/2})\) operations suffice for one trial or one search. After merging parallel edges we have \(M\le N^2\), so \(M^{\eps/2}\le N^\eps\). This accounts for the extra exponent alongside \(\sqrt N\). Section~\ref{sec:bounds} includes the cost of reading the random table and both reductions in deriving~\eqref{eq:rates}.
+
+\lead{What happens to the prices}
+Halving a price adds at most one bit to its denominator. Sums of prices can keep a common denominator. The difficulty is to preserve such control when the transportation algorithm also multiplies and divides. Section~\ref{sec:bits} assigns different denominator bounds to different roles in the computation and checks that every loop preserves these roles.
+
+\subsection{The first trial on two graphs}
+Consider the six vertices of Figure~\ref{fig:triangles} and a four-cycle of zero cost, each supplied directly as a normalized input. Initially every vertex is a root, all prices are zero and the record is empty. Suppose every edge happens to receive the same second coordinate \(2\) in the first trial. Setting each vertex price to \((0,1)\) makes every zero-cost edge tight. The examples at the ends of Sections~\ref{sec:progress} and~\ref{sec:isolation} show why this update is optimal and why every optimal update yields the same tight edges.
+
+\input{figures/trials}
+
+For the triangles, one edge per cycle reduces the deficiency from six to two. The next phase has \(k^2=4\le6\), and the final augmentation uses the bridge. The four-cycle fails the test even though it already contains a tight perfect matching. The test asks whether the record has the structure needed for further joint updates. Starting from the empty record, two augmentations still produce a perfect matching of cost zero.

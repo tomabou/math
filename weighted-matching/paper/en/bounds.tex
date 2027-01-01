@@ -1,0 +1,69 @@
+\section{Termination, correctness and total cost}\label{sec:bounds}
+\subsection{Cost of a trial}\label{sec:local}
+Put \(Q=128(M+N+2)\) and write \(h=\code{Directed.level}(H,6Q)\) for the depth of the tables, where the constant \(H\) will depend on \(\eps\). The depth satisfies
+\begin{equation}\label{eq:depth}
+       H\le h,\qquad 4(18Q+1)\le2^h\le 800000\cdot 2^H(6Q+1).
+\end{equation}
+For fixed \(H\), \eqref{eq:normal} gives \(2^h=O_H(M+1)\) and \(h=O_H(\log(N+2))\).
+
+\lead{Edge and forest scans}
+Nodes and edges receive bounded indices, and the children and designated cycle of each node are stored as lists. The total number of children is at most the number of nodes. Downward scans compute the root and price path sum of each leaf. Upward scans compute subtree sums. For external edges use the two endpoint path sums. Internal slacks cannot decrease, so only old designated edges and temporarily contracted cycle edges can become pair-tight internal candidates for the new record. The cycle owning such an edge gives its lowest common ancestor. Subtract twice the cumulative decrease at that ancestor from the sum of cumulative decreases at the two endpoints to obtain the slack increase. There is no ancestor search per edge. Testing the record, accumulating marks and summing flow at vertices require a constant number of scans with a constant number of table accesses of depth \(O(h+1)\) per entry.
+
+\lead{Transportation}
+There are \(O(M+N)\) variables and arcs in the signed problem. The sum of absolute coefficients on dummy and ordinary nodes is
+\[
+       \sum_{B\in\B} w_B + L(2N-|\B|)=O(N^2).
+\]
+This follows by summing child counts and using \(L\le65N\). Even recording the supply terms separately, the sum of positive terms is \(O(N^2)\). The mark problem has \(O(N)\) vertices on each side, \(O(M+N)\) arcs and \(O(NL+N)\) positive supply. Appendix~\ref{app:transport} bounds the total for these routines by \(O_\eta(1+M^{1+\eta})\) for each fixed \(\eta>0\).
+
+\lead{Final searches}
+Appendix~\ref{app:search} bounds one search removing two exposures by \(O((h+1)^2 2^h)\) operations. The same bound covers setup, expansion and recovery of identifiers. These costs fit within the transportation bound for \(\eta=\eps/2\). Thus there is a common bound
+\begin{equation}\label{eq:budget}
+      B_h=O_\eps(1+M^{1+\eps/2})
+\end{equation}
+for initialization, one trial or one search. Finishing from deficiency \(d\) costs at most \((d+1)B_h\). This bounds the sum of charges of the actual syntax. The evaluator takes no \(B_h\) as input.
+
+\subsection{Finite bit strings and averaging}\label{sec:mean}
+Index rows, slots and bits from zero. With the dimensions of \eqref{eq:table}, the address of bit \((i,j,k)\) is
+\[
+              (iD+j)b_0+k\qquad(0\le i<F,\ 0\le j<D,\ 0\le k<b_0).
+\]
+This is a bijection onto the first \(FDb_0\) bits, with both sides empty if \(D=0\). Convert a slot by doublings and additions one bit at a time, then add one. Since \(2^{b_0}=R^{40}\), this gives the required uniform distribution. A list scan, integer square root and doubling compute the dimensions. Reading the table costs at most \(500(F+1)(D+1)(b_0+1)\) operations including unused rows. Even with dimension computation and row control this fits in \(O((F+1)(B_h+1))\).
+
+The state used by a trial depends only on earlier rows. Rewriting the finite uniform average as successive row averages allows Proposition~\ref{prop:rare} to apply even when use of a row is adaptive. Let \(X_i\) indicate rejection at row \(i\), and put it equal to zero on unused rows. Since \(N\le R\),
+\[
+      \E[NX_i\mid \text{preceding rows}]\le N R^{-14}\le1 .
+\]
+Without rejection Proposition~\ref{prop:fuel} gives final \(d\le\sqrt N\). With rejection \(d\le N\). The expected finishing cost is thus bounded by
+\[
+  B_h\left(1+\sqrt N+\sum_{i=0}^{F-1}\E[NX_i]\right)
+           \le B_h(1+\sqrt N+F).
+\]
+No independence between adaptively chosen states is needed.
+
+\subsection{Correctness and operation bounds}
+\begin{proof}[Proof of correctness and~\eqref{eq:rates}]
+Choose \(p,H\) by Appendix~\ref{app:transport} for \(\delta=\min(\eps,1/10)\). The bound in~\eqref{eq:budget} increases weakly with the exponent, so this choice works for both \(\eps\) and \(1/10\). The initial forest is feasible. Sections~\ref{sec:update} and~\ref{sec:progress} preserve all required invariants on success. Rejection retains the old state. The row scan is finite, and Appendix~\ref{app:search} reaches \(d=0\) in finitely many steps from any such state. Lemma~\ref{lem:expand} proves optimality and Section~\ref{sec:reduction} gives the two output specifications.
+
+Using \(F=O(\sqrt N+1)\) and \eqref{eq:budget}, the cost \(T_J\) for a normalized instance satisfies
+\begin{align*}
+ \E T_J &= O_\eps\big((1+\sqrt N)(1+M^{1+\eps/2})\big)
+           = O_\eps(1+M N^{1/2+\eps}),\\
+ T_J &= O_\eps\big((1+N)(1+M^{1+\eps/2})\big)
+           = O_\eps(1+M N^{1+\eps}).
+\end{align*}
+For nonempty instances use \(M^{\eps/2}\le N^\eps\). For the empty instance only a constant remains. Add the two normalized bounds and at most \(10900m+1600\) operations for the reductions, then apply \eqref{eq:normal} to obtain \eqref{eq:rates}. A single positive \(C_\eps\) covers all constants.
+
+Preprocessing initializes the cells it inspects, and the normalized routines use only the specified bits. Thus the answer and time from any workspace and streams agree with those for a standard workspace and the same prefixes extended by zeros. The streams remain unchanged. The uniform average over the product of the two finite prefixes gives the claimed expectation.
+\end{proof}
+
+\subsection{A bound in terms of the edge count}
+The binary representation of \(n\) may be short even when \(n\) is enormous. We therefore need a bound that survives arbitrarily many isolated vertices. On each normalized instance, \(N\le2M\) and \(M\le4m\). Set \(r=8(m+1)\). Applying the preceding argument at exponent \(1/10\) to the \emph{same} program gives
+\[
+       1+MN^{1+1/10}\le(M+1)r^{11/10}\le r^{21/10}.
+\]
+The reduction cost is \(O(m+1)\). Adding both calls and taking tenth powers yields an integer \(D_\eps>0\) such that on every tape
+\begin{equation}\label{eq:tenth}
+                  T^{10}\le D_\eps(m+1)^{21}.
+\end{equation}
+Only normalized vertex counts were bounded in terms of edge counts. The uniform exponent in~\eqref{eq:tenth} will let us use the same polynomial degrees for every \(\eps>0\).
