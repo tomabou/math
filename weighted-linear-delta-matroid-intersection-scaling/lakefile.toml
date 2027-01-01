@@ -1,0 +1,18 @@
+name = "fastldmi"
+version = "0.1.0"
+defaultTargets = ["FastLDMI"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "ldmi"
+git = "https://github.com/tomabou/WeightedLDMI"
+rev = "4bf4af0f4c5ce31640b2c1701b77401517dd2573"
+
+[[lean_lib]]
+name = "FastLDMI"
+
+[[lean_lib]]
+name = "OAI"
+leanOptions = { autoImplicit = false, warningAsError = false }

@@ -1,0 +1,45 @@
+OAI tensor exponent source snapshot: 0a7d702ba75db81ba09de7600adeefcd637588c1
+Bundled OAI/Lean sources are subject to the accompanying Apache-2.0 terms.
+The package also uses Mathlib via the separately pinned Lake dependency.
+
+Original Lean development at
+https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean
+Source snapshot taken from the OAI directory bundled by Matoya at
+https://github.com/tomabou/linear_matroid_parity_nr32/tree/e239aabf281d5200566e0c545d35a6824c868acb/OAI
+
+This distribution includes the subset used for the integer rank witness.
+FastLDMI changed the following files to port the result to Lean and Mathlib
+4.28 and omit material unused in the proof. The port updates imports, names
+and proof steps. In MatrixExponent/Rectangle, Bounds includes the cycle,
+transpose and area lemmas from Sparse/Law, and Support includes the
+overhead lemma from MatrixExponent/FieldExtension. The Apache 2.0 license
+in OAI-Apache-2.0.txt applies to these sources.
+
+OAI/LinearAlgebra/MatrixExponent/Growth.lean
+OAI/LinearAlgebra/MatrixExponent/Integral/Interpolation.lean
+OAI/LinearAlgebra/MatrixExponent/Integral/Upper/Character/Permutations.lean
+OAI/LinearAlgebra/MatrixExponent/Integral/Upper/Separation.lean
+OAI/LinearAlgebra/MatrixExponent/Integral/Upper/TagTensorWords.lean
+OAI/LinearAlgebra/MatrixExponent/Integral/Upper/Tensor/Base.lean
+OAI/LinearAlgebra/MatrixExponent/Integral/UpperBound.lean
+OAI/LinearAlgebra/MatrixExponent/RationalCircuits.lean
+OAI/LinearAlgebra/MatrixExponent/Rectangle/Bounds.lean
+OAI/LinearAlgebra/MatrixExponent/Rectangle/Dual.lean
+OAI/LinearAlgebra/MatrixExponent/Rectangle/Rows.lean
+OAI/LinearAlgebra/MatrixExponent/Rectangle/Support.lean
+OAI/LinearAlgebra/MatrixExponent/Spectrum/Comparison.lean
+OAI/LinearAlgebra/MatrixMultiplication/Polynomial/ComplexPolynomialApproximation.lean
+OAI/LinearAlgebra/TensorSpectrum/Additive/Catalyst.lean
+OAI/LinearAlgebra/TensorSpectrum/Additive/Finite.lean
+OAI/LinearAlgebra/TensorSpectrum/Additive/States.lean
+OAI/LinearAlgebra/TensorSpectrum/AdditiveCone/Encoding.lean
+OAI/LinearAlgebra/TensorSpectrum/AdditiveCone/Integer.lean
+OAI/LinearAlgebra/TensorSpectrum/AdditiveCone/Stable.lean
+OAI/LinearAlgebra/TensorSpectrum/Growth.lean
+OAI/LinearAlgebra/TensorSpectrum/GrowthRow.lean
+OAI/LinearAlgebra/TensorSpectrum/Multiplicative/Character.lean
+OAI/LinearAlgebra/TensorSpectrum/Multiplicative/Compactness.lean
+OAI/LinearAlgebra/TensorSpectrum/Multiplicative/Error.lean
+OAI/LinearAlgebra/TensorSpectrum/Multiplicative/Projective.lean
+OAI/LinearAlgebra/TensorSpectrum/TagEntropy.lean
+OAI/LinearAlgebra/TensorSpectrum/TagWords.lean

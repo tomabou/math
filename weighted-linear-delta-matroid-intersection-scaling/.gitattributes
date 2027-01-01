@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.pdf binary
+*.lean linguist-language=Lean
+*.log text eol=lf
+OAI/** linguist-vendored

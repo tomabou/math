@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Please cite the paper and specify the revision or proof-input manifest used."
+type: software
+title: 'Weighted Linear Delta-Matroid Intersection in Deterministic $O_\varepsilon(N^{5/2+\varepsilon}\log(2+W))$ Time'
+authors:
+  - family-names: Matoya
+    given-names: Kazuki
+    orcid: https://orcid.org/0009-0003-6714-827X
+version: "26"
+repository-code: https://github.com/tomabou/math
+url: https://github.com/tomabou/math/tree/main/weighted-linear-delta-matroid-intersection-scaling
+keywords:
+  - weighted linear delta-matroid intersection
+  - combinatorial optimization
+  - scaling algorithms
+  - Lean 4
+  - formal verification
+preferred-citation:
+  type: unpublished
+  title: 'Weighted Linear Delta-Matroid Intersection in Deterministic $O_\varepsilon(N^{5/2+\varepsilon}\log(2+W))$ Time'
+  authors:
+    - family-names: Matoya
+      given-names: Kazuki
+      orcid: https://orcid.org/0009-0003-6714-827X
+  url: https://github.com/tomabou/math/tree/main/weighted-linear-delta-matroid-intersection-scaling/paper
+  notes: "Proof-input manifest SHA-256 85eac1d80d69ef808bd9b69d08629d2015d76a11a6a4c0369338769909c0c3a9."

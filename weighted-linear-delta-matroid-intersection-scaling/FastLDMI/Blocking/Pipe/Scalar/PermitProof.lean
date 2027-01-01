@@ -1,0 +1,59 @@
+import FastLDMI.Blocking.Pipe.Scalar.Permit
+
+/-! Square products and elimination are paid by the dimension-specific quadratic cost times the global square root. Rectangular flushes use the first B14 estimate. -/
+
+namespace FastLDMI.Blocking.Route.Pipe.Memo.Conveyor.Scalar
+open Finset LDMI Micro Arms.Dag Spool
+open MM (Result Bound tabulate Mat)
+open Control
+noncomputable section
+
+namespace Numeric
+variable {I X Y V W D K : Type} [Field K] [DecidableEq K] 
+    {a b c i j k n t m r δ G C : ℕ}
+    {g : Curve.Shape} {x : Curve.Schedule} {s : MM.Seed} {d : Curve.Sizes}
+
+open MM.Schur
+namespace Power
+variable {N q L M α β : ℕ} {θ : MM.Kernels} {ε σ τ ξ η : ℝ}
+
+theorem Rates.permit (h : Rates θ r C) (p : 0 < b) (w : N = b^(12*r))
+    (e : q*q = N) : Permit θ N q (C*b) := by
+  obtain ⟨σ,τ,ξ,η,v,u,y,z⟩ := h.bounds
+  have l := rho_small h.grid
+  have c : (C:ℝ) ≤ ((C*b:ℕ):ℝ) := by exact_mod_cast Nat.le_mul_of_pos_right C p
+  have a : MM.Schur.Good θ.wide := v.schur.good
+  refine ⟨w.symm ▸ pow_pos p _,e,Nat.mul_pos h.price p,a,v.menu.good,?_,?_,?_⟩
+  · intro K inst m g t
+    have j := v.wide.work_bound K g (le_refl m) (le_refl m) (le_refl m)
+    have y := j.trans (mul_le_mul (u.trans c) (pay_square g (t.trans e.ge) l)
+      (by positivity) (by positivity))
+    exact_mod_cast y
+  · intro K inst dec m g t A
+    obtain ⟨o,k,f,_,s⟩ := eliminate_total a A
+    unfold eliminateTask at f
+    rw [f];simp only
+    refine s.trans ?_
+    have j := v.schur.bound K m m
+    rw [max_self] at j
+    have z₁ := j.trans (mul_le_mul_of_nonneg_left
+      (pay_eliminate g (t.trans e.ge) v.positive l) v.schur.pos.le)
+    rw [←mul_assoc] at z₁
+    have z₂ := z₁.trans (mul_le_mul_of_nonneg_right (y.trans c) (by positivity))
+    exact_mod_cast z₂
+  intro K inst m k g t a
+  have y := v.menu.bound K (by omega : 0 < 2*m) (by omega : m ≤ 2*m)
+    (by omega : m ≤ 2*m) a
+  have z₁ := y.trans (mul_le_mul_of_nonneg_left
+    (pay_budget (t.trans e.ge) g l (pay_scale h.grid (t.trans w.le)) k) v.menu.pos.le)
+  rw [←mul_assoc,←mul_assoc] at z₁
+  have z₂ := z₁.trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right z (Nat.cast_nonneg b)) (by positivity))
+  exact_mod_cast z₂
+
+end Power
+
+end Numeric
+
+end
+end FastLDMI.Blocking.Route.Pipe.Memo.Conveyor.Scalar

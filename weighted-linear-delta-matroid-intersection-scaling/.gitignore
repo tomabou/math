@@ -1,0 +1,15 @@
+/.lake/
+/build/
+*.olean
+*.olean.*
+*.ilean
+*.trace
+.DS_Store
+/paper/*.aux
+/paper/*.log
+/paper/*.fls
+/paper/*.toc
+/paper/*.out
+/paper/*.fdb_latexmk
+/paper/*.synctex.gz
+!/checks/verify26.log
