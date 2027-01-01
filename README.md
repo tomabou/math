@@ -8,7 +8,7 @@
 
 Start with [weighted bipartite matching](weighted-bipartite-matching/paper/main.pdf) for the graph problem, or [symbolic rank](edmonds-2r/paper/main.pdf) for the matrix perspective. The [reading guide](hexagon/README.md) compares the guarantees and computational models.
 
-This repository contains [15 papers on Hexagon](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e) and the [NR53 manuscript](weighted-linear-matroid-parity-nr53/paper/README.md), each with a Lean 4 formalization. Select a project for its overview or a paper number for its Hexagon version history. PDF and TeX links open the repository editions.
+This repository contains [15 papers on Hexagon](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e), the [NR53 manuscript](weighted-linear-matroid-parity-nr53/paper/README.md), and [Pfaffian Recognition](pfaffian-recognition/), each with a Lean 4 formalization. Select a project for its overview or a paper number for its Hexagon version history. PDF and TeX links open the repository editions.
 
 ## Weighted matching and matroid intersection
 
@@ -21,6 +21,7 @@ This repository contains [15 papers on Hexagon](https://hexagonmath.org/users/us
 | [2612.05444](https://hexagonmath.org/2612.05444) | [Las Vegas weighted linear matroid intersection](weighted-linear-matroid-intersection-nr32/) | [PDF](weighted-linear-matroid-intersection-nr32/paper/main.pdf) · [TeX](weighted-linear-matroid-intersection-nr32/paper/main.tex) · [Record](weighted-linear-matroid-intersection-nr32/paper/RECORD.md) | [Guide](weighted-linear-matroid-intersection-nr32/docs/audit.md) |
 | [2612.04675](https://hexagonmath.org/2612.04675) | [Deterministic weighted linear delta-matroid intersection](weighted-linear-delta-matroid-intersection/) | [PDF](weighted-linear-delta-matroid-intersection/paper/paper.pdf) · [TeX](weighted-linear-delta-matroid-intersection/paper/paper.tex) · [Record](weighted-linear-delta-matroid-intersection/paper/RECORD.md) | [Guide](weighted-linear-delta-matroid-intersection/VERIFICATION.md) |
 | [2612.09200](https://hexagonmath.org/2612.09200) | [Randomized witness recovery for linear delta-matroid intersection](deltamatroid-intersection/) | [PDF](deltamatroid-intersection/paper/main.pdf) · [TeX](deltamatroid-intersection/paper/main.tex) · [Record](deltamatroid-intersection/paper/RECORD.md) | [Guide](deltamatroid-intersection/VERIFICATION.md) |
+| Preprint | [Pfaffian Recognition is in P](pfaffian-recognition/) | [PDF](pfaffian-recognition/paper/main.pdf) · [TeX](pfaffian-recognition/paper/main.tex) · [Record](pfaffian-recognition/paper/RECORD.md) · [日本語](pfaffian-recognition/paper/main-ja.pdf) | [Guide](pfaffian-recognition/docs/Verification.md) |
 
 ## Matroid parity
 

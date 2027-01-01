@@ -80,6 +80,17 @@ Notation is local to each paper. The models count different operations. Read the
 
 [Theorem 1 and verification scope](../weighted-matching/paper/RECORD.md) · [`GM.main`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-matching/GeneralMatching/Main.lean#L37)
 
+### [Pfaffian Recognition is in P](../pfaffian-recognition/)
+
+| Question | Result |
+|---|---|
+| Input representation | Explicit finite simple graph with $n$ vertices and $m$ edges |
+| Output | A Pfaffian orientation or a report that none exists. If the graph has no perfect matching, every orientation qualifies |
+| Randomness and guarantee | Deterministic decision and construction |
+| Worst-case work | Polynomial bit complexity. At most $m+2$ equations over the two-element field suffice |
+
+[Theorem 1 and verification scope](../pfaffian-recognition/paper/RECORD.md) · [`Pfaffian.pfaffian_recognition_in_p`](https://github.com/tomabou/math/blob/d429ab3d066fa6e728d1dc455765de7f82f8cbc1/pfaffian-recognition/PfaffianRecognition/Main.lean#L120)
+
 ## Matroid parity
 
 ### [2612.04817](https://hexagonmath.org/2612.04817) · Linear Matroid Parity over Arbitrary Fields
