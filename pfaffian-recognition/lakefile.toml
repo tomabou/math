@@ -1,0 +1,17 @@
+name = "pfaffian-recognition"
+version = "0.1.0"
+defaultTargets = ["PfaffianRecognition"]
+
+[leanOptions]
+warningAsError = true
+
+[[require]]
+name = "symbolic-rank-bounded"
+path = "../edmonds-coefficient-rank"
+
+[[require]]
+name = "determinant-sum-pit"
+path = "../determinant-sum-pit"
+
+[[lean_lib]]
+name = "PfaffianRecognition"

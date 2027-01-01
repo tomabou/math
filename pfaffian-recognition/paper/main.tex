@@ -1,0 +1,394 @@
+% Standalone pdfLaTeX preprint. Compile three times without shell escape.
+% All macros and bibliography entries are included in this file.
+% Proof snapshot in pfaffian-recognition/docs/lean-sources.sha256
+% SHA-256 of that list: b5f07d820d10c8207d03b15e606a8774936156119e0d79758b77760c429250c7
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[unicode,bookmarksopen=true]{hyperref}
+\usepackage{bookmark}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\MSTitle}{Pfaffian Recognition is in P}
+\newcommand{\MSDisplayTitle}{Pfaffian Recognition is in \(\mathsf{P}\)}
+\newcommand{\MSRecord}{Preprint}
+\newcommand{\MSDate}{1 January 2027}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:verification}
+\newcommand{\F}{\mathbb F}
+\newcommand{\K}{\mathbb F_2(t)}
+\newcommand{\M}{\mathcal M}
+\newcommand{\C}{\mathcal C}
+\newcommand{\cross}{\operatorname{cr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\id}{\mathbf 1}
+\newcommand{\e}{\mathbf e}
+\newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+% BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% The single-file editions contain this block verbatim for offline compilation.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{Formal verification}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={en},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\fontfamily{lmr}\selectfont}
+\newcommand{\MSSans}{\fontfamily{lmss}\selectfont}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{Title and abstract}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{Contact}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}Abstract.}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{Theorem~\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{Proof sources \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+\hypersetup{pdfsubject={A deterministic algorithm for Pfaffian orientations},
+  pdfkeywords={Pfaffian orientation, perfect matching, deterministic polynomial time,
+  polynomial identity testing, Lean 4}}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a deterministic polynomial-time algorithm that finds a Pfaffian
+orientation of a finite simple graph or reports that none exists.
+Pant and Singh expressed the wrong-sign polynomial on the nonsingular
+locus as a Tutte determinant times a square. We absorb the edge weights
+into columns of the inverse Tutte matrix. The square root of the normalized
+polynomial is then quadratic in a single block response of width two.
+Matoya's common center theorem gives one polynomial-size test set for all
+orientations. Each failed test yields a binary equation by edge deletion.
+At most \(m+2\) such equations suffice for a graph with \(m\) edges.
+We prove polynomial bit complexity and verify the two uniform program
+families in Lean~4.
+\end{abstract}
+\MSGuide{The key identity is \eqref{eq:columns}. The only common center
+parameters used are \(d=2\) and \(h_0\in\{1,2\}\).}
+
+\section{Signs and equations}\label{sec:sign}
+An orientation is \emph{Pfaffian} if all perfect matchings have the
+same sign in the Pfaffian expansion. Given such an orientation, one can
+count perfect matchings using a determinant. Kasteleyn's planar
+method~\cite{K} and the polynomial-time algorithms for bipartite
+graphs~\cite{McC,RST} are classical. Vazirani and Yannakakis~\cite{VY}
+reduced recognition to checking one prescribed orientation. Pant and
+Singh~\cite[Theorem~1.1]{PS} obtained a \(\mathsf{coRP}\) algorithm for
+general graphs. Their Section~5 asks about deterministic recognition and
+a direct algebraic method for recognition.
+
+\begin{theorem}\label{thm:main}
+For every finite simple graph, a deterministic algorithm finds a Pfaffian
+orientation or correctly reports that none exists, in time polynomial
+in the number of vertices and edges.
+\end{theorem}
+
+Fix an order on the \(n\) vertices of \(G=(V,E)\), with \(m=|E|\).
+Write \(ij\) for an edge with \(i<j\), and set \(b_{ij}=1\) if it points
+from \(j\) to \(i\), and \(0\) otherwise. Let
+\(\C=\{(ij,k\ell)\in E^2:i<k<j<\ell\}\). For a perfect matching
+\(M\in\M(G)\), let \(\cross(M)\) count its pairs in \(\C\) modulo two.
+Its sign is
+\[
+ (-1)^{\cross(M)+\sum_{e\in M}b_e}.
+\]
+Indeed, list the endpoint pairs of \(M\) with smaller endpoint first.
+Two pairs contribute an odd number of inversions precisely when they
+cross. Reversing a pair changes the sign~\cite[Lemma~2.1]{PS}.
+
+Introduce two bits \(\lambda,s\) and write \(u=(\lambda,s,b)\in\F_2^{m+2}\).
+We seek a solution with \(\lambda=1\) of the homogeneous system
+\begin{equation}\label{eq:rows}
+ r_M(u):=\lambda\cross(M)+s+\sum_{e\in M}b_e=0
+ \qquad(M\in\M(G)).
+\end{equation}
+The bit \(s\) specifies the common sign. If there is no perfect matching,
+every orientation qualifies. The graph on no vertices has one empty matching.
+
+For example, order the parts of \(K_{3,3}\) consecutively. Each edge is
+in two of its six perfect matchings. Exactly three matchings have odd
+crossing parity, since crossings are increasing pairs of a permutation
+of three letters. Summing the six rows gives \(\lambda=0\).
+
+\newpage
+\section{Weighted inverse columns}\label{sec:columns}
+Work over \(F=\K\). For \(x\in F^E\), let \(T(x)\) be the symmetric
+zero-diagonal Tutte matrix with entries \(x_e\) on the edges and zero
+elsewhere. Put \(D(x)=\det T(x)\) and use the formulas
+\begin{equation}\label{eq:det}
+ D(x)=\sum_{M\in\M(G)}x_M^2,\qquad
+ P_u(x)=\sum_{M\in\M(G)}r_M(u)x_M^2,\qquad
+ x_M=\prod_{e\in M}x_e.
+\end{equation}
+Pairing permutations with their inverses in the determinant proves the
+first equality. Only fixed-point-free involutions along edges contribute. At the indicator \(\id_M\) of any perfect matching, we have
+\(D(\id_M)=1\) and \(P_u(\id_M)=r_M(u)\).
+
+Write \(\Delta_e D(x)=D(x)+D(x|_{x_e=0})\). This keeps precisely the
+terms using \(e\), so we can evaluate
+\begin{equation}\label{eq:deletion}
+ P_u=sD+\sum_{e\in E}b_e\Delta_e D+
+       \lambda\sum_{(e,f)\in\C}\Delta_e\Delta_f D
+\end{equation}
+at \emph{every} point by polynomially many determinants. When \(D(x)\ne0\),
+write \(B=T(x)^{-1}\). The formula of Pant and Singh
+\cite[Lemmas~2.3 and~3.4, Eq.~(4)]{PS}, with the coefficients in
+\eqref{eq:rows}, gives \(P_u(x)=D(x)Q_u(x)^2\), where
+\begin{equation}\label{eq:quadratic}
+\begin{aligned}
+ Q_u(x)={}&s+\sum_{ij\in E}b_{ij}x_{ij} B_{ij}\\
+ &+\lambda\sum_{(ij,k\ell)\in\C} x_{ij}x_{k\ell}
+ (B_{ij}B_{k\ell}+B_{ik}B_{j\ell}+B_{i\ell}B_{jk}).
+\end{aligned}
+\end{equation}
+Indeed, marking disjoint edges leaves their squared weights times
+the principal minor on the remaining vertices. Jacobi's
+identity converts this minor divided by \(D\) to the complementary minor
+of \(B\). The matrix \(B=B^{\mathsf T}T(x)B\) is alternating. Its principal minors
+of orders two and four are the squares used in \eqref{eq:quadratic},
+and squaring is additive.
+
+Fix \(a\) with \(D(a)\ne0\), and put \(A=T(a)^{-1}\).
+Concatenate \(U_{ij}=[\e_i,\e_j]\) horizontally and
+\(V_{ij}=[\e_j,\e_i]^{\mathsf T}\) vertically into \(U,V\). Set
+\[
+ X(y)=\operatorname{diag}_{e\in E}(y_e I_2),\quad
+ C=-VAU,\quad H(y)=I-X(y)C,\quad R(y)=H(y)^{-1}X(y).
+\]
+For \(x=a+y\), we have \(T(x)=T(a)+UX(y)V\) and
+\(D(x)=D(a)\det H(y)\). Call \(y\) regular when \(H(y)\) is invertible.
+Then \(T(x)AU=UH(y)\), so \(BU=AUH(y)^{-1}\). Using
+\(H(y)^{-1}=I+R(y)C\) gives
+\begin{equation}\label{eq:columns}
+ \boxed{\quad BUX(x)=AU\bigl[X(a)+R(y)(I+CX(a))\bigr].\quad}
+\end{equation}
+Thus columns \(i,j\) of \(B\) multiplied by the full weight \(x_{ij}\)
+are affine in \(R(y)\). By symmetry the three weighted products
+in \eqref{eq:quadratic} are
+\[
+ (x_{ij}B_{ji})(x_{k\ell}B_{\ell k}),\qquad
+ (x_{ij}B_{\ell j})(x_{k\ell}B_{ik}),\qquad
+ (x_{ij}B_{kj})(x_{k\ell}B_{i\ell}).
+\]
+Hence \(Q_u(a+y)=f_u(R(y))\) with \(\deg f_u\le2\). The same \(C\) works for all \(u\).
+
+\newpage
+\section{One grid for all orientations}\label{sec:grid}
+A base point \(a\) can be found by the bounded coefficient rank
+algorithm~\cite[Algorithm~1 and Proposition~4]{M}. Each edge coefficient
+has rank two. Over \(F\) the algorithm ends at a point of maximum rank,
+using the common center theorem with \(d=2,h_0=1\). If a perfect matching
+exists, its indicator witnesses full rank. Otherwise \(D\) vanishes
+everywhere and we may return any orientation. Assume henceforth
+that \(D(a)\ne0\).
+
+Use now the common center theorem~\cite[Theorem~3]{M} with \(d=h_0=2\).
+Fix its support threshold \(L\) and finite test family \(\mathcal B\).
+Let \(\alpha\) be the maximum test arity, \(h\) the larger of two and
+the maximum test degree (empty maxima are zero), and
+\(q=|\mathcal B|(m+1)^\alpha\). Take a grid \(\Gamma\) of consecutive
+powers of \(t\) starting at \(1\), of size greater than
+\((q+1)(2m+h(2m+1))\) as in~\cite[Eq.~(6)]{M}. We find a regular center
+\(z\) such that, simultaneously for all polynomials \(f\) of degree at most two,
+\begin{equation}\label{eq:hit}
+\begin{aligned}
+ &\exists\, y\ \text{regular},\quad f(R(y))\ne0\\
+ &\qquad\Longleftrightarrow\
+ \exists\, w\in S,\quad z+w\ \text{regular and } f(R(z+w))\ne0,
+\end{aligned}
+\end{equation}
+where \(S\) consists of displacements supported on fewer than \(L\)
+coordinates with nonzero entries in \(\Gamma\). From \(z=0\), scan \(S\)
+for a regular \(z+w\) increasing the score of~\cite[Section~5]{M}.
+The score counts nonzero test values on principal block subarrays of
+\(C+CR(z)C\), with labels taken in increasing order.
+It lies in \(\{0,\ldots,q\}\), so after \(q\) passes no improvement
+is possible. Theorem~3 of~\cite{M} now gives \eqref{eq:hit}.
+
+\begin{lemma}\label{lem:oracle}
+A vector \(u\) satisfies \eqref{eq:rows} if and only if
+\(P_u(a+z+w)=0\) for every \(w\in S\).
+\end{lemma}
+\begin{proof}
+One direction follows from \eqref{eq:det}. For a violated row, take
+\(y=\id_M-a\). This is regular and \(P_u(a+y)=1\), so
+\(f_u(R(y))\ne0\). Apply \eqref{eq:hit} to \(f_u\). The resulting point
+has both \(D\ne0\) and \(Q_u\ne0\), hence \(P_u\ne0\).
+\end{proof}
+
+We test all points by \eqref{eq:deletion}, including singular ones.
+For example, on \(K_4\) with vertices \(0,1,2,3\), give edges
+\(01,23,02,13\) weight one and the others zero. Two matchings
+contribute to \(D\), but just one crosses. Thus \(D=0\) while
+\(P_{(1,0,\mathbf0)}=1\). For prescribed \(b\), test \((1,0,b)\) and \((1,1,b)\).
+
+\paragraph{Recovering a row.}
+Given \(P_u(x)\ne0\), choose adjacent edges \(e,f\) of nonzero weight
+if they exist. Either set \(x_e=0\), or force \(e\) by zeroing all
+other edges incident to either endpoint of \(e\). The two evaluations
+sum to \(P_u(x)\), since they partition the matchings by membership of
+\(e\). Keep a nonzero one, using \eqref{eq:deletion} even at singular
+points. At least one nonzero weight disappears. After at most \(m\)
+steps the support is a matching containing a contributing perfect matching,
+so it equals that matching \(M\) and \(r_M(u)=1\). This is a variant of
+the self-reduction in~\cite[Theorem~3.7]{PS}.
+
+\paragraph{Binary elimination.}
+Start with the \(m+2\) columns of the identity. If a column \(v\) fails
+Lemma~\ref{lem:oracle}, recover a violated row \(r_M\) and replace every
+column \(w\) simultaneously by
+\begin{equation}\label{eq:project}
+ w+r_M(w)v.
+\end{equation}
+This linear map fixes every solution and sends \(v\) to zero. Zero
+columns stay zero. After at most \(m+2\) updates the columns are solutions
+and the resulting matrix fixes every solution. Hence a solution with
+\(\lambda=1\) exists exactly when some final column has first bit one.
+Return its edge bits, or report failure if there is no such column.
+
+\newpage
+\section{Running time and verification}\label{sec:verification}
+\paragraph{Bit complexity.}
+For each of the two fixed degrees, the finite tests and support limit in
+\cite[Theorem~3]{M} are constants independent of the graph. A common grid
+can exceed both required thresholds. There are at most
+\((1+m|\Gamma|)^{L-1}\) trials per scan for the corresponding \(L\).
+All loops above therefore use polynomially many field operations,
+including the \(O((m+1)^2)\) determinants in each evaluation
+of~\eqref{eq:deletion}. The evaluations in \eqref{eq:project} may use
+\(r_M(w)=P_w(\id_M)\).
+
+The rank and center computations over \(\K\) have polynomial numerator
+and denominator degrees by~\cite[Sections~9.1--9.3]{M}. In particular
+each pass recomputes the array from its original data and a cumulative
+displacement. Deletions preserve the coordinate degree bound. After
+clearing denominators, all minors of each numerical matrix have polynomial
+degree. Elimination with pivoting uses ratios of such minors, and products
+of pivots and sums in \eqref{eq:deletion} have only polynomially many
+factors or summands. Reduced fractions over \(\F_2[t]\) therefore suffice
+with polynomially many bits, using ordinary polynomial arithmetic and
+Euclidean reduction.
+
+The test lists are fixed once for all input sizes~\cite[Section~7.6]{M}.
+Two fixed instruction trees suffice, one per output. Their dimensions,
+loop counts and buffer lengths are expressions in \(n,m\) using constants,
+addition and multiplication. Each table entry costs a write and can
+store a reference to earlier data. A tape machine can scan these
+polynomially many cells, each of polynomial bit length, with polynomial
+overhead. This proves Theorem~\ref{thm:main} for explicitly listed
+vertices and edges. The proof gives no practical exponent.
+
+\paragraph{Formal verification.}
+The project \texttt{pfaffian-recognition} for
+\href{https://github.com/tomabou/math}{\texttt{tomabou/math}} contains
+the theorem \texttt{Pfaffian.pfaffian\_recognition\_in\_p} in
+\nolinkurl{PfaffianRecognition/Main.lean}. Lean~4.28.0 checks the
+permutation signs, the common grid and both outputs. It verifies uniform
+generation of the closed programs over \(\F_2\) and polynomial bounds on
+generation, initialization, execution and counter lengths. The proof uses
+a four-column update for \eqref{eq:quadratic}, the common center and
+scalar arithmetic of~\cite{M} and the determinant routine of~\cite{D}.
+The tape simulation is outside Lean. Run
+\verb|bash scripts/verify.sh --cache --fresh|. The SHA-256 digest of
+\texttt{docs/lean-sources.sha256} begins with \texttt{b5f07d820d10}.
+
+\paragraph{Methodology.}
+OpenAI Codex (GPT-6) assisted with the reduction, proofs, Lean
+formalization, drafting, translation, typesetting and verification of
+references and builds.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{K} P.~W. Kasteleyn. Dimer statistics and phase transitions.
+\emph{J. Math. Phys.} 4 (1963), 287--293. \doi{10.1063/1.1703953}.
+\bibitem{M} K. Matoya. A deterministic polynomial-time algorithm for
+Edmonds' problem with bounded coefficient rank. 2026.
+\href{https://hexagonmath.org/2612.09187v3}{Hexagon 2612.09187v3}.
+\bibitem{D} K. Matoya. Deterministic identity testing for fixed sums of
+determinants with bounded coefficient rank. 2026.
+\href{https://hexagonmath.org/2612.13433}{Hexagon 2612.13433}.
+\bibitem{McC} W. McCuaig. P\'olya's permanent problem.
+\emph{Electron. J. Combin.} 11 (2004), R79. \doi{10.37236/1832}.
+\bibitem{PS} P. Pant and R. Singh. Pfaffian recognition is in
+\(\mathsf{coRP}\). 2026.
+\href{https://arxiv.org/abs/2610.29817v2}{arXiv:2610.29817v2}.
+\bibitem{RST} N. Robertson, P.~D. Seymour and R. Thomas. Permanents,
+Pfaffian orientations, and even directed circuits. \emph{Ann. of Math.}
+150 (1999), 929--975. \doi{10.2307/121059}.
+\bibitem{VY} V.~V. Vazirani and M. Yannakakis. Pfaffian orientations,
+0--1 permanents, and even cycles in directed graphs.
+\emph{Discrete Appl. Math.} 25 (1989), 179--190.
+\doi{10.1016/0166-218X(89)90053-X}.
+\end{thebibliography}
+\endgroup
+\end{document}
