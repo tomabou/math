@@ -3,7 +3,7 @@
   "packagesDir": ".lake/packages",
   "packages": [
     {
-      "url": "https://github.com/tomabou/weighted_bipartite_matching_near_linear",
+      "url": "https://github.com/tomabou/math.git",
       "type": "git",
       "subDir": null,
       "scope": "",

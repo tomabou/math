@@ -4,13 +4,15 @@
 
 ## Source identity
 
-The [manifest](../sources.sha256) contains 3,457 proof and verification inputs. Its SHA-256 digest is
+The [current manifest](../sources.sha256) covers 3,457 proof and verification inputs. Its SHA-256 digest is `d889f18e11f558d3dadc6967572140f8e185d622cd0a03f52495e20ebe9b5d4a`. Run `bash replay.sh --check-files` from the graphic-matroid-parity directory.
+
+The logs below refer to the [original manifest](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity/sources.sha256). The migration changed the dependency URL in the Lake configuration, lockfile and verifier. The pinned commit and Lean sources are unchanged. The original digest was
 
 ```text
 6a15e24125ff52d5031b32ebfdb5b11707b8070a7d39a5c9262b09a7a6452897
 ```
 
-This is the digest printed in Section 16. Run `bash replay.sh --check-files` to compare the contents and file names, then `sha256sum sources.sha256` to check the digest. The paper and documentation are outside this inventory.
+Section 16 now lists the current digest. The historical transcripts have been retained without alteration.
 
 - Mathlib [d13f23b](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612)
 - Unweighted linear matroid parity [e239aab](https://github.com/tomabou/linear_matroid_parity_nr32/tree/e239aabf281d5200566e0c545d35a6824c868acb)

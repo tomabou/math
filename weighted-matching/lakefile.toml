@@ -12,5 +12,5 @@ name = "GeneralMatching"
 
 [[require]]
 name = "WeightedMatching"
-git = "https://github.com/tomabou/weighted_bipartite_matching_near_linear"
+git = "https://github.com/tomabou/math.git"
 rev = "1c6e41980bf1ffa188b5c19cb06f74e883855f9b"

@@ -17,7 +17,7 @@ def files():
     """Allow new extension sources before committing the working tree.
     For the source archive use the inventory shipped in SHA256SUMS.
     """
-    if (ROOT / ".git").exists():
+    if (ROOT / ".git").exists() or (ROOT.parent / ".git").exists():
         items = subprocess.check_output(
             ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT)
         return set(items.decode("utf-8").strip("\0").split("\0"))

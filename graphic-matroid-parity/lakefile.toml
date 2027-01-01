@@ -9,7 +9,7 @@ rev = "d13f23b723b8a846827a245b89c10fc7d3f11612"
 
 [[require]]
 name = "unweighted-linear-matroid-parity"
-git = "https://github.com/tomabou/linear_matroid_parity_nr32.git"
+git = "https://github.com/tomabou/math.git"
 rev = "e239aabf281d5200566e0c545d35a6824c868acb"
 
 [[lean_lib]]

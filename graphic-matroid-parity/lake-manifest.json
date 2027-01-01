@@ -3,7 +3,7 @@
  "packagesDir": ".lake/packages",
  "packages": [
   {
-   "url": "https://github.com/tomabou/linear_matroid_parity_nr32.git",
+   "url": "https://github.com/tomabou/math.git",
    "type": "git",
    "subDir": null,
    "scope": "",

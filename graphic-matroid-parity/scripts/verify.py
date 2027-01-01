@@ -22,7 +22,7 @@ PINS = {
         "d13f23b723b8a846827a245b89c10fc7d3f11612",
     ),
     "unweighted-linear-matroid-parity": (
-        "https://github.com/tomabou/linear_matroid_parity_nr32.git",
+        "https://github.com/tomabou/math.git",
         "e239aabf281d5200566e0c545d35a6824c868acb",
     ),
 }
