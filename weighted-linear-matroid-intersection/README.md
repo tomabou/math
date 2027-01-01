@@ -1,8 +1,10 @@
 # Deterministic Weighted Linear Matroid Intersection on a Word RAM
 
+[All papers](../README.md) · Run project commands from `weighted-linear-matroid-intersection/`.
+
 **Kazuki Matoya** · **[Project website](https://tomabou.github.io/weighted-linear-matroid-intersection/) · [日本語](https://tomabou.github.io/weighted-linear-matroid-intersection/ja.html)**
 
-[Hexagon 2612.04348](https://hexagonmath.org/2612.04348) · [PDF](paper/main.pdf) · [TeX](paper/main.tex) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.04348](https://hexagonmath.org/2612.04348) · [PDF](paper/main.pdf) · [TeX](paper/main.tex) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 16 papers](../hexagon/README.md)
 
 Given two full-row-rank $r\times N$ matrices over the same fixed finite field, with $1\le r\le N$, a deterministic program finds a **maximum-weight common basis** or reports that none exists. For polynomially bounded signed integer weights and every fixed $\varepsilon>0$, Lean proves correctness and a worst-case bound of **$O_{F,d,\varepsilon}(N r^{3/2+\varepsilon})$ scalar instructions** for the same run on logarithmic-bit words.
 
@@ -14,8 +16,8 @@ Both projects study exact deterministic algorithms. Here $N$ counts columns, $r$
 
 | Problem | Result | General bound | When $r=\Theta(N)$ |
 |---|---|---|---|
-| [Intersection](https://github.com/tomabou/weighted-linear-matroid-intersection#readme) | [Gabow–Xu](https://doi.org/10.1006/jcss.1996.0054), integer scaling | $O(Nr^{1.77}\log(rW))$ | $O(N^{2.77}\log(NW))$ |
-| | **[Lean · Word RAM](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/WMI/DeterministicWordRAM.lean)** | **$O(Nr^{3/2+\varepsilon})$** | **$O(N^{5/2+\varepsilon})$** |
+| [Intersection](../weighted-linear-matroid-intersection#readme) | [Gabow–Xu](https://doi.org/10.1006/jcss.1996.0054), integer scaling | $O(Nr^{1.77}\log(rW))$ | $O(N^{2.77}\log(NW))$ |
+| | **[Lean · Word RAM](WMI/DeterministicWordRAM.lean)** | **$O(Nr^{3/2+\varepsilon})$** | **$O(N^{5/2+\varepsilon})$** |
 | [Parity](https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity#readme) | [Iwata–Kobayashi](https://arxiv.org/abs/1905.13371), arithmetic operations | $O(rN^3)$ | $O(N^4)$ |
 | | [Lean · arithmetic RAM](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/Lean/PortEpochWeightedParityMain.lean) | $O(rN^{5/2+\varepsilon})$ | $O(N^{7/2+\varepsilon})$ |
 | | **[Lean · Word RAM](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/word-ram/Lean/WordCPUMain.lean)** | **$O(rN^{5/2+\varepsilon})$** | **$O(N^{7/2+\varepsilon})$** |
@@ -86,8 +88,8 @@ The matrices come without rank witnesses. The program returns original column la
 Use Bash, Python 3.10+ and [Lean 4.34.1](lean-toolchain) in a fresh checkout. [Lake](lake-manifest.json) pins the dependencies.
 
 ```sh
-git clone https://github.com/tomabou/weighted-linear-matroid-intersection.git
-cd weighted-linear-matroid-intersection
+git clone https://github.com/tomabou/math.git
+cd math/weighted-linear-matroid-intersection
 lake exe cache get  # optional dependency cache
 bash replay.sh --release
 ```

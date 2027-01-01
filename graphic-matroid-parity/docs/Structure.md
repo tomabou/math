@@ -6,7 +6,7 @@ Names below are relative to `GMP.Panels` and its `FrozenChart` namespace unless 
 
 ## 2. The distance lower bound
 
-[Distance.lean](../GMP/Distance.lean) defines `GMP.Lower` and `GMP.Tight`. A lower bound $\ell=2k+1$ at a feasible selection $J$ only excludes a *single* augmentation of shorter length. Why does this say anything about a much larger feasible selection $T$? The proof of [`Lower.comparison`](../GMP/Distance.lean#L40) invokes two results from the [pinned UMP dependency](../lakefile.toml). [`UMP.project_comparison`](https://github.com/tomabou/linear_matroid_parity_nr32/blob/e239aabf281d5200566e0c545d35a6824c868acb/UMP/Projection.lean#L74) preserves the independence needed to lift gains back through a projection. [`UMP.Augment.comparison_bound`](https://github.com/tomabou/linear_matroid_parity_nr32/blob/e239aabf281d5200566e0c545d35a6824c868acb/UMP/AugmentCompare.lean#L93) extracts the bound from disjoint gains. The result is
+[Distance.lean](../GMP/Distance.lean) defines `GMP.Lower` and `GMP.Tight`. A lower bound $\ell=2k+1$ at a feasible selection $J$ only excludes a *single* augmentation of shorter length. Why does this say anything about a much larger feasible selection $T$? The proof of [`Lower.comparison`](../GMP/Distance.lean#L40) invokes two results from the [pinned UMP dependency](../lakefile.toml). [`UMP.project_comparison`](https://github.com/tomabou/math/blob/e239aabf281d5200566e0c545d35a6824c868acb/UMP/Projection.lean#L74) preserves the independence needed to lift gains back through a projection. [`UMP.Augment.comparison_bound`](https://github.com/tomabou/math/blob/e239aabf281d5200566e0c545d35a6824c868acb/UMP/AugmentCompare.lean#L93) extracts the bound from disjoint gains. The result is
 
 $$
   \ell (|T|-|J|) \le |J\triangle T|.

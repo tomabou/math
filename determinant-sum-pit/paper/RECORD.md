@@ -1,6 +1,6 @@
 # Deterministic Identity Testing for Fixed Sums of Determinants with Bounded Coefficient Rank
 
-[Kazuki Matoya](https://orcid.org/0009-0003-6714-827X) · Preprint · 31 December 2026 · [BibTeX](citation.bib) · [CITATION.cff](../CITATION.cff)
+[Kazuki Matoya](https://orcid.org/0009-0003-6714-827X) · Revision of [Hexagon 2612.13433v1](https://hexagonmath.org/2612.13433v1) · 1 January 2027 · [BibTeX](citation.bib) · [CITATION.cff](../CITATION.cff)
 
 | Edition | Manuscript | Single-file source | Abstract |
 | --- | --- | --- | --- |

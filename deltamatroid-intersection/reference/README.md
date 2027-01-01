@@ -2,7 +2,7 @@
 
 This is the small-instance Python implementation from the original standalone project. The code in `solver/`, the command-line entry point and the four JSON inputs are preserved. They let a reader run the underlying recovery method without installing Lean or a numerical library.
 
-Use Python 3.10 or newer with assertions enabled. Run these commands from the repository root.
+Use Python 3.10 or newer with assertions enabled. Run these commands from the project directory.
 
 ```sh
 python3 reference

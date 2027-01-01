@@ -1,8 +1,10 @@
 # 一般グラフの重み付きマッチングに対する強多項式時間ラスベガス型アルゴリズム
 
+[全論文の一覧](../README.ja.md) · `weighted-matching/` で以下のコマンドを実行します。
+
 **Kazuki Matoya** · [日本語論文](paper/main-ja.pdf) · [English paper](paper/main.pdf) · [English README](README.md) · [論文と Lean の対応表](docs/proof-map.md)
 
-[Hexagon 2612.09194](https://hexagonmath.org/2612.09194) · [英語 TeX](paper/main.tex) · [日本語 TeX](paper/main-ja.tex) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [14本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Hexagon 2612.09194](https://hexagonmath.org/2612.09194) · [英語 TeX](paper/main.tex) · [日本語 TeX](paper/main-ja.tex) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [全16本の比較](../hexagon/README.ja.md)
 
 任意の実数重みをもつ無向グラフに対し、一つのラスベガス型アルゴリズムで最大重みマッチングと最小費用完全マッチングを求めます。完全マッチングが存在しない場合は、そのことも判定します。Lean 4 で正当性と停止性に加え、**強多項式性**を証明しました。重みの大きさや精度に依存しない操作数の上界と、有理入力に対する中間値のビット長の多項式上界が、同じプログラムの実行について成り立ちます。
 
@@ -46,7 +48,7 @@ theorem main {ε : ℝ} (hε : 0 < ε) :
 | 同じ値の出現を毎回数えた算術記録の総ビット長 | $K(B+1)^{21}$ | [`length_bound`](GeneralMatching/Bits/Length/Trace.lean) |
 | 二つの出力を有理数で表したときの合計符号長 | $4B$ | [`answer_bound`](GeneralMatching/Bits/Length.lean) |
 
-[算術記録 `Cmd.trace`](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/BitBound/Trace.lean#L15-L87) は実際に通った分岐に沿って、数値定数、自然数と重みの算術演算の入力と結果、比較の両辺、配列の添字、反復のカウンタを順に記録します。ビット長を測るための列で、プログラムはこの列を保存しません。入力と二つの乱数列の所定の接頭辞を固定すると、[記録の内容と順序](GeneralMatching/Bits/Invariance.lean)は初期作業領域に依存しません。[算術の安全性の証明](GeneralMatching/Bits/Certificate.lean)は一般グラフ用プログラムの構文そのものを検査します。有理入力では、どの初期作業領域に対しても、[一つの有理数列を実数に埋め込むと算術記録に一致すること](GeneralMatching/Bits/Length/Trace.lean)まで示します。
+[算術記録 `Cmd.trace`](https://github.com/tomabou/math/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/BitBound/Trace.lean#L15-L87) は実際に通った分岐に沿って、数値定数、自然数と重みの算術演算の入力と結果、比較の両辺、配列の添字、反復のカウンタを順に記録します。ビット長を測るための列で、プログラムはこの列を保存しません。入力と二つの乱数列の所定の接頭辞を固定すると、[記録の内容と順序](GeneralMatching/Bits/Invariance.lean)は初期作業領域に依存しません。[算術の安全性の証明](GeneralMatching/Bits/Certificate.lean)は一般グラフ用プログラムの構文そのものを検査します。有理入力では、どの初期作業領域に対しても、[一つの有理数列を実数に埋め込むと算術記録に一致すること](GeneralMatching/Bits/Length/Trace.lean)まで示します。
 
 **ビット長とビット演算時間は別の量です。** 操作数 $T$ の評価では、厳密な算術や比較を単位コストで数えます。各演算をビット単位で行う場合の所要時間、浮動小数点の丸め誤差、実機での実行時間は評価の対象外です。
 
@@ -89,7 +91,7 @@ import GeneralMatching.Main
 
 ## 計算モデル
 
-Kazuki Matoya 氏の[二部マッチングのプレプリント](https://hexagonmath.org/2612.06996v1)に付随する [weighted_bipartite_matching_near_linear](https://github.com/tomabou/weighted_bipartite_matching_near_linear/tree/1c6e41980bf1ffa188b5c19cb06f74e883855f9b) のコミット `1c6e41980bf1ffa188b5c19cb06f74e883855f9b` を固定し、二部マッチング側の動的計算や費用の証明を利用します。同リポジトリの [Code](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/WeightedMatching/Code.lean) と [Cmd](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/WeightedMatching/RAM/Code.lean) がコスト付き疑似コードと実行意味論です。
+Kazuki Matoya 氏の[二部マッチングのプレプリント](https://hexagonmath.org/2612.06996v1)に付随する [weighted_bipartite_matching_near_linear](https://github.com/tomabou/math/tree/1c6e41980bf1ffa188b5c19cb06f74e883855f9b) のコミット `1c6e41980bf1ffa188b5c19cb06f74e883855f9b` を固定し、二部マッチング側の動的計算や費用の証明を利用します。同リポジトリの [Code](https://github.com/tomabou/math/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/WeightedMatching/Code.lean) と [Cmd](https://github.com/tomabou/math/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/WeightedMatching/RAM/Code.lean) がコスト付き疑似コードと実行意味論です。
 
 - スカラー演算、比較、参照の射影、リストや二分木の 1 セルの操作を基本とします。除算には零判定の費用も入ります。配列は単一要素を読み書きします。組には参照を格納します。自然数の添字演算を単位コストとし、入力辺の番号も配列の添字に使用します。
 - `Cmd.run` と `Code.run` が構文木をたどり、結果 `val` と基本操作数 `time` を一緒に返します。任意の Lean 関数を基本操作にしたり、費用を引数として指定したりする命令はありません。各プログラムの型が指定する数学的関数との一致は `Cmd.value` と `Code.value` で保証されます。

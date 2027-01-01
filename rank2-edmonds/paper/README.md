@@ -6,4 +6,4 @@ The [reader’s guide](RECORD.md) gives the input assumptions, outputs, costs, r
 
 ## Build
 
-Run `pdflatex -no-shell-escape -halt-on-error main.tex` here until references stabilize, normally three times. All figures and references are in the source. The [shared template](https://github.com/tomabou/math/tree/main/hexagon/template) is embedded in the preamble.
+Run `pdflatex -no-shell-escape -halt-on-error main.tex` here until references stabilize, normally three times. All figures and references are in the source. The [shared template](../../hexagon/template) is embedded in the preamble.

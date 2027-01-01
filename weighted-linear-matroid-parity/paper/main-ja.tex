@@ -210,8 +210,8 @@ $B,D$ を加え、$A$ を外すため、費用の増分は $2$ となる。}
 \newcommand{\MSShortTitle}{\runningtitle}
 \newcommand{\MSRecord}{Hexagon 2612.13268}
 \newcommand{\MSRecordLink}{https://hexagonmath.org/2612.13268}
-\newcommand{\MSBeforeDate}{\href{https://hexagonmath.org/2612.13268v1}{v1} の改訂版\enspace\textperiodcentered\enspace }
-\newcommand{\MSDate}{2026年12月31日}
+\newcommand{\MSBeforeDate}{\href{https://hexagonmath.org/2612.13268v2}{v2} の改訂版\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{2027年1月1日}
 \newcommand{\MSMain}{thm:arith}
 \newcommand{\MSProofSection}{sec:formal}
 \newcommand{\MSProofURL}{https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity}
@@ -303,16 +303,7 @@ $B,D$ を加え、$A$ を外すため、費用の増分は $2$ となる。}
 \begingroup\linespread{1.09}\selectfont
 \maketitle
 \begin{abstract}
-図\ref{fig:example}の4ペアで最安の $-5$ を残すと $4$ も必要になる。
-残る2ペアなら費用は $-1$ から最小値 $-3$ に下がる。
-任意の体上の行フルランクな $m\times n$ 行列（$m>0$）と列のペア分割が与えられる。
-ペアで作る最小重み基底を求めるか、不存在を判定する。
-固定した $\eps>0$ ごとに算術 RAM の $O_\eps(mn^{5/2+\eps})$ 命令で決定的に解く。
-$\eps<1/2$ なら、$n$ の指数は Iwata と Kobayashi の体演算回数の上界 $O(mn^3)$ の $3$ を下回る。
-重みは正の単位と正確な二等分を備えた全順序可換群に属してよい。
-固定有限体上で、重みが $|w_e|\le(n+2)^d$ を満たす符号付き整数（$d\ge0$ は固定）なら、対数ビットのワード RAM でも同じ指数を達成する。
-接触が起こり得る時刻の順に行列の成分を調べ、基底変換を長方形行列積にまとめる。
-両モデルでの正当性と命令数の上界を Lean~4 で証明している。
+行フルランクの $m\times n$ 行列の列が重み付きのペアに分かれている。ペアを分割せずに作れる基底のうち、重みの和が最小のものを求める。 $m>0$ とし、$\varepsilon>0$ を固定する。任意の体上で、算術 RAM の $O_\varepsilon(mn^{5/2+\varepsilon})$ 命令で最適な基底を決定的に求めるか、存在しないと判定する。Iwata と Kobayashi の体演算数の上界 $O(mn^3)$ と比べると、$\varepsilon<1/2$ のとき、列数 $n$ の指数が $3$ から $5/2+\varepsilon$ に下がる。重みは実数でよく、より一般には正の単位を持ち正確に二等分できる全順序可換群の元を使える。 行列の更新分をベクトルの組として蓄え、一度の長方形行列積でまとめて反映する。算術 RAM 上のアルゴリズムの正しさと命令数の上界を Lean 4 で検証した。
 \end{abstract}
 \MSGuide{表\ref{tab:bounds}で計算量を比較し、第\ref{sec:overview}節で4ペアの交換を追う。
 第\ref{sec:formal}節に二つの形式証明との対応を示す。}

@@ -22,7 +22,7 @@ The reference runs used Linux x86-64, Git, Bash, Python 3 and the following rele
 | [mathlib](lakefile.toml) | v4.37.1 · `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` |
 | [Dependency lock](lake-manifest.json) | Nine exact Git revisions, including mathlib |
 
-From the repository root, with Python 3.10 or later, run
+From the project directory, with Python 3.10 or later, run
 
 ```sh
 python3 scripts/check-source.py

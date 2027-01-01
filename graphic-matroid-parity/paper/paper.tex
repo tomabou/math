@@ -56,14 +56,14 @@
 \newcommand{\MSShortTitle}{Graphic Matroid Parity}
 \newcommand{\MSRecord}{Hexagon 2612.10384}
 \newcommand{\MSRecordLink}{https://hexagonmath.org/2612.10384}
-\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.10384v1}{v1}\enspace\textperiodcentered\enspace }
-\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.10384v2}{v2}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{1 January 2027}
 \newcommand{\MSMain}{thm:main}
 \newcommand{\MSProofSection}{sec:lean}
-\newcommand{\MSProofURL}{https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity}
-\newcommand{\MSProofID}{a9c74f3ff31b}
+\newcommand{\MSProofURL}{https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/graphic-matroid-parity}
+\newcommand{\MSProofID}{c3d168765d78}
 \newcommand{\MSDeclaration}{GMP.main}
-\newcommand{\MSProofFile}{https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity/GMP.lean\#L70}
+\newcommand{\MSProofFile}{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/graphic-matroid-parity/GMP.lean\#L70}
 \newcommand{\MSTextWidth}{154mm}
 
 % BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
@@ -154,7 +154,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Even a sparse graph can have a fundamental matrix with quadratically many nonzero entries. For $n$ vertices and $\Theta(n)$ edge pairs, we solve graphic matroid parity deterministically in $O(n^{3/2}\log(2n))$ time without forming that matrix. Given the endpoints of $m$ prescribed pairs in an undirected multigraph on $n\ge1$ vertices, we find a maximum number of pairs whose union is a forest. The bound is $O(n+m\sqrt n\log(2n))$ at every density in the unit-cost arithmetic and comparison model. Two disjoint exchanges can create a cycle together. At each positive blossom cut, we project the cofactor vector to the crossing level and express it in the original edge coordinates. At most two labels remain. This lets us test exchanges jointly using tree queries. Lean 4 proves termination, optimality and the operation bound for the same procedure.
+In graphic matroid parity, the $2m$ edges of an undirected multigraph on $n\ge1$ vertices come in prescribed pairs. We want to select as many whole pairs as possible without creating a cycle. Our deterministic algorithm takes $O(n+m\sqrt n\log(2n))$ time in the unit-cost arithmetic and comparison model. On graphs with $m=\Theta(n)$ after removing unusable pairs, duplicate pair types and isolated vertices, this lowers the deterministic bound from $O(n^2\log^6 n)$ for Gabow and Stallmann's algorithm to $O(n^{3/2}\log(2n))$. Two exchanges that are safe individually can create a cycle together. We use tree queries to test exchanges jointly without building a matrix that can have quadratically many nonzero entries even for a sparse graph. Lean 4 verifies optimality and the operation bound.
 \end{abstract}
 \MSGuide{Start with Figure~\ref{fig:cycle} and Algorithm~\ref{alg:main}, then see Section~\ref{sec:total} for the time bound and Section~\ref{sec:lean} for the Lean proof.}
 
@@ -9489,8 +9489,8 @@ scan, since its forest connects each star.
 
 The companion development uses Lean~4.34.1~\cite{Lean}, Mathlib~\cite{Mathlib} and the
 formalization of \cite{M}. The main theorem is
-\href{https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity/GMP.lean#L70}{\code{GMP.main : GMP.MainStatement}} in \code{GMP.lean}.
-The \href{https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity/GMP/Solver/Main.lean#L19}{statement}
+\href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/graphic-matroid-parity/GMP.lean#L70}{\code{GMP.main : GMP.MainStatement}} in \code{GMP.lean}.
+The \href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/graphic-matroid-parity/GMP/Solver/Main.lean#L19}{statement}
 quantifies over programs before it quantifies over graph sizes.
 There exist a single deterministic procedure $P$ and a constant
 $C\ge0$ with the following property. For all $n,m$ and every
@@ -10829,7 +10829,7 @@ directory of \code{tomabou/math}.
 \end{center}
 \noindent
 The link above follows the \code{main} branch. For the proof inputs,
-check out \href{https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity}{commit \code{a9c74f3ff31b}}
+check out \href{https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/graphic-matroid-parity}{commit \code{c3d168765d78}}
 and run the commands in its \code{graphic-matroid-parity} directory.
 Use \code{bash replay.sh -{}-check-files} for the inventory check alone.
 The project pins Mathlib to
@@ -10846,7 +10846,7 @@ submits the displaced local proofs under a fresh name.
 Both commands use the Lean kernel. The script
 \code{scripts/Exclusions.lean} checks that no local declaration
 skipped by replay as unsafe or partial is reachable from
-\code{GMP.main}. See \href{https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity/docs/Verification.md}{\code{docs/Verification.md}} for the
+\code{GMP.main}. See \href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/graphic-matroid-parity/docs/Verification.md}{\code{docs/Verification.md}} for the
 transcripts and \href{https://github.com/tomabou/math/blob/main/graphic-matroid-parity/docs/Referee.md}{\code{docs/Referee.md}}
 for the numbered statements.
 The \href{https://github.com/tomabou/math/blob/main/graphic-matroid-parity/docs/PaperIndex.md}{source index} links
@@ -10859,7 +10859,7 @@ the inventory of local proof and verification inputs including
 the dependency lockfile. The paper, documentation and generated
 build artifacts are outside this inventory.
 \begin{center}
-\footnotesize\texttt{6a15e24125ff52d5031b32ebfdb5b11707b8070a7d39a5c9262b09a7a6452897}
+\footnotesize\texttt{d889f18e11f558d3dadc6967572140f8e185d622cd0a03f52495e20ebe9b5d4a}
 \end{center}
 
 \paragraph{AI assistance.}
@@ -10984,7 +10984,7 @@ Improved deterministic time bounds for linear matroid parity
 over arbitrary fields.
 \href{https://hexagonmath.org/2612.04817v1}{Hexagon:2612.04817v1},
 2026.
-\href{https://github.com/tomabou/linear_matroid_parity_nr32/tree/e239aabf281d5200566e0c545d35a6824c868acb}{Lean formalization, commit \code{e239aabf281d}}.
+\href{https://github.com/tomabou/math/tree/e239aabf281d5200566e0c545d35a6824c868acb}{Lean formalization, commit \code{e239aabf281d}}.
 
 \bibitem{MV}
 S.~Micali and V.~V. Vazirani.

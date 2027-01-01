@@ -38,8 +38,8 @@
 \newcommand{\e}{e_1}
 \newcommand{\g}{e_2^{\mathsf T}}
 
-\newcommand{\repository}{https://github.com/tomabou/edmonds-2r}
-\newcommand{\leanfile}[1]{\href{\repository/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/lean/#1.lean}{\texttt{#1.lean}}}
+\newcommand{\repository}{https://github.com/tomabou/math/tree/main/edmonds-2r}
+\newcommand{\leanfile}[1]{\href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/edmonds-2r/lean/#1.lean}{\texttt{#1.lean}}}
 
 % Manuscript metadata. The date is the preparation date of this revision.
 \newcommand{\MSTitle}{A Deterministic Algorithm for Edmonds' Problem with Coefficients of Rank at Most Two}
@@ -48,14 +48,14 @@
 \newcommand{\MSShortTitle}{Edmonds' Problem with Coefficient Rank at Most Two}
 \newcommand{\MSRecord}{Hexagon 2612.09001}
 \newcommand{\MSRecordLink}{https://hexagonmath.org/2612.09001}
-\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.09001v2}{v2}\enspace\textperiodcentered\enspace }
-\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.09001v3}{v3}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{1 January 2027}
 \newcommand{\MSMain}{thm:main}
 \newcommand{\MSProofSection}{sec:formal}
-\newcommand{\MSProofURL}{https://github.com/tomabou/edmonds-2r/tree/4627b6452ae9a4ae4dc472280da5f849c7d0e064}
-\newcommand{\MSProofID}{4627b6452ae9}
+\newcommand{\MSProofURL}{https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/edmonds-2r}
+\newcommand{\MSProofID}{c3d168765d78}
 \newcommand{\MSDeclaration}{SymbolicRank.edmonds\_rank\_two}
-\newcommand{\MSProofFile}{https://github.com/tomabou/edmonds-2r/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/lean/Edmonds.lean\#L75}
+\newcommand{\MSProofFile}{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/edmonds-2r/lean/Edmonds.lean\#L75}
 \newcommand{\MSTextWidth}{158mm}
 
 % BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
@@ -146,7 +146,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-In 2015, Aravind and Joglekar listed identity testing for read-twice determinants as an open problem. We give a deterministic polynomial-time test over every field. The matrix entries are constants or variables, and each variable occurs in at most two positions. More generally, we compute the commutative rank of an explicit $n\times p$ affine matrix in $m$ commuting variables. Each variable coefficient has rank at most two and the constant matrix is unrestricted. We track canceling terms in a Schur complement to measure progress while rank stays fixed. The algorithm returns a maximum-order nonzero minor and a point witnessing it, over an extension if needed. For $N=1+n+p+m$, it uses $O(N^{14})$ instructions over the rationals or with a supplied grid of $32(m+2)^3$ distinct field elements, and $O(N^{155})$ over arbitrary fields without a grid. Lean 4 verifies correctness, termination, instruction bounds and rational intermediate sizes.
+Each entry of a square matrix is a constant or a variable, and no variable appears more than twice. Is the determinant the zero polynomial? We give a deterministic polynomial-time test over every field, resolving a question posed by Aravind and Joglekar in 2015. We also compute the commutative rank of a rectangular affine matrix, the size of its largest square submatrix with a nonzero determinant polynomial. Ivanyos, Karpinski and Saxena allowed each variable's coefficient matrix to have rank at most one. We allow rank two and return a witnessing minor and an assignment making it nonzero, over an extension field if needed. Tracking cancellations in a Schur complement lets us measure progress even when the rank stays fixed. Lean 4 verifies correctness and polynomial instruction bounds.
 \end{abstract}
 \MSGuide{Section~\ref{sec:overview} illustrates the search, and Sections~\ref{sec:formal} and~\ref{sec:code} separate the formal guarantees from the Python examples.}
 
@@ -1562,8 +1562,8 @@ array, including the normalization bounds in \leanfile{UGcd}.
 The compiled examples in \leanfile{UseTheorem} recover the exponents
 $14,155,25$ from the main theorem. The toolchain and manifest in
 \texttt{lean/} pin Lean~4.28.0 and mathlib v4.28.0. After fetching
-the mathlib cache as described in the repository's README, run \href{\repository/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/lean/recheck.sh}{\texttt{bash lean/recheck.sh}}
-from the repository root to replay the proofs, print the axiom dependencies of
+the mathlib cache as described in the project's README, run \href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/edmonds-2r/lean/recheck.sh}{\texttt{bash lean/recheck.sh}}
+from the project root to replay the proofs, print the axiom dependencies of
 \texttt{SymbolicRank.edmonds\_rank\_two} and run the execution checks.
 
 The kernel proof uses only propositional extensionality, classical
@@ -1573,11 +1573,11 @@ the Lean theorem. The abstract model leaves memory layout, compiler
 behavior and host runtime unspecified.
 
 \section{Implementation and reproducibility}\label{sec:code}
-The paper, Lean proofs, Python code and test cases are in the companion repository.
+The paper, Lean proofs, Python code and test cases are in the companion project.
 \begin{center}
-\url{https://github.com/tomabou/edmonds-2r}
+\url{https://github.com/tomabou/math/tree/main/edmonds-2r}
 \end{center}
-The program \href{\repository/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/rank2.py}{\texttt{rank2.py}}
+The program \href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/edmonds-2r/rank2.py}{\texttt{rank2.py}}
 uses rational arithmetic from the Python standard library or
 \texttt{python-flint}. For finite fields it accepts prime-field inputs
 and constructs a sufficiently large extension deterministically.
@@ -1587,7 +1587,7 @@ bound follows from the stopping criterion proved in
 Sections~\ref{sec:algorithm} and~\ref{sec:activation}.
 
 \subsection*{Reproducing the examples}
-From the repository root, use Python 3.10 or later.
+From the project root, use Python 3.10 or later.
 \begin{center}
 \begin{tabular}{@{}ll@{}}
 \toprule
@@ -1606,7 +1606,7 @@ In the seven-variable example, Figure~1 moves $x_2,x_3$ to illustrate
 the risk of losing an edge. The program tries supports in index order
 and moves $x_1,x_2$ first. Both paths take two moves at rank 14 and
 reach rank 15 at the all-ones point. The command
-\href{\repository/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/scripts/check_walkthrough.py}{\mbox{\texttt{python scripts/check\_walkthrough.py}}}
+\href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/edmonds-2r/scripts/check_walkthrough.py}{\mbox{\texttt{python scripts/check\_walkthrough.py}}}
 uses SymPy~1.14.0 to verify the determinant and both sets of interactions
 symbolically from \texttt{chain7.json}.
 

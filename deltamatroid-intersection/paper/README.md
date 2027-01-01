@@ -8,7 +8,7 @@ For a first reading, see the comparison with Koana and Wahlström in Table 1 and
 
 ## Build from the source archive
 
-From the repository root run
+From the project directory run
 
 ```sh
 python3 scripts/build-paper.py
@@ -24,6 +24,6 @@ The script creates `dist/hexagon-source.zip`, extracts **only** `main.tex` into 
 
 ## Source deposit
 
-The English manuscript revises [Hexagon 2612.09200v1](https://hexagonmath.org/2612.09200v1). Section 11 links to the public Lean project and identifies its proof inputs at commit [`9b5e57bc60f2`](https://github.com/tomabou/deltamatroid-intersection/tree/9b5e57bc60f285f3674bad76a0fd12a35676eee5). The source ZIP contains `main.tex` at its root. Keep the Lean sources, companion programs, PDFs, Japanese reading guide, repository history and build logs outside that ZIP. See the [Japanese publication and revision notes](../docs/hexagon.ja.md) for version information and build checks.
+The English manuscript revises [Hexagon 2612.09200v1](https://hexagonmath.org/2612.09200v1). Section 11 links to the public Lean project and identifies its proof inputs at commit [`c3d168765d78`](https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection). The source ZIP contains `main.tex` at its root. Keep the Lean sources, companion programs, PDFs, Japanese reading guide, repository history and build logs outside that ZIP. See the [Japanese publication and revision notes](../docs/hexagon.ja.md) for version information and build checks.
 
 The paper identifies the proof snapshot by the digest of [PROOF-SHA256SUMS](../PROOF-SHA256SUMS). The [verification record](../VERIFICATION.md) documents what that check covers.

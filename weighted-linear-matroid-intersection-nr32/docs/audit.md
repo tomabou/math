@@ -8,7 +8,7 @@ The main target for version 2 is **[`WLMI.uniform_rational`](../WLMI.lean)**. It
 
 Use a trusted checkout on Linux with Bash, GNU coreutils (including `sha256sum`), Git, `find`, `awk`, Python 3.10+ and [elan](https://github.com/leanprover/elan). The Python inventory check uses only the standard library. Lean is pinned to [4.34.1](../lean-toolchain). [Lake](../lake-manifest.json) fixes mathlib at `d13f23b723b8a846827a245b89c10fc7d3f11612` and records the transitive package revisions. The first build needs network access for missing packages and cache files. Expect a substantial build and allow extra time for a full kernel replay.
 
-Run the following from the repository root.
+Run the following from the project directory.
 
 ```sh
 bash replay.sh --release
@@ -68,7 +68,7 @@ The formal result concerns the [instruction semantics](../WLMI/Language/Instruct
 c516c838889c31970c2239a18a65c58888285db6204cda410d94c8aadda33b04
 ```
 
-[The version 1 Git revision](https://github.com/tomabou/WMI_strong_nr32/tree/941c3d9a5d0b90364b9a092656bd551d301d1d2e) records the earlier paper and the proof based on that distribution. Version 2 revises the sampler, the handling of invalid matrix updates and the generator invariant. It adds the proof of binary length bounds and updates the joint statement, audit and guides. The Lean version, all nine pinned dependency revisions, all OAI sources, the original verification report and `verify.sh` are retained. See [the checker](../scripts/check.py) for the complete list of revisions to previously hashed files.
+[The version 1 Git revision](https://github.com/tomabou/math/tree/941c3d9a5d0b90364b9a092656bd551d301d1d2e) records the earlier paper and the proof based on that distribution. Version 2 revises the sampler, the handling of invalid matrix updates and the generator invariant. It adds the proof of binary length bounds and updates the joint statement, audit and guides. The Lean version, all nine pinned dependency revisions, all OAI sources, the original verification report and `verify.sh` are retained. See [the checker](../scripts/check.py) for the complete list of revisions to previously hashed files.
 
 [`docs/verified.sha256`](verified.sha256) is the original 532-file inventory retained byte for byte. To repeat the digest calculation shown in the archived record, use this inventory in place of the current root inventory.
 
@@ -81,7 +81,7 @@ The [current inventory](../SHA256SUMS) covers the original paths except the supe
 
 The checker compares the old manifest with its recorded SHA-256, requires the set of changed historical hashes to be precisely `REVISED`, and admits the additional files identified by `ADDED` and `NEW_DIRECTORIES`. It checks every current digest and traces the local import closure of `WLMI.lean`. Missing, unlisted, symlinked or unreachable local sources fail the check. The inventories detect changes relative to a trusted checkout. They are not digital signatures.
 
-The [OAI files](../OAI/) are the local dependency closure used for tensor exponent results. They come from [this snapshot of the weighted linear matroid intersection project](https://github.com/tomabou/weighted-linear-matroid-intersection/tree/8cd450e01a02f2328b3f5060ef1c69c02cdb700a/OAI). See [OAI-ORIGIN](../LICENSES/OAI-ORIGIN) and [the applicable Apache 2.0 license](../LICENSES/OAI-Apache-2.0.txt). The proof builds these modules from source.
+The [OAI files](../OAI/) are the local dependency closure used for tensor exponent results. They come from [this snapshot of the weighted linear matroid intersection project](https://github.com/tomabou/math/tree/8cd450e01a02f2328b3f5060ef1c69c02cdb700a/OAI). See [OAI-ORIGIN](../LICENSES/OAI-ORIGIN) and [the applicable Apache 2.0 license](../LICENSES/OAI-Apache-2.0.txt). The proof builds these modules from source.
 
 ## Development
 

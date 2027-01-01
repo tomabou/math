@@ -18,30 +18,35 @@
 
 The [earlier bipartite algorithm](https://hexagonmath.org/2612.05948v2) supplies dynamic price and direction queries. Initializing demands and recovering a matching by binary isolation remove the two unweighted searches. The [general-graph paper](https://hexagonmath.org/2612.09194v1) adapts the routines to transportation. Its expected and worst-case bounds concern a different, randomized algorithm.
 
-[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the papers](../../hexagon/README.md) · [日本語で読む](../../hexagon/README.ja.md)
 
 ## From the paper to Lean
 
 | Paper | Lean declaration | Toolchain |
 |---|---|---|
-| [Theorem 1](main.pdf#page=1) | [`WM.weighted_bipartite_matching_strong`](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/BinaryNear/Main.lean#L312) | [`leanprover/lean4:v4.24.0`](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/lean-toolchain) |
+| [Theorem 1](main.pdf#page=1) | [`WM.weighted_bipartite_matching_strong`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching-near-linear/BinaryNear/Main.lean#L312) | [`leanprover/lean4:v4.24.0`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching-near-linear/lean-toolchain) |
 
 Lean 4 establishes both optimal answers, the unit-cost bound and the rational trace bounds on the same program. The program depends on the fixed exponent slack. Every feasible simple subproblem with at most $2^{7600}$ edges takes the elementary branch. The small checks do not benchmark the dynamic procedure. OpenAI tools assisted with development, drafting and editing.
 
-See the [verification section](main.pdf#page=19) and [proof sources at `1c6e41980bf1ffa188b5c19cb06f74e883855f9b`](https://github.com/tomabou/weighted_bipartite_matching_near_linear/tree/1c6e41980bf1ffa188b5c19cb06f74e883855f9b). The commands below are for the specified snapshot. Check the [project instructions](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/README.md) for prerequisites, cache options and resource requirements.
+See the [verification section](main.pdf#page=19) and [proof sources at `c3d168765d78454c491ab5cd581886c3f1e038ca`](https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching-near-linear). The commands below are for the specified snapshot. Check the [project instructions](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching-near-linear/README.md) for prerequisites, cache options and resource requirements.
 
 Run in a new directory with Git, Lean and the project prerequisites installed. The replay may fetch dependencies and use substantial memory and disk space.
 
 ```sh
-git clone https://github.com/tomabou/weighted_bipartite_matching_near_linear.git proof-06996
+git clone https://github.com/tomabou/math.git proof-06996
 cd proof-06996
-git checkout --detach 1c6e41980bf1ffa188b5c19cb06f74e883855f9b
+git checkout --detach c3d168765d78454c491ab5cd581886c3f1e038ca
+cd weighted-bipartite-matching-near-linear
 bash scripts/cache.sh && bash verify-binary.sh
 ```
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.06996v1](https://hexagonmath.org/2612.06996v1). Introduced binary isolation in the abstract using a complete bipartite graph with zero costs. Explained how binary isolation replaces two searches, why the program depends on the exponent slack, and when the elementary routine applies. Identified the routines reused in general graphs. The main theorem and Lean proof are unchanged.
+The proof links and replay instructions now use the consolidated [tomabou/math](../../README.md) repository. The Lean source files are unchanged.
+
+This revision of [Hexagon 2612.06996v2](https://hexagonmath.org/2612.06996v2) restates the problem, running time and comparison with prior work in the abstract. The mathematical results and proof code are unchanged.
+
+The previous revision was based on [Hexagon 2612.06996v1](https://hexagonmath.org/2612.06996v1). Introduced binary isolation in the abstract using a complete bipartite graph with zero costs. Explained how binary isolation replaces two searches, why the program depends on the exponent slack, and when the elementary routine applies. Identified the routines reused in general graphs. The main theorem and Lean proof are unchanged.
 
 ## Building this edition
 

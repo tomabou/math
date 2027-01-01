@@ -19,30 +19,35 @@
 
 For bipartite graphs the deterministic bounds of [2612.05948v2](https://hexagonmath.org/2612.05948v2) and [2612.06996v1](https://hexagonmath.org/2612.06996v1) remain available. The general-graph algorithm reuses the latter library for transportation during price updates. It handles odd sets in the original graph and has separate expected and worst-case operation bounds.
 
-[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the papers](../../hexagon/README.md) · [日本語で読む](../../hexagon/README.ja.md)
 
 ## From the paper to Lean
 
 | Paper | Lean declaration | Toolchain |
 |---|---|---|
-| [Theorem 1](main.pdf#page=8) | [`GM.main`](https://github.com/tomabou/weighted-matching/blob/6953bc2c1e196ed761f5c06e2924056fe3f61ad1/GeneralMatching/Main.lean#L37) | [`leanprover/lean4:v4.24.0`](https://github.com/tomabou/weighted-matching/blob/6953bc2c1e196ed761f5c06e2924056fe3f61ad1/lean-toolchain) |
+| [Theorem 1](main.pdf#page=8) | [`GM.main`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-matching/GeneralMatching/Main.lean#L37) | [`leanprover/lean4:v4.24.0`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-matching/lean-toolchain) |
 
 Lean 4 verifies exact answers on every random tape, the expected and worst-case operation counts and rational bit lengths for one program under the specified evaluator. The arithmetic trace records repeated occurrences. It gives no bit running time or floating-point accuracy guarantee. OpenAI tools assisted with manuscript preparation and editing.
 
-See the [verification section](main.pdf#page=31) and [proof sources at `6953bc2c1e196ed761f5c06e2924056fe3f61ad1`](https://github.com/tomabou/weighted-matching/tree/6953bc2c1e196ed761f5c06e2924056fe3f61ad1). The commands below are for the specified snapshot. Check the [project instructions](https://github.com/tomabou/weighted-matching/blob/6953bc2c1e196ed761f5c06e2924056fe3f61ad1/README.md) for prerequisites, cache options and resource requirements.
+See the [verification section](main.pdf#page=31) and [proof sources at `c3d168765d78454c491ab5cd581886c3f1e038ca`](https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-matching). The commands below are for the specified snapshot. Check the [project instructions](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-matching/README.md) for prerequisites, cache options and resource requirements.
 
 Run in a new directory with Git, Lean and the project prerequisites installed. The replay may fetch dependencies and use substantial memory and disk space.
 
 ```sh
-git clone https://github.com/tomabou/weighted-matching.git proof-09194
+git clone https://github.com/tomabou/math.git proof-09194
 cd proof-09194
-git checkout --detach 6953bc2c1e196ed761f5c06e2924056fe3f61ad1
+git checkout --detach c3d168765d78454c491ab5cd581886c3f1e038ca
+cd weighted-matching
 bash scripts/cache.sh && bash scripts/verify.sh
 ```
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.09194v1](https://hexagonmath.org/2612.09194v1). Restored the author information and completed the abstract with a four-cycle example. Distinguished expected and worst-case costs, clarified rational trace lengths and linked the public proof snapshot. The main theorem and Lean proof are unchanged.
+The proof links and replay instructions now use the consolidated [tomabou/math](../../README.md) repository. The Lean source files are unchanged.
+
+This revision of [Hexagon 2612.09194v2](https://hexagonmath.org/2612.09194v2) restates the problem, running time and comparison with prior work in the abstract. The mathematical results and proof code are unchanged.
+
+The previous revision was based on [Hexagon 2612.09194v1](https://hexagonmath.org/2612.09194v1). Restored the author information and completed the abstract with a four-cycle example. Distinguished expected and worst-case costs, clarified rational trace lengths and linked the public proof snapshot. The main theorem and Lean proof are unchanged.
 
 ## Building this edition
 

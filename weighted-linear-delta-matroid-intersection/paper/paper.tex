@@ -29,8 +29,8 @@
 \allowdisplaybreaks[2]
 \raggedbottom
 \newcommand{\lean}[1]{\texttt{#1}}
-\newcommand{\repo}{https://github.com/tomabou/WeightedLDMI}
-\newcommand{\module}[1]{\href{\repo/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/LDMI/#1.lean}{\texttt{#1}}}
+\newcommand{\repo}{https://github.com/tomabou/math/tree/main/weighted-linear-delta-matroid-intersection}
+\newcommand{\module}[1]{\href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection/LDMI/#1.lean}{\texttt{#1}}}
 
 % Manuscript metadata. The date is the preparation date of this revision.
 \newcommand{\MSTitle}{A Deterministic Strongly Polynomial Algorithm for Weighted Linear Delta-Matroid Intersection}
@@ -39,14 +39,14 @@
 \newcommand{\MSShortTitle}{Deterministic Weighted Linear Delta-Matroid Intersection}
 \newcommand{\MSRecord}{Hexagon 2612.04675}
 \newcommand{\MSRecordLink}{https://hexagonmath.org/2612.04675}
-\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.04675v2}{v2}\enspace\textperiodcentered\enspace }
-\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.04675v3}{v3}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{1 January 2027}
 \newcommand{\MSMain}{thm:main}
 \newcommand{\MSProofSection}{sec:artifact}
-\newcommand{\MSProofURL}{https://github.com/tomabou/WeightedLDMI/tree/4bf4af0f4c5ce31640b2c1701b77401517dd2573}
-\newcommand{\MSProofID}{4bf4af0f4c5c}
+\newcommand{\MSProofURL}{https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection}
+\newcommand{\MSProofID}{c3d168765d78}
 \newcommand{\MSDeclaration}{LDMI.weighted\_ldmi}
-\newcommand{\MSProofFile}{https://github.com/tomabou/WeightedLDMI/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/LDMI/Main.lean\#L22}
+\newcommand{\MSProofFile}{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection/LDMI/Main.lean\#L22}
 \newcommand{\MSTextWidth}{158mm}
 
 % BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
@@ -137,7 +137,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-How much extra work do arbitrary signed weights require in linear delta-matroid intersection? For alternating representations, our deterministic algorithm gives the same operation bound for unit weights and for weights in any ordered field. The unit-weight case answers a question of Koana and Wahlström. The two alternating matrices share a field, possibly of characteristic two, and each has its own twist and private indices. We find a maximum-weight common feasible set and both projection witnesses or report infeasibility. For $n$ public and $x,y$ private indices, put $N=1+n+x+y$. We use $O(N^5)$ unit-cost arithmetic, comparison and array operations and $O(N^3)$ words including the input. Dual steps can be arbitrarily small, so we bound the number of searches by an integer score on successive forests. Lean 4 verifies the answer and both resource bounds for the same execution.
+Koana and Wahlström asked how to find a largest common feasible set of two linear delta-matroids in deterministic polynomial time. Our deterministic algorithm maximizes total weight. Setting all weights to one answers their question. Each side may add private elements to make the chosen set feasible. Let $N$ be one plus the total number of shared and private elements. Given alternating representations over a common field, we find an optimum and both completions or report infeasibility using $O(N^5)$ arithmetic, comparison and array operations and $O(N^3)$ words. For positive integer weights, Koana and Wahlström's randomized search bound depends on the largest weight. Our bound is independent of weight magnitudes and holds for any ordered weight field. An integer score on search forests measures progress even for tiny price changes. Lean 4 verifies correctness and both bounds.
 \end{abstract}
 \MSGuide{For the algorithm see Section~\ref{sec:schedule}, for resource bounds Section~\ref{sec:cost}, and for the Lean proof Section~\ref{sec:artifact}.}
 
@@ -2690,7 +2690,7 @@ The argument gives no corresponding estimate for pivots over a
 rational representation field.
 \section{Guide to the formal proof}\label{sec:artifact}
 
-The main theorem in the \href{\repo}{Lean project} is \href{\repo/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/LDMI/Main.lean}{\lean{LDMI.weighted\_ldmi}}.
+The main theorem in the \href{\repo}{Lean project} is \href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection/LDMI/Main.lean}{\lean{LDMI.weighted\_ldmi}}.
 Its conclusion first fixes an algorithm $A$ equal to \lean{solver}
 and a control tree. Only then are the two scalar types, their structures,
 the zero test and its correctness proof, the dimensions and the instance
@@ -2757,25 +2757,25 @@ separately from the public Lean theorem.
 
 The repository contains the source, verification instructions and manuscript.
 \begin{center}
-\url{https://github.com/tomabou/WeightedLDMI}
+\url{https://github.com/tomabou/math/tree/main/weighted-linear-delta-matroid-intersection}
 \end{center}
 For the proof inputs, check out
-\href{\repo/tree/4bf4af0f4c5ce31640b2c1701b77401517dd2573}{commit \lean{4bf4af0f4c5c}}.
+\href{https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection}{commit \lean{c3d168765d78}}.
 Use the pinned Lean~4.28.0 toolchain and mathlib revision
 \href{https://github.com/leanprover-community/mathlib4/commit/8f9d9cff6bd728b17a24e163c9402775d9e6a365}{\lean{8f9d9cff6bd7}}.
-From the repository root, \href{\repo/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/scripts/verify.sh}{\lean{bash scripts/verify.sh}}
-builds the proof, runs \href{\repo/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/Audit.lean}{\lean{Audit.lean}}
-and \href{\repo/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/Checks.lean}{\lean{Checks.lean}}, and invokes
+From the project root, \href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection/scripts/verify.sh}{\lean{bash scripts/verify.sh}}
+builds the proof, runs \href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection/Audit.lean}{\lean{Audit.lean}}
+and \href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection/Checks.lean}{\lean{Checks.lean}}, and invokes
 the Lean kernel replay tool. The audit rejects any axiom dependency of
 the main theorem outside \lean{propext}, \lean{Classical.choice}
 and \lean{Quot.sound}. The checks derive consequences for characteristic
 two, conflicting twists and signed weights, and evaluate the empty input.
 Neither check file is imported by the main theorem. The
-\href{\repo/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/VERIFICATION.md}{verification record}
+\href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection/VERIFICATION.md}{verification record}
 also maps section numbers in older source comments to this paper.
 
 The SHA-256 digest of the repository's
-\href{\repo/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/PROOF-SHA256SUMS}{\lean{PROOF-SHA256SUMS}}
+\href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection/PROOF-SHA256SUMS}{\lean{PROOF-SHA256SUMS}}
 manifest identifies the 168 Lean files and three toolchain and build
 inputs used for this paper. The digest is
 \begin{center}

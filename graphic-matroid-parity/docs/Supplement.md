@@ -194,7 +194,7 @@ PY
 ## Sources of the imported linear matroid parity results
 
 We rebuilt the part of Kazuki Matoya's
-[linear matroid parity library](https://github.com/tomabou/linear_matroid_parity_nr32/tree/e239aabf281d5200566e0c545d35a6824c868acb)
+[linear matroid parity library](https://github.com/tomabou/math/tree/e239aabf281d5200566e0c545d35a6824c868acb)
 imported by this project. Scanning `GMP.lean` and the sources under
 `GMP/` gave 44 distinct direct imports from that package. Including
 their dependencies gave **904 UMP and 189 OAI modules**. These names

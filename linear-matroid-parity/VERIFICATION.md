@@ -6,7 +6,7 @@
 
 The project pins **Lean 4.34.1** and **mathlib d13f23b723b8a846827a245b89c10fc7d3f11612**. Keep [lean-toolchain](lean-toolchain), [lakefile.toml](lakefile.toml) and [lake-manifest.json](lake-manifest.json) together. Do not update dependencies when reproducing this version. No uncommitted build outputs or precompiled project files are required.
 
-Use one of the following commands at the repository root. The first build needs a network connection to fetch the toolchain, packages and relevant cached mathlib artifacts. Allow ample time for the 1,686 local modules and the separate kernel replay.
+Use one of the following commands at the project directory. The first build needs a network connection to fetch the toolchain, packages and relevant cached mathlib artifacts. Allow ample time for the 1,686 local modules and the separate kernel replay.
 
 | Command | Effect |
 |---|---|

@@ -18,30 +18,35 @@
 
 [Fast Witness Recovery](https://hexagonmath.org/2612.09200v1) allows a nonzero diagonal in characteristic two and achieves a near-matrix-multiplication path bound for small integer weights in a nonuniform randomized model. Here alternating matrices admit a deterministic answer for weights in any ordered field, with a weight-independent operation count and an explicit space bound. Both methods return both private witnesses.
 
-[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the papers](../../hexagon/README.md) · [日本語で読む](../../hexagon/README.ja.md)
 
 ## From the paper to Lean
 
 | Paper | Lean declaration | Toolchain |
 |---|---|---|
-| [Theorem 1.1](paper.pdf#page=2) | [`LDMI.weighted_ldmi`](https://github.com/tomabou/WeightedLDMI/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/LDMI/Main.lean#L22) | [`leanprover/lean4:v4.28.0`](https://github.com/tomabou/WeightedLDMI/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/lean-toolchain) |
+| [Theorem 1.1](paper.pdf#page=2) | [`LDMI.weighted_ldmi`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection/LDMI/Main.lean#L22) | [`leanprover/lean4:v4.28.0`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection/lean-toolchain) |
 
 Lean 4.28.0 and mathlib formalize the deterministic execution, its operation trace and its space charge including the input. Correctness requires alternating matrices, also in characteristic two. The cost model counts exact arithmetic, comparisons and array operations. The space bound excludes proof objects and the Lean runtime heap. There is no general bit-complexity claim.
 
-See the [verification section](paper.pdf#page=33) and [proof sources at `4bf4af0f4c5ce31640b2c1701b77401517dd2573`](https://github.com/tomabou/WeightedLDMI/tree/4bf4af0f4c5ce31640b2c1701b77401517dd2573). The commands below are for the specified snapshot. Check the [project instructions](https://github.com/tomabou/WeightedLDMI/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/README.md) for prerequisites, cache options and resource requirements.
+See the [verification section](paper.pdf#page=33) and [proof sources at `c3d168765d78454c491ab5cd581886c3f1e038ca`](https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection). The commands below are for the specified snapshot. Check the [project instructions](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection/README.md) for prerequisites, cache options and resource requirements.
 
 Run in a new directory with Git, Lean and the project prerequisites installed. The replay may fetch dependencies and use substantial memory and disk space.
 
 ```sh
-git clone https://github.com/tomabou/WeightedLDMI.git proof-04675
+git clone https://github.com/tomabou/math.git proof-04675
 cd proof-04675
-git checkout --detach 4bf4af0f4c5ce31640b2c1701b77401517dd2573
+git checkout --detach c3d168765d78454c491ab5cd581886c3f1e038ca
+cd weighted-linear-delta-matroid-intersection
 bash scripts/verify.sh
 ```
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.04675v2](https://hexagonmath.org/2612.04675v2). Explained how the same operation bound handles unit and signed weights in the abstract. Aligned the manuscript title and author name with Hexagon. Clarified the unit-cost meaning of strong polynomiality and compared the algorithm with randomized recovery for integer weights. The main theorem and Lean proof are unchanged.
+The proof links and replay instructions now use the consolidated [tomabou/math](../../README.md) repository. The Lean source files are unchanged.
+
+This revision of [Hexagon 2612.04675v3](https://hexagonmath.org/2612.04675v3) restates the problem, running time and comparison with prior work in the abstract. The mathematical results and proof code are unchanged.
+
+The previous revision was based on [Hexagon 2612.04675v2](https://hexagonmath.org/2612.04675v2). Explained how the same operation bound handles unit and signed weights in the abstract. Aligned the manuscript title and author name with Hexagon. Clarified the unit-cost meaning of strong polynomiality and compared the algorithm with randomized recovery for integer weights. The main theorem and Lean proof are unchanged.
 
 [v1](https://hexagonmath.org/2612.04675v1) → [v2](https://hexagonmath.org/2612.04675v2) · The v2 PDF used the shorter heading “Weighted Linear Delta-Matroid Intersection in Lean”.
 

@@ -1,8 +1,10 @@
 # 任意の体上の線形マトロイド・パリティの Lean 形式化
 
+[全論文の一覧](../README.ja.md) · `linear-matroid-parity/` で以下のコマンドを実行します。
+
 **Kazuki Matoya** · [英語論文](paper/paper.pdf) · [単独で組版できる TeX](paper/paper.tex) · [主定理](UMP/UnitDeterministic.lean#L118) · [二つの主定理の証明解説](docs/two-bounds-ja.md) · [検証手順](docs/verification-ja.md) · [English](README.md)
 
-[Hexagon 2612.04817](https://hexagonmath.org/2612.04817) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [14本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Hexagon 2612.04817](https://hexagonmath.org/2612.04817) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [全16本の比較](../hexagon/README.ja.md)
 
 論文 *Improved Deterministic Time Bounds for Linear Matroid Parity over Arbitrary Fields* の証明と、計算量を定めるプログラムを収録しています。
 

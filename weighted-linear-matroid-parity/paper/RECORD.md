@@ -18,7 +18,7 @@
 
 [Linear matroid parity](https://hexagonmath.org/2612.04817) maximizes the number of independent pairs, even when no such set spans. Here an admissible choice must be a basis and minimizes total cost. [Graphic matroid parity](https://hexagonmath.org/2612.10384) uses endpoints and maximizes the number of edge pairs forming a forest.
 
-[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the papers](../../hexagon/README.md) · [日本語で読む](../../hexagon/README.ja.md)
 
 ## From the paper to Lean
 
@@ -44,7 +44,9 @@ bash scripts/check.sh both --fresh
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.13268v1](https://hexagonmath.org/2612.13268v1). Opened the abstract with the four-pair example and compared the exponent with the field-operation bound of Iwata and Kobayashi. Updated the English and Japanese front matter and linked both formal machine statements. The main theorem and Lean proof are unchanged.
+This revision of [Hexagon 2612.13268v2](https://hexagonmath.org/2612.13268v2) restates the problem, running time and comparison with prior work in the abstract. The mathematical results and proof code are unchanged.
+
+The previous revision was based on [Hexagon 2612.13268v1](https://hexagonmath.org/2612.13268v1). Opened the abstract with the four-pair example and compared the exponent with the field-operation bound of Iwata and Kobayashi. Updated the English and Japanese front matter and linked both formal machine statements. The main theorem and Lean proof are unchanged.
 
 ## Building this edition
 

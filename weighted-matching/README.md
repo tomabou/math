@@ -1,8 +1,10 @@
 # A Strongly Polynomial Las Vegas Algorithm for Weighted Matching in General Graphs
 
+[All papers](../README.md) · Run project commands from `weighted-matching/`.
+
 **Kazuki Matoya** · [English paper](paper/main.pdf) · [日本語論文](paper/main-ja.pdf) · [日本語 README](README.ja.md) · [Proof map](docs/proof-map.md)
 
-[Hexagon 2612.09194](https://hexagonmath.org/2612.09194) · [English TeX](paper/main.tex) · [Japanese TeX](paper/main-ja.tex) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.09194](https://hexagonmath.org/2612.09194) · [English TeX](paper/main.tex) · [Japanese TeX](paper/main-ja.tex) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 16 papers](../hexagon/README.md)
 
 One Las Vegas algorithm computes a maximum-weight matching and a minimum-cost perfect matching of the same undirected graph. It detects when a perfect matching is impossible. The Lean 4 proof establishes **strong polynomiality** for this program. It bounds the number of operations independently of the weights and proves polynomial bounds on the sizes of intermediate numbers for rational input.
 
@@ -47,7 +49,7 @@ For a rational graph, [`inputBits`](GeneralMatching/Bits/Length/Input.lean) coun
 | Sum of bit lengths over all occurrences | $K(B+1)^{21}$ | [`length_bound`](GeneralMatching/Bits/Length/Trace.lean) |
 | Encoded length of both exact rational answers together | $4B$ | [`answer_bound`](GeneralMatching/Bits/Length.lean) |
 
-The [trace](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/BitBound/Trace.lean#L15-L87) follows the executed branches. It records numeric constants, operands and results of natural-number and weight arithmetic, comparison operands, array indices and loop counters. The proof uses this list to measure sizes. The algorithm does not store this list. For a fixed input and the two finite random prefixes, [the entire sequence](GeneralMatching/Bits/Invariance.lean) is independent of the initial workspace. [The arithmetic certificate](GeneralMatching/Bits/Certificate.lean) checks the syntax of the general-graph program. For rational input, [the proof](GeneralMatching/Bits/Length/Trace.lean) gives a single list of rationals whose exact real values reproduce that trace for every workspace.
+The [trace](https://github.com/tomabou/math/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/BitBound/Trace.lean#L15-L87) follows the executed branches. It records numeric constants, operands and results of natural-number and weight arithmetic, comparison operands, array indices and loop counters. The proof uses this list to measure sizes. The algorithm does not store this list. For a fixed input and the two finite random prefixes, [the entire sequence](GeneralMatching/Bits/Invariance.lean) is independent of the initial workspace. [The arithmetic certificate](GeneralMatching/Bits/Certificate.lean) checks the syntax of the general-graph program. For rational input, [the proof](GeneralMatching/Bits/Length/Trace.lean) gives a single list of rationals whose exact real values reproduce that trace for every workspace.
 
 **Bit length measures how much space it takes to represent a number.** The operation bounds use exact unit-cost arithmetic and comparisons. The theorem gives no running time in bit operations, floating-point error bound or wall-clock estimate.
 
@@ -89,7 +91,7 @@ The umbrella import `GeneralMatching` also includes the [standalone transportati
 
 ## Model and dependencies
 
-The project pins [Lean 4.24.0](lean-toolchain), mathlib and [the weighted bipartite matching library](https://github.com/tomabou/weighted_bipartite_matching_near_linear/tree/1c6e41980bf1ffa188b5c19cb06f74e883855f9b) in [the Lake manifest](lake-manifest.json). The latter supplies the costed [pure syntax](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/WeightedMatching/Code.lean), [stateful syntax](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/WeightedMatching/RAM/Code.lean) and dynamic routines used in Appendix A.
+The project pins [Lean 4.24.0](lean-toolchain), mathlib and [the weighted bipartite matching library](https://github.com/tomabou/math/tree/1c6e41980bf1ffa188b5c19cb06f74e883855f9b) in [the Lake manifest](lake-manifest.json). The latter supplies the costed [pure syntax](https://github.com/tomabou/math/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/WeightedMatching/Code.lean), [stateful syntax](https://github.com/tomabou/math/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/WeightedMatching/RAM/Code.lean) and dynamic routines used in Appendix A.
 
 The evaluators `Code.run` and `Cmd.run` compute a value and its cost by following the syntax. The instruction set covers scalar arithmetic and comparison, index arithmetic and single-cell operations. Composite procedures are built from these operations. Computations cannot specify their own elapsed time. The exact-real semantics is expressed in Lean using `noncomputable` definitions.
 

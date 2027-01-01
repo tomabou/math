@@ -18,7 +18,7 @@ Notation is local to each paper. The models count different operations. Read the
 | Worst-case work | $O_{F,d,\varepsilon}(Nr^{3/2+\varepsilon})$ instructions for fixed $\varepsilon>0$ |
 | Bit lengths and space | Logarithmic word length |
 
-[Theorem 1 and verification scope](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/paper/RECORD.md) · [`WMI.deterministic_word_ram`](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/8cd450e01a02f2328b3f5060ef1c69c02cdb700a/WMI/DeterministicWordRAM.lean#L18)
+[Theorem 1 and verification scope](../weighted-linear-matroid-intersection/paper/RECORD.md) · [`WMI.deterministic_word_ram`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-matroid-intersection/WMI/DeterministicWordRAM.lean#L18)
 
 ### [2612.05444](https://hexagonmath.org/2612.05444) · Las Vegas Weighted Linear Matroid Intersection
 
@@ -33,7 +33,7 @@ Notation is local to each paper. The models count different operations. Read the
 | Expected work | $O(nr^{3/2}\log^{O(1)}(2r))$ for $n,r>0$ |
 | Bit lengths and space | Polynomial intermediate bit lengths for rational matrices and weights on every tape, including rejected trials (Theorem 1.2) |
 
-[Theorems 1.1 and 1.2 and verification scope](https://github.com/tomabou/WMI_strong_nr32/blob/main/paper/RECORD.md) · [`WLMI.uniform_rational`](https://github.com/tomabou/WMI_strong_nr32/blob/d7cf401f7be6f7259050771471047ce02cb5deed/WLMI.lean#L120)
+[Theorems 1.1 and 1.2 and verification scope](../weighted-linear-matroid-intersection-nr32/paper/RECORD.md) · [`WLMI.uniform_rational`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-matroid-intersection-nr32/WLMI.lean#L120)
 
 ## Weighted matching
 
@@ -49,7 +49,7 @@ Notation is local to each paper. The models count different operations. Read the
 | Worst-case work | $O(1+m\sqrt n)$ |
 | Bit lengths and space | Polynomial rational bit lengths with initially blank working memory |
 
-[Theorem 1 and verification scope](https://github.com/tomabou/bi_matching_strong/blob/main/paper/RECORD.md) · [`WM.weighted_bipartite_matching_full`](https://github.com/tomabou/bi_matching_strong/blob/d7a60450574ab857397865a1bceada6787fdeb0a/BitBound/Main.lean#L42)
+[Theorem 1 and verification scope](../weighted-bipartite-matching/paper/RECORD.md) · [`WM.weighted_bipartite_matching_full`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching/BitBound/Main.lean#L42)
 
 ### [2612.06996](https://hexagonmath.org/2612.06996) · Weighted Bipartite Matching by Binary Isolation
 
@@ -63,7 +63,7 @@ Notation is local to each paper. The models count different operations. Read the
 | Worst-case work | $O_\varepsilon(1+m^{1+\varepsilon})$. The choice of program depends on $\varepsilon$ |
 | Bit lengths and space | For rational input of length $B$, $O_\varepsilon((B+1)^{10})$ bits per trace entry, $O_\varepsilon((B+1)^{11})$ in total, with repetitions |
 
-[Theorem 1 and verification scope](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/main/paper/RECORD.md) · [`WM.weighted_bipartite_matching_strong`](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/BinaryNear/Main.lean#L312)
+[Theorem 1 and verification scope](../weighted-bipartite-matching-near-linear/paper/RECORD.md) · [`WM.weighted_bipartite_matching_strong`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching-near-linear/BinaryNear/Main.lean#L312)
 
 ### [2612.09194](https://hexagonmath.org/2612.09194) · Weighted Matching in General Graphs
 
@@ -78,7 +78,7 @@ Notation is local to each paper. The models count different operations. Read the
 | Expected work | $O_\varepsilon(1+mn^{1/2+\varepsilon})$ |
 | Bit lengths and space | For rational input of length $B$, $O_\varepsilon((B+1)^{19})$ bits per trace entry, $O_\varepsilon((B+1)^{21})$ in total, with repetitions |
 
-[Theorem 1 and verification scope](https://github.com/tomabou/weighted-matching/blob/main/paper/RECORD.md) · [`GM.main`](https://github.com/tomabou/weighted-matching/blob/6953bc2c1e196ed761f5c06e2924056fe3f61ad1/GeneralMatching/Main.lean#L37)
+[Theorem 1 and verification scope](../weighted-matching/paper/RECORD.md) · [`GM.main`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-matching/GeneralMatching/Main.lean#L37)
 
 ## Matroid parity
 
@@ -94,7 +94,7 @@ Notation is local to each paper. The models count different operations. Read the
 | Worst-case work | $O_{F,\varepsilon}(Mr^{3/2+\varepsilon}+M\sqrt r\log_2 n)$. For a fixed finite field with an enumeration (Theorem 1.2), $O_{F,\varepsilon}(Mr^{3/2+\varepsilon})$ for all widths |
 | Bit lengths and space | The operation bounds do not give a bit or total workspace bound |
 
-[Theorem 1.1 and verification scope](https://github.com/tomabou/linear_matroid_parity_nr32/blob/main/paper/RECORD.md) · [`UMP.any_field_core`](https://github.com/tomabou/linear_matroid_parity_nr32/blob/e239aabf281d5200566e0c545d35a6824c868acb/UMP/UnitDeterministic.lean#L118)
+[Theorem 1.1 and verification scope](../linear-matroid-parity/paper/RECORD.md) · [`UMP.any_field_core`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/linear-matroid-parity/UMP/UnitDeterministic.lean#L118)
 
 ### [2612.10384](https://hexagonmath.org/2612.10384) · Graphic Matroid Parity
 
@@ -108,7 +108,7 @@ Notation is local to each paper. The models count different operations. Read the
 | Worst-case work | $O(n+m\sqrt n\log(2n))$ for all densities |
 | Bit lengths and space | The bound counts scalar operations |
 
-[Theorem 1.1 and verification scope](../graphic-matroid-parity/paper/RECORD.md) · [`GMP.main`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity/GMP.lean#L70)
+[Theorem 1.1 and verification scope](../graphic-matroid-parity/paper/RECORD.md) · [`GMP.main`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/graphic-matroid-parity/GMP.lean#L70)
 
 ### [2612.13268](https://hexagonmath.org/2612.13268) · Weighted Linear Matroid Parity
 
@@ -152,7 +152,7 @@ Notation is local to each paper. The models count different operations. Read the
 | Worst-case work | $O(N^5)$ independently of weight magnitudes |
 | Bit lengths and space | $O(N^3)$ words including the input. General bit complexity is outside the claim |
 
-[Theorem 1.1 and verification scope](https://github.com/tomabou/WeightedLDMI/blob/main/paper/RECORD.md) · [`LDMI.weighted_ldmi`](https://github.com/tomabou/WeightedLDMI/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/LDMI/Main.lean#L22)
+[Theorem 1.1 and verification scope](../weighted-linear-delta-matroid-intersection/paper/RECORD.md) · [`LDMI.weighted_ldmi`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection/LDMI/Main.lean#L22)
 
 ### [2612.09200](https://hexagonmath.org/2612.09200) · Witness Recovery for Linear Delta-Matroid Intersection
 
@@ -166,7 +166,7 @@ Notation is local to each paper. The models count different operations. Read the
 | Worst-case work | $\widetilde O(N^{\omega-1}(N+\sum_e \lvert w_e\rvert))$ per tape |
 | Bit lengths and space | The cost depends on weight magnitudes. No general bit bound is inferred |
 
-[Theorem 1 and verification scope](https://github.com/tomabou/deltamatroid-intersection/blob/main/paper/RECORD.md) · [`Delta.weighted_delta_intersection`](https://github.com/tomabou/deltamatroid-intersection/blob/9b5e57bc60f285f3674bad76a0fd12a35676eee5/Delta/Main.lean#L50)
+[Theorem 1 and verification scope](../deltamatroid-intersection/paper/RECORD.md) · [`Delta.weighted_delta_intersection`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection/Delta/Main.lean#L50)
 
 ## Edmonds' problem
 
@@ -182,7 +182,7 @@ Notation is local to each paper. The models count different operations. Read the
 | Worst-case work | $O(N^{14})$ with a grid of $32(m+2)^3$ distinct elements or over the rationals. $O(N^{155})$ over arbitrary fields without a grid |
 | Bit lengths and space | Intermediate sizes for the rational command are formalized. The Turing-machine analysis is separate |
 
-[Theorem 1 and verification scope](https://github.com/tomabou/edmonds-2r/blob/main/paper/RECORD.md) · [`SymbolicRank.edmonds_rank_two`](https://github.com/tomabou/edmonds-2r/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/lean/Edmonds.lean#L75)
+[Theorem 1 and verification scope](../edmonds-2r/paper/RECORD.md) · [`SymbolicRank.edmonds_rank_two`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/edmonds-2r/lean/Edmonds.lean#L75)
 
 ### [2612.09187](https://hexagonmath.org/2612.09187) · Edmonds' Problem with Bounded Coefficient Rank
 

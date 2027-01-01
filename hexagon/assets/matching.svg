@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="230" viewBox="0 0 1080 230" role="img">
+<title>Two perfect matchings and the determinant of a biadjacency matrix</title>
+<rect width="1080" height="230" rx="16" fill="#0c2434"/>
+<g font-family="Arial, sans-serif" fill="#bdced7" font-size="14" font-weight="bold" letter-spacing="2" text-anchor="middle">
+<text x="177" y="38">PERFECT MATCHINGS</text>
+<text x="522" y="38">BIADJACENCY MATRIX</text>
+<text x="885" y="38">DETERMINANT</text>
+</g>
+<path d="M315 130 h54 m-11 -10 l11 10 -11 10 M675 130 h54 m-11 -10 l11 10 -11 10" fill="none" stroke="#6e91a6" stroke-width="2.4"/>
+<path d="M75 74L279 130 M75 130L279 186 M75 186L279 74" stroke="#7ed7e1" stroke-width="3" fill="none"/>
+<path d="M75 74H279 M75 130H279 M75 186H279" stroke="#0c2434" stroke-width="10" fill="none"/>
+<path d="M75 74H279 M75 130H279 M75 186H279" stroke="#ffc365" stroke-width="4" fill="none"/>
+<g fill="#fff" stroke="#0c2434" stroke-width="3"><circle cx="75" cy="74" r="10"/><circle cx="75" cy="130" r="10"/><circle cx="75" cy="186" r="10"/><circle cx="279" cy="74" r="10"/><circle cx="279" cy="130" r="10"/><circle cx="279" cy="186" r="10"/></g>
+<path d="M438 62 h-13 v136 h13 M606 62 h13 v136 h-13" fill="none" stroke="#dce5e9" stroke-width="3"/>
+<g font-family="Georgia, DejaVu Serif, serif" font-size="31" font-style="italic" text-anchor="middle" fill="#7ed7e1"><text x="460" y="91" fill="#ffc365">a</text><text x="522" y="91">b</text><text x="584" y="91" font-style="normal" fill="#829bad">0</text><text x="460" y="140" font-style="normal" fill="#829bad">0</text><text x="522" y="140" fill="#ffc365">c</text><text x="584" y="140">d</text><text x="460" y="189">e</text><text x="522" y="189" font-style="normal" fill="#829bad">0</text><text x="584" y="189" fill="#ffc365">f</text><text x="226" y="81" font-size="23" stroke="#0c2434" stroke-width="8" paint-order="stroke" fill="#ffc365">a</text><text x="226" y="137" font-size="23" stroke="#0c2434" stroke-width="8" paint-order="stroke" fill="#ffc365">c</text><text x="226" y="193" font-size="23" stroke="#0c2434" stroke-width="8" paint-order="stroke" fill="#ffc365">f</text><text x="135" y="99" font-size="23" stroke="#0c2434" stroke-width="8" paint-order="stroke" fill="#7ed7e1">b</text><text x="135" y="156" font-size="23" stroke="#0c2434" stroke-width="8" paint-order="stroke" fill="#7ed7e1">d</text><text x="110" y="176" font-size="23" stroke="#0c2434" stroke-width="8" paint-order="stroke" fill="#7ed7e1">e</text><text x="885" y="144" font-size="44"><tspan fill="#ffc365">acf</tspan><tspan font-style="normal" fill="#dae7ec"> + </tspan><tspan>bde</tspan></text></g>
+</svg>

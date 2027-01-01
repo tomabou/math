@@ -53,7 +53,7 @@
 
 ## 再現手順
 
-Bash、Git、[elan](https://github.com/leanprover/elan) を用意し、リポジトリのルートで次の二行を実行する。[lean-toolchain](../../lean-toolchain) は Lean 4.24.0 を指定し、[lake-manifest.json](../../lake-manifest.json) は依存関係の版を固定する。初回は依存パッケージの取得にネットワーク接続が必要である。必要な外部依存がすでにビルド済みならキャッシュの取得は省ける。
+Bash、Git、[elan](https://github.com/leanprover/elan) を用意し、プロジェクトのディレクトリで次の二行を実行する。[lean-toolchain](../../lean-toolchain) は Lean 4.24.0 を指定し、[lake-manifest.json](../../lake-manifest.json) は依存関係の版を固定する。初回は依存パッケージの取得にネットワーク接続が必要である。必要な外部依存がすでにビルド済みならキャッシュの取得は省ける。
 
 ~~~sh
 bash scripts/cache.sh

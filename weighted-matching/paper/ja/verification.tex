@@ -28,7 +28,7 @@
 \]
 となる。\sourcefile{GeneralMatching/Bits/Timing.lean}{Bits/Timing.lean} がパラメータを選び、\code{Fresh.combine} で二つの呼出しを合成する。
 
-\lead{再現手順}\url{https://github.com/tomabou/weighted-matching} の\href{https://github.com/tomabou/weighted-matching/tree/6953bc2c1e196ed761f5c06e2924056fe3f61ad1}{コミット \code{6953bc2c1e19}} で、Lean 4.24.0 と \code{lake-manifest.json} に記載の依存関係を固定している。二部マッチングのライブラリには文献~\cite{wmcode} の版を用いる。このコミットのプロジェクトルートで次を実行する。
+\lead{再現手順}\url{https://github.com/tomabou/math/tree/main/weighted-matching} の\href{https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-matching}{コミット \code{c3d168765d78}} で、Lean 4.24.0 と \code{lake-manifest.json} に記載の依存関係を固定している。二部マッチングのライブラリには文献~\cite{wmcode} の版を用いる。このコミットのプロジェクトルートで次を実行する。
 \begin{quote}\ttfamily\small
 bash scripts/cache.sh\\
 bash scripts/verify.sh

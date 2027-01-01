@@ -18,7 +18,7 @@
 
 This paper optimizes signed integer weights of determinant monomials in a square pencil. At zero weights it tests whether the matrix has full rank. [2612.09187](https://hexagonmath.org/2612.09187) also handles rectangular inputs and computes the rank even in the singular case. [2612.12918](https://hexagonmath.org/2612.12918) recovers a point and a minor for coefficient ranks at most two.
 
-[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the papers](../../hexagon/README.md) · [日本語で読む](../../hexagon/README.ja.md)
 
 ## From the paper to Lean
 
@@ -43,7 +43,9 @@ bash scripts/verify.sh --replay
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.10471v1](https://hexagonmath.org/2612.10471v1). Opened the abstract with the example in characteristic two. Separated the degree theorem from exponent recovery, added a signed-weight example and clarified the scope of the existence proof and its verification. The main theorem and Lean proof are unchanged.
+This revision of [Hexagon 2612.10471v2](https://hexagonmath.org/2612.10471v2) restates the problem, running time and comparison with prior work in the abstract. The mathematical results and proof code are unchanged.
+
+The previous revision was based on [Hexagon 2612.10471v1](https://hexagonmath.org/2612.10471v1). Opened the abstract with the example in characteristic two. Separated the degree theorem from exponent recovery, added a signed-weight example and clarified the scope of the existence proof and its verification. The main theorem and Lean proof are unchanged.
 
 ## Building this edition
 

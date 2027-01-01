@@ -1,8 +1,10 @@
 # 二値費用による重み付き二部マッチングの強多項式 $O_\varepsilon(m^{1+\varepsilon})$ 法
 
+[全論文の一覧](../README.ja.md) · `weighted-bipartite-matching-near-linear/` で以下のコマンドを実行します。
+
 **Kazuki Matoya** · [英語論文](paper/main.pdf) · [LaTeX](paper/main.tex) · [Lean の主定理](BinaryNear/Main.lean#L312) · [検証手順](verification/near/README.ja.md) · [English](README.md)
 
-[Hexagon 2612.06996](https://hexagonmath.org/2612.06996) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [14本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Hexagon 2612.06996](https://hexagonmath.org/2612.06996) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [全16本の比較](../hexagon/README.ja.md)
 
 [7 ページの証明](docs/short-proof.ja.pdf)で全体の流れを、[詳細版](docs/near-linear.ja.pdf)で補題の条件と個々の操作数を確認できます。[論文と証明の対応表](docs/proof-map.md)と、ダウンロードしてオフラインで開ける[証明索引](NearProofIndex.html)もあります。
 
@@ -34,7 +36,7 @@
 
 ## 検証
 
-Git、Bash と [elan](https://github.com/leanprover/elan) を用意し、リポジトリのルートで実行します。初回の依存関係取得にはネットワーク接続を使います。Lean 4.24.0 と mathlib v4.24.0 を固定しています。
+Git、Bash と [elan](https://github.com/leanprover/elan) を用意し、プロジェクトのディレクトリで実行します。初回の依存関係取得にはネットワーク接続を使います。Lean 4.24.0 と mathlib v4.24.0 を固定しています。
 
 ~~~sh
 bash scripts/cache.sh
@@ -52,4 +54,4 @@ bash verify-binary.sh
 | `bash verify.sh` | 前論文の定理 |
 | `bash scripts/paper.sh` | 英語論文のビルド |
 
-[元リポジトリの版 d7a6045](https://github.com/tomabou/bi_matching_strong/tree/d7a60450574ab857397865a1bceada6787fdeb0a)から `WeightedMatching/` と `BitBound/` を引き継ぎ、`Near/` と `BinaryNear/` に今回の証明を収めています。引用情報は [CITATION.cff](CITATION.cff) にあります。AI の利用範囲は英語論文の末尾に記載しています。
+[元リポジトリの版 d7a6045](https://github.com/tomabou/math/tree/d7a60450574ab857397865a1bceada6787fdeb0a)から `WeightedMatching/` と `BitBound/` を引き継ぎ、`Near/` と `BinaryNear/` に今回の証明を収めています。引用情報は [CITATION.cff](CITATION.cff) にあります。AI の利用範囲は英語論文の末尾に記載しています。

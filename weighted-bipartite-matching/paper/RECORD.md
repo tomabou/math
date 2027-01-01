@@ -18,30 +18,35 @@
 
 The [binary isolation paper](https://hexagonmath.org/2612.06996v1) keeps the price and direction routines and replaces the two unweighted searches with binary costs and forest contraction. It gives $O_\varepsilon(1+m^{1+\varepsilon})$ operations for fixed positive slack and recovers this paper's bound in Corollary 9. The present paper develops the dynamic routines.
 
-[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the papers](../../hexagon/README.md) · [日本語で読む](../../hexagon/README.ja.md)
 
 ## From the paper to Lean
 
 | Paper | Lean declaration | Toolchain |
 |---|---|---|
-| [Theorem 1](main.pdf#page=1) | [`WM.weighted_bipartite_matching_full`](https://github.com/tomabou/bi_matching_strong/blob/d7a60450574ab857397865a1bceada6787fdeb0a/BitBound/Main.lean#L42) | [`leanprover/lean4:v4.24.0`](https://github.com/tomabou/bi_matching_strong/blob/d7a60450574ab857397865a1bceada6787fdeb0a/lean-toolchain) |
+| [Theorem 1](main.pdf#page=1) | [`WM.weighted_bipartite_matching_full`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching/BitBound/Main.lean#L42) | [`leanprover/lean4:v4.24.0`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching/lean-toolchain) |
 
 Lean 4 proves correctness and the operation count for all initial workspaces. The polynomial bound on rational trace entries assumes blank initial memory. The executable checks exercise the elementary branch, which the program selects on feasible internal inputs of at most $2^{7600}$ edges. AI tools assisted with development, drafting and editing. The replay concerns formal declarations.
 
-See the [verification section](main.pdf#page=25) and [proof sources at `d7a60450574ab857397865a1bceada6787fdeb0a`](https://github.com/tomabou/bi_matching_strong/tree/d7a60450574ab857397865a1bceada6787fdeb0a). The commands below are for the specified snapshot. Check the [project instructions](https://github.com/tomabou/bi_matching_strong/blob/d7a60450574ab857397865a1bceada6787fdeb0a/README.md) for prerequisites, cache options and resource requirements.
+See the [verification section](main.pdf#page=25) and [proof sources at `c3d168765d78454c491ab5cd581886c3f1e038ca`](https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching). The commands below are for the specified snapshot. Check the [project instructions](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching/README.md) for prerequisites, cache options and resource requirements.
 
 Run in a new directory with Git, Lean and the project prerequisites installed. The replay may fetch dependencies and use substantial memory and disk space.
 
 ```sh
-git clone https://github.com/tomabou/bi_matching_strong.git proof-05948
+git clone https://github.com/tomabou/math.git proof-05948
 cd proof-05948
-git checkout --detach d7a60450574ab857397865a1bceada6787fdeb0a
+git checkout --detach c3d168765d78454c491ab5cd581886c3f1e038ca
+cd weighted-bipartite-matching
 bash scripts/cache.sh && bash verify.sh
 ```
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.05948v2](https://hexagonmath.org/2612.05948v2). Compared the operation bound with classical unweighted matching in the abstract. Diagrammed the two unweighted searches and their replacements in binary isolation. Clarified the initial memory assumption for rational sizes, the internal size threshold and the link to 2612.05444v2. The main theorem and Lean proof are unchanged.
+The proof links and replay instructions now use the consolidated [tomabou/math](../../README.md) repository. The Lean source files are unchanged.
+
+This revision of [Hexagon 2612.05948v3](https://hexagonmath.org/2612.05948v3) restates the problem, running time and comparison with prior work in the abstract. The mathematical results and proof code are unchanged.
+
+The previous revision was based on [Hexagon 2612.05948v2](https://hexagonmath.org/2612.05948v2). Compared the operation bound with classical unweighted matching in the abstract. Diagrammed the two unweighted searches and their replacements in binary isolation. Clarified the initial memory assumption for rational sizes, the internal size threshold and the link to 2612.05444v2. The main theorem and Lean proof are unchanged.
 
 [v1](https://hexagonmath.org/2612.05948v1) → [v2](https://hexagonmath.org/2612.05948v2) · Version 2 added a front-page link to the Lean 4 repository.
 

@@ -8,7 +8,7 @@ Table 1 compares running times, fields and weight assumptions. Theorem 1.1 state
 
 ## Build
 
-From the repository root, with Python 3.10+ and a full TeX Live distribution on the path, run
+From the project directory, with Python 3.10+ and a full TeX Live distribution on the path, run
 
 ```sh
 python3 paper/build.py

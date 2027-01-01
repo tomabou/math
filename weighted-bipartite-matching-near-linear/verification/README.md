@@ -48,7 +48,7 @@ The two earlier libraries comprise 664 Lean files. Two root files contain import
 
 ## Identifying this version
 
-From the repository root, on Linux, run
+From the project directory, on Linux, run
 
 ```sh
 sha256sum --check --quiet PROOF-SHA256SUMS

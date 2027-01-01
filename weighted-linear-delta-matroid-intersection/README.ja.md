@@ -1,8 +1,10 @@
 # 重み付き線形デルタマトロイド交差の Lean 証明
 
-**Kazuki Matoya** · [GitHub](https://github.com/tomabou/WeightedLDMI) · [English](README.md) · [論文 PDF](paper/paper.pdf) · [LaTeX 原稿](paper/paper.tex) · [主定理](LDMI/Main.lean#L22) · [公理の監査](Audit.lean) · [検証記録](VERIFICATION.md)
+[全論文の一覧](../README.ja.md) · `weighted-linear-delta-matroid-intersection/` で以下のコマンドを実行します。
 
-[Hexagon 2612.04675](https://hexagonmath.org/2612.04675) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [14本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+**Kazuki Matoya** · [GitHub](.) · [English](README.md) · [論文 PDF](paper/paper.pdf) · [LaTeX 原稿](paper/paper.tex) · [主定理](LDMI/Main.lean#L22) · [公理の監査](Audit.lean) · [検証記録](VERIFICATION.md)
+
+[Hexagon 2612.04675](https://hexagonmath.org/2612.04675) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [全16本の比較](../hexagon/README.ja.md)
 
 二つの交代行列にツイストと射影を施した表現を入力とし、最大重みの共通実行可能集合と左右の証人を求めます。`N = n + x + y + 1` とすると、単位コスト算術・比較モデルでの上界は基本操作数が `O(N⁵)`、入力を含む記憶語数が `O(N³)` となります。強多項式性は、重みの大きさに依存しない基本操作数についての主張です。一般のビット計算量は保証の対象外です。
 
@@ -11,7 +13,7 @@
 
 ## 検査方法
 
-Lean と Lake は `lean-toolchain` の Lean 4.28.0、mathlib は `lake-manifest.json` の v4.28.0（`8f9d9cff6bd728b17a24e163c9402775d9e6a365`）に固定しています。Git と [elan](https://lean-lang.org/install/manual/) を用意し、リポジトリのルートで次を実行します。初回は依存パッケージの取得にネットワークが必要です。
+Lean と Lake は `lean-toolchain` の Lean 4.28.0、mathlib は `lake-manifest.json` の v4.28.0（`8f9d9cff6bd728b17a24e163c9402775d9e6a365`）に固定しています。Git と [elan](https://lean-lang.org/install/manual/) を用意し、プロジェクトのディレクトリで次を実行します。初回は依存パッケージの取得にネットワークが必要です。
 
 ```sh
 bash scripts/verify.sh

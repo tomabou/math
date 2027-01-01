@@ -109,21 +109,21 @@
 \end{center}
 \begin{abstract}
 % Source file abstract.tex
-体 $F$ 上の $r\times n$ 行列の列を二本ずつ対に分け、各対に絶対値が $W$ 以下の整数重みを与える。
-選んだ対に属する列全体が一次独立であるという条件の下で、重みの総和を最大にする。
-任意の $\varepsilon>0$ に対し、正の入力寸法で
-$\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$
-回の単位コスト算術・比較演算を用いる決定的アルゴリズムを示す。省略した対数因子は寸法だけに依存する。
-行の従属を許し、対だけからなる基底の存在も仮定しない。
-$r=\Theta(n)$ で重みが多項式に抑えられる場合、行が一次独立な入力に対する先行研究の算術計算量の上界では
-$n$ の指数は $7/2+\varepsilon$ であった。本稿では対数因子を除いて $8/3+\varepsilon$ となる。
-
-重みを一桁ずつ処理し、各桁で双対下界の等号を保ちながら仮の単独の列（単点）を消す。
-累積した交換の小行列が正則である限り、同じ長さの複数の交換に一回の最短探索を利用できる。
-さらに、層状族の内部での選択を複数の探索にわたって保留する。
-長い探索でも実際の対はほとんど変わらないことがあるため、近い比較用基底を構成して残りの利得を抑える。
-価格、印、監視集合を固定し、小さな利得で再試行に進むと、監視条件を満たす競合解について残りの利得の上界が半減する。
-Lean 4 の主定理は全入力寸法に共通の一つのプログラムを与え、その同一実行について最適性、停止性、時間上界を証明する。
+体 $F$
+上の $r\times
+n$ 行列の列がペアに分かれ、各ペアには絶対値が
+$W$ 以下の整数の重みが付いている。
+選んだ列全体が一次独立になるようにペアを選び、重みの和を最大化する。  $r,n>0$
+で $\varepsilon>0$
+を固定すると、行が従属していても、決定的アルゴリズムの算術演算と比較は計 $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$
+回で済む。 行フルランクで
+$r=\Theta(n)$、重みの絶対値が多項式で抑えられる場合、対数因子を除くと $n$ の指数は
+Matoya の先行研究（Hexagon
+2612.13268、系10.1）の $7/2+\varepsilon$ から
+$8/3+\varepsilon$ に下がる。
+ 重みを一桁ずつ処理する。 複数の交換を組み合わせても一次独立性が保たれるかを調べることで、1回の探索で複数の交換を実行できる。
+最適性と操作数の上界を Lean
+4 で検証した。
 \end{abstract}
 \smallskip
 \noindent{\small\textbf{キーワード}\quad 線形マトロイドパリティ、重み付きマッチング、最短増加、スケーリング、形式検証}
@@ -24973,7 +24973,7 @@ weighted linear matroid parity.
 
 \bibitem{ram}
 K. Matoya.
-\href{https://github.com/tomabou/weighted-linear-matroid-parity/tree/word-ram-v1}{Weighted linear matroid parity on a word RAM, verified in Lean}.
+\href{https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/word-ram}{Weighted linear matroid parity on a word RAM, verified in Lean}.
 Lean formalization, release \lean{word-ram-v1}.
 
 \bibitem{vfour}

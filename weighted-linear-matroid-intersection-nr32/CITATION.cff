@@ -25,5 +25,6 @@ preferred-citation:
     orcid: https://orcid.org/0009-0003-6714-827X
   year: 2026
   url: https://hexagonmath.org/2612.05444
-  notes: Hexagon preprint 2612.05444. Lean source revision d7cf401f7be6f7259050771471047ce02cb5deed.
-repository-code: https://github.com/tomabou/WMI_strong_nr32
+  notes: Hexagon preprint 2612.05444. Lean source revision c3d168765d78454c491ab5cd581886c3f1e038ca.
+repository-code: https://github.com/tomabou/math
+url: https://github.com/tomabou/math/tree/main/weighted-linear-matroid-intersection-nr32

@@ -6,7 +6,7 @@
 
 *Fast Witness Recovery for Weighted Linear Delta-Matroid Intersection*（Kazuki Matoya）の初版は [Hexagon 2612.09200v1](https://hexagonmath.org/2612.09200v1) です。このリポジトリの英語論文は初版をもとに2026年12月31日に作成した改訂稿です。掲載された各版と公開日は [Hexagon の版履歴](https://hexagonmath.org/2612.09200) で確認できます。
 
-第11節から [公開リポジトリ](https://github.com/tomabou/deltamatroid-intersection) と証明に使ったコミット [`9b5e57bc60f2`](https://github.com/tomabou/deltamatroid-intersection/tree/9b5e57bc60f285f3674bad76a0fd12a35676eee5) に移動できます。証明の入力は [PROOF-SHA256SUMS](../PROOF-SHA256SUMS) で特定できます。[検証記録](../VERIFICATION.md) の日付は2026年12月26日です。
+第11節から [公開リポジトリ](..) と証明に使ったコミット [`c3d168765d78`](https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection) に移動できます。証明の入力は [PROOF-SHA256SUMS](../PROOF-SHA256SUMS) で特定できます。[検証記録](../VERIFICATION.md) の日付は2026年12月26日です。
 
 ## 比較と検証の範囲
 
@@ -24,7 +24,7 @@
 
 ## 手元での確認
 
-リポジトリのルートで `python3 scripts/check-source.py` を実行すると証明の入力を確認できます。Lean のビルドと検証には[検証手順](../VERIFICATION.md)を参照してください。
+プロジェクトのディレクトリで `python3 scripts/check-source.py` を実行すると証明の入力を確認できます。Lean のビルドと検証には[検証手順](../VERIFICATION.md)を参照してください。
 
 英語論文の再生成には Python 3.10 以降と pdfLaTeX を使います。
 

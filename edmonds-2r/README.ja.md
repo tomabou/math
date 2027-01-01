@@ -1,8 +1,10 @@
 # 各変数の係数行列のランクが 2 以下の場合の Edmonds 問題に対する決定的アルゴリズム
 
-**Kazuki Matoya** · `tomabou/edmonds-2r` · [論文 PDF](paper/main.pdf) · [英語版 v2](https://hexagonmath.org/2612.09001v2) の[冒頭6ページの日本語訳](paper/intro-ja.md) · [Lean 主定理](lean/Edmonds.lean) · [LaTeX ソース](paper/main.tex) · [引用情報](CITATION.cff) · [English](README.md)
+[全論文の一覧](../README.ja.md) · `edmonds-2r/` で以下のコマンドを実行します。
 
-[Hexagon 2612.09001](https://hexagonmath.org/2612.09001) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [14本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+**Kazuki Matoya** · `tomabou/math/edmonds-2r` · [論文 PDF](paper/main.pdf) · [英語版 v2](https://hexagonmath.org/2612.09001v2) の[冒頭6ページの日本語訳](paper/intro-ja.md) · [Lean 主定理](lean/Edmonds.lean) · [LaTeX ソース](paper/main.tex) · [引用情報](CITATION.cff) · [English](README.md)
+
+[Hexagon 2612.09001](https://hexagonmath.org/2612.09001) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [全16本の比較](../hexagon/README.ja.md)
 
 独立な可換変数を含む行列
 
@@ -36,7 +38,7 @@ $N=m+n+p+1$、$W=N^4+np(1+\min(n,p))(m+1)^{11}$ とおきます。
 
 ## 証明を検証する
 
-[elan](https://github.com/leanprover/elan)、Git、Bash を用意します。[ツールチェーン](lean/lean-toolchain) と [依存関係](lean/lake-manifest.json) は Lean 4.28.0 と mathlib v4.28.0 に固定しています。初回はネットワーク接続が必要です。リポジトリ直下で次のコマンドを実行します。
+[elan](https://github.com/leanprover/elan)、Git、Bash を用意します。[ツールチェーン](lean/lean-toolchain) と [依存関係](lean/lake-manifest.json) は Lean 4.28.0 と mathlib v4.28.0 に固定しています。初回はネットワーク接続が必要です。プロジェクト直下で次のコマンドを実行します。
 
 ```sh
 cd lean
@@ -55,7 +57,7 @@ bash recheck.sh
 
 ## Python で試す
 
-リポジトリのルートで Python 3.10 以降を使って実行します。有理数上の例は標準ライブラリだけで動きます。
+プロジェクトのディレクトリで Python 3.10 以降を使って実行します。有理数上の例は標準ライブラリだけで動きます。
 
 ```sh
 python rank2.py --stdlib triangle.json
@@ -75,7 +77,7 @@ python verify.py --stdlib
 
 ### 7 変数の例を独立に検算する
 
-[検算スクリプト](scripts/check_walkthrough.py) は `chain7.json` から行列を読み込み、行列式と 2 通りの経路での相互作用を SymPy で計算します。リポジトリのルートで、Python のアサーションを有効にしたまま実行します。SymPy が必要なのはこの検算だけです。
+[検算スクリプト](scripts/check_walkthrough.py) は `chain7.json` から行列を読み込み、行列式と 2 通りの経路での相互作用を SymPy で計算します。プロジェクトのディレクトリで、Python のアサーションを有効にしたまま実行します。SymPy が必要なのはこの検算だけです。
 
 ```sh
 python -m pip install sympy==1.14.0
@@ -122,11 +124,11 @@ diff -u verification.json my-results.json
 
 ## 配布ファイルの照合
 
-展開直後のリポジトリのルートで、Linux では `sha256sum -c SHA256SUMS`、macOS では `shasum -a 256 -c SHA256SUMS` を実行します。チェックサム一覧自体を除く全ファイルが対象です。
+展開直後のプロジェクトのディレクトリで、Linux では `sha256sum -c SHA256SUMS`、macOS では `shasum -a 256 -c SHA256SUMS` を実行します。チェックサム一覧自体を除く全ファイルが対象です。
 
 ## 論文を再コンパイルする
 
-pdfLaTeX と TikZ を含む TeX Live を用意し、リポジトリのルートから以下を実行します。相互参照を確定するために pdfLaTeX を 3 回実行し、同梱の PDF を上書きしないように別のディレクトリに出力します。
+pdfLaTeX と TikZ を含む TeX Live を用意し、プロジェクトのディレクトリから以下を実行します。相互参照を確定するために pdfLaTeX を 3 回実行し、同梱の PDF を上書きしないように別のディレクトリに出力します。
 
 ```sh
 mkdir -p .build
@@ -136,4 +138,4 @@ pdflatex -no-shell-escape -halt-on-error -output-directory=../.build main.tex
 pdflatex -no-shell-escape -halt-on-error -output-directory=../.build main.tex
 ```
 
-出力先はリポジトリのルートから見て `.build/main.pdf` です。
+出力先はプロジェクトのディレクトリから見て `.build/main.pdf` です。

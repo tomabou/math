@@ -1,8 +1,10 @@
 # Strongly Polynomial Weighted Bipartite Matching in $O(m\sqrt{n})$ Operations
 
+[All papers](../README.md) · Run project commands from `weighted-bipartite-matching/`.
+
 **Kazuki Matoya** · [Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Main theorem](BitBound/Main.lean) · [Proof map](docs/proof-map.md) · [Verification](verification/README.md) · [日本語](README.ja.md)
 
-[Hexagon 2612.05948](https://hexagonmath.org/2612.05948) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.05948](https://hexagonmath.org/2612.05948) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 16 papers](../hexagon/README.md)
 
 An edge list gives the sizes of the two sides and $m$ numbered edges on a total of $n$ vertices. Each edge has an arbitrary real weight. One deterministic program returns two answers in **$O(1+m\sqrt n)$ arithmetic and comparison operations**.
 

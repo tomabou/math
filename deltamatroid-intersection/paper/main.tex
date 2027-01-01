@@ -69,14 +69,14 @@
 \newcommand{\ord}{\nu}
 \newcommand{\alg}[1]{\text{\normalfont\scshape #1}}
 \newcommand{\eqby}[1]{\text{\normalfont\small #1}}
-% Enable the link only when readers can access the companion repository.
+% Enable the link only when readers can access the companion project.
 \newif\ifrepositoryonline
 \repositoryonlinetrue
 \newcommand{\companion}{%
   \ifrepositoryonline
-    \href{https://github.com/tomabou/deltamatroid-intersection}{\nolinkurl{tomabou/deltamatroid-intersection}}%
+    \href{https://github.com/tomabou/math/tree/main/deltamatroid-intersection}{\nolinkurl{tomabou/math/deltamatroid-intersection}}%
   \else
-    \nolinkurl{tomabou/deltamatroid-intersection}%
+    \nolinkurl{tomabou/math/deltamatroid-intersection}%
   \fi}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
 \newcommand{\hxp}[1]{\href{https://hexagonmath.org/#1}{\nolinkurl{hexagon:#1}}}
@@ -103,14 +103,14 @@
 \newcommand{\MSShortTitle}{Witness Recovery for Linear Delta-Matroid Intersection}
 \newcommand{\MSRecord}{Hexagon 2612.09200}
 \newcommand{\MSRecordLink}{https://hexagonmath.org/2612.09200}
-\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.09200v1}{v1}\enspace\textperiodcentered\enspace }
-\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.09200v2}{v2}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{1 January 2027}
 \newcommand{\MSMain}{thm:main}
 \newcommand{\MSProofSection}{sec:proof}
-\newcommand{\MSProofURL}{https://github.com/tomabou/deltamatroid-intersection/tree/9b5e57bc60f285f3674bad76a0fd12a35676eee5}
-\newcommand{\MSProofID}{9b5e57bc60f2}
+\newcommand{\MSProofURL}{https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection}
+\newcommand{\MSProofID}{c3d168765d78}
 \newcommand{\MSDeclaration}{Delta.weighted\_delta\_intersection}
-\newcommand{\MSProofFile}{https://github.com/tomabou/deltamatroid-intersection/blob/9b5e57bc60f285f3674bad76a0fd12a35676eee5/Delta/Main.lean\#L50}
+\newcommand{\MSProofFile}{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection/Delta/Main.lean\#L50}
 \newcommand{\MSTextWidth}{152mm}
 
 % BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
@@ -201,7 +201,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Every vertex of a triangle with profits $3,2,2$ belongs to some optimal pair. Yet choosing the two vertices worth $2$ gives $4$ instead of $5$. For two linear delta-matroids on $N>0$ elements over any common field, we recover a maximum-weight common feasible set with high probability whenever one exists. We allow signed integer weights. One random labeling guides an entire trial, avoiding up to $N$ separate optimizations. If square products of order $b$ cost $O(b^\omega)$ with $\omega\ge2$, every tape uses $\widetilde O(N^{\omega-1}(N+\sum_e |w_e|))$ unit-cost operations in a nonuniform arithmetic and comparison model. Unit weights give $\widetilde O(N^\omega)$. Every returned set is feasible. An unlucky trial can return a suboptimal set or report failure on a feasible input. For projections we count both private dimensions and one extra index and recover both witnesses. Lean 4 verifies feasibility, success probability and worst-case cost.
+For two linear delta-matroids, can we find a maximum-weight common feasible set as efficiently as we can compute the optimum value? Consider unprojected alternating inputs with $N$ elements and integer weights from $1$ to $W$. Over sufficiently large fields, Koana and Wahlström used $O(WN^\omega)$ field operations for the value and $O(WN^{\omega+1})$ for the set, where $\omega$ is a matrix multiplication exponent. We close this factor-$N$ gap up to logarithms. Over any field, our randomized algorithm uses $\widetilde O(WN^\omega)$ operations in a nonuniform arithmetic and comparison model. It finds an optimum with high probability if one exists. For signed integer weights $w_e$, the bound is $\widetilde O(N^{\omega-1}(N+\sum_e |w_e|))$. One random labeling guides the whole search. A trial may fail or return a suboptimal set. Lean 4 verifies feasibility of returned sets, success probability and worst-case cost.
 \end{abstract}
 \MSGuide{Follow the triangle in Section~\ref{sec:idea}, then see Section~\ref{sec:projected} for projection and Section~\ref{sec:proof} for the Lean proof.}
 
@@ -1833,7 +1833,7 @@ theorem does not require either as a hypothesis.
 The companion project
 \companion{}
 pins Lean and mathlib at \code{v4.37.1}. For the proof inputs, check out
-\href{https://github.com/tomabou/deltamatroid-intersection/tree/9b5e57bc60f285f3674bad76a0fd12a35676eee5}{commit \code{9b5e57bc60f2}}.
+\href{https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection}{commit \code{c3d168765d78}}.
 Run
 \code{bash scripts/verify.sh} from the project root. The checked
 snapshot has 88 library modules and an axiom audit of 19 declarations.

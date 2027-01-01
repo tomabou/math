@@ -1,8 +1,10 @@
 # Improved Deterministic Time Bounds for Linear Matroid Parity over Arbitrary Fields
 
+[All papers](../README.md) · Run project commands from `linear-matroid-parity/`.
+
 **Kazuki Matoya** · [English paper](paper/paper.pdf) · [Standalone TeX](paper/paper.tex) · [Abstract](paper/abstract.txt) · [Lean theorems](UMP/UnitDeterministic.lean#L118) · [Verification](VERIFICATION.md) · [日本語](README.ja.md) · [日本語の証明解説](docs/two-bounds-ja.md)
 
-[Hexagon 2612.04817](https://hexagonmath.org/2612.04817) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.04817](https://hexagonmath.org/2612.04817) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 16 papers](../hexagon/README.md)
 
 This repository accompanies *Improved Deterministic Time Bounds for Linear Matroid Parity over Arbitrary Fields*.
 
@@ -37,7 +39,7 @@ For example, over $\mathbb F_2$ consider $((e_0,e_1),(0,0),(e_0,e_1))$. The firs
 
 ## Run the examples
 
-After building the library, run the [executable examples](examples/Paper.lean) at the repository root. In archive mode replace `lake env` with `.lake/lean/bin/lake --packages=.lake/overrides.json env`.
+After building the library, run the [executable examples](examples/Paper.lean) at the project directory. In archive mode replace `lake env` with `.lake/lean/bin/lake --packages=.lake/overrides.json env`.
 
 ```sh
 lake env lean --run examples/Paper.lean width

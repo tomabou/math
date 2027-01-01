@@ -19,13 +19,13 @@ This guide groups 15 Hexagon papers and the [NR53 manuscript](../weighted-linear
 
 The [arbitrary-field algorithm](https://hexagonmath.org/2612.05444v2) permits real weights and also optimizes common independent sets. It gives an expected arithmetic operation count and a separate worst-case bound. The present result concerns a size-r common basis, polynomially bounded signed integer weights and deterministic instructions on logarithmic words.
 
-[PDF](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/paper/main.pdf) · [TeX](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/paper/main.tex) · [Guarantees and history](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/paper/RECORD.md) · [`WMI.deterministic_word_ram`](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/8cd450e01a02f2328b3f5060ef1c69c02cdb700a/WMI/DeterministicWordRAM.lean#L18)
+[PDF](../weighted-linear-matroid-intersection/paper/main.pdf) · [TeX](../weighted-linear-matroid-intersection/paper/main.tex) · [Guarantees and history](../weighted-linear-matroid-intersection/paper/RECORD.md) · [`WMI.deterministic_word_ram`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-matroid-intersection/WMI/DeterministicWordRAM.lean#L18)
 
 ### [2612.05444](https://hexagonmath.org/2612.05444) · A Strongly Polynomial Las Vegas Algorithm for Weighted Linear Matroid Intersection over Arbitrary Fields
 
 The [word RAM result](https://hexagonmath.org/2612.04348v2) gives a deterministic instruction bound for full-row-rank matrices over a fixed finite field with polynomially bounded integer weights. Here one program works over every field, allows real weights and has an expected arithmetic bound. For bipartite graphs given by endpoints, [2612.05948v2](https://hexagonmath.org/2612.05948v2) and [2612.06996v1](https://hexagonmath.org/2612.06996v1) exploit the additional structure.
 
-[PDF](https://github.com/tomabou/WMI_strong_nr32/blob/main/paper/main.pdf) · [TeX](https://github.com/tomabou/WMI_strong_nr32/blob/main/paper/main.tex) · [Guarantees and history](https://github.com/tomabou/WMI_strong_nr32/blob/main/paper/RECORD.md) · [`WLMI.uniform_rational`](https://github.com/tomabou/WMI_strong_nr32/blob/d7cf401f7be6f7259050771471047ce02cb5deed/WLMI.lean#L120)
+[PDF](../weighted-linear-matroid-intersection-nr32/paper/main.pdf) · [TeX](../weighted-linear-matroid-intersection-nr32/paper/main.tex) · [Guarantees and history](../weighted-linear-matroid-intersection-nr32/paper/RECORD.md) · [`WLMI.uniform_rational`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-matroid-intersection-nr32/WLMI.lean#L120)
 
 ## Weighted matching
 
@@ -33,19 +33,19 @@ The [word RAM result](https://hexagonmath.org/2612.04348v2) gives a deterministi
 
 The [binary isolation paper](https://hexagonmath.org/2612.06996v1) keeps the price and direction routines and replaces the two unweighted searches with binary costs and forest contraction. It gives $O_\varepsilon(1+m^{1+\varepsilon})$ operations for fixed positive slack and recovers this paper's bound in Corollary 9. The present paper develops the dynamic routines.
 
-[PDF](https://github.com/tomabou/bi_matching_strong/blob/main/paper/main.pdf) · [TeX](https://github.com/tomabou/bi_matching_strong/blob/main/paper/main.tex) · [Guarantees and history](https://github.com/tomabou/bi_matching_strong/blob/main/paper/RECORD.md) · [`WM.weighted_bipartite_matching_full`](https://github.com/tomabou/bi_matching_strong/blob/d7a60450574ab857397865a1bceada6787fdeb0a/BitBound/Main.lean#L42)
+[PDF](../weighted-bipartite-matching/paper/main.pdf) · [TeX](../weighted-bipartite-matching/paper/main.tex) · [Guarantees and history](../weighted-bipartite-matching/paper/RECORD.md) · [`WM.weighted_bipartite_matching_full`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching/BitBound/Main.lean#L42)
 
 ### [2612.06996](https://hexagonmath.org/2612.06996) · Strongly Polynomial Weighted Bipartite Matching in $O_\varepsilon(m^{1+\varepsilon})$ Operations by Binary Isolation
 
 The [earlier bipartite algorithm](https://hexagonmath.org/2612.05948v2) supplies dynamic price and direction queries. Initializing demands and recovering a matching by binary isolation remove the two unweighted searches. The [general-graph paper](https://hexagonmath.org/2612.09194v1) adapts the routines to transportation. Its expected and worst-case bounds concern a different, randomized algorithm.
 
-[PDF](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/main/paper/main.pdf) · [TeX](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/main/paper/main.tex) · [Guarantees and history](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/main/paper/RECORD.md) · [`WM.weighted_bipartite_matching_strong`](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/BinaryNear/Main.lean#L312)
+[PDF](../weighted-bipartite-matching-near-linear/paper/main.pdf) · [TeX](../weighted-bipartite-matching-near-linear/paper/main.tex) · [Guarantees and history](../weighted-bipartite-matching-near-linear/paper/RECORD.md) · [`WM.weighted_bipartite_matching_strong`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching-near-linear/BinaryNear/Main.lean#L312)
 
 ### [2612.09194](https://hexagonmath.org/2612.09194) · A Strongly Polynomial Las Vegas Algorithm for Weighted Matching in General Graphs
 
 For bipartite graphs the deterministic bounds of [2612.05948v2](https://hexagonmath.org/2612.05948v2) and [2612.06996v1](https://hexagonmath.org/2612.06996v1) remain available. The general-graph algorithm reuses the latter library for transportation during price updates. It handles odd sets in the original graph and has separate expected and worst-case operation bounds.
 
-[PDF](https://github.com/tomabou/weighted-matching/blob/main/paper/main.pdf) · [TeX](https://github.com/tomabou/weighted-matching/blob/main/paper/main.tex) · [Guarantees and history](https://github.com/tomabou/weighted-matching/blob/main/paper/RECORD.md) · [`GM.main`](https://github.com/tomabou/weighted-matching/blob/6953bc2c1e196ed761f5c06e2924056fe3f61ad1/GeneralMatching/Main.lean#L37)
+[PDF](../weighted-matching/paper/main.pdf) · [TeX](../weighted-matching/paper/main.tex) · [Guarantees and history](../weighted-matching/paper/RECORD.md) · [`GM.main`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-matching/GeneralMatching/Main.lean#L37)
 
 ## Matroid parity
 
@@ -53,13 +53,13 @@ For bipartite graphs the deterministic bounds of [2612.05948v2](https://hexagonm
 
 [Graphic matroid parity](https://hexagonmath.org/2612.10384v1) exploits endpoint input to avoid a dense matrix. On $v$ vertices and $n$ edge pairs it takes $O(v+n\sqrt v\log(2v))$ unit-cost operations. The general linear result here accepts full-row-rank matrices of positive rank. On the binary incidence representation with one row removed per component, $M=2n$ and $r$ is the vertex count minus the number of components.
 
-[PDF](https://github.com/tomabou/linear_matroid_parity_nr32/blob/main/paper/paper.pdf) · [TeX](https://github.com/tomabou/linear_matroid_parity_nr32/blob/main/paper/paper.tex) · [Guarantees and history](https://github.com/tomabou/linear_matroid_parity_nr32/blob/main/paper/RECORD.md) · [`UMP.any_field_core`](https://github.com/tomabou/linear_matroid_parity_nr32/blob/e239aabf281d5200566e0c545d35a6824c868acb/UMP/UnitDeterministic.lean#L118)
+[PDF](../linear-matroid-parity/paper/paper.pdf) · [TeX](../linear-matroid-parity/paper/paper.tex) · [Guarantees and history](../linear-matroid-parity/paper/RECORD.md) · [`UMP.any_field_core`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/linear-matroid-parity/UMP/UnitDeterministic.lean#L118)
 
 ### [2612.10384](https://hexagonmath.org/2612.10384) · A Deterministic Algorithm for Graphic Matroid Parity
 
 The [linear matroid parity algorithm](https://hexagonmath.org/2612.04817v1) takes a full-row-rank matrix of positive rank with paired columns. For a binary incidence matrix, delete one row per connected component to obtain independent rows. Its fixed finite field bound on a binary incidence representation is $O_\varepsilon(mr^{3/2+\varepsilon})$ for positive rank $r$ and $m$ pairs. The graphic algorithm works directly with endpoints, uses tree queries and achieves $O(n+m\sqrt n\log(2n))$ time on the original graph. Table 1 compares simplified instances.
 
-[PDF](../graphic-matroid-parity/paper/paper.pdf) · [TeX](../graphic-matroid-parity/paper/paper.tex) · [Guarantees and history](../graphic-matroid-parity/paper/RECORD.md) · [`GMP.main`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity/GMP.lean#L70)
+[PDF](../graphic-matroid-parity/paper/paper.pdf) · [TeX](../graphic-matroid-parity/paper/paper.tex) · [Guarantees and history](../graphic-matroid-parity/paper/RECORD.md) · [`GMP.main`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/graphic-matroid-parity/GMP.lean#L70)
 
 ### [2612.13268](https://hexagonmath.org/2612.13268) · A Deterministic $O_\varepsilon(mn^{5/2+\varepsilon})$ Algorithm for Weighted Linear Matroid Parity
 
@@ -79,13 +79,13 @@ In the [three-pair example](../weighted-linear-matroid-parity-nr53/README.md#sta
 
 [Fast Witness Recovery](https://hexagonmath.org/2612.09200v1) allows a nonzero diagonal in characteristic two and achieves a near-matrix-multiplication path bound for small integer weights in a nonuniform randomized model. Here alternating matrices admit a deterministic answer for weights in any ordered field, with a weight-independent operation count and an explicit space bound. Both methods return both private witnesses.
 
-[PDF](https://github.com/tomabou/WeightedLDMI/blob/main/paper/paper.pdf) · [TeX](https://github.com/tomabou/WeightedLDMI/blob/main/paper/paper.tex) · [Guarantees and history](https://github.com/tomabou/WeightedLDMI/blob/main/paper/RECORD.md) · [`LDMI.weighted_ldmi`](https://github.com/tomabou/WeightedLDMI/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/LDMI/Main.lean#L22)
+[PDF](../weighted-linear-delta-matroid-intersection/paper/paper.pdf) · [TeX](../weighted-linear-delta-matroid-intersection/paper/paper.tex) · [Guarantees and history](../weighted-linear-delta-matroid-intersection/paper/RECORD.md) · [`LDMI.weighted_ldmi`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection/LDMI/Main.lean#L22)
 
 ### [2612.09200](https://hexagonmath.org/2612.09200) · Fast Witness Recovery for Weighted Linear Delta-Matroid Intersection
 
 The [deterministic algorithm](https://hexagonmath.org/2612.04675v2) handles ordered-field weights and alternating matrices in $O(m^5)$ operations and $O(m^3)$ words, counting private indices and one extra index in $m$. The randomized method here allows a nonzero diagonal in characteristic two and a near-matrix-multiplication path bound for small integer weights. A single failure cannot certify infeasibility.
 
-[PDF](https://github.com/tomabou/deltamatroid-intersection/blob/main/paper/main.pdf) · [TeX](https://github.com/tomabou/deltamatroid-intersection/blob/main/paper/main.tex) · [Guarantees and history](https://github.com/tomabou/deltamatroid-intersection/blob/main/paper/RECORD.md) · [`Delta.weighted_delta_intersection`](https://github.com/tomabou/deltamatroid-intersection/blob/9b5e57bc60f285f3674bad76a0fd12a35676eee5/Delta/Main.lean#L50)
+[PDF](../deltamatroid-intersection/paper/main.pdf) · [TeX](../deltamatroid-intersection/paper/main.tex) · [Guarantees and history](../deltamatroid-intersection/paper/RECORD.md) · [`Delta.weighted_delta_intersection`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection/Delta/Main.lean#L50)
 
 ## Edmonds' problem
 
@@ -93,7 +93,7 @@ The [deterministic algorithm](https://hexagonmath.org/2612.04675v2) handles orde
 
 This algorithm takes explicit coefficient matrices and returns a rank, a minor and a witnessing point. [2612.12918](https://hexagonmath.org/2612.12918) gives a subcubic bound for factored rank-two inputs, with an extra scan for dense matrices. [2612.09187](https://hexagonmath.org/2612.09187) computes the rank for any fixed coefficient rank bound, with a polynomial depending on that bound.
 
-[PDF](https://github.com/tomabou/edmonds-2r/blob/main/paper/main.pdf) · [TeX](https://github.com/tomabou/edmonds-2r/blob/main/paper/main.tex) · [Guarantees and history](https://github.com/tomabou/edmonds-2r/blob/main/paper/RECORD.md) · [`SymbolicRank.edmonds_rank_two`](https://github.com/tomabou/edmonds-2r/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/lean/Edmonds.lean#L75)
+[PDF](../edmonds-2r/paper/main.pdf) · [TeX](../edmonds-2r/paper/main.tex) · [Guarantees and history](../edmonds-2r/paper/RECORD.md) · [`SymbolicRank.edmonds_rank_two`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/edmonds-2r/lean/Edmonds.lean#L75)
 
 ### [2612.09187](https://hexagonmath.org/2612.09187) · A Deterministic Polynomial-Time Algorithm for Edmonds' Problem with Bounded Coefficient Rank
 

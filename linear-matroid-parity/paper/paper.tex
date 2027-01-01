@@ -38,8 +38,8 @@
 \hypersetup{pdfsubject={Deterministic bounds over arbitrary and fixed finite fields, formalized in Lean 4},
  pdfkeywords={linear matroid parity, blocking phases, shortest augmenting paths, rectangular matrix multiplication, Lean 4}}
 
-\newcommand{\repo}{https://github.com/tomabou/linear_matroid_parity_nr32}
-\newcommand{\filelink}[2]{\href{\repo/blob/e239aabf281d5200566e0c545d35a6824c868acb/#1}{\code{#2}}}
+\newcommand{\repo}{https://github.com/tomabou/math/tree/main/linear-matroid-parity}
+\newcommand{\filelink}[2]{\href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/linear-matroid-parity/#1}{\code{#2}}}
 \newcommand{\module}[1]{\filelink{UMP/#1.lean}{#1}}
 
 % Manuscript metadata. The date is the preparation date of this revision.
@@ -49,14 +49,14 @@
 \newcommand{\MSShortTitle}{Linear Matroid Parity over Arbitrary Fields}
 \newcommand{\MSRecord}{Hexagon 2612.04817}
 \newcommand{\MSRecordLink}{https://hexagonmath.org/2612.04817}
-\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.04817v1}{v1}\enspace\textperiodcentered\enspace }
-\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.04817v2}{v2}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{1 January 2027}
 \newcommand{\MSMain}{thm:main}
 \newcommand{\MSProofSection}{sec:lean}
-\newcommand{\MSProofURL}{https://github.com/tomabou/linear_matroid_parity_nr32/tree/e239aabf281d5200566e0c545d35a6824c868acb}
-\newcommand{\MSProofID}{e239aabf281d}
+\newcommand{\MSProofURL}{https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/linear-matroid-parity}
+\newcommand{\MSProofID}{c3d168765d78}
 \newcommand{\MSDeclaration}{UMP.any\_field\_core}
-\newcommand{\MSProofFile}{https://github.com/tomabou/linear_matroid_parity_nr32/blob/e239aabf281d5200566e0c545d35a6824c868acb/UMP/UnitDeterministic.lean\#L118}
+\newcommand{\MSProofFile}{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/linear-matroid-parity/UMP/UnitDeterministic.lean\#L118}
 \newcommand{\MSTextWidth}{154mm}
 
 % BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
@@ -147,7 +147,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Two basis exchanges on disjoint rows and column pairs can each succeed yet fail together. Over $\mathbb{F}_2$, both exchange matrices can be identities while the joint exchange matrix is singular. We test the cumulative exchange using signed minors at blossom boundaries, so one shortest augmenting path search can yield several gains. Given a full-row-rank $r\times M$ matrix with $r>0$ and $M=2n$ paired columns, we find a maximum number of pairs whose columns are jointly independent. For fixed $\varepsilon>0$ and any fixed field $F$ with exact unit-cost arithmetic and equality tests, our deterministic algorithm uses $O_{F,\varepsilon}(Mr^{3/2+\varepsilon}+M\sqrt r\log_2 n)$ operations. This improves on the $O(Mr^2)$ bound of Hamada and Iwata when $\varepsilon<1/2$ and $\log n=o(r^{3/2})$ as $r$ grows. With a fixed enumeration of a finite field $F$, we obtain $O_{F,\varepsilon}(Mr^{3/2+\varepsilon})$ for all widths. Lean 4 verifies optimality and cost for both programs.
+In linear matroid parity, the $M=2n$ columns of a full-row-rank $r\times M$ matrix come in pairs. We want to select as many whole pairs as possible while keeping all selected columns linearly independent. Let $r>0$ and fix $\varepsilon>0$. Over any fixed field $F$ with exact unit-cost arithmetic and equality tests, our deterministic algorithm uses $O_{F,\varepsilon}(Mr^{3/2+\varepsilon}+M\sqrt r\log_2 n)$ operations. For $\varepsilon<1/2$, this improves on Hamada and Iwata's $O(Mr^2)$ bound when $\log n=o(r^{3/2})$ as $r$ grows. Over a fixed finite field with a fixed enumeration, the second term disappears and the improvement holds at every width. One search can add several pairs. We test the proposed exchanges together because individually valid exchanges can destroy independence when combined. Lean 4 verifies optimality and cost for both algorithms.
 \end{abstract}
 \MSGuide{Compare the two field assumptions in Table~\ref{tab:bounds}, then see Section~\ref{sec:schedule} for the algorithm and Section~\ref{sec:lean} for the Lean proofs.}
 
@@ -3410,10 +3410,10 @@ the reduced matrix.
 \paragraph{Reproducibility.}
 Links refer to the project
 \begin{center}
-\url{https://github.com/tomabou/linear_matroid_parity_nr32}
+\url{https://github.com/tomabou/math/tree/main/linear-matroid-parity}
 \end{center}
 \noindent
-The proof links point to \href{\repo/tree/e239aabf281d5200566e0c545d35a6824c868acb}{commit \code{e239aabf281d}}.
+The proof links point to \href{https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/linear-matroid-parity}{commit \code{c3d168765d78}}.
 The project uses Lean 4.34.1 and pins mathlib to revision\\
 \code{d13f23b723b8a846827a245b89c10fc7d3f11612}.
 

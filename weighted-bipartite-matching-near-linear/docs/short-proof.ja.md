@@ -168,4 +168,4 @@ $X=\max(B+1,T)$ と置く。$t\le B+T$ なので各値の分母は $2^{S_8(t)}$�
 
 $k\ge3,\ 4k\varepsilon\ge1$ と選ぶ。$B\ge m$ と前頁の評価から $X^p\le (C_k+1)(B+1)^{p+1}$。$a=9,10$ のとき $a(p+1)\le p(a+1)$ だから $X^a\le(C_k+1)^a(B+1)^{a+1}$。これで定理を得る。□
 
-**統合定理**　`BinaryNear/Main.lean` の `WM.weighted_bipartite_matching_strong`。基にしたリポジトリは [Kazuki Matoya, bi_matching_strong, d7a6045](https://github.com/tomabou/bi_matching_strong/tree/d7a60450574ab857397865a1bceada6787fdeb0a)。
+**統合定理**　`BinaryNear/Main.lean` の `WM.weighted_bipartite_matching_strong`。基にしたリポジトリは [Kazuki Matoya, bi_matching_strong, d7a6045](https://github.com/tomabou/math/tree/d7a60450574ab857397865a1bceada6787fdeb0a)。

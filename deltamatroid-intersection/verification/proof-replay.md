@@ -4,7 +4,7 @@
 
 Kazuki Matoya · Lean 4.37.1
 
-This is a separate companion to the source project `tomabou/deltamatroid-intersection`. It contains the dependency closure of the 19 theorems in `targets.txt` as a Lean export. It can be checked with the toolchain alone, without fetching mathlib or building the project. It contains neither the toolchain nor a research-paper submission.
+This is a separate companion to the source project `tomabou/math/deltamatroid-intersection`. It contains the dependency closure of the 19 theorems in `targets.txt` as a Lean export. It can be checked with the toolchain alone, without fetching mathlib or building the project. It contains neither the toolchain nor a research-paper submission.
 
 ## Check the packet
 

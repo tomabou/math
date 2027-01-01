@@ -10,4 +10,4 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 
 Alternatively, run `pdflatex -no-shell-escape -halt-on-error paper.tex` three times. The document does not require BibTeX or any network access.
 
-Section 10.2 links to the proof inputs at commit [`4bf4af0f4c5c`](https://github.com/tomabou/WeightedLDMI/tree/4bf4af0f4c5ce31640b2c1701b77401517dd2573) of `tomabou/WeightedLDMI`. For exact reproduction, check the SHA-256 value of [the manifest](../PROOF-SHA256SUMS) against Section 10.2 and verify each listed path.
+Section 10.2 links to the proof inputs at commit [`c3d168765d78`](https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection) of `tomabou/math/weighted-linear-delta-matroid-intersection`. For exact reproduction, check the SHA-256 value of [the manifest](../PROOF-SHA256SUMS) against Section 10.2 and verify each listed path.

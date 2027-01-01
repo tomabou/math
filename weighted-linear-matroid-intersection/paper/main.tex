@@ -21,7 +21,7 @@
 \newcommand{\floor}[1]{\lfloor #1\rfloor}
 \newcommand{\ceil}[1]{\lceil #1\rceil}
 \newcommand{\lab}[1]{\par\smallskip\needspace{2.4\baselineskip}\noindent{\bfseries #1}\enspace\ignorespaces}
-\newcommand{\src}[1]{\href{https://github.com/tomabou/weighted-linear-matroid-intersection/blob/word-ram-v1/WMI/#1.lean}{\texttt{\footnotesize #1}}}
+\newcommand{\src}[1]{\href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-matroid-intersection/WMI/#1.lean}{\texttt{\footnotesize #1}}}
 \newcommand{\pname}[1]{\texttt{\footnotesize #1}}
 \newcommand{\Lg}{\mathcal L}
 \theoremstyle{definition}
@@ -43,14 +43,14 @@
 \newcommand{\MSShortTitle}{Weighted Linear Matroid Intersection on a Word RAM}
 \newcommand{\MSRecord}{Hexagon 2612.04348}
 \newcommand{\MSRecordLink}{https://hexagonmath.org/2612.04348}
-\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.04348v2}{v2}\enspace\textperiodcentered\enspace }
-\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.04348v3}{v3}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{1 January 2027}
 \newcommand{\MSMain}{main}
 \newcommand{\MSProofSection}{audit}
-\newcommand{\MSProofURL}{https://github.com/tomabou/weighted-linear-matroid-intersection/tree/8cd450e01a02f2328b3f5060ef1c69c02cdb700a}
-\newcommand{\MSProofID}{8cd450e01a02}
+\newcommand{\MSProofURL}{https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-matroid-intersection}
+\newcommand{\MSProofID}{c3d168765d78}
 \newcommand{\MSDeclaration}{WMI.deterministic\_word\_ram}
-\newcommand{\MSProofFile}{https://github.com/tomabou/weighted-linear-matroid-intersection/blob/8cd450e01a02f2328b3f5060ef1c69c02cdb700a/WMI/DeterministicWordRAM.lean\#L18}
+\newcommand{\MSProofFile}{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-matroid-intersection/WMI/DeterministicWordRAM.lean\#L18}
 \newcommand{\MSTextWidth}{158mm}
 
 % BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
@@ -141,7 +141,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-In a four-column example, the heaviest column belongs to each matrix's unique optimal basis. Requiring it in a basis common to both cuts the best possible weight from $12$ to $8$. A greedy scan of tensor products in nonincreasing weight order preserves an optimum, if one exists, using at most $r^2$ labels for rank $r$. We use this reduction on very wide inputs to achieve linear time at fixed rank. Given two full-row-rank $r\times N$ matrices over a fixed finite field $F$, $1\le r\le N$, we find a heaviest common basis in the original labels or report infeasibility. Fix an integer $d\ge0$ and $\varepsilon>0$. For signed integer weights of magnitude at most $(N+2)^d$, our deterministic algorithm uses $O_{F,d,\varepsilon}(Nr^{3/2+\varepsilon})$ scalar word RAM instructions on logarithmic words. Lean 4 proves correctness and the instruction bound, including data movement and failed searches.
+Given two $r\times N$ matrices, we must choose the same $r$ columns in both to form a basis in each. Which choice maximizes the total weight? Both matrices have full row rank over a fixed finite field $F$, with $1\le r\le N$. Integer weights have magnitude at most $(N+2)^d$ for a fixed integer $d\ge0$. For fixed $\varepsilon>0$, our deterministic algorithm finds an optimum or reports infeasibility in $O_{F,d,\varepsilon}(Nr^{3/2+\varepsilon})$ scalar instructions on a logarithmic-word RAM. The exponent of $r$ can approach $1.5$, compared with $1.77$ in Gabow and Xu's original bound. For fixed rank the cost is linear in $N$. For very wide matrices, we use tensor products of corresponding columns to keep at most $r^2$ candidate indices while preserving an optimum if one exists. Lean 4 verifies correctness and the instruction bound.
 \end{abstract}
 \MSGuide{Table~\ref{tab:prior} compares the models, Section~\ref{ram} specifies the machine and Appendix~\ref{audit} connects the proof to Lean.}
 
@@ -640,7 +640,7 @@ The development uses Lean 4 \cite{Lean} and mathlib \cite{Mathlib}. The version 
 The program $\mathcal P$ executes $t$ instructions and halts in state $\sigma$. The output decoded from that very state solves \eqref{problem}, and that same $t$ satisfies \eqref{bound}. Both the program length and the constants can depend on the fixed parameters. No claim about their practical size is made. Neither arbitrary real weights nor $\eps=0$ are covered.
 
 \subsection{From the paper to the Lean sources}
-Each module name below links to the corresponding file at tag \pname{word-ram-v1}. The entries identify the interfaces used in the proof, so that one can follow the cost argument without starting at the compiler.
+Each module name below links to the corresponding file at commit \pname{c3d168765d78}. The entries identify the interfaces used in the proof, so that one can follow the cost argument without starting at the compiler.
 \begin{center}
 \small\renewcommand{\arraystretch}{1.17}
 \begin{tabular}{@{}p{.31\linewidth}@{\hspace{.035\linewidth}}>{\raggedright\arraybackslash}p{.64\linewidth}@{}}
@@ -662,7 +662,7 @@ For the two bounds on $U$, see \pname{TensorSeeds.narrow\_value} and \pname{Tens
 
 \lab{Reading the execution proof.} Start with \pname{Commit.debit} in \src{SearchDebit}. Its inequality is the first-entry count on one accepted prefix plus the remaining inventory at the next cursor, bounded by the inventory at entry. The rejected prefixes are paid for separately by \pname{price\_retries} in \src{SearchPriceRetry}. The grid bound \pname{actual\_grid\_tariff} in \src{SearchPriceOverheadWhole} accounts for the physical traversal. The top-level proof then invokes \pname{Axis.assembled} with the full and reduced programs at one word width. This last step connects bounds for the component routines to an execution on the original input.
 
-\subsection{Replay and scope of verification} In a clean checkout of tag \pname{word-ram-v1}, use Bash, Python 3.10 or later, Lean 4.34.1 and the pinned Lake dependencies. The cache command is optional.
+\subsection{Replay and scope of verification} In \pname{weighted-linear-matroid-intersection} at commit \pname{c3d168765d78} of \pname{tomabou/math}, use Bash, Python 3.10 or later, Lean 4.34.1 and the pinned Lake dependencies. The cache command is optional.
 \begin{quote}\small\ttfamily
 lake exe cache get\\
 bash replay.sh -{}-release
@@ -682,8 +682,8 @@ The release script checks the manifest, builds the project, audits declarations 
 \emph{J. Comput. System Sci.} 53(1), 129--147, 1996.
 
 \bibitem{WMI} K. Matoya.
-\href{https://github.com/tomabou/weighted-linear-matroid-intersection/releases/tag/word-ram-v1}{Weighted linear matroid intersection on a word RAM, verified in Lean}.
-Software and proof artifact, GitHub repository \texttt{tomabou/weighted-linear-matroid-intersection}, tag \texttt{word-ram-v1}, commit \texttt{8cd450e}, 2026.
+\href{https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-matroid-intersection}{Weighted linear matroid intersection on a word RAM, verified in Lean}.
+Software and proof artifact, \texttt{tomabou/math}, \texttt{weighted-linear-matroid-intersection}, commit \texttt{c3d168765d78}.
 
 \bibitem{Edmonds70} J. Edmonds.
 Submodular functions, matroids, and certain polyhedra.
@@ -763,7 +763,7 @@ Hexagon preprint 2612.02222v1, 2026.
 
 \bibitem{Rect} OpenAI.
 \href{https://github.com/openai/math/blob/main/lean/docs/107.md}{Exact square and rectangular matrix multiplication exponents over every field}.
-Lean formalization, scope document 107, 2026. The \href{https://github.com/tomabou/weighted-linear-matroid-intersection/blob/word-ram-v1/OAI/LinearAlgebra/MatrixExponent/Integral/UpperBound.lean}{integral upper bound} used here is included in \cite{WMI}.
+Lean formalization, scope document 107, 2026. The \href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-matroid-intersection/OAI/LinearAlgebra/MatrixExponent/Integral/UpperBound.lean}{integral upper bound} used here is included in \cite{WMI}.
 
 \bibitem{IK} S. Iwata and Y. Kobayashi.
 \href{https://doi.org/10.1137/17M1141709}{A weighted linear matroid parity algorithm}.

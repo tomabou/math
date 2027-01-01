@@ -2,9 +2,9 @@
 
 **Kazuki Matoya** · [英語論文](paper/paper.pdf) · [単独で組版できる TeX](paper/paper.tex) · [要旨](paper/abstract.txt) · [主定理](GMP.lean#L70) · [解と費用を結ぶ証明](docs/Inspect.ja.md) · [検証手順](VERIFICATION.md) · [English](README.md) · [日本語の証明解説](docs/guide-ja.md) · [図入り PDF](docs/guide-ja.pdf)
 
-[Hexagon 2612.10384](https://hexagonmath.org/2612.10384) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [14本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Hexagon 2612.10384](https://hexagonmath.org/2612.10384) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [全16本の比較](../hexagon/README.ja.md)
 
-論文 *A Deterministic Algorithm for Graphic Matroid Parity* に対応する Lean 4 の証明です。GitHub 上の配置先は [tomabou/math の graphic-matroid-parity ディレクトリ](https://github.com/tomabou/math/tree/main/graphic-matroid-parity) です。
+論文 *A Deterministic Algorithm for Graphic Matroid Parity* に対応する Lean 4 の証明です。GitHub 上の配置先は [tomabou/math の graphic-matroid-parity ディレクトリ](.) です。
 
 [証明の参照経路をたどる日英対訳のページ](docs/proof-paths.html) を保存し、JavaScript が使えるブラウザで開くと、オフラインで読めます。最初に `GMP.main` から時間の総和を抑える補題までの 7 段階を表示します。各段階を選ぶと、その宣言の Lean 原文を読めます。[同じ経路を Lean で確かめる手順](docs/Referee.md#trace-the-stored-proof-terms) もあります。
 
@@ -173,6 +173,6 @@ lake env lean --run examples/Certified.lean 5 0 4 1 4 0 1 0 2 1 3 3 4 1 2 2 4
 
 ## 出典
 
-[Lean の版](lean-toolchain)、[mathlib のリビジョン](lake-manifest.json)、[線形マトロイド・パリティの Lean 証明](https://github.com/tomabou/linear_matroid_parity_nr32/tree/e239aabf281d5200566e0c545d35a6824c868acb) を固定しています。最後のライブラリから探索と交換の定理を利用します。グラフ上の手続きとそのコストはこのパッケージで証明します。たとえば [`FrozenChart.good`](GMP/Panels/FrozenPrices.lean#L38) は、既存の [`UMP.HI.Reverse.input_level`](https://github.com/tomabou/linear_matroid_parity_nr32/blob/e239aabf281d5200566e0c545d35a6824c868acb/UMP/HIGradeBalance.lean#L64) の証明をもとにしています。ラベルの付いた位置、未処理の入口、未発見の位置に場合分けし、次のラウンドの成功を仮定せずに探索を固定した時点のレベルを評価します。
+[Lean の版](lean-toolchain)、[mathlib のリビジョン](lake-manifest.json)、[線形マトロイド・パリティの Lean 証明](https://github.com/tomabou/math/tree/e239aabf281d5200566e0c545d35a6824c868acb) を固定しています。最後のライブラリから探索と交換の定理を利用します。グラフ上の手続きとそのコストはこのパッケージで証明します。たとえば [`FrozenChart.good`](GMP/Panels/FrozenPrices.lean#L38) は、既存の [`UMP.HI.Reverse.input_level`](https://github.com/tomabou/math/blob/e239aabf281d5200566e0c545d35a6824c868acb/UMP/HIGradeBalance.lean#L64) の証明をもとにしています。ラベルの付いた位置、未処理の入口、未発見の位置に場合分けし、次のラウンドの成功を仮定せずに探索を固定した時点のレベルを評価します。
 
 論文に組版と数学上の出典を記しています。数学的議論、形式化、執筆と検証に OpenAI Codex を使用しました。引用時は [CITATION.cff](CITATION.cff) と併せて、確認した版を明記してください。

@@ -1,8 +1,10 @@
 # A Strongly Polynomial Las Vegas Algorithm for Weighted Linear Matroid Intersection over Arbitrary Fields
 
+[All papers](../README.md) · Run project commands from `weighted-linear-matroid-intersection-nr32/`.
+
 **Kazuki Matoya** · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Main theorem](WLMI.lean) · [Expanded statement](Audit.lean) · [Paper to Lean](docs/paper-map.md) · [Proof guide](docs/technical-note.md) · [Reproduction](docs/audit.md) · [Citation](CITATION.cff) · [日本語](README.ja.md)
 
-[Hexagon 2612.05444](https://hexagonmath.org/2612.05444) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.05444](https://hexagonmath.org/2612.05444) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 16 papers](../hexagon/README.md)
 
 Given two matrices with the same column labels, which labels should we keep so that both sets of columns are independent and the selected labels have the largest possible total weight?
 
@@ -68,7 +70,7 @@ The theorem includes zero dimensions, rank-deficient inputs and $n<r$. With zero
 
 ## Reproduce the proof
 
-Run these commands from a trusted checkout of `WMI_strong_nr32` on Linux with Bash, Git, Python 3.10+, GNU coreutils and [elan](https://github.com/leanprover/elan). The first Lean run downloads the [pinned toolchain](lean-toolchain) and [dependencies](lake-manifest.json) as needed.
+Run these commands from a trusted checkout of `tomabou/math` in the `weighted-linear-matroid-intersection-nr32` directory on Linux with Bash, Git, Python 3.10+, GNU coreutils and [elan](https://github.com/leanprover/elan). The first Lean run downloads the [pinned toolchain](lean-toolchain) and [dependencies](lake-manifest.json) as needed.
 
 ```bash
 bash replay.sh --check    # offline file inventory and local import closure
@@ -96,6 +98,6 @@ The [section index](docs/paper-map.md) links each named mathematical and computa
 
 The proof counts scalar field operations, zero tests, real arithmetic including multiplication and reciprocal, comparisons, index operations, array accesses, control flow and fair random bits. It charges for generating the dimension-specific code, reading the input and writing the output. The rational analysis allows polynomial-length registers. It makes no claim about fixed machine words or wall-clock performance. The proof uses classical choice to establish existence of a finite program. The distribution contains proof sources and replay tools, with no prebuilt numerical solver.
 
-The formal development and exposition used AI assistance. The formalization starts from a Japanese research draft on the arbitrary-field problem. The [technical note](docs/technical-note.md) describes the correspondence with the formal proof. The related [deterministic Word RAM result](https://github.com/tomabou/weighted-linear-matroid-intersection) concerns a fixed finite field and bounded integer weights under a different cost model.
+The formal development and exposition used AI assistance. The formalization starts from a Japanese research draft on the arbitrary-field problem. The [technical note](docs/technical-note.md) describes the correspondence with the formal proof. The related [deterministic Word RAM result](../weighted-linear-matroid-intersection) concerns a fixed finite field and bounded integer weights under a different cost model.
 
-The [OAI](OAI/) tensor sources are vendored from [this upstream revision](https://github.com/tomabou/weighted-linear-matroid-intersection/tree/8cd450e01a02f2328b3f5060ef1c69c02cdb700a/OAI). Their [origin record](LICENSES/OAI-ORIGIN) and [Apache 2.0 terms](LICENSES/OAI-Apache-2.0.txt) apply to that source tree. Dependency revisions are recorded in the Lake manifest.
+The [OAI](OAI/) tensor sources are vendored from [this upstream revision](https://github.com/tomabou/math/tree/8cd450e01a02f2328b3f5060ef1c69c02cdb700a/OAI). Their [origin record](LICENSES/OAI-ORIGIN) and [Apache 2.0 terms](LICENSES/OAI-Apache-2.0.txt) apply to that source tree. Dependency revisions are recorded in the Lake manifest.

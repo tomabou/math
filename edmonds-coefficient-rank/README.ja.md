@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · Lean 4.28.0 · mathlib v4.28.0 · ソフトウェア 0.2.0
 
-[Hexagon 2612.09187](https://hexagonmath.org/2612.09187) · [TeX](paper/main.tex) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [14本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Hexagon 2612.09187](https://hexagonmath.org/2612.09187) · [TeX](paper/main.tex) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [全16本の比較](../hexagon/README.ja.md)
 
 [日本語論文](paper/main-ja.pdf) · [英語論文](paper/main.pdf) · [主定理](Main.lean#L59-L77) · [論文と Lean の対応](docs/Lean-map-ja.md) · [English](README.md)
 

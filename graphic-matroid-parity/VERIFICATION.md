@@ -11,7 +11,7 @@ degree-one test for a multigraph forest.
 ## Quick start
 
 From the root of `tomabou/math` or the unpacked GitHub archive, run
-`cd graphic-matroid-parity`. This [project directory](https://github.com/tomabou/math/tree/main/graphic-matroid-parity)
+`cd graphic-matroid-parity`. This [project directory](.)
 contains `replay.sh`. All commands and checksum paths below are relative
 to it.
 
@@ -211,7 +211,7 @@ The package pins Lean 4.34.1 and these direct Git dependencies.
 | Dependency | Commit |
 | --- | --- |
 | [mathlib](https://github.com/leanprover-community/mathlib4) | `d13f23b723b8a846827a245b89c10fc7d3f11612` |
-| [Unweighted linear matroid parity](https://github.com/tomabou/linear_matroid_parity_nr32) | `e239aabf281d5200566e0c545d35a6824c868acb` |
+| [Unweighted linear matroid parity](../linear-matroid-parity) | `e239aabf281d5200566e0c545d35a6824c868acb` |
 
 Transitive revisions are in [lake-manifest.json](lake-manifest.json).
 The audit relies on Lean, the pinned dependencies and the scripts in this

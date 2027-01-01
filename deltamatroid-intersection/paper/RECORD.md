@@ -18,30 +18,35 @@
 
 The [deterministic algorithm](https://hexagonmath.org/2612.04675v2) handles ordered-field weights and alternating matrices in $O(m^5)$ operations and $O(m^3)$ words, counting private indices and one extra index in $m$. The randomized method here allows a nonzero diagonal in characteristic two and a near-matrix-multiplication path bound for small integer weights. A single failure cannot certify infeasibility.
 
-[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the papers](../../hexagon/README.md) · [日本語で読む](../../hexagon/README.ja.md)
 
 ## From the paper to Lean
 
 | Paper | Lean declaration | Toolchain |
 |---|---|---|
-| [Theorem 1](main.pdf#page=2) | [`Delta.weighted_delta_intersection`](https://github.com/tomabou/deltamatroid-intersection/blob/9b5e57bc60f285f3674bad76a0fd12a35676eee5/Delta/Main.lean#L50) | [`leanprover/lean4:v4.37.1`](https://github.com/tomabou/deltamatroid-intersection/blob/9b5e57bc60f285f3674bad76a0fd12a35676eee5/lean-toolchain) |
+| [Theorem 1](main.pdf#page=2) | [`Delta.weighted_delta_intersection`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection/Delta/Main.lean#L50) | [`leanprover/lean4:v4.37.1`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection/lean-toolchain) |
 
 Lean 4.37.1 and mathlib formalize the feasibility guarantee, probability of a correct answer and worst-case path length for the same finite program. Construction time, program size, space, bit complexity and the running time of the Python examples fall outside this theorem. The projected version also returns the private witnesses.
 
-See the [verification section](main.pdf#page=22) and [proof sources at `9b5e57bc60f285f3674bad76a0fd12a35676eee5`](https://github.com/tomabou/deltamatroid-intersection/tree/9b5e57bc60f285f3674bad76a0fd12a35676eee5). The commands below are for the specified snapshot. Check the [project instructions](https://github.com/tomabou/deltamatroid-intersection/blob/9b5e57bc60f285f3674bad76a0fd12a35676eee5/README.md) for prerequisites, cache options and resource requirements.
+See the [verification section](main.pdf#page=22) and [proof sources at `c3d168765d78454c491ab5cd581886c3f1e038ca`](https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection). The commands below are for the specified snapshot. Check the [project instructions](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection/README.md) for prerequisites, cache options and resource requirements.
 
 Run in a new directory with Git, Lean and the project prerequisites installed. The replay may fetch dependencies and use substantial memory and disk space.
 
 ```sh
-git clone https://github.com/tomabou/deltamatroid-intersection.git proof-09200
+git clone https://github.com/tomabou/math.git proof-09200
 cd proof-09200
-git checkout --detach 9b5e57bc60f285f3674bad76a0fd12a35676eee5
+git checkout --detach c3d168765d78454c491ab5cd581886c3f1e038ca
+cd deltamatroid-intersection
 bash scripts/verify.sh
 ```
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.09200v1](https://hexagonmath.org/2612.09200v1). Used the triangle example to motivate witness recovery in the abstract. Clarified the success guarantee, the meaning of a failed trial and the projected-input cost model. Linked the public proof revision and the triangle example. The main theorem and Lean proof are unchanged.
+The proof links and replay instructions now use the consolidated [tomabou/math](../../README.md) repository. The Lean source files are unchanged.
+
+This revision of [Hexagon 2612.09200v2](https://hexagonmath.org/2612.09200v2) restates the problem, running time and comparison with prior work in the abstract. The mathematical results and proof code are unchanged.
+
+The previous revision was based on [Hexagon 2612.09200v1](https://hexagonmath.org/2612.09200v1). Used the triangle example to motivate witness recovery in the abstract. Clarified the success guarantee, the meaning of a failed trial and the projected-input cost model. Linked the public proof revision and the triangle example. The main theorem and Lean proof are unchanged.
 
 ## Building this edition
 

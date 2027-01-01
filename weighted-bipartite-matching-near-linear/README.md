@@ -1,8 +1,10 @@
 # Strongly Polynomial Weighted Bipartite Matching in $O_\varepsilon(m^{1+\varepsilon})$ Operations by Binary Isolation
 
+[All papers](../README.md) · Run project commands from `weighted-bipartite-matching-near-linear/`.
+
 **Kazuki Matoya** · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Lean theorem](BinaryNear/Main.lean#L312) · [Proof map](docs/proof-map.md) · [Verification](verification/near/README.md) · [日本語](README.ja.md)
 
-[Hexagon 2612.06996](https://hexagonmath.org/2612.06996) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.06996](https://hexagonmath.org/2612.06996) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 16 papers](../hexagon/README.md)
 
 For every fixed $\varepsilon>0$, one deterministic program takes the two side sizes and a list of $m$ numbered edges with arbitrary real weights. It computes both answers in **$O_\varepsilon(1+m^{1+\varepsilon})$ unit-cost operations**.
 
@@ -29,7 +31,7 @@ The bounds are asymptotic. With $k\ge3$ and $4k\varepsilon\ge1$ the program sati
 
 ## Verify the proof
 
-From the repository root use Git, Bash and [elan](https://github.com/leanprover/elan). The toolchain pins Lean 4.24.0, and `lake-manifest.json` pins Mathlib and its dependencies. The cache command needs network access on a fresh checkout.
+From the project directory use Git, Bash and [elan](https://github.com/leanprover/elan). The toolchain pins Lean 4.24.0, and `lake-manifest.json` pins Mathlib and its dependencies. The cache command needs network access on a fresh checkout.
 
 ~~~sh
 bash scripts/cache.sh
@@ -50,5 +52,5 @@ The [reference replay](verification/near/binary-kernel.txt) rechecked 19,596 pro
 
 - [Paper and build instructions](paper/README.md) · [Theorem by theorem](docs/proof-map.md) · [Source index](NearProofIndex.html), which opens locally after download.
 - [Short Japanese proof](docs/short-proof.ja.pdf) · [Detailed Japanese notes](docs/near-linear.ja.pdf), with additional implementation arguments and the alternative construction.
-- The base is [`tomabou/bi_matching_strong` at `d7a6045`](https://github.com/tomabou/bi_matching_strong/tree/d7a60450574ab857397865a1bceada6787fdeb0a). The earlier libraries `WeightedMatching/` and `BitBound/` are included. `Near/` and `BinaryNear/` contain the new development.
+- The base is [`tomabou/math/weighted-bipartite-matching` at `d7a6045`](https://github.com/tomabou/math/tree/d7a60450574ab857397865a1bceada6787fdeb0a). The earlier libraries `WeightedMatching/` and `BitBound/` are included. `Near/` and `BinaryNear/` contain the new development.
 - The [citation file](CITATION.cff) describes the manuscript. When citing a proof check, also give the Git revision or the digest of [PROOF-SHA256SUMS](PROOF-SHA256SUMS). The manuscript discloses the use of AI assistance.

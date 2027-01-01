@@ -19,13 +19,13 @@ Hexagon 掲載の15本と、GitHub で公開している [NR53 の原稿](../wei
 
 行フルランクで $1\le r\le N$、整数重みの絶対値は $(N+2)^d$ 以下。データ移動や再試行を含む決定的な Word RAM 命令数を評価。
 
-[PDF](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/paper/main.pdf) · [TeX](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/paper/main.tex) · [保証範囲と履歴](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/main/paper/RECORD.md) · [`WMI.deterministic_word_ram`](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/8cd450e01a02f2328b3f5060ef1c69c02cdb700a/WMI/DeterministicWordRAM.lean#L18)
+[PDF](../weighted-linear-matroid-intersection/paper/main.pdf) · [TeX](../weighted-linear-matroid-intersection/paper/main.tex) · [保証範囲と履歴](../weighted-linear-matroid-intersection/paper/RECORD.md) · [`WMI.deterministic_word_ram`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-matroid-intersection/WMI/DeterministicWordRAM.lean#L18)
 
 ### [2612.05444](https://hexagonmath.org/2612.05444) · 任意の体での重み付き線形マトロイド交差
 
 実数重みを許し、全乱数列で正解。正の次元で期待演算数は対数因子を除き $nr^{3/2}$、上限は $O(nr^3)$。
 
-[PDF](https://github.com/tomabou/WMI_strong_nr32/blob/main/paper/main.pdf) · [TeX](https://github.com/tomabou/WMI_strong_nr32/blob/main/paper/main.tex) · [保証範囲と履歴](https://github.com/tomabou/WMI_strong_nr32/blob/main/paper/RECORD.md) · [`WLMI.uniform_rational`](https://github.com/tomabou/WMI_strong_nr32/blob/d7cf401f7be6f7259050771471047ce02cb5deed/WLMI.lean#L120)
+[PDF](../weighted-linear-matroid-intersection-nr32/paper/main.pdf) · [TeX](../weighted-linear-matroid-intersection-nr32/paper/main.tex) · [保証範囲と履歴](../weighted-linear-matroid-intersection-nr32/paper/RECORD.md) · [`WLMI.uniform_rational`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-matroid-intersection-nr32/WLMI.lean#L120)
 
 ## 重み付きマッチング
 
@@ -33,19 +33,19 @@ Hexagon 掲載の15本と、GitHub で公開している [NR53 の原稿](../wei
 
 実数重み。決定的に最小費用完全マッチングの有無と最大重みマッチングを扱う。
 
-[PDF](https://github.com/tomabou/bi_matching_strong/blob/main/paper/main.pdf) · [TeX](https://github.com/tomabou/bi_matching_strong/blob/main/paper/main.tex) · [保証範囲と履歴](https://github.com/tomabou/bi_matching_strong/blob/main/paper/RECORD.md) · [`WM.weighted_bipartite_matching_full`](https://github.com/tomabou/bi_matching_strong/blob/d7a60450574ab857397865a1bceada6787fdeb0a/BitBound/Main.lean#L42)
+[PDF](../weighted-bipartite-matching/paper/main.pdf) · [TeX](../weighted-bipartite-matching/paper/main.tex) · [保証範囲と履歴](../weighted-bipartite-matching/paper/RECORD.md) · [`WM.weighted_bipartite_matching_full`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching/BitBound/Main.lean#L42)
 
 ### [2612.06996](https://hexagonmath.org/2612.06996) · 二値の費用を使う二部マッチング
 
 固定した正の ε ごとにプログラムを選ぶ。保証は漸近的で、小さな内部問題には基本手法を使う。
 
-[PDF](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/main/paper/main.pdf) · [TeX](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/main/paper/main.tex) · [保証範囲と履歴](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/main/paper/RECORD.md) · [`WM.weighted_bipartite_matching_strong`](https://github.com/tomabou/weighted_bipartite_matching_near_linear/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/BinaryNear/Main.lean#L312)
+[PDF](../weighted-bipartite-matching-near-linear/paper/main.pdf) · [TeX](../weighted-bipartite-matching-near-linear/paper/main.tex) · [保証範囲と履歴](../weighted-bipartite-matching-near-linear/paper/RECORD.md) · [`WM.weighted_bipartite_matching_strong`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching-near-linear/BinaryNear/Main.lean#L312)
 
 ### [2612.09194](https://hexagonmath.org/2612.09194) · 一般グラフの重み付きマッチング
 
 実数重み。全乱数列で正答する Las Vegas 法。期待演算数、全実行の上界、有理数の記録長を区別。
 
-[PDF](https://github.com/tomabou/weighted-matching/blob/main/paper/main.pdf) · [TeX](https://github.com/tomabou/weighted-matching/blob/main/paper/main.tex) · [保証範囲と履歴](https://github.com/tomabou/weighted-matching/blob/main/paper/RECORD.md) · [`GM.main`](https://github.com/tomabou/weighted-matching/blob/6953bc2c1e196ed761f5c06e2924056fe3f61ad1/GeneralMatching/Main.lean#L37)
+[PDF](../weighted-matching/paper/main.pdf) · [TeX](../weighted-matching/paper/main.tex) · [保証範囲と履歴](../weighted-matching/paper/RECORD.md) · [`GM.main`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-matching/GeneralMatching/Main.lean#L37)
 
 ## マトロイドパリティ
 
@@ -53,13 +53,13 @@ Hexagon 掲載の15本と、GitHub で公開している [NR53 の原稿](../wei
 
 正の行フルランクで列が対になった行列。一般の体と、対をまとめられる固定有限体での計算量を分離。
 
-[PDF](https://github.com/tomabou/linear_matroid_parity_nr32/blob/main/paper/paper.pdf) · [TeX](https://github.com/tomabou/linear_matroid_parity_nr32/blob/main/paper/paper.tex) · [保証範囲と履歴](https://github.com/tomabou/linear_matroid_parity_nr32/blob/main/paper/RECORD.md) · [`UMP.any_field_core`](https://github.com/tomabou/linear_matroid_parity_nr32/blob/e239aabf281d5200566e0c545d35a6824c868acb/UMP/UnitDeterministic.lean#L118)
+[PDF](../linear-matroid-parity/paper/paper.pdf) · [TeX](../linear-matroid-parity/paper/paper.tex) · [保証範囲と履歴](../linear-matroid-parity/paper/RECORD.md) · [`UMP.any_field_core`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/linear-matroid-parity/UMP/UnitDeterministic.lean#L118)
 
 ### [2612.10384](https://hexagonmath.org/2612.10384) · グラフィックマトロイドパリティ
 
 辺の端点から直接、和が森となる辺対を最大個数求める。密度ごとの適用範囲を明記。
 
-[PDF](../graphic-matroid-parity/paper/paper.pdf) · [TeX](../graphic-matroid-parity/paper/paper.tex) · [保証範囲と履歴](../graphic-matroid-parity/paper/RECORD.md) · [`GMP.main`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity/GMP.lean#L70)
+[PDF](../graphic-matroid-parity/paper/paper.pdf) · [TeX](../graphic-matroid-parity/paper/paper.tex) · [保証範囲と履歴](../graphic-matroid-parity/paper/RECORD.md) · [`GMP.main`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/graphic-matroid-parity/GMP.lean#L70)
 
 ### [2612.13268](https://hexagonmath.org/2612.13268) · 重み付き線形マトロイドパリティ
 
@@ -79,13 +79,13 @@ Hexagon 掲載の15本と、GitHub で公開している [NR53 の原稿](../wei
 
 共通体上の交代行列と順序体の重み。両側の証人を返すか、実行不能を判定。演算数 $O(N^5)$、記憶量 $O(N^3)$ 語。
 
-[PDF](https://github.com/tomabou/WeightedLDMI/blob/main/paper/paper.pdf) · [TeX](https://github.com/tomabou/WeightedLDMI/blob/main/paper/paper.tex) · [保証範囲と履歴](https://github.com/tomabou/WeightedLDMI/blob/main/paper/RECORD.md) · [`LDMI.weighted_ldmi`](https://github.com/tomabou/WeightedLDMI/blob/4bf4af0f4c5ce31640b2c1701b77401517dd2573/LDMI/Main.lean#L22)
+[PDF](../weighted-linear-delta-matroid-intersection/paper/paper.pdf) · [TeX](../weighted-linear-delta-matroid-intersection/paper/paper.tex) · [保証範囲と履歴](../weighted-linear-delta-matroid-intersection/paper/RECORD.md) · [`LDMI.weighted_ldmi`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-delta-matroid-intersection/LDMI/Main.lean#L22)
 
 ### [2612.09200](https://hexagonmath.org/2612.09200) · 線形デルタマトロイド交差の証人復元
 
 符号付き整数重み。解があるとき高確率で最適解を得る。単発の失敗は実行不能の証明にならない。
 
-[PDF](https://github.com/tomabou/deltamatroid-intersection/blob/main/paper/main.pdf) · [TeX](https://github.com/tomabou/deltamatroid-intersection/blob/main/paper/main.tex) · [保証範囲と履歴](https://github.com/tomabou/deltamatroid-intersection/blob/main/paper/RECORD.md) · [`Delta.weighted_delta_intersection`](https://github.com/tomabou/deltamatroid-intersection/blob/9b5e57bc60f285f3674bad76a0fd12a35676eee5/Delta/Main.lean#L50)
+[PDF](../deltamatroid-intersection/paper/main.pdf) · [TeX](../deltamatroid-intersection/paper/main.tex) · [保証範囲と履歴](../deltamatroid-intersection/paper/RECORD.md) · [`Delta.weighted_delta_intersection`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection/Delta/Main.lean#L50)
 
 ## Edmonds 問題
 
@@ -93,7 +93,7 @@ Hexagon 掲載の15本と、GitHub で公開している [NR53 の原稿](../wei
 
 密な係数行列からランク、小行列、代入点を求める。評価点集合の有無と有理数の場合で命令数が変わる。
 
-[PDF](https://github.com/tomabou/edmonds-2r/blob/main/paper/main.pdf) · [TeX](https://github.com/tomabou/edmonds-2r/blob/main/paper/main.tex) · [保証範囲と履歴](https://github.com/tomabou/edmonds-2r/blob/main/paper/RECORD.md) · [`SymbolicRank.edmonds_rank_two`](https://github.com/tomabou/edmonds-2r/blob/4627b6452ae9a4ae4dc472280da5f849c7d0e064/lean/Edmonds.lean#L75)
+[PDF](../edmonds-2r/paper/main.pdf) · [TeX](../edmonds-2r/paper/main.tex) · [保証範囲と履歴](../edmonds-2r/paper/RECORD.md) · [`SymbolicRank.edmonds_rank_two`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/edmonds-2r/lean/Edmonds.lean#L75)
 
 ### [2612.09187](https://hexagonmath.org/2612.09187) · 係数ランク上限を固定した Edmonds 問題
 

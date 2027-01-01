@@ -18,7 +18,7 @@
 
 For any fixed coefficient rank bound, this paper returns the commutative rank. At rank bound two, [2612.09001](https://hexagonmath.org/2612.09001) and [2612.12918](https://hexagonmath.org/2612.12918) also recover a point and a minor. On square inputs [2612.10471](https://hexagonmath.org/2612.10471) instead optimizes the weight of a determinant monomial.
 
-[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the papers](../../hexagon/README.md) · [日本語で読む](../../hexagon/README.ja.md)
 
 ## From the paper to Lean
 
@@ -42,7 +42,9 @@ bash scripts/verify.sh --cache
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.09187v2](https://hexagonmath.org/2612.09187v2). Contrasted the origin with the chosen center in the abstract. Specified the strict bound of fewer than L(d) changed coordinates. Clarified dependence on d and distinguished rank computation from witness recovery and optimization. The main theorem and Lean proof are unchanged.
+This revision of [Hexagon 2612.09187v3](https://hexagonmath.org/2612.09187v3) restates the problem, running time and comparison with prior work in the abstract. The mathematical results and proof code are unchanged.
+
+The previous revision was based on [Hexagon 2612.09187v2](https://hexagonmath.org/2612.09187v2). Contrasted the origin with the chosen center in the abstract. Specified the strict bound of fewer than L(d) changed coordinates. Clarified dependence on d and distinguished rank computation from witness recovery and optimization. The main theorem and Lean proof are unchanged.
 
 [v1](https://hexagonmath.org/2612.09187v1) → [v2](https://hexagonmath.org/2612.09187v2) · Version 2 added a reading guide for the common center argument in Sections 6 and 7.
 

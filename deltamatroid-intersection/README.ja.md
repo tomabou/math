@@ -1,8 +1,10 @@
 # 重み付き線形デルタマトロイド交差で最適解を復元する
 
+[全論文の一覧](../README.ja.md) · `deltamatroid-intersection/` で以下のコマンドを実行します。
+
 **Kazuki Matoya**　改訂稿作成日 2026年12月31日
 
-[Hexagon 2612.09200](https://hexagonmath.org/2612.09200) · [TeX](paper/main.tex) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [14本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Hexagon 2612.09200](https://hexagonmath.org/2612.09200) · [TeX](paper/main.tex) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [全16本の比較](../hexagon/README.ja.md)
 
 [英語論文](paper/main.pdf) ・ [和文解説](docs/guide-ja.pdf) ・ [図2の操作例](examples/triangle.html) ・ [Lean 主定理](Delta/Main.lean#L50) ・ [証明の対応表](docs/proof-map.md) ・ [検証記録](VERIFICATION.md) ・ [English](README.md)
 
@@ -51,7 +53,7 @@ python3 examples/projected.py
 
 三角形の例では $\mathbb F_7$ 上の全343通りのラベルを調べます。[実行記録](verification/triangle-results.txt)の内訳は、最適解294通り、実行可能だが最適でない解42通り、根の行列式が零になる場合7通りです。[Python 実装](reference/README.md)は挙動を調べるためのもので、計算量を Lean で検証した対象は Lean 内の有限プログラムです。
 
-Lean の検証には Git、Bash、Python 3.10 以降、[Elan](https://leanprover-community.github.io/get_started.html) を使います。初回は依存関係の取得にネットワーク接続が必要です。リポジトリ直下で実行してください。
+Lean の検証には Git、Bash、Python 3.10 以降、[Elan](https://leanprover-community.github.io/get_started.html) を使います。初回は依存関係の取得にネットワーク接続が必要です。プロジェクト直下で実行してください。
 
 ```sh
 python3 scripts/check-source.py

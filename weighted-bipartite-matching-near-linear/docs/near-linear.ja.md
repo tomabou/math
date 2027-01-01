@@ -1143,7 +1143,7 @@ bash verify-binary.sh
 
 後者はビルド、定理および公理依存の表示、外部依存だけを読んだ環境へのプロジェクト宣言の再投入を行う。主定理の公理依存は `propext`、`Classical.choice`、`Quot.sound` である。
 
-**出典。** Kazuki Matoya, *Strongly Polynomial Weighted Bipartite Matching in* $O(m\sqrt n)$ *Operations*, [Hexagon 2612.05948v2](https://hexagonmath.org/2612.05948v2)。[基にした公開リポジトリの版 d7a6045](https://github.com/tomabou/bi_matching_strong/tree/d7a60450574ab857397865a1bceada6787fdeb0a)。本稿の拡張は `Near` と `BinaryNear` に分離している。
+**出典。** Kazuki Matoya, *Strongly Polynomial Weighted Bipartite Matching in* $O(m\sqrt n)$ *Operations*, [Hexagon 2612.05948v2](https://hexagonmath.org/2612.05948v2)。[基にした公開リポジトリの版 d7a6045](https://github.com/tomabou/math/tree/d7a60450574ab857397865a1bceada6787fdeb0a)。本稿の拡張は `Near` と `BinaryNear` に分離している。
 
 <!-- page 付録 D　どの分岐を検証したか -->
 

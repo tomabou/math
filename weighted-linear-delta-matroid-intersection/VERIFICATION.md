@@ -21,7 +21,7 @@ The check used Lean 4.28.0 on x86-64 Linux and the mathlib revision in [lake-man
 | Empty input over the rationals | The evaluator returned `(some (∅, ∅, ∅), 8621, 10933)`. |
 | LeanChecker | All 166 library modules passed, including the import-only root, `LDMI.Uniform` and the 164 modules in 21 groups. |
 
-To repeat the checks with the pinned dependencies, run the following from the repository root on Linux with Git and elan available.
+To repeat the checks with the pinned dependencies, run the following from the project directory on Linux with Git and elan available.
 
 ```bash
 sha256sum PROOF-SHA256SUMS

@@ -15,7 +15,7 @@ The logs below refer to the [original manifest](https://github.com/tomabou/math/
 Section 16 now lists the current digest. The historical transcripts have been retained without alteration.
 
 - Mathlib [d13f23b](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612)
-- Unweighted linear matroid parity [e239aab](https://github.com/tomabou/linear_matroid_parity_nr32/tree/e239aabf281d5200566e0c545d35a6824c868acb)
+- Unweighted linear matroid parity [e239aab](https://github.com/tomabou/math/tree/e239aabf281d5200566e0c545d35a6824c868acb)
 - All other package revisions are in [lake-manifest.json](../lake-manifest.json).
 
 ## Two kernel checks

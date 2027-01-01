@@ -1,8 +1,10 @@
 # A Deterministic Algorithm for Edmonds' Problem with Coefficients of Rank at Most Two
 
-**Kazuki Matoya** · `tomabou/edmonds-2r` · [Paper (PDF)](paper/main.pdf) · [Lean theorem](lean/Edmonds.lean) · [LaTeX source](paper/main.tex) · [Cite the software](CITATION.cff) · [日本語](README.ja.md)
+[All papers](../README.md) · Run project commands from `edmonds-2r/`.
 
-[Hexagon 2612.09001](https://hexagonmath.org/2612.09001) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+**Kazuki Matoya** · `tomabou/math/edmonds-2r` · [Paper (PDF)](paper/main.pdf) · [Lean theorem](lean/Edmonds.lean) · [LaTeX source](paper/main.tex) · [Cite the software](CITATION.cff) · [日本語](README.ja.md)
+
+[Hexagon 2612.09001](https://hexagonmath.org/2612.09001) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 16 papers](../hexagon/README.md)
 
 The [Japanese translation](paper/intro-ja.md) covers pages 1–6 of [Hexagon 2612.09001v2](https://hexagonmath.org/2612.09001v2) and retains that edition's numbering.
 
@@ -38,7 +40,7 @@ See the [guide to the formalization](lean/README.md) for the exact inequalities,
 
 ## Recheck the proof
 
-Install [elan](https://github.com/leanprover/elan), Git and Bash. The [toolchain](lean/lean-toolchain) and [manifest](lean/lake-manifest.json) pin Lean 4.28.0 and mathlib v4.28.0. The first run needs network access. From the repository root run
+Install [elan](https://github.com/leanprover/elan), Git and Bash. The [toolchain](lean/lean-toolchain) and [manifest](lean/lake-manifest.json) pin Lean 4.28.0 and mathlib v4.28.0. The first run needs network access. From the project directory run
 
 ```sh
 cd lean
@@ -57,7 +59,7 @@ In such a *read-twice* matrix, every variable coefficient has at most two nonzer
 
 ## Run the Python implementation
 
-Run these commands from the repository root with Python 3.10 or newer. The rational examples only need the standard library.
+Run these commands from the project directory with Python 3.10 or newer. The rational examples only need the standard library.
 
 ```sh
 python rank2.py --stdlib triangle.json
@@ -75,7 +77,7 @@ The seven-variable example explains why testing only small sets of variables at 
 
 ### Check the seven-variable example independently
 
-The optional [symbolic check](scripts/check_walkthrough.py) reads `chain7.json` directly and uses SymPy to compute the determinant and the interactions along two different sequences of moves. Run it from the repository root with Python assertions enabled. The solver and its regular tests run independently of SymPy.
+The optional [symbolic check](scripts/check_walkthrough.py) reads `chain7.json` directly and uses SymPy to compute the determinant and the interactions along two different sequences of moves. Run it from the project directory with Python assertions enabled. The solver and its regular tests run independently of SymPy.
 
 ```sh
 python -m pip install sympy==1.14.0
@@ -126,7 +128,7 @@ From an unmodified copy of this repository, run `sha256sum -c SHA256SUMS` on Lin
 
 ## Rebuild the paper
 
-From the repository root, with a TeX Live installation including pdfLaTeX and TikZ, run pdfLaTeX three times to resolve cross-references. The separate output directory preserves the distributed PDF.
+From the project directory, with a TeX Live installation including pdfLaTeX and TikZ, run pdfLaTeX three times to resolve cross-references. The separate output directory preserves the distributed PDF.
 
 ```sh
 mkdir -p .build
@@ -136,4 +138,4 @@ pdflatex -no-shell-escape -halt-on-error -output-directory=../.build main.tex
 pdflatex -no-shell-escape -halt-on-error -output-directory=../.build main.tex
 ```
 
-The result is `.build/main.pdf` relative to the repository root.
+The result is `.build/main.pdf` relative to the project directory.

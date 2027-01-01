@@ -4,7 +4,7 @@ The accompanying
 \href{\repo}{Lean 4 development} uses Lean and Mathlib v4.24.0.
 The main theorem is
 \begin{center}
-\href{\repo/blob/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/BinaryNear/Main.lean\#L312}{%
+\href{https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching-near-linear/BinaryNear/Main.lean\#L312}{%
 \texttt{WM.weighted\_bipartite\_matching\_strong}}.
 \end{center}
 It quantifies over \(\varepsilon\), then chooses a plan and a constant,
@@ -59,19 +59,19 @@ Trace and bit lengths &
 \end{center}
 
 \paragraph{Checking the artifact.}
-Use the \href{\repo/tree/1c6e41980bf1ffa188b5c19cb06f74e883855f9b}{proof snapshot at commit \code{1c6e41980bf1}}.
+Use the \href{https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching-near-linear}{proof snapshot at commit \code{c3d168765d78}}.
 The earlier libraries come from
-\href{https://github.com/tomabou/bi_matching_strong/tree/d7a60450574ab857397865a1bceada6787fdeb0a}{%
-\texttt{tomabou/bi\_matching\_strong} at \texttt{d7a6045}}.
+\href{https://github.com/tomabou/math/tree/d7a60450574ab857397865a1bceada6787fdeb0a}{%
+\nolinkurl{tomabou/math/weighted-bipartite-matching} at \texttt{d7a6045}}.
 The proof input manifest \code{PROOF-SHA256SUMS} has SHA-256 digest
 \begin{center}
 {\footnotesize\ttfamily b589983d26454af1565366421910d7dad295b4f7742255157ced688878223372}.
 \end{center}
-From the repository root, run \code{bash scripts/cache.sh} to fetch
+From the project root, run \code{bash scripts/cache.sh} to fetch
 the mathlib cache, then \code{bash verify-binary.sh} to check the
 main library, interface and auxiliary corollaries and replay the
 logical declarations. The separate script \code{verify.sh} checks
-the earlier algorithm. The \href{\repo/tree/1c6e41980bf1ffa188b5c19cb06f74e883855f9b/verification/near}{verification guide}
+the earlier algorithm. The \href{https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-bipartite-matching-near-linear/verification/near}{verification guide}
 records the checks. Of 19,596 declarations in the recorded replay,
 15,439 in 664 project modules are reachable from the integrated theorem.
 \par The reported axioms are \code{propext}, \code{Classical.choice} and

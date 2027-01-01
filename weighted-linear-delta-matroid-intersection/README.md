@@ -1,10 +1,12 @@
 # A Deterministic Strongly Polynomial Algorithm for Weighted Linear Delta-Matroid Intersection
 
+[All papers](../README.md) · Run project commands from `weighted-linear-delta-matroid-intersection/`.
+
 *Strong polynomiality refers to the number of unit-cost arithmetic and comparison operations. The bound is independent of weight magnitudes.*
 
-**Kazuki Matoya** · [Repository](https://github.com/tomabou/WeightedLDMI) · [Paper (PDF)](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Main theorem](LDMI/Main.lean#L22) · [Axiom audit](Audit.lean) · [日本語](README.ja.md) · [Verification record](VERIFICATION.md)
+**Kazuki Matoya** · [Repository](.) · [Paper (PDF)](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Main theorem](LDMI/Main.lean#L22) · [Axiom audit](Audit.lean) · [日本語](README.ja.md) · [Verification record](VERIFICATION.md)
 
-[Hexagon 2612.04675](https://hexagonmath.org/2612.04675) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.04675](https://hexagonmath.org/2612.04675) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 16 papers](../hexagon/README.md)
 
 Given two alternating matrices with twists and private indices, the algorithm finds a maximum-weight common feasible set **and both projection witnesses**, or reports infeasibility. The two matrices use a common field of arbitrary characteristic. Weights can be signed, zero or tied.
 

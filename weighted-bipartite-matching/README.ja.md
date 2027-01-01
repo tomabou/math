@@ -1,8 +1,10 @@
 # 任意実重みの二部マッチングの Lean 証明
 
+[全論文の一覧](../README.ja.md) · `weighted-bipartite-matching/` で以下のコマンドを実行します。
+
 **Kazuki Matoya** · [English](README.md) · [英語論文（PDF）](paper/main.pdf) · [LaTeX](paper/main.tex) · [論文と Lean の対応表](docs/proof-map.md) · [検証記録](verification/README.ja.md) · [引用情報](CITATION.cff)
 
-[Hexagon 2612.05948](https://hexagonmath.org/2612.05948) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [14本の比較](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Hexagon 2612.05948](https://hexagonmath.org/2612.05948) · [保証範囲と改訂履歴](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [全16本の比較](../hexagon/README.ja.md)
 
 **主定理は [`WM.weighted_bipartite_matching_full`](BitBound/Main.lean) です。**
 固定した一つの決定的プログラムについて、一般入力での停止、両方の最適化問題の正しさ、一様な演算数上界、有理入力の中間値の符号長上界を同時に証明します。

@@ -6,7 +6,7 @@ The paper's main result is [`WM.weighted_bipartite_matching_strong`](../../Binar
 
 ## Reproduce the check
 
-Use Bash, Git and [elan](https://github.com/leanprover/elan) from the repository root. The [toolchain](../../lean-toolchain) pins Lean 4.24.0, and the [Lake manifest](../../lake-manifest.json) pins the dependencies. The first build needs network access to obtain missing packages. The cache step downloads prebuilt mathlib dependencies and may be skipped if they are already available. Python 3.9 or later suffices for the auxiliary checks.
+Use Bash, Git and [elan](https://github.com/leanprover/elan) from the project directory. The [toolchain](../../lean-toolchain) pins Lean 4.24.0, and the [Lake manifest](../../lake-manifest.json) pins the dependencies. The first build needs network access to obtain missing packages. The cache step downloads prebuilt mathlib dependencies and may be skipped if they are already available. Python 3.9 or later suffices for the auxiliary checks.
 
 ~~~sh
 bash scripts/cache.sh
@@ -21,7 +21,7 @@ Kernel replay passed for WM.weighted_bipartite_matching_strong. Axioms #[propext
 
 For a quick reading of the theorem after the build, use `lake env lean Tests/BinaryAudit.lean`. The optional checks below serve different purposes.
 
-| Command in the repository root | Purpose |
+| Command in the project directory | Purpose |
 |---|---|
 | `sha256sum --check --quiet SHA256SUMS` | Compare the distributed files with the release inventory before regenerating any files. |
 | `sha256sum --check --quiet PROOF-SHA256SUMS` | Check the [proof sources, toolchain and verification scripts](../../PROOF-SHA256SUMS). |

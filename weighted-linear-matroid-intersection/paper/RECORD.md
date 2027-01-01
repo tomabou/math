@@ -18,31 +18,36 @@
 
 The [arbitrary-field algorithm](https://hexagonmath.org/2612.05444v2) permits real weights and also optimizes common independent sets. It gives an expected arithmetic operation count and a separate worst-case bound. The present result concerns a size-r common basis, polynomially bounded signed integer weights and deterministic instructions on logarithmic words.
 
-[Compare the fourteen papers](https://github.com/tomabou/math/blob/main/hexagon/README.md) · [日本語で読む](https://github.com/tomabou/math/blob/main/hexagon/README.ja.md)
+[Compare the papers](../../hexagon/README.md) · [日本語で読む](../../hexagon/README.ja.md)
 
 ## From the paper to Lean
 
 | Paper | Lean declaration | Toolchain |
 |---|---|---|
-| [Theorem 1](main.pdf#page=2) | [`WMI.deterministic_word_ram`](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/8cd450e01a02f2328b3f5060ef1c69c02cdb700a/WMI/DeterministicWordRAM.lean#L18) | [`leanprover/lean4:v4.34.1`](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/8cd450e01a02f2328b3f5060ef1c69c02cdb700a/lean-toolchain) |
+| [Theorem 1](main.pdf#page=2) | [`WMI.deterministic_word_ram`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-matroid-intersection/WMI/DeterministicWordRAM.lean#L18) | [`leanprover/lean4:v4.34.1`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-matroid-intersection/lean-toolchain) |
 
 Lean 4 verifies one scalar word RAM program for a fixed finite field encoding, a fixed polynomial weight bound and positive exponent slack. It checks the answer, word width and instruction count for the same execution. Full row rank is a promise. The input supplies no basis witnesses. AI tools assisted with proof development, drafting and editing. The correspondence between prose and definitions requires separate review.
 
-See the [verification section](main.pdf#page=18) and [proof sources at `8cd450e01a02f2328b3f5060ef1c69c02cdb700a`](https://github.com/tomabou/weighted-linear-matroid-intersection/tree/8cd450e01a02f2328b3f5060ef1c69c02cdb700a). The commands below are for the specified snapshot. Check the [project instructions](https://github.com/tomabou/weighted-linear-matroid-intersection/blob/8cd450e01a02f2328b3f5060ef1c69c02cdb700a/README.md) for prerequisites, cache options and resource requirements. The [word-ram-v1 release](https://github.com/tomabou/weighted-linear-matroid-intersection/releases/tag/word-ram-v1) identifies this proof snapshot.
+See the [verification section](main.pdf#page=18) and [proof sources at `c3d168765d78454c491ab5cd581886c3f1e038ca`](https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-matroid-intersection). The commands below are for the specified snapshot. Check the [project instructions](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-linear-matroid-intersection/README.md) for prerequisites, cache options and resource requirements. The [original word-ram-v1 sources](https://github.com/tomabou/math/tree/c3d168765d78454c491ab5cd581886c3f1e038ca) are preserved in the Git history.
 
 Run in a new directory with Git, Lean and the project prerequisites installed. The replay may fetch dependencies and use substantial memory and disk space.
 
 ```sh
-git clone https://github.com/tomabou/weighted-linear-matroid-intersection.git proof-04348
+git clone https://github.com/tomabou/math.git proof-04348
 cd proof-04348
-git checkout --detach 8cd450e01a02f2328b3f5060ef1c69c02cdb700a
+git checkout --detach c3d168765d78454c491ab5cd581886c3f1e038ca
+cd weighted-linear-matroid-intersection
 lake exe cache get  # optional
 bash replay.sh --release
 ```
 
 ## Editorial history
 
-This manuscript revises [Hexagon 2612.04348v2](https://hexagonmath.org/2612.04348v2). Added the four-column example to the abstract. Stated the full-row-rank and weight assumptions, compared word RAM instructions with the Las Vegas arithmetic bound, and linked the execution proof at word-ram-v1. The main theorem and Lean proof are unchanged.
+The proof links and replay instructions now use the consolidated [tomabou/math](../../README.md) repository. The Lean source files are unchanged.
+
+This revision of [Hexagon 2612.04348v3](https://hexagonmath.org/2612.04348v3) restates the problem, running time and comparison with prior work in the abstract. The mathematical results and proof code are unchanged.
+
+The previous revision was based on [Hexagon 2612.04348v2](https://hexagonmath.org/2612.04348v2). Added the four-column example to the abstract. Stated the full-row-rank and weight assumptions, compared word RAM instructions with the Las Vegas arithmetic bound, and linked the execution proof at word-ram-v1. The main theorem and Lean proof are unchanged.
 
 [v1](https://hexagonmath.org/2612.04348v1) → [v2](https://hexagonmath.org/2612.04348v2) · Version 2 reorganized the exposition and added a guide to the Lean correspondence and replay in Appendix A.
 

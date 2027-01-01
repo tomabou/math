@@ -2,7 +2,7 @@
 
 **Kazuki Matoya** · [Paper](paper/paper.pdf) · [Standalone TeX](paper/paper.tex) · [Abstract](paper/abstract.txt) · [Main theorem](GMP.lean#L70) · [Verification](VERIFICATION.md) · [日本語](README.ja.md) · [日本語の証明解説](docs/guide-ja.md) · [図入り PDF](docs/guide-ja.pdf)
 
-[Hexagon 2612.10384](https://hexagonmath.org/2612.10384) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 14 papers](https://github.com/tomabou/math/blob/main/hexagon/README.md)
+[Hexagon 2612.10384](https://hexagonmath.org/2612.10384) · [Guarantees and revision history](paper/RECORD.md) · [BibTeX](paper/citation.bib) · [Compare all 16 papers](../hexagon/README.md)
 
 Section 16 identifies the [Lean proof inputs](https://github.com/tomabou/math/tree/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/graphic-matroid-parity) in `tomabou/math` at commit `a9c74f3ff31b`.
 
@@ -165,6 +165,6 @@ All matrix operations, indexing structures and searches in the fast program must
 
 ## Attribution
 
-The package pins [Lean](lean-toolchain), [mathlib](lake-manifest.json) and the [Lean development of unweighted linear matroid parity](https://github.com/tomabou/linear_matroid_parity_nr32/tree/e239aabf281d5200566e0c545d35a6824c868acb). The last supplies proofs about search and exchange. The graph procedures and their accounting are developed here. For example, [`FrozenChart.good`](GMP/Panels/FrozenPrices.lean#L38) adapts the proof of [`UMP.HI.Reverse.input_level`](https://github.com/tomabou/linear_matroid_parity_nr32/blob/e239aabf281d5200566e0c545d35a6824c868acb/UMP/HIGradeBalance.lean#L64). Both proofs distinguish labeled positions, pending entrances and unseen positions. Here the argument applies to a frozen search prefix without assuming that the next round succeeds.
+The package pins [Lean](lean-toolchain), [mathlib](lake-manifest.json) and the [Lean development of unweighted linear matroid parity](https://github.com/tomabou/math/tree/e239aabf281d5200566e0c545d35a6824c868acb). The last supplies proofs about search and exchange. The graph procedures and their accounting are developed here. For example, [`FrozenChart.good`](GMP/Panels/FrozenPrices.lean#L38) adapts the proof of [`UMP.HI.Reverse.input_level`](https://github.com/tomabou/math/blob/e239aabf281d5200566e0c545d35a6824c868acb/UMP/HIGradeBalance.lean#L64). Both proofs distinguish labeled positions, pending entrances and unseen positions. Here the argument applies to a frozen search prefix without assuming that the next round succeeds.
 
 The paper credits the earlier typesetting and mathematical sources. OpenAI Codex assisted with the mathematical arguments, Lean formalization, manuscript and checks. For citation details see [CITATION.cff](CITATION.cff). Please include the revision you checked.
