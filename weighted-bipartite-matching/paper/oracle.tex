@@ -1,0 +1,117 @@
+\section{One smaller graph for both queries}\label{sec:oracle}
+
+A direct implementation of Algorithm~2 would scan the live edges in every iteration. We describe the algebra that permits a smaller instance to stand in for most of these edges. The graphs in the recursion can be nonbipartite. We retain an orientation to define price differences and use undirected capacities for cuts. The gain functional at each level is represented in the form \(g=B^\T a\) for some edge vector \(a\). This hypothesis is needed at query times only.
+
+\subsection{Two invariants for a period}\label{sec:period}
+
+Fix a period of at most \(k\) edge edits. A change of coefficient is a deletion followed by an insertion. Let \(E_{\rm start}\) denote the edge set at the start of this period, with new versions treated as new records. For a set \(A\subseteq E_{\rm start}\), put
+\[
+ D_A(x)=\sum_{e\in E_{\rm start}\setminus A}w_e|c_e-(Bx)_e|.
+\]
+We need the following two properties, constructed in Section~\ref{sec:construction}.
+
+\paragraph{A price protected against deletions.}
+At the start, select a price \(p_0\) and an exceptional set \(F_0\subseteq E_{\rm start}\) of controlled size such that
+\begin{equation}\label{eq:robust}
+ R_0:=D_{F_0}(p_0)\le A_0 D_A(x)
+ \qquad (|A|\le k,\ \text{all }x).
+\end{equation}
+This is a simultaneous guarantee. Minimizing the full residual once would allow a single subsequent deletion to destroy the guarantee. The surviving edges of \(E_{\rm start}\setminus F_0\) form the ordinary graph \(H\). All remaining live edges, including every insertion, are exceptional and form \(F\). Write \(R_E(x)=\nn{c-Bx}\). The deleted initial edges give an admissible \(A\), hence \(R_0\le A_0 R_E(x)\) throughout the period. In particular \(R_0\) can be kept unchanged when ordinary edges disappear.
+
+\paragraph{A tree of refining partitions.}
+Only deletions affect \(H\). The leaves of the tree represent vertices. Each node \(X\) below the root represents a set of leaves with parent \(\pi X\) and capacity \(a_X=w(\partial_H X)\). Nodes at equal height partition the leaves and can split as time advances. For any values \(z\) at leaves, there exists an extension \(q\) satisfying
+\begin{equation}\label{eq:extension}
+ \sum_X a_X|q_X-q_{\pi X}|\le\chi\,\TV_{H,w}(z).
+\end{equation}
+The extension is a comparison witness. Computing it during a query would be too expensive.
+
+\subsection{Keeping old cuts}
+
+Mark the endpoints of every exceptional edge seen during the period and retain each mark until the period ends. Let \(Z\) be the marked set. A node is active if it has a marked descendant. Also retain the root \(o\). For each active nonroot node \(X\), keep a saved set \(\widehat X\) and capacity \(t_X\) such that
+\begin{equation}\label{eq:saved}
+ X\subseteq\widehat X,\qquad X\cap Z=\widehat X\cap Z,\qquad
+ w(\partial_H\widehat X)\le t_X\le2a_X .
+\end{equation}
+For an inactive node set \(\widehat X=\varnothing\) and \(t_X=0\). A refresh sets \(\widehat X=X\) and takes the current cut capacity. Between refreshes ordinary edges can only disappear, so the first capacity inequality persists. Refresh if \(2a_X<t_X\), if a split moves marks to a new name, or if a new mark would violate agreement. No nesting of the saved sets at different heights is needed.
+
+Form the child graph on the active nodes and \(o\). For \(t_X>0\) add an edge \(X\to\pi X\) with capacity \(t_X\) and cost zero. Copy each exceptional edge between its leaves, retaining its capacity and replacing its cost by \(c_e-(Bp_0)_e\). The omission of a zero-capacity edge leaves the corresponding vertex and gain contribution intact. Use primes for child data. Define
+\begin{equation}\label{eq:lift}
+ \mathcal L q=q_o{\bf1}+\sum_X(q_X-q_{\pi X}){\bf1}_{\widehat X}.
+\end{equation}
+Inactive terms vanish. On marked leaves the sum telescopes to the leaf value. Define \(P\) by copying the child exceptional coordinate on each exceptional row, and using
+\({\bf1}_{\widehat X}(u)-{\bf1}_{\widehat X}(v)\)
+in tree column \(X\) on each ordinary row \(uv\). Directly from \eqref{eq:saved} and \eqref{eq:lift},
+\begin{equation}\label{eq:columns}
+ B\mathcal L=PB',\qquad
+ \sum_e w_e|P_{ef}|\le w'_f\quad\text{for each child edge }f .
+\end{equation}
+For a tree column the sum is the cut of the saved set. For an exceptional column it is the capacity of that edge. This inequality holds before any cancellation of signs, a fact used again in Section~\ref{sec:updates}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,vertex/.style={draw=ink,fill=white,circle,inner sep=2pt,minimum size=6.6mm,font=\small},markedvertex/.style={vertex,fill=ink,text=white}]
+\foreach \dx in {0,6.95} {
+ \begin{scope}[xshift=\dx cm]
+ \draw[teal!7,fill=teal!7,rounded corners=5pt] (-.62,-.57) rectangle (2.03,.55);
+ \draw[teal,line width=.8pt,rounded corners=5pt] (-.62,-.57) rectangle (2.03,.55);
+ \draw[ink,densely dashed,rounded corners=6pt] (-.82,-.8) rectangle (3.64,.77);
+ \node[teal,font=\small] at (.66,-.34) {\(X\)};
+ \node[ink,font=\small] at (3.25,-.51) {\(\widehat X\)};
+ \node[markedvertex] (a) at (0,0) {\(a\)};
+ \node[vertex] (b) at (1.48,0) {\(b\)};
+ \node[vertex] (c) at (2.96,0) {\(c\)};
+ \node[markedvertex] (d) at (4.44,0) {\(d\)};
+ \draw[->,ink] (a) -- (b);
+ \draw[->,ink] (b) -- (c);
+ \draw[->,ink] (c) -- (d);
+ \draw[->,ink] (a) to[bend left=44] node[above,font=\scriptsize]{exceptional \(+1\)} (d);
+ \ifdim\dx pt=0pt
+  \draw[->,teal,very thick] (c) -- node[above,font=\small]{\(+1\)} (d);
+  \node at (2.02,-1.14) {\small Saved direction \({\bf1}_{\widehat X}\)};
+ \else
+  \draw[->,teal,very thick] (b) -- node[above,font=\small]{\(+1\)} (c);
+  \node at (2.02,-1.14) {\small Corrected direction \({\bf1}_X\)};
+ \fi
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{All capacities are one. The marks are \(a,d\). After \(c\) leaves the current part \(X\), the saved cut still has capacity one. Adding \(-{\bf1}_{\{c\}}\) transfers the ordinary price difference from \(cd\) to \(bc\) while leaving the exceptional difference on \(ad\) unchanged.}\label{fig:saved}
+\end{figure}
+
+\subsection{Lifting the answers}
+
+\begin{lemma}[One recursive level]\label{lem:lift}
+Suppose the child meets \eqref{eq:price} and \eqref{eq:cut} with factor \(K'\ge0\) and gain \(g'=\mathcal L^\T g\). With the two invariants above, the parent can use the common factor
+\begin{equation}\label{eq:loss}
+ A_0+3\chi+K'\big(1+2\chi(1+A_0)\big).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Since \(g=B^\T a\), identity \eqref{eq:columns} represents \(g'\) by \(P^\T a\) on child edges. Let \(r_0=c-Bp_0\) on \(H\) and zero on \(F\). For the child's price \(q\) and residual \(h'\), return
+\[
+ p=p_0+\mathcal L q,\qquad h=r_0+Ph',\qquad
+ \Gamma=R_0+\Gamma'.
+\]
+Identity \eqref{eq:columns} gives \(h=c-Bp\) and \(\nn{h}\le\Gamma\). Conversely, extend \(x-p_0\) from the leaves by \eqref{eq:extension}, and restrict to active nodes. The exceptional residuals are unchanged. The tree contribution to the child objective is at most
+\[
+ 2\chi\TV_{H,w}(x-p_0)\le 2\chi\big(R_E(x)+R_0\big).
+\]
+Applying the child guarantee to this competitor and using \eqref{eq:robust} proves the price bound.
+
+For the direction, compare the lifted child answer \(\mathcal L d'\) with every local direction
+\[
+ v_X={\bf1}_{X}-{\bf1}_{\widehat X},\qquad J_X=a_X+t_X .
+\]
+Local directions vanish at the marks and cost at most \(J_X\) by the triangle inequality. The lifted answer has the same gain and can use its original denominator by \eqref{eq:columns}. Ignore zero denominators, whose gains vanish since \(g\) is represented. Choose the greatest absolute gain per unit denominator, orienting its sign to make the gain nonnegative. If all gains vanish take the zero answer with denominator one. Denote the selected ratio by \(\rho\).
+
+For any \(z\), take an extension \(q\) in \eqref{eq:extension} and write \(q'\) for the restriction to active nodes and the root. Telescoping the \emph{current} indicators at the leaves gives the exact correction formula
+\begin{equation}\label{eq:tel}
+ z=\mathcal L q'+\sum_X(q_X-q_{\pi X})v_X .
+\end{equation}
+By \eqref{eq:saved}, \(\sum_X |q_X-q_{\pi X}|J_X\le 3\chi\TV_w(z)\), while \(\TV_{w'}(q')\le (1+2\chi)\TV_w(z)\). Applying \(g^\T\) to \eqref{eq:tel} and using the child direction guarantee bounds \(|g^\T z|\) by
+\(\rho(3\chi+K'(1+2\chi))\TV_w(z)\).
+Both estimates fit \eqref{eq:loss}.
+\end{proof}
+
+\paragraph{Bottom of the recursion.}
+Sort edges by nonincreasing coefficient and merge components when an edge joins distinct components. Shift the prices of one component so each accepted edge is tight. A rejected edge has a path of accepted edges of at least its coefficient. Its weighted residual is bounded by the sum of the weighted residuals of any competitor on the resulting fundamental cycle, by cancellation of price differences. Summing gives a factor at most the number of edges. For the direction, test the fundamental cuts of the forest. Each cut has capacity at most the number of edges times the coefficient of its defining tree edge. Expanding any \(z\) in subtree indicators with coefficients equal to the tree differences proves the same factor, since constants on components have zero gain. The implementation can compute each candidate by repeating the component construction with a unit cost vector. If \(s\) is one plus the lengths of the arc list and the gain list, insertion sorting costs at most \(98s^2+56s+7\), and the entire calculation at most \(1600s^3\) by \code{Tree.P.solve\_time}. This supplies a finite base for both parts of Lemma~\ref{lem:lift}.\par

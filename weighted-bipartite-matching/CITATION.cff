@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: Please cite the paper and specify the exact revision of the Lean sources used.
+title: Strongly Polynomial Weighted Bipartite Matching in O(m sqrt(n)) Operations
+type: software
+authors:
+- family-names: Matoya
+  given-names: Kazuki
+  orcid: https://orcid.org/0009-0003-6714-827X
+repository-code: https://github.com/tomabou/bi_matching_strong
+keywords:
+- weighted bipartite matching
+- assignment problem
+- strongly polynomial algorithms
+- Lean 4
+- formal verification
+preferred-citation:
+  type: unpublished
+  title: Strongly Polynomial Weighted Bipartite Matching in O(m sqrt(n)) Operations
+  authors:
+  - family-names: Matoya
+    given-names: Kazuki
+    orcid: https://orcid.org/0009-0003-6714-827X
+  year: 2026
+  url: https://hexagonmath.org/2612.05948
+  notes: Hexagon preprint 2612.05948. Lean source revision d7a60450574ab857397865a1bceada6787fdeb0a.

@@ -1,0 +1,101 @@
+\section{Uniform operation bound}\label{sec:time}
+
+The auxiliary routines have fixed depths. To keep track of powers of \(U\) while retaining explicit slack for powers of \(L\), define
+\[
+ f\in\bnd_k \quad\Longleftrightarrow\quad
+ \exists a\in\mathbb N\ \forall L,\quad
+ f(L)\le(L+2)^a U^k .
+\]
+A sum uses the larger exponent, a product adds exponents, and division by \(U^j\) with integer rounding down removes \(j\) when the original exponent is at least \(j\). Adding one covers rounding up. These bounds apply to the numerical allowances. Their soundness as bounds on executions is used only when the associated hypotheses have been checked.
+
+\subsection{The recurrence for a stage}
+
+For a stage with \(r+1\) levels remaining, the child has \(r\) levels and the period is \(k=U^{Jr}\). The top edge limit is \(M\). If the current edge limit is \(m_1\), use \(N=3m_1+k+1\), allowing for endpoints, insertions and a spare vertex. By Proposition~\ref{prop:protected} the initial exception bound is \(I=(2A+a_*)k\). The child edge limit is \((2h_0+1)(I+k)\). Every one of the at most \(I+k\) exceptional versions contributes at most two marked paths and one exceptional edge. The index length starts at \(128L\) and can be multiplied by four per level.
+
+\begin{lemma}[Stage bounds]\label{lem:fees}
+For \(r\) levels remaining the following exponents suffice. Loss is the common query factor. Each edit charge is amortized as in \eqref{eq:stage}.
+\begin{center}
+\begin{tabular}{@{}lc@{\hspace{2em}}lc@{}}
+\toprule
+Quantity & Exponent & Quantity & Exponent\\
+\midrule
+Edge limit and clearing & \(Jr+1\) & Loss & \(2r+1\)\\
+Initialization & \(Jr+J+12+2r\) & Edge edit & \(2J+12+2r\)\\
+Point change of gain & \(r\) & Query and message length & \(3\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+\begin{proof}
+The edge limit follows down the recursion, since \(M<U^D\) and \(I+k\in\bnd_{Jr+1}\). For the other estimates use induction up the recursion. At the bottom the edge limit has exponent one, and the cubic calculation in Section~\ref{sec:oracle} has exponent three. A gain update takes a polynomial in the index length. At a synchronized query a represented gain vanishes at isolates. The bottom loss is bounded by the edge limit.
+
+For the induction step, the protected loss and tree loss each have exponent one, so \eqref{eq:loss} adds at most two to the child loss exponent. Write \(s=J(r+1)+1\). The bound on \(N\) has exponent \(s\).
+\begin{itemize}
+\item The price construction has allowance \(\lfloor f(L)N^2/k\rfloor\), \(f\in\bnd_8\), by \code{Growth/Prices.lean}. The static pricing routine has linear dependence on its copied input size. The factor \(U^8\) covers the small quotient work, the routing and the scale trials. This term has exponent \(8+2s-Jr=Jr+2J+10\).
+\item The refining tree has construction cost in \(\bnd_{s+4}\), since \eqref{eq:account} charges \(P(L)UN\) units and the rate has exponent three. Its amortized edit rate has exponent one after the initial balances are included. Multiplying local maintenance by a polynomial times one plus the child gain rate gives exponent \(r+1\) for a point change and at most \(s+4+r\) for this part of initialization.
+\item Child edge notifications per charged mark have exponent zero. The local edge rate is bounded by three gain rates plus a polynomial times the child edit rate, giving exponent \(2J+12+2r\). Initial exceptions add the product of this rate and \(I\), of exponent \(2J+12+2r+Jr+1\). The child startup and all terms so far fit \(J(r+1)+J+12+2(r+1)\).
+\item Clearing is linear in the current size limits times a polynomial in \(L\), plus child clearing. To pay for rebuilding, add to each edge edit
+\[
+ 1+\left\lfloor\frac{T_{\rm launch}+2T_{\rm clear}+10000}{k}\right\rfloor .
+\]
+A full period pays for its successor. Subtracting \(Jr\) from the launch exponent gives exactly \(2J+12+2(r+1)\). Point changes do not consume the period. A query adds a polynomial in the address depth and fixed tree height to the child query allowance.
+\end{itemize}
+These recurrences are in \code{Epoch/Plan.lean}, with termination and credit accounting in \code{Roll} and exponent arithmetic in \code{Growth/Accounts.lean}.
+\end{proof}
+
+\subsection{Size tests and the cost of all updates}
+
+At the root the loss belongs to \(\bnd_{33}\), so set \(K=U^{34}\). Before constructing the dynamic structures the program checks
+\begin{equation}\label{eq:gate}
+ 5D\le L,\qquad 5b_1^{16}\le M,\qquad
+ K\le M,\qquad \text{computed loss}\le K,\qquad N\le M^2
+\end{equation}
+with the last comparison at every internal level. The loss is evaluated by the bottom edge limit and \eqref{eq:loss}. These tests use sizes alone. The bound on \(b_1\) controls total capacity through the lifts. Positive capacities start above \(M^{-5}\), and a new positive tree capacity is a sum over a nonempty cut. The index lengths and the upper bounds on masses are therefore valid at every level. The implications from \eqref{eq:gate} to the local hypotheses are proved by \code{Gate.safe}.
+
+All sufficiently large \(L\) pass. Indeed \(U\) eventually dominates any fixed polynomial in \(L\), so the computed loss is at most \(U^{34}\) eventually. Also \(U^D\le 2^{5D}M\). The size bounds, of exponent at most \(D+1<2D\), are eventually at most \(M^2\), and \(34<D\) gives \(K\le M\) eventually. The other two tests are immediate for large \(L\). This proves the assertion of \code{Gate.eventual}.
+
+\begin{proposition}[Cost of the weighted reduction]\label{prop:time}
+A constant \(B>0\) independent of the input bounds the cost \(T_0\) of the reduction on every feasible simple input by \(T_0^4\le B^4(m_0+1)^5\).
+\end{proposition}
+\begin{proof}
+There are 16 levels. Lemma~\ref{lem:fees} gives exponent \(17J+44\) for initialization and \(2J+44\) for an edge edit. A reported edge requires at most two edits and four gain changes. Dictionary access, the grid computation and the fixed number of forests cost polynomial factors in \(L\). Using the length charge for messages and logs, we obtain
+\begin{align*}
+ \text{query rate}&\in\bnd_3,&
+ \text{rate per report}&\in\bnd_{2J+44},\\
+ N_{\rm step}&\in\bnd_{16J+136},&
+ \text{final collection}&\in\bnd_{16J}.
+\end{align*}
+Here \(136=4\cdot34\) comes from \(K^4\) in Proposition~\ref{prop:protect}. Lemma~\ref{lem:reports} bounds the total number of reports by \(b_1^{16}N_{\rm step}\). Multiplying by the report rate gives \(18J+180\), which dominates all other exponents. The numerical tests, parameter construction and level selection also fit this exponent. Write \(T_{\rm dyn}(L)\) for this total upper bound.
+
+For \(J=96\) we have \(D=1536\) and
+\[
+ 4(18J+181)=7636<7680=5D.
+\]
+Absorb the polynomial into one additional power of \(U\). Since \(\log_2 U\le 5+L/D\), the strict inequality implies \(T_{\rm dyn}(L)^4\le M^5\) eventually. This slack is why no polylogarithmic factor survives in Theorem~\ref{thm:main}.
+
+Let \(T_{\rm all}(L)\) use the dynamic estimate when the tests pass and \(1200(M+1)^3\) plus the test and level charges otherwise. Choose a proof threshold \(L_*\) beyond which the tests pass and the fourth-power estimate holds. Then for every \(L\),
+\[
+ T_{\rm all}(L)^4\le
+ \left(1+\sum_{i<L_*}T_{\rm all}(i)^4\right)M^5 .
+\]
+The threshold and this sum occur only in the proof. The program starts at \(L=16\) and raises \(L\) by 16 until \(M\ge m_0+n_0\), paying also for the remaining bounded tests. Feasibility implies \(n_0\le2m_0\), so
+\[
+ m_0+n_0\le M\le65536(m_0+n_0+1)\le196608(m_0+1).
+\]
+Absorbing the fixed constants gives the claim.
+\end{proof}
+
+\subsection{Returning to the original instance}
+
+For a simple feasible graph, \(m_0\le n_0^2\) and \(n_0\le 2m_0\). The integer estimate in \code{Driver.fourth} gives
+\(T_0\le4B R(n_0,m_0)\).
+For example, if \(m_0>0\) and \(d=\lfloor\sqrt{n_0}\rfloor\), then \(m_0+1\le(d+1)^4\), whence \((m_0+1)^{5/4}\le2m_0(d+1)\le4m_0d\). If \(m_0=0\) the additive constant suffices.
+
+Both unweighted searches, simplification and the output map fit the same rate by Section~\ref{sec:model}. The mirror construction satisfies \(R(2n,4m)\le16R(n,m)\). Thus the full cost is at most \(C R(n,m)\), with \(C=17(4B+121000)+3000\) in \code{Driver.fast\_spec}. This proves the operation bound, including infeasible inputs. The parameter selection does not require a timer.
+
+\begin{corollary}[Explicit adjacency lists]\label{cor:lists}
+When both sides are supplied as lists of rows including empty rows for isolates, with complete records and the two concatenations permutations of one another, both objectives can be solved in \(O(1+n+m\sqrt n)\) operations.
+\end{corollary}
+\begin{proof}
+The reader scans both sides, counts the rows and uses the left concatenation to define the ordering. A side of \(d\) rows and \(s\) records costs at most \(53d+38s+7\) for concatenation by summing the per-row charges. The whole reader takes at most \(68n+76m+40\) operations. Compose with Algorithm~1. The corollary has a separate Lean proof in \code{WeightedMatching/Adjacency.lean}.
+\end{proof}

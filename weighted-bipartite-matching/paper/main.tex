@@ -1,0 +1,93 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.91]{helvet}
+
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype}
+\usepackage{geometry}
+\usepackage{booktabs,array,tabularx,enumitem,fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{15364B}
+\definecolor{teal}{HTML}{00615E}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[unicode,bookmarksnumbered,colorlinks,linkcolor=ink,citecolor=teal,urlcolor=teal,
+ pdftitle={Strongly Polynomial Weighted Bipartite Matching in O(m sqrt(n)) Operations},
+ pdfauthor={Kazuki Matoya},pdfsubject={Algorithms and data structures},
+ pdfkeywords={weighted bipartite matching, assignment problem, strongly polynomial algorithms, Lean 4}]{hyperref}
+\usepackage{bookmark}
+\renewcommand{\arraystretch}{1.16}
+\setlist{nosep,leftmargin=1.65em,topsep=4pt}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\parskip}{1.2pt}
+\setlength{\parindent}{1.24em}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathsf T}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\nn}[1]{\lVert #1\rVert_w}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\ot}{\widetilde{O}}
+\newcommand{\bnd}{\mathcal B}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv\thinspace #1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi\thinspace #1}}
+
+% Manuscript metadata. The date is the preparation date of this revision.
+\newcommand{\MSTitle}{Strongly Polynomial Weighted Bipartite Matching in $O(m\sqrt{n})$ Operations}
+\newcommand{\MSPaperTitle}{Strongly Polynomial Weighted Bipartite Matching in O(m sqrt(n)) Operations}
+\newcommand{\MSDisplayTitle}{Strongly Polynomial Weighted Bipartite Matching\\in $O(m\sqrt{n})$ Operations}
+\newcommand{\MSShortTitle}{Weighted Bipartite Matching}
+\newcommand{\MSRecord}{Hexagon 2612.05948}
+\newcommand{\MSRecordLink}{https://hexagonmath.org/2612.05948}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.05948v2}{v2}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:artifact}
+\newcommand{\MSProofURL}{https://github.com/tomabou/bi_matching_strong/tree/d7a60450574ab857397865a1bceada6787fdeb0a}
+\newcommand{\MSProofID}{d7a60450574a}
+\newcommand{\MSDeclaration}{WM.weighted\_bipartite\_matching\_full}
+\newcommand{\MSProofFile}{https://github.com/tomabou/bi_matching_strong/blob/d7a60450574ab857397865a1bceada6787fdeb0a/BitBound/Main.lean\#L42}
+\newcommand{\MSTextWidth}{160.53mm}
+\input{matoya-series}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+\input{abstract}
+\end{abstract}
+\MSGuide{Table~\ref{tab:related} compares the algorithms, Section~\ref{sec:model} gives the reductions and Section~\ref{sec:formal} describes the Lean proof.}
+
+\input{intro}
+
+\input{model}
+
+\input{progress}
+
+\input{oracle}
+
+\input{construction}
+
+\input{updates}
+
+\input{time}
+
+\input{formal}
+
+\input{references}
+\end{document}

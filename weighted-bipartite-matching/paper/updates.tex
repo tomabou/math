@@ -1,0 +1,59 @@
+\section{Applying an update without scanning the graph}\label{sec:updates}
+
+A query has two outputs of different kinds. The few numbers \(\Gamma,g^\T d,J_d\) suffice to choose and normalize the direction. To implement the corresponding addition we also need to find which edges can no longer keep their old coefficients. Even an implicitly specified direction can change every scale.
+
+\subsection{Representing signed additions}
+
+Use a pair \((x,a)\) to represent a signed contribution and its absolute mass before cancellation. A single input \(z\) gives \((z,|z|)\). Addition is componentwise and multiplication by \(v\) sends \((x,a)\) to \((vx,|v|a)\). Thus \(|x|\le a\) is preserved. By \eqref{eq:columns} the total weighted mass cannot increase in a lift from the child. A price lift adds the ordinary residual \(r_0\) of mass at most \(R_0\). A local direction charges its two cuts separately, using \(a_X+t_X\). Induction, followed by the normalization in Algorithm~2, gives a collection of messages with
+\begin{equation}\label{eq:message}
+ \sum_i x_{ei}=\Delta_e,\qquad |x_{ei}|\le a_{ei},\qquad
+ \sum_e w_e\sum_i a_{ei}\le\eta .
+\end{equation}
+The implementation uses exact field quotients here. The difference between the net addition and the target is zero. This is stronger than the tolerance in the general update lemma.
+
+The matrix identity \eqref{eq:columns} describes a bounded number of signed inputs per output. At each height an ordinary edge can receive contributions from the parts of its two endpoints, for both current and saved partitions. Terms with equal owners cancel before a connection is installed. Put \(h_0=14D+1\) and \(b_1=4h_0+1\). This many entries suffice for a row, including the exceptional case. There are 16 dynamic levels. A choice of one input position at every level yields a forest in which a node has at most one parent. The fixed collection of \(F=b_1^{16}\) choices is large but independent of the input. An addition commencing below the full depth is assigned to the corresponding choices by the message decomposition in \code{Forest/Family.lean}. The proof there checks the sum over choices, including direct inputs. This decomposition gives the index \(i\) in \eqref{eq:message}.
+
+In one forest a link to a parent with current pair \((x,a)\) stores a nonzero multiplier \(v\) and two offsets \((b,c)\). The child reads \((vx+b,|v|a+c)\). When moving a child with readout \((y,d)\) to a new parent, use offsets
+\[
+ b=y-vx,\qquad c=d-|v|a .
+\]
+Past additions are unchanged. Only future increments follow the new link. This simple identity allows an entire period to end without visiting all original edges to settle their past updates.
+
+\subsection{Detection and the number of reports}
+
+At its last reset an edge stores its exact scale \(s_e^0\), and its counters are zero. Let \(X_{ei},A_{ei}\) be the sums accumulated in forest \(i\) since that reset. Read the current scale as \(s_e^0+\sum_i X_{ei}\). After a pulse report exactly the live edges satisfying
+\begin{equation}\label{eq:report}
+ F w_e A_{ei}\ge\eta\quad\text{for at least one }i .
+\end{equation}
+In each forest, a leaf with threshold offset \(x=-\eta/(Fw_e)\) tests \(x+A_{ei}\ge0\). Moving this test up a link replaces \(x\) by \((x+c)/|v|\). A node needs only the maximum transformed offset and its witness among its children. Binary dictionaries store these maxima. A link edit or a leaf reset updates a bounded number of paths, of depth bounded by the index length times a fixed number of levels. To enumerate hits, remove a found leaf from a temporary persistent root and repeat until no maximum is nonnegative. The original root remains available for reading the actual increments. This costs the number of hits plus one root test, each times a polynomial in \(L\). Removing a leaf from the temporary collection also prevents a second report for the same edge.
+
+\begin{lemma}[Reporting]\label{lem:reports}
+The report rule and resets preserve \eqref{eq:coeff}. The number of reported edges, counted with multiplicity over \(j\) updates, is at most \(Fj\).
+\end{lemma}
+\begin{proof}
+At reset, a surviving edge has \(A(s_e^0)\le M^4\). Bisection on \([0,8]\) for \(3+30L\) steps rounds \(1/A(s_e^0)\) down to a multiple of \(M^{-30}\), at a cost at most \(92(3+30L)+24\) for the grid routine. This yields
+\[
+ |w_e A(s_e^0)-1|\le M^{-26}\le\eta,\qquad
+ \tfrac12 M^{-4}\le w_e\le5 .
+\]
+The initial value \(1\) also satisfies these inequalities. An unreported edge has \(w_e|s_e-s_e^0|\le w_e\sum_i A_{ei}<\eta\). Since \(A\) is 1-Lipschitz, \(|w_eA(s_e)-1|\le2\eta\). Division by \(w_e A(s_e)\ge1-2\eta\) gives
+\(\abs{u_e-w_e}/w_e\le2\eta/(1-2\eta)\le\varepsilon\).
+
+Let \(W_j=\sum_e w_e\sum_i A_{ei}\) after the resets of step \(j\). The incoming mass is at most \(\eta\), and each distinct hit removes at least \(\eta/F\). Every changed coefficient multiplies a zero counter after the reset. Thus if \(r_j\) is the cumulative number of hits,
+\[
+ r_j\eta+F W_j\le Fj\eta .
+\]
+Nonnegativity of \(W_j\) proves the bound. This is an amortized count. One update may report many edges.
+\end{proof}
+
+\subsection{Changes passed to the child}
+
+The gain \(g\) changes when an edge is deleted or its coefficient changes. At the root it is convenient to store \(b\) via the first feasible matching. This matching need not itself survive. Another perfect matching survives by Proposition~\ref{prop:protect}, which is enough to justify the gain representation at the next query. A change in one edge affects only two endpoint contributions. For each saved set maintain \(g(\widehat X)\). Formula \eqref{eq:lift} adds this sum to the child vertex \(X\) and subtracts it at its parent, with the total gain at the root. The local direction numerator is \(g(X)-g(\widehat X)\). These formulas allow point changes of the gain independently of edge edits. A point change does not end a period.
+
+There are at most \(2(|F_0|+k)\) marks in one period. At a fixed height, a split that transfers an already marked vertex can be charged to that vertex's change of part. Giving the larger side the old name bounds such transfers by the binary size potential of Section~\ref{sec:maintain}. New marks and their affected saved sets are handled when the marks appear. Between such events a capacity refresh with \(2a_X<t_X\) more than halves the old positive value. Since positive saved capacities lie between \(M^{-5}\) and \(M^5\), at most \(10L+1\) decreases are possible in a sequence of these refreshes. Thus the number of child edge changes can be charged to the exceptions and insertions times a polynomial in \(L\). The larger amount of local work on ordinary edges is paid from the parent structure. This distinction is used in the time recurrence.
+
+Each stage implements initialization, clearing, deletion, insertion, point change and query. It records new wiring instructions by prepending a list \(u\) to the old log. The predicate \code{Stage.Done} includes
+\begin{equation}\label{eq:stage}
+ t+|u|+v_{\rm new}\le v_{\rm old}+\text{operation allowance},
+\end{equation}
+where \(v\) is a nonnegative proof balance. The cost \(t\) is the evaluation time of the procedure. Initialization supplies the initial balance. A query pays for the length of its output message list as well as the time to compute it. Replaying just the added prefix avoids repeatedly reading the old log. During a batch of changes the gain need not be represented at every intermediate instant. All changes, including rewiring, are applied before the next query. The induction in \code{Engine/Loop.lean} combines \eqref{eq:stage} with Lemma~\ref{lem:reports} and Proposition~\ref{prop:protect}.\par

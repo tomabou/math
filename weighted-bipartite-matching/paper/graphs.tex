@@ -1,0 +1,140 @@
+\section{Constructing the static price and the refining tree}\label{sec:graphs}
+
+Both constructions use expansion to control the error of replacing many vertex prices by a single price. We describe the common graph routines first, then derive the two estimates used in the recursion. In this section set
+\[
+ J=96,\qquad D=16J,\qquad U=2^{5+\lfloor L/D\rfloor},\qquad b_0=8L .
+\]
+We use \(P(L)\) for a polynomial with nonnegative coefficients that may change at each occurrence and whose degree can depend on the fixed depths. The losses and the costs per input item below are bounded by such polynomials times specified powers of \(U\). The fixed depths allow these estimates to be composed without changing the algorithm as \(L\) grows.
+
+\subsection{Expansion certificates and their maintenance}\label{sec:maintain}
+
+For an undirected multigraph on \(V\) and a nonnegative mass \(\mu\), expansion with inverse factor \(Q\) means
+\begin{equation}\label{eq:expansion}
+ \min(\mu(S),\mu(V\setminus S))\le Q\,|\partial S|
+ \qquad(S\subseteq V).
+\end{equation}
+Parallel copies count separately. For edge capacities, replace the cardinality by the cut capacity. Two consequences of the unit graph routines will be used below.
+
+\begin{proposition}[Partition guarantees]\label{prop:partition}
+Under the numerical tests of Section~\ref{sec:time}, the following guarantees hold with the same width \(U\).
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item A static unit graph with \(m_1\) edges can be partitioned into parts so that at most \(m_1/U\) edges cross parts. In a part \(X\), the internal graph satisfies \eqref{eq:expansion} with \(Q\le P(L)U\) for a mass dominating the incident degrees plus \(U\) times the external degrees.
+\item The dynamic version permits additional vertex mass, deletions and refinement of input vertices. It maintains expansion upon completion of each update, by splitting parts. If \(p\) unit copies have entered a layer, \(c\) of them have appeared across its partition and \(w\) is its accumulated edit work, the layer with padding as in Section~\ref{sec:weighted} satisfies
+\begin{align}
+ w &\le(b_0+1)(24UN+12p+16Uc),\nonumber\\
+ R_{\rm cut}\,c&\le 2b_0 w,\qquad
+ R_{\rm cut}=16384(b_0+1)^3U .\label{eq:account}
+\end{align}
+Here copies still present and copies subsequently deleted are both counted. The bound assumes \(p\le2UN\). The unweighted routines have a cost per charged unit at most \(P(L)U^3\).
+\end{enumerate}
+\end{proposition}
+
+\paragraph{Construction and proof of the guarantees.}
+We give the principal invariants of the formal proof. The routing, cut selection, and maintenance arguments are developed in \code{Route}, \code{Cut}, \code{Game}, \code{Repair}, \code{Panel}, \code{Shard}, \code{Block} and \code{Layer}. They also account for intermediate states in which an expansion certificate is being repaired.
+
+\smallskip
+\noindent\emph{Routing or a cut.}
+An integral unit of supply seeks an unused receiving slot. Search along residual arcs with bounded labels and a cursor at each vertex. A successful path consumes a slot. A failed admissible search raises a label or retreats. On every relabel the affected row can be rescanned, and between relabels a cell passed by the cursor is paid for once. The resulting charge is bounded by the sum of the row lengths times the height bound, with separate allowances for path operations. Decomposing the final integral transport into walks charges each used arc occurrence. The procedures keep endpoint labels so that each routed pair has a definite oriented walk.
+
+Here is the cut argument that sets the height. If a supply and a slot are still separated, forward and reverse residual searches have disjoint balls up to the tested radii. Choose a side with final mass at most half. Suppose the degree at a vertex is at most \(D_1\) times its mass. The residual capacity estimates in \code{Cut/Residual.lean} imply that, unless the algorithm finds a set with \(R_{\rm cut}|\partial S|<\mu(S)\), a layer of this search increases the mass by at least a \(1/(4D_1R_{\rm cut})\) fraction. Indeed the net flow across the boundary is bounded by supply or receiving mass, and the remaining outgoing capacity must enter the next layer. The capacity parameter reserves at least half of the boundary for this argument. After \(4D_1R_{\rm cut}\) layers the mass at least doubles. A total mass less than \(2^{b_0}\) permits fewer than \(b_0\) such doublings from a positive integer mass. The same argument with a specified limit on unmatched units gives the version that allows a small deficit. Sparse sides are located by scanning the layers and their incident entries.
+
+\smallskip
+\noindent\emph{Forcing expansion.}
+On an even vertex set \(V\), a deterministic cut player requests a bisection and receives a perfect matching across it. Its implementation, following the cut--matching approach of \cite{CutGame}, uses \(21b_0+1\) responses when \(|V|<2^{b_0}\). At depth \(j\) the input size limit is \(U^{j+2}\). At the bottom, pairs of groups are linked in binary coordinate directions. At higher levels a trial runs the smaller game within groups and connects groups by routed matchings. Failed routings expose sparse sides. The procedure removes such sides temporarily until it has a sufficiently balanced sparse cut or an embedded expanding graph on a large subset. In the latter case the final bisections attach the omitted vertices and compensate for missing links. Each routed link charges only its occurrences on the underlying walks. Thus if an auxiliary cut has \(a\) realized links crossing it and congestion is \(C_1\), the underlying cut has at least \(a/C_1\) edges. This is the reason for keeping congestion and total routing work as separate bounds.
+
+For clarity, the round count can be checked without storing a probability matrix in the algorithm. Begin with a unit mass at each vertex and, for the proof, average the two distributions at the endpoints of each new matched pair. For a cut \(S\), the total mass on the wrong side is at most the number of earlier matching edges crossing \(S\). Define
+\[
+ f_0(x)=0,\qquad f_{i+1}(x)=\min(x,1/2)+f_i(2x)/2 .
+\]
+The sum \(\Psi\) of \(f_{2b_0}\) over all entries of all distributions is at most \(2b_0|V|\), since \(f_i(x)\le ix\). If \(a\) new matching edges cross \(S\) and the old misplaced mass is \(e\), the scalar averaging inequality gives
+\[
+ \Psi_{\rm new}-\Psi_{\rm old}\ge a/2-4e/3 .
+\]
+One proof expands \(f_i(x)=\sum_{r=1}^i\min(x,2^{-r})\). Concavity gives nonnegative gain on every pair. For a crossing pair with entries \(x,y\), the gain at a coordinate is at least \((x+y)/3-4y/3-2^{-i-1}\), and also the bound with \(x,y\) exchanged, by splitting at the dyadic interval containing the larger entry. Select the inequality charging the entry on the wrong side and sum over the coordinates. The two distributions have mass two in total, and \(|V|2^{-2b_0-1}\le1/8\). This gives the displayed bound, as formalized in \code{Game/Scalar.lean} and \code{Game/Gain.lean}.
+
+In an ordinary round the chosen side has between \(|V|/4\) and \(|V|/2\) vertices and old boundary at most \(|V|/100\). Padding the side to a bisection forces \(a\ge |V|/4\). The potential increases by more than \(|V|/10\), so fewer than \(20b_0\) ordinary rounds occur. The finishing argument in \code{Game/Finish.lean} accounts for the remaining rounds. More precisely, with \(r=21b_0+1\), \(h=3200rb_0\), and \(j_0=16r(3200h+1)b_0\), the inverse expansion bound for the full game is \(4j_0^{8D+1}\). The depth \(8D\) is fixed, so this is polynomial in \(L\). Recursive proposals and the routed matching responses are charged separately.
+
+\smallskip
+\noindent\emph{Repair after changes.}
+For a part, let \(\mathcal W\) be a multiset of routed pairs and \(r_v\) an integer deficit. A certificate has congestion \(C_1\), a degree bound including the deficit, and the following inequality for every light side of the reference mass,
+\begin{equation}\label{eq:repair}
+ \mu(S)\le a\left(|\partial_{\mathcal W} S|+\sum_{v\in S}r_v\right).
+\end{equation}
+Only a deficit inside \(S\) is charged. A broken walk can be removed by giving its endpoints the missing units. For any affected crossing pair, one such unit lies on the specified side. Conversely, routing missing units to available slots rebuilds a certificate or returns a sparse cut. When the deficit is zero, each crossing walk uses a boundary edge, so \eqref{eq:repair} gives inverse expansion \(aC_1\) for the smaller mass, choosing the side light in the reference measure. The game constructs the top certificate on copies of vertices. Lower certificates handle its missing units. The formal loss at depth \(j\) is \(2^j\) times the game loss, and congestion is bounded by the per-route capacity times \(r+j\). The capacity costs one factor \(U\) times a polynomial.
+
+The implementation keeps a stack of \(8D+1\) certificates. At position \(i\), counted from the bottom, the scale is \(s_i=\min(\text{part size},U^i)\). A repair is required when \(s_i\le B_1 d_i\), where \(d_i\) is the missing count and \(B_1\) is the margin in \code{Repair/Level.lean}. Inspect the highest such level. A successful repair there installs a count \(d'\) with \(8B_1 d'\le s_i\) at that level and all lower positions. The credit
+\(\sum_i2^i d_i\) strictly decreases, since the new contribution below and including \(i\) is less than \(2^{i+1}d'\) when \(d'>0\), and vanishes otherwise. Its decrease times \(8B_1\) pays for work proportional to \(s_i+1\). A repair that produces a sparse side pays by its volume instead. With no repair required, the scale-one level has zero missing count. This proves termination and explains the amortized bound even for a long sequence of deletions. The routine updates the records of damaged walks by incidences. Copying the whole stack of walks on each change would invalidate the charge.
+
+\smallskip
+\noindent\emph{Splitting and accounting.}
+Retain the old name on the larger part and enumerate the smaller part. A unit of mass transferred to a smaller part loses at least one binary size level. When mass is also added, the potential \(\sum_X\sum_{i=1}^{\mu(X)}\lfloor\log_2 i\rfloor\) increases by at most \(b_0\) per added unit. On splitting, the term for unit \(i\) of a nonlargest part previously had index at least \(2i\), so the potential pays for its transfer. Every new boundary edge comes from a sparse split. Multiplying its count by \(R_{\rm cut}\) bounds it by the transferred volume. The static form gives \(R_{\rm cut}m_{\rm out}\le8b_0m_1\) in \code{Pricing.Setup.decrease}. This proves (a).
+
+The dynamic accounting must also pay for newly exposed edges, changes of quotient vertices and the extra mass reserved for external incidences. The inequalities of \code{Layer.Account} charge at most \(24UN\) for initialization and padding, \(12p\) for input copies and \(16Uc\) for boundary changes, with at most \(b_0+1\) size levels. The splitting potential gives \(R_{\rm cut}c\le2b_0w\). These are \eqref{eq:account} after dropping nonnegative balances. Substitution of \(p\le2UN\) and \(R_{\rm cut}\ge256b_0(b_0+1)U\) yields \(c\le N\) and \(w\le100(b_0+1)UN\). The elementary edit rates use the charged stack repairs, indexed lists of endpoints and bounded-depth dictionaries. Their bounds are collected in \code{Growth/Repair.lean}. This establishes the stated layer guarantees. \hfill\(\square\)
+
+\subsection{A price for all truncation thresholds}\label{sec:static}
+
+We prove Lemma~\ref{lem:all}. First consider an expanding graph with internal edge capacities \(\beta_e\), vertex mass \(\mu\) and inverse expansion \(Q\). Let \(p\) minimize \(\sum_e\beta_e|d_e-(Bp)_e|\), take any comparison price \(x\), and choose a weighted median \(m\) of \(p-x\). Then
+\begin{equation}\label{eq:median}
+ \sum_v\mu_v\rho_t(p_v-x_v-m)\le
+ 4Q\sum_e\beta_e\rho_t(d_e-(Bx)_e).
+\end{equation}
+To see this, clip \(p-x-m\) to \([-t,t]\), obtaining \(h\). On an edge let \(s=(B(p-x))_e\), \(u=(Bh)_e\), \(r=d_e-(Bx)_e\). Monotonicity and the Lipschitz bound of clipping place \(u\) between \(0\) and \(s\). Thus
+\[
+ |r-s|-|r-s+u|\ge |u|-2\min(|u|,|r|).
+\]
+The weighted sum on the left is nonpositive by comparing \(p\) with \(p-h\). Since \(|u|\le 2t\), we obtain \(\sum_e\beta_e |(Bh)_e|\le 4\sum_e\beta_e\rho_t(r)\). Sum the cut inequalities for the level sets of \(h\), multiplying by the gaps between consecutive distinct values. The weighted median of \(h\) is zero, so the smaller mass integrates to \(\sum_v\mu_v|h_v|\), while each edge is counted for exactly its absolute difference. This proves \eqref{eq:median}.
+
+\paragraph{Exact minimization on a small quotient.}
+Orient parallel records consistently, negating the reversed costs. Replace each parallel class by its median cost with capacity equal to its multiplicity. At least half the original costs are as far from any fixed price difference as the median is, so the comparison error after aggregation is at most doubled at every threshold. Cut capacities are unchanged. The small routine finds a circulation \(y\) with \(-\beta_e\le y_e\le\beta_e\) and prices such that a positive residual forces \(y_e=\beta_e\), and a negative one forces \(y_e=-\beta_e\). The certificate is exact, since
+\[
+ \sum_e\beta_e |d_e-(Bp)_e|=y^\T d=y^\T(d-Bx)
+ \le\sum_e\beta_e |d_e-(Bx)_e| .
+\]
+It processes the integer \emph{multiplicities} by digits. Doubling a feasible circulation retains its price inequalities on the doubled network. Introducing one more capacity unit on an arc requires a residual search to close a profitable cycle or restore the price inequalities. For \(a\) aggregated arcs and \(b'\) capacity digits the charged bound in \code{Circulation/Time.lean} is
+\[
+ b'\big((S(b',a)+100)a+(382b'+250)a+140\big)+40,
+\]
+where \(S\) is the residual search bound. There are at most \(2a+1\) passes, each scanning the \(a\) records with at most \(2a+1\) visited vertices. With index depth \(b'\) this gives \(S=O((b'+a+1)(a+1)^2)\). No operation extracts digits from the real costs.
+
+\paragraph{From an expanding part to a small quotient.}
+Make copies of vertices according to the part's integer masses and play the bisection game on the copies. A response is routed through the internal graph. Expansion allows full routing with congestion bounded by a polynomial in \(L\) times \(U\), by the two-ball argument of Section~\ref{sec:maintain}. Give an auxiliary edge the signed sum of costs along its walk. For every comparison price, differences telescope along the walk. Subadditivity of \(\rho_t\) bounds the total truncated error on the auxiliary graph by congestion times the original error. The union of responses has degree at most \(21b_0+1\).
+
+For a bounded-degree auxiliary graph, partition the vertices into groups of even size and play the smaller games with simultaneous routings. Recurse on each group. To align the resulting prices \(p^0\), contract the groups and give each surviving edge cost \(d_e-(Bp^0)_e\). A cut of the quotient lifts to the same cut of the original graph, with group cardinalities as masses. If \(m_i\) are the comparison offsets on the groups and
+\[
+ D_0=\sum_i\sum_{v\in X_i}\rho_t(p^0_v-x_v-m_i),
+\]
+use \(-m_i\) as a quotient competitor. Its error is at most \(E_t(x)+\Delta_0 D_0\), where \(\Delta_0\) is the degree bound. Apply \eqref{eq:median} on the aggregated quotient. The corrected price has vertex error up to one offset bounded by
+\(D_0+8Q(E_t(x)+\Delta_0D_0)\).
+Here both the inverse expansion and the routing congestion for the bounded-degree graphs are polynomial in \(L\). At recursion depth \(j\) the size limit is \(2U^j\). For \(j>0\) there are at most \(U\) groups, each of size at most \(2U^{j-1}\). Their sizes sum to the parent size. Hence the quotient has at most \(U^2\) aggregated arcs and its fourth-power charge contributes at most \(P(L)U^8\) per parent. The depth is fixed. Taking medians of the copy prices returns to the original vertices. The resulting part estimate has the form
+\begin{equation}\label{eq:part}
+ \sum_{v\in X}\mu_v\rho_t(p_v-x_v-m_X)\le H\,E_t^X(x),
+ \qquad H\le P(L)U,
+\end{equation}
+where \(E_t^X\) counts internal edges. The costs for forming and aligning the auxiliary graphs are bounded in \code{Growth/Game.lean} and \code{Growth/Prices.lean}.
+
+\paragraph{Contraction across parts.}
+Fix the internal edges of each part using its price. Subtract the price differences on the crossing edges and contract. The offsets of \eqref{eq:part} again give a comparison on the quotient. Internal error is at most \((1+H)E_t(x)\). For the external edges each endpoint error is charged only its external degree, which is at most \(\mu_v/U\). Thus the comparison error passed up is at most \((1+H/U)E_t(x)\). An integer upper bound for successive losses is
+\[
+ A^{\rm static}_{j+1}=1+H+A^{\rm static}_j(2+\lfloor H/U\rfloor),\qquad A_0^{\rm static}=1 .
+\]
+Each contraction leaves at most \(1/U\) of the edges, and \(U^{5D}>M^5\). With \(5D\) layers the last graph is empty. The multiplier on the preceding loss is polynomial in \(L\), so the full loss is at most \(P(L)U\). This proves Lemma~\ref{lem:all}. The calculation constructs one price, independent of the threshold used in the proof. \hfill\(\square\)
+
+\subsection{The weighted refining tree}\label{sec:weighted}
+
+To apply the unit procedures to \(H\) in \eqref{eq:extension}, at layer \(i\) use
+\[
+ \tau_i=\frac{M^5}{NU^i},\qquad n_i(e)=\left\lfloor w_e/\tau_i\right\rfloor
+\]
+unit copies of each edge whose endpoints have different current names. A copy number is obtained by a bounded binary search. A part contracts to the next layer. When a lower part splits, a formerly internal edge can enter the next layer, so the budgets count every version exposed during the period.
+
+The total initial capacity is at most \(M^5\), giving at most \(N\) unit copies at layer zero. Since \(n_{i+1}(e)<U(n_i(e)+1)\), the bound \(c\le N\) derived from \eqref{eq:account}, together with at most \(N\) distinct underlying records, gives the next input bound \(2UN\). Edges with zero copies are included in this reasoning. At depth \(14D\), \(U^{14D}>M^{14}\) and the size test ensures \(U^{14D}>(2U+1)M^{10}\). Even the least capacity \(M^{-5}\) then needs more than \(2UN\) copies. No active edge can remain there. Consequently adjoining an artificial common root costs zero variation.
+
+For a current quotient vertex \(v\), let \(P_v\) sum \(1+\deg_{H_{\rm initial}}(u)\) over original vertices \(u\) with that name. The mass used in the median argument dominates
+\[
+ \mu_v=U P_v+\deg_{\rm copies}(v)+U\deg_{\rm external\ copies}(v).
+\]
+The padding \(UP_v\) covers the error of rounding down, since each missing fractional copy is below one. In particular \(\tau_i\mu_v\) dominates the actual weighted degree, and \(\tau_i\mu_v/U\) dominates the external degree. Choose a weighted median in each new part. The level-set proof used for \eqref{eq:median} bounds the cost of the tree edges at that height by \(Q_1D_i\), where \(D_i\) is the current weighted variation and \(Q_1\le P(L)U\) is one plus the inverse expansion bound. The triangle inequality on edges reaching the next layer gives
+\[
+ D_{i+1}\le (1+Q_1/U)D_i .
+\]
+Thus the integer recurrence \(\chi_0=0\), \(\chi_{i+1}=Q_1+(2+\lfloor Q_1/U\rfloor)\chi_i\) bounds \eqref{eq:extension} by \(\chi_{14D}\le P(L)U\). This argument takes place on the actual weighted cuts even when a layer uses zero copies of a particular edge. The representation, edit lists and cost inequalities are proved by \code{Ruler.open\_tree}, \code{Ruler.Valid.remove} and \code{Ruler.Valid.result}.\par

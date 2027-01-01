@@ -1,0 +1,114 @@
+\section{Eliminating edges without a precision parameter}\label{sec:progress}
+
+We now prove the part of the reduction that is independent of the data structure. Choose \(M=2^L\) with \(L\ge16\) and \(m_0+n_0\le M\), and fix \(1\le K\le M\). Here \(K\) measures the allowed loss in the two queries. For a current set of edges \(E\), let \(B\) denote its incidence operator and \(w_e>0\) an auxiliary coefficient. The input costs \(c_e\) remain fixed. Write
+\[
+ \nn{v}=\sum_{e\in E}w_e|v_e|,\qquad
+ \TV_w(z)=\nn{Bz},\qquad g=b-B^\T w .
+\]
+As long as any perfect matching \(y\) remains, \(g=B^\T(y-w)\). In particular \(g^\T z=0\) whenever \(Bz=0\), also on disconnected graphs.
+
+\subsection{The two queries and the update rule}
+
+The \emph{price query} supplies \(p\) and a scalar \(\Gamma\). With \(h=c-Bp\) it satisfies
+\begin{equation}\label{eq:price}
+ \nn{h}\le\Gamma\le K\nn{c-Bx}\qquad\text{for every price }x .
+\end{equation}
+The \emph{direction query} supplies \(d\) and \(J_d>0\) satisfying
+\begin{equation}\label{eq:cut}
+ g^\T d\ge0,\qquad \TV_w(d)\le J_d,\qquad
+ J_d|g^\T z|\le K(g^\T d)\TV_w(z)\qquad\text{for all }z .
+\end{equation}
+Thus the queries provide usable upper bounds even when the represented directions are implicit. If \(g=0\) one may take \(d=0,J_d=1\). Define
+\[
+ \delta=\frac{1}{16K^2},\qquad \varepsilon=\frac{\delta}{8},\qquad
+ \eta=\frac{\delta}{64},\qquad A(t)=\max\{1/4,t\}.
+\]
+Each live edge carries a real scale \(s_e\), possibly negative. We maintain, at query times,
+\begin{equation}\label{eq:coeff}
+ u_e=\frac1{A(s_e)},\qquad |u_e-w_e|\le\varepsilon w_e,\qquad
+ \tfrac12 M^{-4}\le w_e\le 5 .
+\end{equation}
+
+\begin{center}
+\begin{minipage}{.96\linewidth}
+\small\hrule\medskip
+\textbf{Algorithm 2}\quad Dynamic reduction of a feasible simple graph\\[2pt]
+Set \(E\gets E_0\) and \(s_e,w_e\gets1\) for all \(e\in E\). Initialize the query and reporting structures.\\
+\textbf{Repeat} at most \(N_{\rm step}=1+2^{15}K^4 M(1+7L)\) times
+\begin{enumerate}[label=\arabic*.,leftmargin=2.1em]
+\item Obtain \(\Gamma,g^\T d,J_d\) and the representations of \(h,Bd\). If \(\Gamma=0\), return \(E\).
+\item Choose the increment
+\[
+ \Delta=\begin{cases}
+ -\eta Bd/J_d & \text{if }g^\T d\ge\delta J_d,\\
+ \eta h/\Gamma & \text{otherwise}.
+ \end{cases}
+\]
+\item Apply the increment implicitly, so \(s'\gets s+\Delta\). Collect the reported edges \(H\).
+\item Delete the edges \(e\in H\) for which \(s'_e>M^4\). For each remaining \(e\in H\), set
+\(w_e\gets M^{-30}\lfloor M^{30}/A(s'_e)\rfloor\). Leave other coefficients unchanged.
+\item Retain \(s'\) on surviving edges and propagate changes before the next query.
+\end{enumerate}
+\medskip\hrule
+\end{minipage}
+\end{center}
+
+The floor in step 4 is implemented by a bounded search. Section~\ref{sec:updates} shows that the reporting rule preserves \eqref{eq:coeff}. A scale above \(M^4\) need only be tested for deletion when its edge is reported. We first prove correctness assuming these local conditions.
+
+\subsection{Progress in either direction}
+
+Fix any optimum \(x^*\) of the initial simple graph. For the analysis, keep the scale of a deleted edge fixed at its value just before deletion. Define
+\begin{equation}\label{eq:potential}
+ f(t)=\log A(t)+\frac{t-A(t)}{A(t)},\qquad
+ \Phi(s)=\sum_{e\in E_0}\big(f(s_e)-x^*_e s_e\big).
+\end{equation}
+Below \(1/4\) we use the tangent to the logarithm at \(1/4\). Thus a scale may cross zero without a singularity. The algorithm never evaluates a logarithm or reads \(x^*\).
+
+\begin{lemma}[One update]\label{lem:progress}
+If \(x^*\) survives at the start of a step with \(\Gamma>0\), then
+\[
+ \nn{\Delta}\le\eta,\qquad (u-x^*)^\T\Delta\ge\tfrac78\eta\delta,\qquad
+ \Phi(s+\Delta)-\Phi(s)\ge\tfrac12\eta\delta .
+\]
+The first two expressions use the live coordinates.
+\end{lemma}
+\begin{proof}
+The norm bound follows directly from \eqref{eq:price} or \eqref{eq:cut}. In the first branch, \(B^\T x^*=b\) gives
+\[
+ \frac{(u-x^*)^\T\Delta}{\eta}
+ =\frac{g^\T d-(u-w)^\T Bd}{J_d}\ge\delta-\varepsilon .
+\]
+In the other branch put \(\lambda=K\delta\). By \eqref{eq:cut}, \(|g^\T z|\le\lambda\nn{Bz}\) for every \(z\). Apply this to \(z=p^*-p\), where \(p^*\) is the common price of Lemma~\ref{lem:common}. On the current edges let \(S=\nn{r^*}\). Since \(h=r^*+Bz\), we have \(\nn{Bz}\le S+\Gamma\) and \(\Gamma\le KS\). Nonnegativity and tightness of \(r^*\) now give
+\begin{align*}
+ (w-x^*)^\T h
+ &= S-g^\T z\\
+ &\ge (1-\lambda)S-\lambda\Gamma\\
+ &\ge \big((1-\lambda)/K-\lambda\big)\Gamma .
+\end{align*}
+Replacing \(w\) by \(u\) loses at most \(\varepsilon\Gamma\). The resulting coefficient is at least \(1/(2K)\ge7\delta/8\). This proves the second assertion even when the optimal value is zero or negative.
+
+For the last assertion, let \(\ell_a(t)=\log a+(t-a)/a\). For \(a\ge1/4\), the inequality \(\log y\le y-1\) gives \(\ell_a(t)\ge f(t)\), with equality at \(a=A(t)\). If \(|r|\le A(t)/2\), then \(A(t+r)\ge A(t)/2\) and \(|A(t+r)-A(t)|\le|r|\). Consequently
+\[
+ f(t+r)=\ell_{A(t+r)}(t)+\frac{r}{A(t+r)}
+ \ge f(t)+\frac{r}{A(t)}-2\left(\frac{r}{A(t)}\right)^2 .
+\]
+Here \(\sum_e u_e|\Delta_e|\le(1+\varepsilon)\eta\le2\eta\), so the hypothesis holds coordinatewise. Summing the inequalities and bounding the sum of squares by the square of the sum yields an increase of at least \(7\eta\delta/8-8\eta^2\ge\eta\delta/2\). Deleting an edge leaves its contribution frozen.
+\end{proof}
+
+\begin{proposition}[Preservation and termination]\label{prop:protect}
+For any sequence respecting \eqref{eq:price}--\eqref{eq:coeff}, all initial optimal perfect matchings survive, and the number of updates is strictly less than \(N_{\rm step}\). If each query and update finishes, Algorithm~2 returns a reduction.
+\end{proposition}
+\begin{proof}
+Initially \(\Phi=-q\). Inductively suppose that \(x^*\) has survived \(j\) updates, all scales are at most \(5M^4\), and \(\Phi\ge-q+j\eta\delta/2\). Just before the next update, \eqref{eq:coeff} implies \(s_e\le3M^4\) for all live edges. Their changes have absolute value at most \(2M^4\eta\). Thus the upper bound on all scales persists. Lemma~\ref{lem:progress} supplies the next potential lower bound before any deletion.
+
+For \(t\le5M^4\), we have \(f(t)\le7L\), and \(f(t)-t\le-1\) by the tangent at one. Every summand of \eqref{eq:potential} is at most \(7L\). If an edge of \(x^*\) had new scale at least \(M^2\), its summand would be at most \(7L-M^2\). This would force \(\Phi\le 7ML-M^2<-M\) since \(1+7L<M\). This contradicts \(\Phi\ge-q\). Thus no edge of \(x^*\) reaches the deletion threshold. The argument applies to every initial optimum on the same sequence of states.
+
+Finally \(-q+j\eta\delta/2\le 7ML\) gives \(j\le2^{15}K^4 M(1+7L)\). Hence the loop cannot exhaust its fuel on updates. At return, \(\Gamma=0\) and all \(w_e>0\), so \(c=Bp\) on every live edge. By \eqref{eq:invariance} all surviving perfect matchings have cost \(b^\T p\), and at least one initial optimum survives.
+\end{proof}
+
+The proof uses no lower bound on a positive residual. Exact zero is forced by a finite upper bound on the number of successful nonzero steps. The remaining issue is the cost of making those steps.
+
+\paragraph{Two updates on the example of Section~\ref{sec:intro}.}
+Consider two states satisfying the local coefficient conditions. These illustrate the update rule in isolation. The size test sends this small input to the augmentation routine. Initially \(w_e=1\) and \(g=-b\). The price residual cannot vanish, since the two perfect matchings have different costs. Taking \(d=-b/2\) gives \(Bd=-{\bf1}\), \(g^\T d=2\) and \(J_d=4\). This ratio is exact, since \(g=-B^\T({\bf1}/2)\). The first branch increases all four scales by \(\eta/4\).
+
+Now suppose all four scales equal two and all coefficients equal \(1/2\). Then \(g=0\). Take \(p_L=(4,1/2)\) and \(p_R=(0,1)\). Only edge \(00\) has a nonzero residual, equal to one. For every price, subtracting the sum of the two off-diagonal residuals from that of the two diagonal residuals gives one. Hence \(\Gamma=1/2\) is optimal. The second branch adds \(2\eta\) to the scale on \(00\) alone. Replacing the cost \(5\) by \(4+\alpha\) for any \(\alpha>0\) changes the residual to \(\alpha\) and the bound to \(\alpha/2\), leaving the increment unchanged.\par

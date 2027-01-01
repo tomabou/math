@@ -1,0 +1,14 @@
+name = "WeightedMatching"
+version = "0.1.0"
+defaultTargets = ["WeightedMatching", "BitBound"]
+
+[[lean_lib]]
+name = "WeightedMatching"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.24.0"
+
+[[lean_lib]]
+name = "BitBound"

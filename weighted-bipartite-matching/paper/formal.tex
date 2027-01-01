@@ -1,0 +1,80 @@
+\section{Numerical size and the Lean proof}\label{sec:formal}
+
+\subsection{Controlling intermediate rational values}
+
+A bound on the number of arithmetic operations alone allows repeated squaring, with exponentially growing binary representations. We therefore certify a second property of the same program. The arithmetic trace records numeric constants, the arguments and results of arithmetic operations, comparison operands, indices used for array access and bounded-loop counters. It follows the branch, intermediate values and store returned by the evaluator. A reference operation creates no new scalar. Induction on the program, the scanned list or the remaining iteration count gives a trace length of at most \(3T\). The proof does not require the program to materialize that trace.
+
+Write \(B_{\rm in}\) for the sum of the binary lengths of the two side sizes and, for each edge, its number, endpoints, absolute numerator, positive denominator and one sign bit. Zero uses one binary digit. The product of all input denominators is at most \(2^{B_{\rm in}}\), and \(m\le B_{\rm in}\).
+
+\begin{lemma}[Polynomial numerical bound]\label{lem:bits}
+For the constant \(C\) bounding \(T\) by \(C R(n,m)\), define
+\begin{equation}\label{eq:binary}
+ P_C(B)=2\big(2(B+C(1+2B^2)+1)\big)^9 .
+\end{equation}
+On a rational instance embedded into the real program, with blank initial memory, every trace entry \(x\) has \(dx=a\) for some integer \(a\) and positive integer \(d\) such that \(|a|,d\le 2^{P_C(B_{\rm in})}\).
+\end{lemma}
+\begin{proof}
+At a proof time \(t\), rank \(i\) uses the envelope
+\(s_i(t)=(2(t+1))^{i+1}\).
+For each rank keep a common denominator \(d_i\) dividing all higher-rank denominators, with \(1\le d_i\le 2^{s_i(t)}\). A value of rank \(i\) has magnitude at most \(2^{s_i(t)}\) and becomes integral upon multiplication by \(d_i\). These denominators are witnesses. Initially \(t=B_{\rm in}\) and the product of input denominators works at every rank.
+
+The envelope satisfies
+\[
+ s_j(t)+1\le s_j(t+1),\qquad
+ s_j(t)+2s_i(t)\le s_j(t+1)\quad (i<j).
+\]
+The first inequality covers addition and subtraction at a common rank. The second follows by expanding one factor of \(2(t+2)\) and using \(s_i(t)\le(2(t+1))^j\). In a multiplication at rank \(j\), one argument has a smaller rank \(i\). Multiplying the denominators above \(i\) by \(d_i\) suffices. In division, the divisor has a lower rank \(i\). If nonzero it is \(a_i/d_i\) with \(1\le|a_i|\le 2^{2s_i(t)}\). Its inverse has magnitude at most \(2^{s_i(t)}\), and the higher denominators can be multiplied by \(|a_i|\). Zero is handled by the division test. Earlier represented values remain valid since denominators increase by divisibility. Integer quotient and truncated subtraction also use the bound for a smaller natural number.
+
+For the program itself the certificate assigns ranks at most eight. A product type has separate grades for its two components, and the entries of a list, tree or array have a common grade. At a loop the proof checks preservation of the accumulator and store grades. The metaprogram in \code{BitBound/Certified.lean} takes the actual constant \code{WM.program} as its input and generates applications of the instruction lemmas, including induction for recursive program families. The resulting theorem \code{WM.Bits.program\_grade} is checked by the kernel. Thus the rank condition is proved for this particular code, including both reduction branches.
+
+The auxiliary time advances by at most one per charged operation. Since \(R(n,m)\le1+2m^2\), the final time is at most \(B_{\rm in}+C(1+2B_{\rm in}^2)\). The numerator is bounded by the product of the magnitude and denominator bounds. Twice the rank-eight envelope gives \eqref{eq:binary}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose the program of Algorithm~1 with \(J=96\). Each loop is a total bounded iteration. The alternating search invariants justify the feasibility decisions. Lemma~\ref{lem:common} gives the reduction property in the small branch. In the dynamic branch, the size checks and the recursive construction give both query inequalities, and Lemma~\ref{lem:reports} preserves the coefficient bounds. Proposition~\ref{prop:protect} excludes fuel exhaustion without a successful return and proves the reduction property. The second search, parallel-edge replacement and mirror argument therefore give exactly the two required conclusions on original records. Section~\ref{sec:time} bounds the joint evaluation cost. The scratch independence relation in Section~\ref{sec:model} identifies the observable result and time for all starting stores. Uniqueness follows by evaluating at the blank store. The trace estimate and Lemma~\ref{lem:bits} complete the theorem.
+\end{proof}
+
+\subsection{What the artifact checks}\label{sec:artifact}
+
+The integrated statement is \code{WM.weighted\_bipartite\_matching\_full} in \code{BitBound/Main.lean}. It quantifies over a program before quantifying over instances. The existential witness is \code{WM.program}. Uniqueness is that of its observed run, even when the optimum is tied. The real instantiation uses Lean's noncomputable real order. The verified object is a program over exact scalar primitives. Its operation count says nothing about the accuracy or running time of a floating-point implementation.
+
+\begin{table}[ht]
+\centering\small
+\caption{Entry points for checking the argument. Paths beginning with \code{BitBound/} are relative to the project root. The other paths are relative to \code{WeightedMatching/}.}\label{tab:map}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Argument & Files\\
+\midrule
+Evaluation and observations & \code{Code.lean}, \code{RAM/Code.lean}, \code{Driver/Spec.lean}\\
+Feasibility and objective reductions & \code{HK/Theorem.lean}, \code{Mirror/Correct.lean}, \code{Tight/Optimal.lean}\\
+Progress and preservation & \code{Scale/Progress.lean}, \code{Scale/Barrier.lean}, \code{Scale/Iteration.lean}\\
+Recursive query inequalities & \code{Lift/Matrix.lean}, \code{Lift/Price.lean}, \code{Lift/Cut.lean}\\
+Protection and graph routines & \code{Protect/Theorem.lean}, \code{Pricing/Proof.lean}, \code{Ruler/Tree.lean}\\
+Reports and the main loop & \code{Root/Pulse.lean}, \code{Batch/Trace.lean}, \code{Engine/Loop.lean}\\
+Uniform cost and independence & \code{Fast/Uniform.lean}, \code{Driver/Theorem.lean}, \code{Independence/Driver.lean}\\
+Numerical certificate & \code{BitBound/Window.lean}, \code{BitBound/Certified.lean}, \code{BitBound/Main.lean}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Reproduction.}
+The \href{https://github.com/tomabou/bi_matching_strong/tree/d7a60450574ab857397865a1bceada6787fdeb0a}{proof snapshot at commit \code{d7a60450574a}} is available in
+\url{https://github.com/tomabou/bi_matching_strong}.
+The proof uses Lean 4.24.0 and mathlib v4.24.0 with revisions pinned in the Lake manifest. The SHA-256 digest of the file \code{PROOF-SHA256SUMS} for this version is
+\begin{center}\footnotesize\ttfamily
+ff2b22ac627e0ca2d06fd685860991951f3d695dbf62caa2c4558691113ce6b3
+\end{center}
+Run \code{bash scripts/cache.sh} and then \code{bash verify.sh} at the project root. The script builds both libraries, prints the statements and their axioms, replays project declarations and runs small examples. The main theorem uses \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The run recorded in \code{verification/replay.txt} rechecked 19,269 declarations in a fresh environment containing the external imports. The main proof reaches 16,029 declarations from 656 modules. Replay uses the same Lean kernel and trusts the imported dependencies. The proof-generating metaprogram is absent from the logical dependency closure of the main theorem.
+
+\paragraph{Tests and their scope.}
+For \(4m\le2^{7600}\), \code{Checks.agreement} proves equality of the full and specialized real executions, including the final store and time. The specialization keeps the size calculation and executed tests and omits the unreachable dynamic code. Its rational instantiation was checked on 778 inputs, each with two starting stores. The cases comprise ten individual examples, all 256 assignments of absent, negative, zero or positive status to the four pairs of a \(2\times2\) graph, and all 512 edge supports on \(3\times3\) graphs with prescribed costs. Exhaustive enumeration checks both objectives. For the \(2\times2\) example in the introduction the rational run uses 75,204 charged operations. Enumeration is external to this count. The dynamic branch is covered by the general proof. The separate result \code{Checks.unbounded} constructs arbitrarily large feasible simple inputs passing the size tests.
+
+\section{Discussion}
+
+The potential bounds the number of steps without a minimum gap between costs. Lifting both queries through the same graph and accounting for absolute mass before cancellation bring the reduction below the \(m\sqrt n\) budget. The two unweighted searches still use the full bound here. The binary isolation method~\cite{Isolation} avoids these searches by exploiting a price identity even on surviving edges that belong to no perfect matching.
+
+Two questions remain. Can simpler partition and reporting structures give useful constants at realistic sizes? Can we achieve the same bound using only addition, subtraction and comparison on weights? Our normalized updates use exact quotients.
+
+\paragraph{Disclosure.}
+AI tools assisted with the mathematical development, Lean formalization, manuscript preparation and consistency checks. OpenAI Codex also assisted with the editorial revision, including the comparison with binary isolation and the reproduction instructions. Lean~4 checks the formal declarations. Relating the specification to the prose requires separate review. The author is responsible for the manuscript.\par

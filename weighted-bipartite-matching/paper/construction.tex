@@ -1,0 +1,113 @@
+\section{Protecting the price against future deletions}\label{sec:construction}
+
+This section constructs \eqref{eq:robust}. The key difficulty is to choose the exceptions before knowing either the deleted edges or the size of the best remaining residual. A single auxiliary price that works for every truncation threshold provides a starting scale.
+
+For \(t>0\) let \(\rho_t(r)=\min(t,|r|)\). It is subadditive. On a unit-coefficient graph with oriented costs \(d\), write \(E_t(x)=\sum_e\rho_t(d_e-(Bx)_e)\). We first state the static guarantee, whose graph construction is described in Section~\ref{sec:graphs}.
+
+\begin{lemma}[Simultaneous truncation]\label{lem:all}
+For the admissible size parameters and a unit graph of size at most \(M^5\), the static routine constructs one price \(f\) and has an integer loss bound \(A\ge1\) depending only on the size parameters, such that
+\[
+ E_t(f)\le A E_t(x)\quad\text{for every }x\text{ and every }t>0.
+\]
+The program takes neither \(x\) nor \(t\) as input.
+\end{lemma}
+
+\subsection{From simultaneous truncation to a residual quantile}\label{sec:quantile}
+
+The fitting problem in \cite[Lemma~5.4]{Matoya} has a graph interpretation. There are \(s\) pairs of columns, one red and one blue per pair. Prices are \emph{aligned} when all bases in the current family have the same total price. A \emph{flat} correction assigns one value to each class of equal prices. Make these classes vertices. For pair \(i\) with weight \(d_i\), orient an edge from its red class to its blue class. Then \((Bx)_i=x_{\rm red(i)}-x_{\rm blue(i)}\) is exactly the correction \((\partial x)_i\) in that paper, including zero when the classes coincide. Write
+\[
+ \mathcal N(x,t)=\#\{e:|d_e-(Bx)_e|>t\}.
+\]
+For aligned prices and integers \(0\le k\le s\) and \(j\ge0\) with \(3s\le 2^j\), the earlier lemma returns a flat correction \(v\) and a threshold \(\lambda\ge0\) such that
+\[
+ \mathcal N(v,\lambda)\le 1500jk,\qquad
+ \lambda>0\ \Longrightarrow\
+ \mathcal N\big(x,\lambda/(4s+2)\big)>k\quad\text{for every flat }x .
+\]
+
+Now take a unit graph with \(s\) edges satisfying Lemma~\ref{lem:all}. For any integer \(k\ge0\), set \(H=A(k+1)\). Put the \(H\) largest absolute residuals of \(f\) aside as \(F_1\), or take all edges if fewer exist. Let \(\Theta\) be the largest remaining absolute residual, defaulting to zero. Then
+\[
+ \mathcal N(f,\Theta)\le H,\qquad
+ \Theta>0\ \Longrightarrow\
+ \mathcal N\big(x,\Theta/(4s+2)\big)>k\quad\text{for every vertex price }x .
+\]
+The first count follows from the strict inequality in \(\mathcal N\), even with ties. For the second, suppose \(\Theta>0\). At least \(H+1\) residuals of \(f\) have magnitude \emph{at least} \(\Theta\). Since Lemma~\ref{lem:all} holds at every threshold, we may use the threshold chosen from \(f\) itself. For every \(x\) and every set \(S\) of at most \(k\) edges,
+\[
+ (H+1)\Theta\le E_\Theta(f)\le A E_\Theta(x)
+ \le A\left(k\Theta+\sum_{e\notin S}|d_e-(Bx)_e|\right).
+\]
+Subtracting \(Ak\Theta\) and dividing by \(A\) shows that the sum outside \(S\) is at least \((1+1/A)\Theta\). If at most \(k\) residuals of \(x\) exceeded \(\Theta/(4s+2)\) in magnitude, taking them as \(S\) would bound that sum by \(s\Theta/(4s+2)<\Theta\), a contradiction.
+
+Thus one price \(f\) supplies a quantile for every budget \(k\). We chose \(4s+2\) to match \cite[Lemma~5.4]{Matoya}. Any denominator greater than \(s\) suffices here. The exception allowance changes from \(1500jk\) to \(A(k+1)\). The earlier bounds on correction magnitude and running time require separate arguments.
+
+\paragraph{Choosing a scale for future deletions.}
+Let \(N\) bound the number of vertices plus edges at the start of a period, where \(1\le k\le N\le M^2\) and \(M^{-5}\le w_e\le M^3\). These conditions hold at every level passing the size tests. Apply the preceding construction to \(d=c\) with unit coefficients and write \(\bar p=f\). For any deletion set \(S\) in \eqref{eq:robust} and comparison price \(x\), set \(D_*=D_S(x)\). The same sum outside \(S\) now gives
+\[
+ \Theta\le \sum_{e\notin S}|c_e-(Bx)_e|\le M^5D_* .
+\]
+This also holds when \(\Theta=0\). The baseline candidate \((\bar p,F_1)\) costs at most \(M^5\Theta\), by the bounds on \(N\) and \(w\). This suffices whenever \(D_*\ge M^5\Theta\), including \(\Theta=0\).
+
+In the other case the program tries all
+\begin{equation}\label{eq:trials}
+ T_i=2^i\Theta/M^7,\qquad 0\le i\le12L.
+\end{equation}
+The first satisfies \(kT_0\le D_*\), and the last satisfies \(kT_{12L}\ge D_*\). Thus some \(T\) in the list has \(D_*\le kT\le2D_*\). Neither the comparison cost nor the appropriate index is given to the program. All further calculations in this section use \(E_{\rm start}\setminus F_1\) and \(d=c-B\bar p\), so \(|d_e|\le\Theta\).
+
+\subsection{Combining different truncation thresholds}
+
+Fix a trial \(T\). With \(r_e(p)=d_e-(Bp)_e\), \(\lambda_e=w_e/T\) and \(\alpha_e(t)=\min(\lambda_e,1/t)\), define
+\[
+ \begin{aligned}
+ F(p)&=\sum_e \min(1,\lambda_e|r_e(p)|),\\
+ F_t(p)&=\sum_e\min(1,\alpha_e(t)|r_e(p)|),&
+ U_t(p)&=\sum_e\alpha_e(t)\rho_t(r_e(p)).
+ \end{aligned}
+\]
+Then \(U_t\le F_t\le F\). Halve \(t\) from \(M^5T\) to \(T/M^3\). Initially \(F_t=U_t\), and finally \(F_t=F\).
+
+For each \(t\), set \(a_e=t\alpha_e(t)\le1\) and \(\nu=k/N\). Replace edge \(e\) by \(\lceil a_e/\nu\rceil\) parallel unit edges with the same cost. The multiplicity is computed by repeated increments with a limit of \(\lfloor N/k\rfloor+1\). The new size is at most \(N+N^2/k\le M^5\). Lemma~\ref{lem:all}, multiplied by \(\nu/t\), gives a price \(f\) satisfying
+\begin{equation}\label{eq:unit}
+ U_t(f)\le A\big(U_t(y)+k\big)\qquad\text{for all }y.
+\end{equation}
+Rounding the multiplicities up adds at most \(\nu\) per edge. We can sort the prices, move the minimum to zero and shorten any consecutive gap larger than \(\Theta\) to \(\Theta\). A changed price difference keeps its sign and remains at least \(\Theta\) in absolute value, so no absolute residual increases. This bounds the price range for subsequent grid searches.
+
+Adopt \(f\) at the first scale. At each later scale, denote the previous price by \(p\). For one common shift \(0\le\xi<2t\), set
+\begin{equation}\label{eq:grid}
+ p^+_v=f_v+2t\left\lfloor\frac{p_v-f_v+\xi}{2t}\right\rfloor .
+\end{equation}
+
+\begin{lemma}[Common shift]\label{lem:shift}
+One can choose \(\xi\) deterministically so that
+\[
+ F_t(p^+)\le F_{2t}(p)+2U_t(f).
+\]
+\end{lemma}
+\begin{proof}
+Partition \([0,2t)\) at the values of \(\xi\) where a vertex changes its rounded multiple. Use the interval lengths divided by \(2t\) as weights in a finite average. On one edge let \(r=r_e(p)\), \(z=r_e(f)\) and \(Y=(B(p^+-f))_e\). The mean of each rounded correction is the original correction, by separating its quotient and remainder at spacing \(2t\). Since the same shift is used at both ends, \(Y\) is one of the two adjacent multiples of \(2t\) bracketing \(z-r\). Hence \(\mathbb E|Y|=|z-r|\), \(|Y-(z-r)|<2t\), and a nonzero \(Y\) has magnitude at least \(2t\).
+
+Put \(a=\alpha_e(t)\), \(b=\alpha_e(2t)\). Either \(a=b\) or \(2tb=1\). If \(b|r|\ge1\), the old term already pays for the entire new term. Otherwise, for \(|z|<t\) the inequality
+\[
+ \min(1,a|z-Y|)\le a|z|+b|Y|
+\]
+follows by the triangle inequality when \(a=b\), and by the size of a nonzero \(Y\) when \(2tb=1\). Its mean is at most \(b|r|+2a|z|\). For \(|z|\ge t\), use \(|z-Y|\le|r|+2t\) if \(a=b\), and \(1\le2ta\) otherwise. In both cases the increase is at most \(2a\rho_t(z)\) on average. Summing proves the claim for at least one interval.
+
+To find it, sort the change points, sweep them in order, and update the terms incident to the changing vertices, grouping equal points. Each edge is updated at most once per endpoint. The left endpoint of a best interval suffices. The floor in \eqref{eq:grid} is found by scalar comparisons in a bounded range. In particular the compressed prices are at most \(M^2\Theta\), each new correction changes a price by at most \(2t\), and \eqref{eq:trials} bounds the ratio of the largest to the smallest spacing by a power of \(M\).
+\end{proof}
+
+\begin{proposition}[Protected price]\label{prop:protected}
+Let \(a_*=3(1+16L)A\). The routine returns a pair satisfying \eqref{eq:robust} with
+\(A_0=2a_*\) and \(|F_0|\le(2A+a_*)k\).
+\end{proposition}
+\begin{proof}
+By \eqref{eq:unit} at the first scale and Lemma~\ref{lem:shift} at the next \(8L\) scales, the last price \(p\) satisfies
+\[
+ F(p)\le (1+16L)A\big(F(y)+k\big)
+\]
+for every \(y\). Crucially, the coefficient on the old objective in Lemma~\ref{lem:shift} is one. At the trial bracketing \(D_*/k\), use \(y=x-\bar p\). At most \(k\) deleted edges contribute one each, and the rest contribute at most \(D_*/T\le k\). Thus \(F(p)\le a_* k\). Mark every saturated edge \(w_e|r_e(p)|\ge T\) as exceptional in addition to \(F_1\). There are at most \(a_* k\) new exceptions, and the unsaturated contribution to the actual cost of \(\bar p+p\) is at most \(T a_*k\le 2a_*D_*\).
+
+Return a cheapest candidate meeting the size limit, including the baseline in the comparison. The same selected candidate works for each possible \(S,x\). If any such comparison has zero error, the baseline already has zero error.
+\end{proof}
+
+There are \(12L+1\) trials and \(8L+1\) scales. Their work consists of static unit solves on the copied edges, sorting, scans, and bounded grid calculations. The certified cost is bounded by a size-dependent factor times \(N^2/k\) in \code{Protect} and \code{Sizing}. Section~\ref{sec:time} accounts for this factor. At no point is the number of trials proportional to the number of digits of an input cost.
+
+\input{graphs}

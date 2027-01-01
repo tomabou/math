@@ -1,0 +1,92 @@
+\section{The costed program and the two reductions}\label{sec:model}
+
+\subsection{A single evaluation for the result and its cost}
+
+An instance consists of two natural numbers \(n_L,n_R\) and a list of records \((i,u,v,c)\). The record numbers \(i\) are distinct natural numbers, \(0\le u<n_L\), \(0\le v<n_R\), and \(c\in\R\). Numbering need not be consecutive. We put \(n=n_L+n_R\) and write \(m\) for the list length. A matching is a list drawn from the input in which neither left nor right endpoints repeat. Perfectness requires coverage of both sides. The input promises are mathematical hypotheses on records. The program receives the data alone.
+
+A program is a finite expression built from a fixed collection of primitives, pairing, composition, case analysis, list scans, bounded iteration with early exit and single-cell memory access. Counts and indices are natural numbers. Scalar arithmetic, order tests, Boolean operations, the constants zero and one, and fixed-arity reference operations cost one each. Division performs a zero test and a second operation, returning zero for a zero divisor. Integer subtraction truncates at zero, and integer quotient rounds down for a positive divisor. A list or binary cell contains references. Opening it reveals just the top constructor and its fields. Scratch arrays have a single current state, with no primitive for global initialization, copying, equality or traversal.
+
+Write \(P(x,S)\Downarrow(y,S',t)\) for evaluation with input \(x\), store \(S\) and charge \(t\). In particular, the following are the costs of some \emph{whole} expressions, including their control operations.
+\begin{center}\small
+\begin{tabularx}{.97\linewidth}{@{}lX@{}}
+\toprule
+Expression & Evaluation and charge\\
+\midrule
+Pure pair & Evaluate both components and add their charges plus one.\\
+Stateful sequence & Evaluate the second on the first result and updated store. Add both charges and three.\\
+Branch & Evaluate the test and just the selected arm. Add their charges and one.\\
+Pure scan body loop & Pay one at the empty list and \(6+t_i\) for cell \(i\) with body cost \(t_i\).\\
+Pure bounded loop & Pay \(6+t_i\) for each executed iteration and two on reaching zero fuel.\\
+Read or write & One indexed access with reference handling, totaling two or five, respectively.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Setup expressions, including the iteration bound, are evaluated separately. A stateful scan pays three additional operations per body evaluation and two for combining the results. Large constants are synthesized from small ones. For example, a fixed power \(x^k\) takes \(4k+1\) operations in the corresponding expression, and the integer square root routine on \(d\) takes at most \(38d+11\).
+
+For a concrete scan, take a list of \(a\) weights and an initial value \(z\) as an input pair. A branch on a supplied pair of weights returns their minimum using one comparison, one projection and one control step. The scan body first projects the pair consisting of the accumulator and the new weight from its environment. This projection and the sequential composition bring the body cost to five. The list and \(z\) each cost one projection. The scan constructor and the final empty test cost one each. The minimum of the list together with \(z\) therefore costs \(4+11a\), even when \(a=0\).
+
+In Lean the indices of \code{Code} and \code{Cmd} record mathematical denotations. Evaluation pattern matches on the program constructors. An induction proves equality of the value projection with the index. This distinction is important for graphs. A proof can identify the effects of a sequence of cell updates with multiplication by an incidence matrix. The program must still perform the cell updates. The language supplies neither a primitive for applying an arbitrary function nor a constructor that assigns a time to a supplied answer. All the bounds below concern this evaluator.
+
+\subsection{From arbitrary inputs to feasible simple graphs}
+
+Write
+\[
+ R(n,m)=1+m\big\lfloor\sqrt{\min(n,2m)}\big\rfloor .
+\]
+We retain the minimum in this expression until the last step, since a pair of large vertex counts can be supplied together with very few records. The outer program has the following structure. Each line abbreviates a costed subprogram.
+
+\begin{center}
+\begin{minipage}{.96\linewidth}
+\small\hrule\medskip
+\textbf{Algorithm 1}\quad Two matching objectives\\[2pt]
+\textsc{PerfectSolve}\((G)\)
+\begin{enumerate}[label=\arabic*.,leftmargin=2.1em]
+\item Keep a cheapest representative for every endpoint pair, forming \(G_0\).
+\item Run the unweighted perfect matching search on \(G_0\). Return \(\mathsf{none}\) on failure.
+\item Compute the size parameter \(L\) of \(G_0\). If the size tests pass, run Algorithm~2. Otherwise compute the tight graph by exact augmentations.
+\item Run the unweighted search again on the returned subgraph and return its answer.
+\end{enumerate}
+\smallskip
+\textsc{Both}\((G)\)
+\begin{enumerate}[label=\arabic*.,leftmargin=2.1em]
+\item Set \(A\gets\textsc{PerfectSolve}(G)\). Index the original records by number.
+\item Compact the incident vertices and build the mirror graph \(H\) with negated costs.
+\item Set \(P\gets\textsc{PerfectSolve}(H)\). Return \(A\) and the original-side part of \(P\), restoring the original records.
+\end{enumerate}
+\medskip\hrule
+\end{minipage}
+\end{center}
+
+\paragraph{Parallel edges and scratch memory.}
+The map \((u,v)\mapsto un_R+v\) is injective on admissible pairs. An initial scan writes the cells that can be read during representative selection. Further scans compare costs and retain a consistent representative on ties. Replacing any selected parallel record by the representative preserves feasibility and cannot increase the cost. Each scan takes \(O(1+m)\) operations, irrespective of the address range. The algorithm uses the same principle for numbering the endpoints that occur. It never scans an array of \(n_Ln_R\) cells. The scratch independence proof relates two executions by equality on the initialized, observable cells. It propagates this relation through both invocations, including all their control tests.
+
+\paragraph{The mirror graph.}
+Discard isolates for the unrestricted objective. Put a copy of each remaining vertex on the opposite side. Add each original edge and its copy with cost \(-c_e\), and join each vertex to its copy at zero cost. Any matching of weight \(w\) gives a perfect matching of cost \(-2w\) by reflection and completion with zero links. Conversely, the original and reflected parts of any perfect matching project to two matchings with weights at most the unrestricted optimum \(w^*\). Its cost is at least \(-2w^*\), and equality forces both projected weights to equal \(w^*\). The graph is always feasible, including when empty. It has at most \(2n\) vertices and \(4m\) edges, since at most \(2m\) vertices are incident. The construction and projection use a constant number of linear scans.
+
+\paragraph{The unweighted search.}
+The feasibility test rejects unequal sides or a side larger than the edge count before allocating work by vertex. For equal sides of size \(q\le m\), the implementation uses a height-limited alternating search with \(H=1+\lfloor\sqrt q\rfloor\). A left vertex \(u\) has a label \(\ell(u)\). A right vertex \(v\) has rank \(\rho(v)\) equal to its mate's label, or zero when free. The search maintains \(\ell(u)\le \rho(v)+1\) on every edge. At the end of the first search all remaining free left vertices have label \(H\). Summing the inequalities over a hypothetical perfect matching cancels exactly the labels of the matched vertices, leaving
+\[
+ H\cdot\#\{\text{free left vertices}\}\le q.
+\]
+Failure of this test proves infeasibility. Otherwise at most \(H\) more augmentations are needed. The final searches reset the labels and use height one for each reachability search. A failed exhaustive search certifies that no augmentation exists.
+
+In the first search, a cursor advances through each row at most once per label before a relabel can restart the row. The initial allowance for cursor moves and relabels is \(H(m+q)+m\). Traversals down the alternating stack and retreats are paired, with at most \(q\) further completions. The second stage uses the height-one allowance at most \(H+1\) times. Accounting also for setup and collection gives the explicit bound \(60000R(n,m)\) in \code{HK.P.solve\_spec}. This is the short-path deficit argument behind the square root in our implementation.
+
+\subsection{The specification of the weighted step}\label{sec:reduced}
+
+Let \(E_0\) be the simplified edge list after a successful first search, with \(m_0\) edges and \(n_0=2q\) vertices. A \emph{reduction} is a sublist \(E\) of \(E_0\) containing every minimum-cost perfect matching of \(E_0\), such that every perfect matching on \(E\) is minimum-cost in \(E_0\). The quantifier over optima starts after parallel-edge selection. Feasibility and this specification imply success of the second search.
+
+Orient each edge from left to right. Define the incidence operator by \((Bp)_{uv}=p_u-p_v\), and let \(b\) equal \(1\) on the left and \(-1\) on the right. If \(x\) is the incidence vector of a perfect matching, then
+\begin{equation}\label{eq:invariance}
+ B^\T x=b,\qquad (c-Bp)^\T x=c^\T x-b^\T p .
+\end{equation}
+The following exact dual certificate will also be used to analyze the dynamic algorithm.
+
+\begin{lemma}[A common price]\label{lem:common}
+There is a price \(p^*\) with \(r^*=c-Bp^*\ge0\) on \(E_0\) and \((r^*)^\T x^*=0\) for every optimal perfect matching \(x^*\). Its tight edges form a reduction.
+\end{lemma}
+\begin{proof}
+Take an optimum and give each forward arc length \(c_e\). Add the reverse of each matched arc with length \(-c_e\). A negative closed walk would contain a negative simple cycle, since repeated vertices allow a walk to be split. A two-arc reversal of the same edge has length zero. Any other such cycle alternates, and reversing membership along it would strictly improve the optimum. Thus distances to a new sink reached from every vertex by a zero-length arc are finite. These distances serve as \(p^*\). The triangle inequalities give feasibility and equality on matched edges. By \eqref{eq:invariance}, every optimum has the same zero sum of nonnegative slacks. Conversely any all-tight perfect matching attains \(b^\T p^*\).
+\end{proof}
+
+For the small-size branch the program constructs a certificate by primal--dual augmentations. It grows an alternating tree of tight edges, moves prices by the least slack to a new right vertex, and augments when that vertex is free. A complete obstruction contradicts feasibility. Each successful price adjustment preserves dual feasibility and tightness of the matching while enlarging the search. At most \(q\) augmentations, each with at most \(q\) such extensions and linear scans, suffice. The verified cost to return the tight sublist is at most \(1200(m_0+1)^3\). The same dual proof supplies Lemma~\ref{lem:common} in Lean. The dynamic branch uses only existence of the certificate.\par
