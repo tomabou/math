@@ -119,8 +119,9 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We give a deterministic polynomial-time algorithm that finds a Pfaffian
-orientation of a finite simple graph or reports that none exists.
+We give a deterministic polynomial-time algorithm for Pfaffian
+recognition in general graphs, resolving a question open since at least
+1989. The algorithm constructs a Pfaffian orientation whenever one exists.
 Pant and Singh expressed the wrong-sign polynomial on the nonsingular
 locus as a Tutte determinant times a square. We absorb the edge weights
 into columns of the inverse Tutte matrix. The square root of the normalized
@@ -139,7 +140,7 @@ An orientation is \emph{Pfaffian} if all perfect matchings have the
 same sign in the Pfaffian expansion. Given such an orientation, one can
 count perfect matchings using a determinant. Kasteleyn's planar
 method~\cite{K} and the polynomial-time algorithms for bipartite
-graphs~\cite{McC,RST} are classical. Vazirani and Yannakakis~\cite{VY}
+graphs~\cite{McC,RST} are classical. In 1989, Vazirani and Yannakakis~\cite{VY}
 reduced recognition to checking one prescribed orientation. Pant and
 Singh~\cite[Theorem~1.1]{PS} obtained a \(\mathsf{coRP}\) algorithm for
 general graphs. Their Section~5 asks about deterministic recognition and
