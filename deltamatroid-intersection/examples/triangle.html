@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Two optima on a triangle</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --paper:#fcfcfa; --ink:#153448; --quiet:#486074; --rule:#c6d0d3;
+  --sea:#00685f; --mist:#deefeb; --amber:#8a410a; --sand:#fce8d6;
+  --fog:#e8ecef; --highlight:#fff; --navy:#14384d;
+  --serif:Charter,"Palatino Linotype",Palatino,Georgia,"Noto Serif CJK JP",serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --paper:#101b21; --ink:#eff6f8; --quiet:#adc2cb; --rule:#395364;
+    --sea:#87dfcd; --mist:#163d3e; --amber:#ffc499; --sand:#472d21;
+    --fog:#25363e; --highlight:#102830; --navy:#c6e4f7;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,"Noto Sans CJK JP",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(100%,1070px);margin:auto;padding:22px clamp(12px,4vw,42px) 30px}
+h1,h2,p{margin:0;padding:0;border:0}
+h1{font-family:var(--serif);font-size:clamp(29px,4vw,44px);line-height:1.15;font-weight:600;margin:21px 0 10px;letter-spacing:-.025em}
+:lang(ja) h1{font-size:clamp(24px,3.5vw,37px);line-height:1.38;letter-spacing:.005em}
+h2{font-size:18px;font-weight:650;line-height:1.35}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--rule);padding-bottom:11px}
+.eyebrow{color:var(--sea);font-size:13px;font-weight:650;letter-spacing:.04em}
+.intro{font-size:16px;max-width:900px;color:var(--quiet);text-wrap:pretty}
+.math{font-family:var(--serif);font-size:1.18em}
+button,select{background:transparent;color:var(--ink);font:inherit;cursor:pointer;border:1px solid var(--rule);border-radius:5px}
+button{padding:7px 12px;font-size:14px;line-height:1.3}
+button:hover,select:hover{border-color:var(--sea)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+#language{flex-shrink:0}
+.presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 21px}
+.presets button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.work{display:grid;grid-template-columns:minmax(335px,39%) minmax(0,1fr);border-block:1px solid var(--rule)}
+.work>section{min-width:0;padding:20px 0}
+.work>section:first-child{padding-right:clamp(16px,3.4vw,37px);border-right:1px solid var(--rule)}
+.work>section+section{padding-left:clamp(18px,3.4vw,37px)}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:8px}
+select{padding:5px 8px;min-height:38px;background:var(--paper);font-family:system-ui,sans-serif;font-size:16px;margin-left:3px}
+.help{line-height:1.5;color:var(--quiet);font-size:14px;margin-top:8px}
+.map{display:grid;grid-template-columns:24px repeat(7,1fr);gap:3px;align-items:stretch;margin:12px auto;max-width:374px}
+.axis{font:italic 17px var(--serif);color:var(--quiet);display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.origin{font:12px system-ui,sans-serif}
+.map button{background:var(--mist);border:0;color:var(--sea);font-size:16px;padding:0;aspect-ratio:1;border-radius:4px;font-weight:550}
+.map .cancel{background:var(--sand);color:var(--amber);font-weight:700}
+.map .zero{background:var(--fog);color:var(--quiet);font-size:20px}
+.map button[aria-pressed=true]{background:var(--navy);color:var(--highlight);font-weight:700}
+.map button:focus-visible,.map button:hover{outline:2px solid var(--navy);outline-offset:0}
+.map .on{font-weight:700;color:var(--ink)}
+.legend{font-size:13px;line-height:1.4;display:flex;justify-content:center;gap:13px;flex-wrap:wrap;color:var(--quiet)}
+.legend b{color:var(--sea)}
+.legend .cancel{color:var(--amber)}
+.legend .zero{color:var(--quiet)}
+#labels{font-size:19px;font-weight:500;font-family:var(--serif)}
+#free{display:flex;flex-wrap:wrap;gap:0 20px;align-items:baseline;font-size:clamp(18px,2.3vw,23px);margin:10px 0 0;line-height:1.65;overflow-wrap:anywhere;font-variant-numeric:lining-nums}
+sup,sub{font-size:.7em;line-height:0}
+#free span{white-space:nowrap}
+#free span+span{color:var(--sea);font-size:.94em}
+#explain{min-height:3.2em;font-size:15px;text-wrap:pretty}
+.step{width:100%;margin:7px 0 0;text-align:center;border-collapse:collapse}
+.step th,.step td{padding:6px 4px;border-bottom:1px solid var(--rule)}
+.step thead{font-size:14px;color:var(--quiet)}
+.step th{font-weight:500}
+.step td{font-size:16px}
+.step td:last-child{font-size:14px;font-weight:650}
+.pick{background:var(--mist);color:var(--sea);font-weight:700}
+.outcome{display:flex;align-items:center;gap:clamp(10px,3vw,28px);min-height:141px}
+.outcome svg{width:clamp(126px,35%,180px);flex-shrink:0}
+.edge{fill:none;stroke:var(--rule);stroke-width:1.5;stroke-dasharray:5 4}
+.selected{stroke:var(--sea);stroke-width:5;fill:none}
+.node circle{fill:var(--paper);stroke:var(--rule);stroke-width:1.5}
+.node text{font:600 16px system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+.node.on circle{fill:var(--sea);stroke:var(--sea)}
+.node.on text{fill:var(--highlight)}
+#result{font-size:clamp(19px,2.4vw,25px);line-height:1.25;font-weight:620;color:var(--sea)}
+#result.cancel{color:var(--amber)}
+#result.zero{color:var(--quiet)}
+#total{margin-top:6px;font-size:17px}
+#decisionRule{color:var(--quiet);font-size:13px;line-height:1.4}
+details{padding:14px 0 4px}
+summary{color:var(--sea);font-size:15px;cursor:pointer;font-weight:600}
+details p{color:var(--quiet);margin-top:12px;max-width:85ch;font-size:15px}
+.formula{font-size:20px;line-height:1.8;color:var(--ink)}
+footer{font-size:12px;color:var(--quiet);padding:11px 0 0}
+@media(max-width:790px){
+  main{max-width:610px}
+  .work{display:block}
+  .work>section:first-child{padding-right:0;border-right:none;border-bottom:1px solid var(--rule)}
+  .work>section+section{padding-left:0}
+  #free span{white-space:nowrap}
+#free span+span{color:var(--sea);font-size:.94em}
+#explain{min-height:0}
+  .map{grid-template-columns:18px repeat(7,minmax(0,1fr));gap:2px}
+  .map button{min-height:37px;aspect-ratio:auto;height:clamp(37px,11.6vw,48px)}
+  .outcome{min-height:115px}
+  .presets{gap:6px}
+  .presets button{padding:9px;font-size:14px}
+  .controls h2{font-size:17px}
+}
+@media(max-width:405px){
+  main{padding-inline:10px}
+  .presets button{font-size:13px;padding:9px 7px}
+  .step th,.step td{font-size:14px;padding:7px 2px}
+  .controls{flex-wrap:wrap}
+  #labels{font-size:18px}
+  .intro{font-size:15px}
+  .legend{justify-content:flex-start;gap:6px 12px}
+}
+@media(pointer:coarse){
+  button,select{min-height:44px}
+  .map button{min-height:44px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow" id="tag"></div>
+    <button type="button" id="language" lang="ja">日本語</button>
+  </header>
+  <h1 id="title"></h1>
+  <p id="intro" class="intro"></p>
+  <div class="presets" role="group" id="presets">
+    <button type="button" data-set="111">α = (1, 1, 1)</button>
+    <button type="button" data-set="116">α = (1, 1, −1)</button>
+    <button type="button" data-set="016">α = (0, 1, −1)</button>
+  </div>
+  <div class="work">
+    <section aria-labelledby="mapTitle">
+      <div class="controls">
+        <h2 id="mapTitle"></h2>
+        <label class="math">α<sub>1</sub>
+          <select id="first" aria-label="α₁">
+            <option>0</option><option selected>1</option><option>2</option><option>3</option>
+            <option>4</option><option>5</option><option>6</option>
+          </select>
+        </label>
+      </div>
+      <p id="hint" class="help"></p>
+      <div id="map" class="map" role="group"></div>
+      <div id="legend" class="legend"></div>
+    </section>
+    <section aria-labelledby="traceTitle">
+      <div class="controls">
+        <h2 id="traceTitle"></h2>
+        <span id="labels"></span>
+      </div>
+      <div id="free" class="math"></div>
+      <p id="explain" class="help"></p>
+      <table class="step">
+        <thead><tr><th id="vertex" scope="col"></th><th id="keep" scope="col"></th>
+          <th id="drop" scope="col"></th><th id="choice" scope="col"></th></tr></thead>
+        <tbody id="steps"></tbody>
+      </table>
+      <div class="outcome">
+        <svg viewBox="0 0 180 136" aria-hidden="true">
+          <path class="edge" d="M90 23L23 113H157Z"/>
+          <path class="selected" id="selected"/>
+          <g class="node" id="v1" transform="translate(90,23)"><circle r="17"/><text y="5">1</text></g>
+          <g class="node" id="v2" transform="translate(23,113)"><circle r="17"/><text y="5">2</text></g>
+          <g class="node" id="v3" transform="translate(157,113)"><circle r="17"/><text y="5">3</text></g>
+        </svg>
+        <div role="status" aria-live="polite" aria-atomic="true">
+          <p id="result"></p>
+          <p id="total"></p>
+        </div>
+      </div>
+      <p id="decisionRule"></p>
+    </section>
+  </div>
+  <details>
+    <summary id="why"></summary>
+    <p id="how"></p>
+    <div class="math formula">D<sub>∗</sub> = (α<sub>1</sub>α<sub>2</sub>α<sub>3</sub> z<sup>7</sup> − α<sub>1</sub> z<sup>3</sup> − (α<sub>2</sub> + α<sub>3</sub>) z<sup>2</sup>)<sup>2</sup></div>
+    <p id="detail"></p>
+    <p id="count"></p>
+  </details>
+  <footer>Fast Witness Recovery for Weighted Linear Delta-Matroid Intersection · Kazuki Matoya · Sections 2, 3, 11</footer>
+  <noscript>Enable JavaScript for this offline example. / この例を操作するには JavaScript を有効にしてください。</noscript>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const dictionary = {
+  en: {
+    tag: "Weighted delta-matroid intersection  /  Figure 2",
+    title: "Two optima on a triangle",
+    intro: "The vertices have profits 3, 2 and 2. Both pairs {1, 2} and {1, 3} are optimal. Change the labels to see when their lowest-degree terms cancel over the field of seven elements.",
+    presets: "Three labelings from the example",
+    mapTitle: "Order at the root",
+    hint: "Choose a cell. Rows give α₂ and columns give α₃. Each entry is the first nonzero degree of the determinant. Here 6 and −1 are the same field element.",
+    map: "Root orders by labels",
+    order: "order",
+    traceTitle: "Order at each decision",
+    vertex: "Vertex", keep: "In", drop: "Out", choice: "Choice",
+    tie: "In (tie)",
+    decisionRule: "Compare orders in the original coordinates. Choose the smaller one and keep the vertex on a tie. The fast algorithm preserves these comparisons after compression.",
+    why: "Why does one choice in every row cancel?",
+    how: "The feasible sets are the empty set and the three pairs. Each omission contributes its field label times z raised to the corresponding profit. Before squaring, the four terms below belong to ∅, {2, 3}, {1, 3} and {1, 2}, respectively.",
+    detail: "To force a vertex in, keep just the terms for sets containing it. To force it out, keep the other terms. Square the remaining sum. Its order is twice the first surviving degree before squaring. A zero polynomial has infinite order. This shortcut follows from the multilinear expression inside the square for this triangle.",
+    count: "For each α₂ only α₃ = −α₂ cancels the term of degree two. The label α₁ determines whether the next term survives. Among all 343 labelings there are 294 optimal sets returned, 42 feasible answers of profit 4 and 7 trials with no candidate.",
+    legend: ["Optimum", "Profit 4", "No candidate"],
+    results: ["Optimal pair", "Suboptimal pair", "No candidate"],
+    profit: "profit", stop: "The root is zero. This trial stops before any decision.",
+    empty: "A feasible pair still exists.",
+    notes: [
+      "The two optimal contributions leave a nonzero coefficient. The first surviving degree after squaring is 4.",
+      "The two optimal contributions cancel. The term of degree 3 survives, so the square starts in degree 6.",
+      "The optimal contributions cancel and α₁ is zero. The determinant vanishes even though both optimal pairs exist."
+    ]
+  },
+  ja: {
+    tag: "重み付きデルタマトロイド交差　/　図2",
+    title: "三角形で二つの最適解が重なるとき",
+    intro: "頂点の利得は順に 3、2、2 です。{1, 2} と {1, 3} はどちらも最適です。7元体のラベルを変えて、二つの最適解が同じ次数で打ち消し合う様子を確かめてください。",
+    presets: "三つのラベル例",
+    mapTitle: "最初の行列式の位数",
+    hint: "行が α₂、列が α₃ です。マスを一つ選びます。中の数は行列式に残る最も低い次数です。7元体では 6 と −1 は同じ値です。",
+    map: "ラベルごとの最初の位数",
+    order: "位数",
+    traceTitle: "採否を決めるときの位数",
+    vertex: "頂点", keep: "採用", drop: "不採用", choice: "決定",
+    tie: "採用（同点）",
+    decisionRule: "元の座標で位数を比べ、小さい側を選びます。同じなら採用します。高速な手続きでは行列を圧縮しても、この比較結果が変わりません。",
+    why: "各行で一つだけ打ち消しが起きる理由",
+    how: "実行可能解は空集合と三つのペアです。選ばなかった頂点ごとに、そのラベルと、利得を指数とする z のべきを掛けます。下の括弧を開くと、四つの項は順に ∅、{2, 3}、{1, 3}、{1, 2} に対応します。",
+    detail: "ある頂点を採用すると、その頂点を含む集合の項だけが残ります。不採用にすると、含まない集合の項だけが残ります。それらを足し合わせ、最後に二乗します。位数は、二乗前に残る最低次数の2倍です。零多項式では無限大とします。この計算には、三角形の式の括弧内が各ラベルについて一次以下であることを使っています。",
+    count: "α₂ を固定すると、次数2の項が消えるのは α₃ = −α₂ のときだけです。その次の項が残るかは α₁ が決めます。全343通りのうち、最適解が得られるのは294通り、利得4の解になるのは42通り、候補が得られないのは7通りです。",
+    legend: ["最適解", "利得4", "候補なし"],
+    results: ["最適なペア", "最適でないペア", "候補なし"],
+    profit: "利得", stop: "最初の行列式が零なので、採否を決める前にこの試行を終えます。",
+    empty: "実行可能なペアは存在します。",
+    notes: [
+      "最適な2組が作る係数は零になりません。二乗した後の最低次数は4です。",
+      "最適な2組が打ち消し合います。残る最低次数は3なので、二乗した後の位数は6です。",
+      "最適な2組が打ち消し合い、さらに α₁ も零です。最適解は存在しますが、行列式は零です。"
+    ]
+  }
+};
+const residue = n => ((n % 7) + 7) % 7;
+const show = n => Number.isFinite(n) ? String(n) : "∞";
+const category = order => order === 4 ? 0 : order === 6 ? 1 : 2;
+const classes = ["good", "cancel", "zero"];
+const coords = ["90 23","23 113","157 113"];
+const ids = [0,1,2,3,4,5,6];
+// Each term records membership in a feasible set, loss, and signed label product.
+// Restricting the terms is exact for this example because the unsquared
+// expression is linear in every individual omission label.
+function pfaffian([a,b,c], state) {
+  const terms = [["---",7,a*b*c],["-++",3,-a],["+-+",2,-b],["++-",2,-c]];
+  const p = Array(8).fill(0);
+  for (const [choice, loss, coeff] of terms) {
+    if (state.split("").every((m,i) => m === "*" || m === choice[i])) {
+      p[loss] = residue(p[loss] + coeff);
+    }
+  }
+  return p;
+}
+function order(labels, state) {
+  const degree = pfaffian(labels, state).findIndex(x => x !== 0);
+  return degree < 0 ? Infinity : 2 * degree;
+}
+function trial(labels) {
+  let state = "***";
+  const root = order(labels, state), steps = [];
+  if (!Number.isFinite(root)) return {root, state, steps};
+  for (let i=0; i<3; i++) {
+    const child = mode => state.slice(0,i)+mode+state.slice(i+1);
+    const keep = order(labels, child("+")), drop = order(labels, child("-"));
+    state = child(keep <= drop ? "+" : "-");
+    steps.push({keep, drop, state});
+  }
+  return {root, state, steps};
+}
+function formula(p) {
+  const terms = [];
+  for (let i=p.length-1; i>=0; i--) {
+    if (!p[i]) continue;
+    const v = p[i] <= 3 ? p[i] : p[i]-7;
+    const sign = v<0 ? (terms.length ? " − " : "−") : (terms.length ? " + " : "");
+    const factor = Math.abs(v) === 1 ? "" : String(Math.abs(v));
+    terms.push(`${sign}${factor}<i>z</i><sup>${i}</sup>`);
+  }
+  return terms.length ? `(${terms.join("")})<sup>2</sup>` : "0";
+}
+let lang = location.hash === "#ja" || (location.hash !== "#en" && navigator.language.startsWith("ja")) ? "ja" : "en";
+let labels = [1,1,1];
+const cells = [];
+function axis(text,id) {
+  const axis = document.createElement("span");
+  axis.className = "axis";
+  axis.textContent = text;
+  axis.id = id;
+  $("map").append(axis);
+}
+axis("α₂↓","corner");
+$("corner").classList.add("origin");
+ids.forEach(c => axis(c,"col"+c));
+ids.forEach(b => {
+  axis(b,"row"+b);
+  ids.forEach(c => {
+    const cell = document.createElement("button");
+    cell.type = "button";
+    cell.dataset.pair = `${b}${c}`;
+    cell.addEventListener("click", () => { labels = [labels[0],b,c]; render(); });
+    $("map").append(cell);
+    cells.push({b,c,cell});
+  });
+});
+function localize() {
+  const tr = dictionary[lang];
+  document.documentElement.lang = lang;
+  document.title = tr.title;
+  for (const id of ["tag","title","intro","mapTitle","hint","traceTitle","vertex","keep","drop","choice","why","how","detail","count"]) {
+    $(id).textContent = tr[id];
+  }
+  $("language").lang = lang === "en" ? "ja" : "en";
+  $("language").textContent = lang === "en" ? "日本語" : "English";
+  $("map").setAttribute("aria-label", tr.map);
+  $("presets").setAttribute("aria-label", tr.presets);
+  $("legend").innerHTML = tr.legend.map((label,i) =>
+    `<span><b class="${classes[i]}">${["4","6","∞"][i]}</b> ${label}</span>`).join("");
+}
+function render() {
+  const tr = dictionary[lang];
+  const [a,b,c] = labels;
+  $("first").value = a;
+  for (const btn of document.querySelectorAll("[data-set]")) {
+    btn.setAttribute("aria-pressed", String(btn.dataset.set === labels.join("")));
+  }
+  for (const i of ids) {
+    $("row"+i).classList.toggle("on", b === i);
+    $("col"+i).classList.toggle("on", c === i);
+  }
+  for (const {b:y,c:x,cell} of cells) {
+    const v = order([a,y,x],"***");
+    cell.textContent = show(v);
+    cell.className = classes[category(v)];
+    cell.setAttribute("aria-pressed", String(b === y && c === x));
+    cell.setAttribute("aria-label", `α₂ = ${y}, α₃ = ${x}, ${tr.order} ${show(v)}`);
+  }
+  const {root, state, steps} = trial(labels);
+  const k = category(root);
+  $("labels").textContent = `α = (${a}, ${b}, ${c})`;
+  $("free").innerHTML = `<span><i>D</i><sub>∗</sub> = ${formula(pfaffian(labels,"***"))}</span><span>ν(<i>D</i><sub>∗</sub>) = ${show(root)}</span>`;
+  $("explain").textContent = `α₂ + α₃ ≡ ${residue(b+c)} (mod 7)${lang==="ja"?"。":". "}${tr.notes[k]}`;
+  $("steps").innerHTML = steps.length ? steps.map(({keep,drop},i) =>
+    `<tr><th scope="row">${i+1}</th><td class="${keep<=drop?"pick":""}">${show(keep)}</td>`+
+    `<td class="${keep>drop?"pick":""}">${show(drop)}</td>`+
+    `<td>${keep===drop?tr.tie:keep<drop?tr.keep:tr.drop}</td></tr>`).join("") :
+    `<tr><td colspan="4">${tr.stop}</td></tr>`;
+  const pair = [0,1,2].filter(i => state[i]==="+");
+  for (const i of [0,1,2]) $("v"+(i+1)).classList.toggle("on",pair.includes(i));
+  $("selected").setAttribute("d", pair.length ? "M"+coords[pair[0]]+" L"+coords[pair[1]] : "");
+  $("result").textContent = tr.results[k];
+  $("result").className = classes[k];
+  const score = pair.reduce((sum,i) => sum+[3,2,2][i],0);
+  $("total").textContent = pair.length ? `{${pair.map(i=>i+1).join(", ")}} · ${tr.profit} ${score}` : tr.empty;
+  $("decisionRule").textContent = tr.decisionRule;
+}
+$("language").addEventListener("click", () => {
+  lang = lang === "ja" ? "en" : "ja";
+  localize();
+  render();
+});
+$("first").addEventListener("change", e => { labels[0]=Number(e.target.value); render(); });
+for (const btn of document.querySelectorAll("[data-set]")) {
+  btn.addEventListener("click", () => { labels=btn.dataset.set.split("").map(Number); render(); });
+}
+localize();
+render();
+</script>
+</body>
+</html>

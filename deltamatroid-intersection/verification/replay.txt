@@ -1,0 +1,9 @@
+Export SHA-256 fdee776133738889c7ec360f4a6d4df8baa2e8904415f0bd3ddaad6e041eefd7
+Selected theorems 19
+Axioms Classical.choice, Quot.sound, propext
+leanchecker exit 0
+leanchecker-paranoid exit 0
+nanoda_bin exit 0
+con-leche exit 0
+con-ron exit 0
+lean4lean exit 0

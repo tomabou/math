@@ -1,0 +1,364 @@
+% Optional Japanese reading guide. Compile twice with XeLaTeX.
+% The English pdfLaTeX article is the only manuscript in the source deposit.
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{lmodern}
+\usepackage{fontspec}
+\setmainfont{Noto Serif CJK JP}
+\setsansfont{Noto Sans CJK JP}
+\setmonofont{Latin Modern Mono}[Scale=.97]
+\usepackage[top=26mm,bottom=25mm,left=28mm,right=28mm,
+headheight=19pt,headsep=12pt,footskip=25pt]{geometry}
+\usepackage{tikz,booktabs,array,fancyhdr,enumitem}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{123347}
+\definecolor{sea}{HTML}{006B62}
+\definecolor{slate}{HTML}{466274}
+\definecolor{rust}{HTML}{9E501F}
+\definecolor{hair}{HTML}{AAC2C8}
+\usepackage[unicode,colorlinks=true,urlcolor=sea,linkcolor=sea,
+  pdftitle={最適な共通集合をどう復元するか　線形デルタマトロイド交差の和文解説},
+  pdfsubject={Fast Witness Recovery for Weighted Linear Delta-Matroid Intersection}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{slate}線形デルタマトロイド交差\quad\textcolor{hair}{/}\quad 和文解説}
+\fancyhead[R]{\footnotesize\sffamily\color{slate}\topic}
+\fancyfoot[R]{\small\sffamily\color{ink}\bfseries\thepage\hspace{.45em}\textcolor{hair}{/}\hspace{.45em}\pageref*{endguide}}
+\fancyfoot[L]{\footnotesize\sffamily\color{slate}Fast Witness Recovery for Weighted Linear Delta-Matroid Intersection}
+\renewcommand{\headrule}{{\color{hair}\hrule width\headwidth height .5pt}\vskip-.5pt}
+\renewcommand{\footrule}{{\color{hair}\hrule width\headwidth height .35pt}\vskip 5pt}
+\XeTeXlinebreaklocale "ja"
+\XeTeXlinebreakskip=0pt plus 1pt
+\XeTeXlinebreakpenalty=0
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=1.8em,topsep=2pt,itemsep=2pt,parsep=0pt}
+\renewcommand{\arraystretch}{1.28}
+\renewcommand{\familydefault}{\rmdefault}
+\newcommand{\topic}{はじめに}
+\newcommand{\pagehead}[3]{\clearpage\renewcommand{\topic}{#2}
+\pdfbookmark[1]{#1　#3}{page#1}
+{\sffamily\bfseries\color{ink}\fontsize{18}{25}\selectfont\textcolor{sea}{#1}\hspace{.85em}#3\par}\vspace{1.5pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{sea}\fontsize{12.5}{17}\selectfont #1\par}\nobreak\vspace{-2pt}\nobreak}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\tagline}[1]{\par\vspace{3pt}\begin{tikzpicture}
+\node[inner sep=10pt,fill=sea!6,text width=\dimexpr\linewidth-22pt\relax,anchor=north west,
+text=ink,align=left,font=\sffamily\fontsize{10.5}{17.5}\selectfont] (tag) at (0,0) {#1};
+\draw[sea,line width=1.45pt] (tag.north west)--(tag.south west);
+\end{tikzpicture}\par}
+\newcommand{\mini}[1]{{\small\color{slate}#1}}
+\newcommand{\en}[1]{{\small\ttfamily #1}}
+\newcommand{\sd}{\mathbin{\triangle}}
+\newcommand{\oo}{\widetilde O}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\kk}{\mathbb K}
+\newcommand{\refp}[1]{\vfill{\footnotesize\sffamily\color{slate}\textcolor{sea}{原論文}\enspace #1\par}}
+\newcommand{\linkref}[2]{\href{https://doi.org/#1}{#2}}
+\begin{document}
+\fontsize{10.8}{18.1}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\raggedbottom
+\pdfbookmark[1]{01　最適な共通集合をどう復元するか}{page01}
+{\sffamily\bfseries\fontsize{22}{31}\selectfont\color{ink}最適な共通集合をどう復元するか\par}
+{\sffamily\fontsize{12}{19}\selectfont\color{sea}線形デルタマトロイド交差の発想と証明\par}
+{\small\color{slate}原論文　Kazuki Matoya　／　2026年12月26日\par}
+\vspace{4pt}
+
+4人を赤いルールでは $(1,2),(3,4)$ に、青いルールでは $(1,3),(2,4)$ に分けられるとします。共通のペアは一つもありません。それでも、4人全員を選べば、どちらのルールでも全員に相手が見つかります。
+
+各人に利得があるとき、\key{両方のルールで全員をペアにできる範囲で、合計利得を最大にするには誰を選べばよいか}。相手はルールごとに変えて構いません。二つの条件を満たす「人の集合」を探すところに、この問題の難しさがあります。
+
+\sub{最適値が5と分かっても、解はまだ決まらない}
+3人のどのペアも両方のルールで許され、各人の利得が順に $3,2,2$ だとします。全員を選ぶと一人余ります。空集合を除く候補は次の三つです。
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,
+person/.style={circle,draw=hair,fill=white,minimum size=.63cm,inner sep=0pt,font=\bfseries\sffamily\small},
+used/.style={person,draw=sea,fill=sea,text=white}]
+\foreach \offset/\i/\j/\k/\score in {-5/1/2/3/5,0/1/3/2/5,5/2/3/1/4}{
+  \begin{scope}[shift={(\offset,0)}]
+  \coordinate (1) at (0,1.5);
+  \coordinate (2) at (-1.27,0);
+  \coordinate (3) at (1.27,0);
+  \draw[hair,dashed] (1)--(2)--(3)--cycle;
+  \draw[line width=1.55pt,sea] (\i)--(\j);
+  \node[used] at (\i) {\i};
+  \node[used] at (\j) {\j};
+  \node[person,text=slate] at (\k) {\k};
+  \node[font=\sffamily\small,text=ink] at (0,-.8) {合計 $\score$};
+  \end{scope}
+}
+\end{tikzpicture}
+\end{center}
+1、2、3のどの人についても「その人を含む最適解はあるか」への答えは「はい」です。ところが、2と3を一緒に選ぶと利得は4に下がります。最適解に現れ得る人を全員列挙しても、選択の両立性は分かりません。
+
+\sub{この論文の問い}
+候補を一人ずつ調べ、その人の採用を条件に最適値を計算し直す方法があります。値が5のままなら採用し、それ以外なら外します。採否を一つずつ固定すれば、最後には最適な組合せが手に入ります。問題は、候補が $N$ 個あれば、最適化を最大 $N$ 回繰り返すことです。
+
+\linkref{10.4230/LIPIcs.STACS.2025.62}{Koana と Wahlström（STACS 2025）} は、この余分な $N$ 倍を取り除けるかと問いかけました。原論文は、後述する算術・比較モデルで、対数因子の差までその問いに答えます。
+
+\tagline{鍵は二つあります。採用と不採用の少なくとも一方で、最適な値を維持できる条件を見つけること。次に、その比較を壊さずに行列を小さくすることです。}
+\refp{第1節、図1。次のページでは、ペアの問題を行列の言葉で書き直します。}
+\pagehead{02}{問題と先行研究}{同じ添字集合で二つの検査に通る}
+
+\sub{ペアの問題から主小行列へ}
+森の各辺に向きをつけ、$i$ から $j$ への辺なら行列の $(i,j)$ 成分を $1$、$(j,i)$ 成分を $-1$ とします。その他は0です。頂点集合 $Z$ の行と列だけを残した主小行列を $A[Z]$ と書きます。
+
+森には閉路がないので、行列式の展開で寄与できる置換は互換の積だけです。これは $Z$ をちょうど覆うペアの選び方に対応します。二通りあれば交互閉路ができるので、存在すれば一通りです。従って、ペアを作れることと $\det A[Z]\ne0$ は同値です。一般のグラフでは、辺ごとに異なる不定元を置いた Tutte 行列で同様の対応が得られます。
+
+\sub{線形デルタマトロイド交差}
+共通の体上で $A_i^{\mathsf T}=-A_i$ を満たす行列を二つ用意します。各側には、所属を反転する添字の集合 $\widehat S_i$ があります。この操作をツイストと呼びます。$\sd$ は対称差、すなわち片方だけに属する要素の集合です。求めるのは
+\[
+ \det A_1[Z\sd\widehat S_1]\ne0,\qquad
+ \det A_2[Z\sd\widehat S_2]\ne0
+\]
+をともに満たし、$\sum_{e\in Z} w_e$ を最大にする集合 $Z$ です。空の行列式は1とします。重みは負でも0でもよく、標数2では行列の対角成分も自由です。
+
+\sub{先行研究は何を返すか}
+Kakimura と Takamatsu は、マッチングが覆う頂点にデルタマトロイドの制約を課す問題を調べました。Koana と Wahlström は共通集合の最適値を高速に求め、最適な集合も自己還元で復元しました。表では射影のない $N$ 次の交代行列、重み $1,\ldots,W$ で比較します。
+
+\begin{center}\small
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+\key{出力} & \key{Koana と Wahlström} & \key{今回の結果}\\
+\midrule
+任意の共通集合 & $O(N^\omega)$ （系4） & $\oo(N^\omega)$（全重みを0）\\
+最大重みの値 & $O(WN^\omega)$ （定理5） & $\oo(WN^\omega)$（復元後に加算）\\
+最大重みの集合 & $O(WN^{\omega+1})$ （系6） & $\oo(WN^\omega)$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\mini{既存の欄は十分大きな体での体演算数です。今回の欄は任意の共通体での非一様な算術・比較プログラムの実行経路長です。$\omega$ は正方行列積の計算量の指数、$\oo$ は対数因子を省いた表記です。}
+
+Matoya による\href{https://hexagonmath.org/2612.04675v2}{別の決定的な手法}は、対角成分が零の交代行列に対し、重みの大きさに依存しない $O(m^5)$ の演算数を保証します。ここで $m$ は補助要素を含む大きさです。今回の利点は、小さい整数重みで行列積に近い計算量になることです。
+
+\refp{第1.1～1.3節、表1。直接の比較対象は STACS 2025 の論文の 62:7～62:8 頁です。}
+\pagehead{03}{行列式の符号化}{利得を損失に、損失を次数に変える}
+
+\sub{負の重みをどう扱うか}
+集合の大きさが一定でないので、すべての重みに同じ定数を足すと最適解が変わり得ます。そこで負の重みを持つ添字を $H_-$ に集め、その添字の採否だけを反転します。
+\[
+ X=Z\sd H_-,\qquad S_i=\widehat S_i\sd H_-,\qquad
+ L(X)=\sum_{e\notin X}|w_e|.
+\]
+$X\sd S_i=Z\sd\widehat S_i$ なので、検査する主小行列は変わりません。正の重みの総和を $P_+$ とおくと、利得は $w(Z)=P_+-L(X)$ です。従って、これからは $X$ の損失 $L(X)$ を小さくすることだけを考えます。
+
+例えば利得が $(1,-3)$ で、空集合か二人組のどちらかしか選べないとします。空集合のほうが2だけ有利です。両方に2を足すと二人組のほうが2だけ有利になります。上の変換なら、空集合に対応する $X=\{2\}$ の損失は1、二人組に対応する $X=\{1\}$ の損失は3となり、元の順位が保たれます。
+
+\sub{三角形では何が起こるか}
+1ページ目の例に戻ります。二つの行列は同じで、ツイストは空です。各頂点を外す費用を次数に移し、係数にラベル $\alpha_i$ を置きます。
+\[
+ A=\begin{pmatrix}0&1&1\\-1&0&1\\-1&-1&0\end{pmatrix},
+ \qquad D=\mathrm{diag}(\alpha_1z^3,\alpha_2z^2,\alpha_3z^2).
+\]
+実際に6行6列の行列式を展開すると、次の式になります。
+\[
+ D_*=\det\begin{pmatrix}A&D\\-D&A\end{pmatrix}
+  =\bigl(\alpha_1\alpha_2\alpha_3z^7-\alpha_1z^3
+                 -(\alpha_2+\alpha_3)z^2\bigr)^2 .
+\]
+括弧の中の $z^7$ は全員を外す場合、$z^3$ は1を外す場合です。最適な2組はどちらも損失が2で、同じ $z^2$ の項に現れます。外側の二乗があるため、行列式で見るべき次数は4です。
+
+\tagline{多項式の0でない項のうち、最も低い次数を「位数」$\nu$ と呼びます。零多項式では $\nu(0)=\infty$ とします。例では $\alpha_2+\alpha_3\ne0$ なら $\nu(D_*)=4$ です。}
+
+\sub{同点の解が消えることがある}
+7元体で $\alpha=(1,1,-1)$ を選ぶと、二つの最適解が打ち消し合い、位数は6になります。最適解を一意にするために重みを大きく変えると、取り扱う多項式の次数も増えます。ラベルを係数に置く利点は、重みが決めた次数を保ったまま、打ち消しの確率だけを小さくできる点にあります。
+
+\refp{第2.1節、第3.1節。式(2)は \en{Delta.Example.triangle\_formula} でも検査できます。}
+\pagehead{04}{復元の原理}{一度の乱択で最後まで決められる理由}
+
+\sub{一つの要素に対応する二行を残す}
+各要素の状態を「採用」「不採用」「未決定」の三つに分けます。状態ごとに二行を選び、未決定なら採用側と不採用側の和を使います。すべての要素を決めると、行列式は二つの主小行列式と、不採用の要素から来る $\prod_{e\notin X}\alpha_e^2 z^{2|w_e|}$ の積になります。従って、最後まで行列式が零にならなければ、実行可能で、位数はちょうど $2L(X)$ です。
+
+具体的には、二つの行列を対角ブロックに置いた行列を $A$、反転する添字を示す対角行列を $P$ とし、$U=(I-P)A+P$、$V=PA+(I-P)$ とおきます。採用なら $U$ の対応する二行を取り、不採用なら $V$ のその二行を入れ替え、順に $\alpha_e z^{|w_e|}$ と $-\alpha_e z^{|w_e|}$ を掛けます。
+
+いま一つの要素 $e$ だけについてラベルを $x$ とし、他の状態とラベルを固定します。二行を変えるので、未決定の行列式は $x$ の二次以下の式です。
+\[
+ q(x)=\underbrace{a}_{\text{採用}}+bx+\underbrace{dx^2}_{\text{不採用}} .
+\]
+両端の項だけを比較するのは、一般の二次式には使えない方法です。例えば $z^2+x+z^2x^2$ に $x=1$ を代入すれば、両端の位数は2、全体の位数は0です。中央の項だけが良い値を作っています。
+
+\sub{行列の対称性が中央の項を制御する}
+この問題では、逆対称性から $b^2=4ad$ が導かれます。残りの行が独立なら、その右核は二次元です。その基底で二行を見直すと、恒等式は $2\times2$ 行列の計算に帰着します。従属なら三つの係数がすべて零です。
+
+$(bx)^2=4a(dx^2)$ なので、中央の項だけが両端より低い位数を持つことはありません。標数2では $b=0$ です。どの体でも
+\[
+              \min\{\nu(a),\,\nu(dx^2)\}\le\nu(q(x))
+\]
+が成り立ちます。従って、毎回両端を比較して小さい位数の方を選べば、位数を増やさずに全要素を決められます。
+
+\tagline{最小損失を $L_*$ とします。最初の位数が $2L_*$ なら、最後の位数は $2L_*$ 以下です。ところが最後は実行可能なので $2L_*$ 以上です。従って、復元された解は最適です。}
+
+最適値を知る必要がないのはこのためです。乱択の成否を評価するのも、最初の行列式の一度だけで済みます。途中で悪い選択をする確率を、全探索状態について足し合わせる必要はありません。
+
+\refp{第3.2節の補題3と系4。採用と不採用が同じ位数なら、どちらを選んでも構いません。}
+\pagehead{05}{再帰の構造}{比較に必要な列だけを残す}
+
+\sub{決める範囲を半分にすると、行列の幅も半分になる}
+未決定の $k$ 要素だけを動かすことにします。他の行を $G$ にまとめ、変わる $2k$ 行を $H$ とします。行列全体を正則にする候補が一つでもあれば、$G$ は行フルランクで、右核の次元は $2k$ です。右核の基底を列に並べた行列を $W$、$G$ の右逆行列を $T$ とおくと
+\[
+ \begin{pmatrix}G\\H\end{pmatrix}
+ \begin{pmatrix}T&W\end{pmatrix} =
+ \begin{pmatrix}I&0\\HT&HW\end{pmatrix}.
+\]
+従って $\det(HW)$ は元の行列式の $\det[T\ W]$ 倍です。この因子は零でなく、$H$ をどう選んでも同じです。しかも $HW$ は $2k$ 行 $2k$ 列です。
+
+\tagline{圧縮前に位数が4だった候補が、圧縮後に3になることもあります。全候補が同じだけずれるため、必要な大小関係は保たれます。元の位数を再計算する必要はありません。}
+
+\sub{先に左を決め、その答えを右に渡す}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,
+ cell/.style={minimum width=3cm,minimum height=.75cm,inner sep=2pt,font=\sffamily\small},
+ flow/.style={draw=slate,line width=.75pt,-{Stealth[length=4pt]}},
+ answer/.style={draw=sea,line width=1.05pt,-{Stealth[length=5pt]}}]
+ \node[cell,fill=ink!7] (l) at (-1.52,0) {左は未決定};
+ \node[cell,fill=ink!7] (r) at (1.52,0) {右も未決定};
+ \node[cell,fill=sea!9,text=sea] (a) at (-5.16,-1.9) {左を解く};
+ \node[cell,fill=black!5] (b) at (-2.12,-1.9) {右は未決定};
+ \node[cell,fill=black!5] (c) at (2.12,-1.9) {左は決定済み};
+ \node[cell,fill=sea!9,text=sea] (d) at (5.16,-1.9) {右を解く};
+ \draw[flow] (l.south) -- (-3.64,-1.43);
+ \draw[flow] (r.south) -- (3.64,-1.43);
+ \node[anchor=east,text=slate,font=\small] at (-3.33,-.81) {1. 右の行で圧縮};
+ \node[anchor=west,text=slate,font=\small] at (3.33,-.81) {2. 左の行で圧縮};
+ \draw[answer] (a.south) -- (-5.16,-3.04) -- (2.12,-3.04) -- (c.south);
+ \node[fill=white,text=sea,font=\sffamily\small] at (-1.55,-3.04) {左の採否だけを渡す};
+\end{tikzpicture}
+\end{center}
+
+\begin{enumerate}
+\item 右の行には、両候補の和を置きます。その右核で左を圧縮し、再帰的に左の採否を決めます。この時点で、左を決めても行列式は零になっていません。
+\item 親の行列に戻ります。いま決めた採否に従って左の行を置き、その右核を改めて求めて、右を圧縮します。ここで左の子の列を流用すると、座標が合いません。
+\item 残りが一要素になったら、採用側と不採用側の二つの $2\times2$ 行列式の位数を比較します。
+\end{enumerate}
+
+両側を独立に解いて解を合わせると、1ページ目と同じ両立性の問題が残ります。二度目の圧縮に一度目の選択を反映させるのが要点です。
+
+\refp{第4.1節、図3、アルゴリズム1。圧縮の等式は有理関数体上で証明し、計算には多項式を使います。}
+\pagehead{06}{成功確率}{打ち消しを起こす値は高々一つ}
+
+\sub{7元体の例を数え切る}
+三角形で最小の項が残る条件は $\alpha_2+\alpha_3\ne0$ でした。$\alpha_2$ を固定すると、悪い $\alpha_3$ は $-\alpha_2$ だけです。各ラベルを7元体から一様独立に選び、頂点1から順に決めると、全 $7^3=343$ 通りは次のように分かれます。
+\begin{center}\small
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lrrl@{}}
+\toprule
+\key{ラベルの条件} & \key{個数} & \key{最初の位数} & \key{この試行で得る答え}\\
+\midrule
+$\alpha_2+\alpha_3\ne0$ & $294$ & $4$ & 利得5の最適解\\
+$\alpha_2+\alpha_3=0,\ \alpha_1\ne0$ & $42$ & $6$ & 利得4の実行可能解\\
+$\alpha_2+\alpha_3=0,\ \alpha_1=0$ & $7$ & $\infty$ & 候補なし（\en{none}）\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\sub{一般の場合の数え方}
+最適解の中から、真部分集合に最適解を含まない $X_*$ を一つ固定します。これは証明のための選択です。$k=|X_*|$、$r=2L(X_*)$、ラベルの候補数を $Q$ とします。
+
+\begin{enumerate}
+\item まずすべての採否を $X_*$ に固定し、不採用のラベルは仮に1とします。採用した要素を一つずつ未決定に戻します。その要素を外すと $X_*$ の真部分集合しか残らず、最適解はありません。従って不採用側の位数は $r$ より大きく、中央の項も同様です。採用側の次数 $r$ の係数はどのラベルでも残ります。
+\item 残る不採用の要素を一つずつ未決定に戻します。今度は最低次数 $r$ の係数が $A+Bx+Dx^2$ で、$D\ne0$、$B^2=4AD$ です。相異なる根 $u,v$ があれば $D^2(u-v)^2=0$ となり矛盾します。各段階で少なくとも $Q-1$ 通りを使えます。
+\end{enumerate}
+したがって、最適な位数を保つラベルは少なくとも $Q^k(Q-1)^{N-k}$ 通りです。三角形では $k=2$ なので、この下界は実際の294通りに一致します。
+
+\sub{重みが0でも成り立つ理由}
+真部分集合に最適解を含まない、という条件は重要です。二つの行列をともに $\left(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\right)$ とし、ツイストは空、重みは両方0とします。全体集合も空集合も最適です。もし全体集合を $X_*$ に選ぶと下界は $Q^2$ になってしまいますが、実際の行列式 $(1-\alpha_1\alpha_2)^2$ は $(1,1)$ で零になります。空集合を選べば矛盾は起きません。
+
+\tagline{1試行で最適な位数を失う確率は高々 $1-(1-1/Q)^{N-k}$ です。これは $N/Q$ 以下なので、$Q\ge2N$ とすれば半分以下です。試行を独立に繰り返し、実際の利得で最良の答えを残します。}
+
+\refp{第3.3節の命題5と第11節。実験は \en{python3 examples/triangle.py} で再現できます。}
+\pagehead{07}{計算量の核心}{列数と次数を別々に管理する}
+
+\sub{重い要素が一つだけなら}
+$N$ 要素のうち一つの重みが $N$、残りが1とします。$2N$ 本の列すべてに最高次数 $N$ を割り当てると、次数上限の合計は $2N^2$ です。しかし本当に必要な重みの合計は $2N-1$ にすぎません。この差が計算時間に現れます。
+
+そこで、行列の幅が一時的に増えても、重みを表す単項式の置き場所を限定します。ツイストを処理した定数行列を $U,V$、単項式をペアごとに置いた行列を $Y$ とします。未決定の行列 $U+YV$ を最初から作ると、重い要素の次数が多数の列に広がります。代わりに
+\[
+ \det\begin{pmatrix}I&-V\\Y&U\end{pmatrix}=\det(U+YV)
+\]
+を使います。左側の行列では、各要素の重みが影響する列は高々二本に収まり、次数上限の合計は $2\sum_e|w_e|$ で済みます。
+
+\sub{圧縮しても次数の予算を増やさない}
+元の列の上限を $s_i$、圧縮後の上限を $t_j$ とします。核の基底 $W$ を次の条件を満たすように作ります。
+\[
+ W_{ij}\ne0\ \Longrightarrow\ s_i+\deg W_{ij}\le t_j,\qquad
+             \sum_j t_j\le \sum_i s_i .
+\]
+前の行列に右から $W$ を掛けても、各積の次数は対応する $t_j$ 以下です。この条件は圧縮のたびに引き継げます。
+
+実際の核計算では、行数を $r$、$S=\sum_i s_i$ として $h=\lfloor2S/r\rfloor+1$ を選びます。低い $h$ 個の係数を消すと、上限が $h$ 未満の列では、すべての係数が消えています。これで核の一部が確定し、未解決の列は高々 $3r/2$ 本です。ここで行を半分に分けて再帰します。
+
+\sub{多項式の長さをそろえる}
+長い列は、平均の次数上限に合わせた長さで切り分けます。左の行列の列を切るときに外した $z$ のべきは、右の行列の対応する行に移します。上の不等式のおかげで、右の出力列の上限は超えません。列数を高々定数倍に広げるだけで、長さのそろった多項式行列の積にまとめられます。
+
+\sub{同じ深さの計算量を合計する}
+$\Lambda=N+\sum_e |w_e|$ とおきます。残り $k$ 要素の節点で行う圧縮は、次数の偏りを分割して吸収することで $\oo(N^{\omega-2}k\Lambda)$ で済みます。同じ深さの節点について $k$ の合計は高々 $N$ です。深さは対数なので、全体は $\oo(N^{\omega-1}\Lambda)$ に収まります。
+
+\refp{第4.2節と第7～8節。核の構成は補題10、列ごとの次数が偏った積は補題12です。}
+\pagehead{08}{射影と応用}{表に出ない補助要素も同時に復元する}
+
+\sub{同じ公開部分に、別々の証拠が必要な場合}
+左右の行列が共通要素 $E$ に加えて、それぞれ専用の補助集合 $X_1,X_2$ を持つ場合を考えます。評価するのは $Z\subseteq E$ の利得だけですが、左では $Z\sqcup U_1$、右では $Z\sqcup U_2$ が実行可能になる $U_i\subseteq X_i$ を探さなければなりません。この私有部分を隠して公開部分だけを見る操作を射影と呼びます。
+
+例えば公開要素が一つ、各側にその要素の相手が一つずつある場合、公開要素を選ぶには両方の相手が必要です。どちらの相手にも重みを与える必要はありません。
+
+\sub{共有する補助要素を一つ加える}
+両方の行列を $E\sqcup X_1\sqcup X_2\sqcup\{h\}$ 上に広げます。各側の空いた部分、すなわち相手側の補助集合と $h$ の上に、次の行列を置きます。
+
+\begin{itemize}
+\item 標数が2なら単位行列です。この体では逆対称性を満たし、どの主小行列も正則です。
+\item それ以外では対角を0、上三角を1、下三角を $-1$ とします。どの偶数サイズの主小行列も行列式が1です。最初の二行二列をピボットにすると残りの行列が変化しないので、二つずつ取り除いて確かめられます。
+\end{itemize}
+
+各側で元のツイストが奇数サイズのときだけ $h$ も反転します。実行可能な三つ組があれば、$h$ の採否を $|Z|+|U_1|+|U_2|$ の偶奇とすればよく、標数が2でない場合には両方の追加ブロックが同時に偶数サイズになります。
+
+\sub{列のペアを選ぶ応用}
+三次元の標準基底を使い、次の三組にそれぞれ利得を与えます。
+\[
+       (e_1,e_2):5,\qquad (e_3,e_1):8,\qquad (e_2,e_2):13.
+\]
+選んだ列全体が一次独立になるようにします。最も高い13の組は同じ列を二本含みます。二組を同時に選ぶと三次元に四本の列が必要です。従って答えは2組目で、利得は8です。独立性を示す小行列には1行目と3行目を使えます。
+
+列を並べた行列を $D$ とし、片側に $\left(\begin{smallmatrix}0&D^{\mathsf T}\\-D&0\end{smallmatrix}\right)$ を使います。選んだ列と同数の行を補助要素として選ぶと、主小行列式は対応する小行列式の二乗です。もう片側ではペアの片割れだけを選ぶことを禁じます。これで、最適なペアとその独立性を示す行番号が一度の呼び出しで得られます。実装例は添字を0から数えるので、列は $(2,3)$、行は $(0,2)$ と表示されます。
+
+\mini{元の要素と補助要素を合わせて $m=|E|+|X_1|+|X_2|+1$ とすると、元の上界の $N$ を $m$ に置いた費用に高々 $6m$ を加えれば十分です。}
+
+\refp{第5節の系9と第5.1節。実験は \en{python3 examples/projected.py} で再現できます。}
+\pagehead{09}{形式証明}{主定理が保証する範囲}
+\label{endguide}
+\sub{プログラムを先に固定する}
+Lean の主定理は \en{Delta.weighted\_delta\_intersection} です。有限な添字型、体、正の定数 $c$ と、正方行列積の費用保証を固定すると、次の順序で主張が成り立ちます。
+\[
+       \exists M,\quad \forall I,\quad
+       \mathrm{Solves}\bigl(M,I,c,\mathcal B(N,\Lambda(I))\bigr).
+\]
+$M$ がプログラム、$I$ が入力です。行列の各成分、ツイスト、整数重み、乱数列は、プログラムを決めた後から与えます。実行結果と費用を同じ命令列の同じ分岐から計算します。$\Lambda$ が全列挙の費用を超えれば、全候補を調べても上界に収まります。それ以下では重みの範囲が有限なので、どんな整数重みでも、同じ有限の木で扱えます。
+
+\begin{center}\small
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+\key{条件} & \key{保証されること}\\
+\midrule
+どの乱数列でも & 返した集合は必ず実行可能。費用は上界以内。\\
+共通集合が存在しない & すべての乱数列で \en{none} を返す。\\
+共通集合が存在する & 確率 $1-(N+1)^{-c}$ 以上で最適解を返す。\\
+要素がない & 費用1で空集合を返す。\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\sub{小さい体でも使える理由}
+体の元が少ないときは、素体上の既約多項式を用意し、ラベルを行列で表します。多項式が入力体上で分解しても、各根に対応する成分を行列で追跡します。零判定で答えが分かれたら、一致する成分をまとめて一つの分岐を最後まで実行します。まだ処理していない成分で、同じラベルの計算をやり直します。実際に根を求める必要はありません。設定と再試行の費用も含まれます。
+
+\tagline{費用は非一様な算術・比較プログラムの実行経路長です。木そのものを生成する時間や記述の長さ、整数のビット演算量は含みません。正方行列積は通常法と Strassen 法でも個別に証明しています。}
+
+\sub{自分で確かめるには}
+\begin{tabular}{@{}ll@{}}
+\en{bash scripts/verify.sh} & Lean のビルド、公理監査、回帰例、再検査\\
+\en{python3 examples/triangle.py} & 7元体で343通りのラベルを全列挙\\
+\en{python3 scripts/build-paper.py} & 英語論文と投稿用ソースZIPを再生成
+\end{tabular}
+
+\mini{和文解説は英語原稿の理解を補うための資料です。Python は例の再現に使います。証明の対象は Lean で定義されたプログラムです。原論文・形式化・本解説の作成に OpenAI Codex を使用しました。}
+\refp{第9～11節。検証の対象と依存公理はリポジトリの \en{VERIFICATION.md} に記載しています。}
+\end{document}

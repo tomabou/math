@@ -1,0 +1,8 @@
+n=2 p=2 loops=True input_pairs=1024 root_labels=4096 quadratics=12288 with_mixed_term=0 feasible=916 tight=916 distinct_tables=16 OK
+n=2 p=3 loops=False input_pairs=144 root_labels=1296 quadratics=2592 with_mixed_term=128 feasible=68 tight=68 distinct_tables=9 OK
+n=2 p=5 loops=False input_pairs=400 root_labels=10000 quadratics=12000 with_mixed_term=1024 feasible=196 tight=196 distinct_tables=25 OK
+n=3 p=2 loops=False input_pairs=4096 root_labels=32768 quadratics=442368 with_mixed_term=0 feasible=1832 tight=1799 distinct_tables=31 OK
+n=3 p=3 loops=False input_pairs=46656 root_labels=1259712 quadratics=11337408 with_mixed_term=668544 feasible=22728 tight=21816 distinct_tables=81 OK
+regressions=6 seeded_weighted_cases=72 OK
+n=2 p=2 loops=True instances=9216 label_trials=36864 good=20816 returned=21592 feasible_suboptimal=512 initializations=85776 OK
+n=2 p=3 loops=False instances=1296 label_trials=11664 good=4153 returned=4281 feasible_suboptimal=128 initializations=15345 OK

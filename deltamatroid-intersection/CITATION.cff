@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: Please cite the paper and specify the exact revision of the Lean sources used.
+title: Fast Witness Recovery for Weighted Linear Delta-Matroid Intersection
+type: software
+version: 0.1.0
+authors:
+- family-names: Matoya
+  given-names: Kazuki
+  orcid: https://orcid.org/0009-0003-6714-827X
+repository-code: https://github.com/tomabou/deltamatroid-intersection
+keywords:
+- delta-matroid intersection
+- linear matroid parity
+- randomized algorithms
+- polynomial matrices
+- formal verification
+- Lean 4
+preferred-citation:
+  type: unpublished
+  title: Fast Witness Recovery for Weighted Linear Delta-Matroid Intersection
+  authors:
+  - family-names: Matoya
+    given-names: Kazuki
+    orcid: https://orcid.org/0009-0003-6714-827X
+  year: 2026
+  url: https://hexagonmath.org/2612.09200
+  notes: Hexagon preprint 2612.09200. Lean source revision 9b5e57bc60f285f3674bad76a0fd12a35676eee5.

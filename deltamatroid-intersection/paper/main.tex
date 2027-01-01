@@ -1,0 +1,2009 @@
+% Compile with pdfLaTeX (three runs resolve the internal links).
+% Article, figures, algorithms and bibliography are all in this file.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.92]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+
+\usepackage{microtype}
+\usepackage{geometry}
+\usepackage{array,booktabs,enumitem,needspace,titlesec,fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\definecolor{ink}{HTML}{122F42}
+\definecolor{sea}{HTML}{00685F}
+\definecolor{muted}{HTML}{475D6C}
+\definecolor{hair}{HTML}{A4B7BA}
+\definecolor{rust}{HTML}{994514}
+\usepackage[unicode,colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+  bookmarksnumbered=true,pdfdisplaydoctitle=true,
+  pdftitle={Fast Witness Recovery for Weighted Linear Delta-Matroid Intersection},
+  pdfsubject={Randomized algorithms for combinatorial optimization},
+  pdfauthor={Kazuki Matoya},
+  pdfkeywords={linear delta-matroid, intersection, polynomial matrix, Lean 4}]{hyperref}
+\usepackage{bookmark}
+\ifdefined\pdfinfoomitdate \pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid \pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo \pdfsuppressptexinfo=15\fi
+\input{glyphtounicode}
+\pdfgentounicode=1
+\newtheoremstyle{statement}{8pt plus 2pt minus 2pt}{8pt plus 2pt minus 2pt}
+  {\itshape}{}{\bfseries\color{ink}}{.}{.5em}
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\upshape(#3)}}
+\theoremstyle{statement}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{\color{ink}#1.}\enspace}
+\setlist{leftmargin=1.75em,topsep=4pt,itemsep=3pt,parsep=0pt}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.25em}
+\linespread{1.04}
+\raggedbottom
+\clubpenalty=9000 \widowpenalty=9000 \displaywidowpenalty=9000
+\newcommand{\F}{\mathbb F}
+\newcommand{\K}{\mathbb K}
+\newcommand{\Lrat}{\mathbb K(z)}
+\newcommand{\Rpol}{\mathbb K[z]}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\dt}{\mathbin{\triangle}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\costB}{\mathcal B}
+\newcommand{\state}{\sigma}
+\newcommand{\fr}{\mathsf{free}}
+\newcommand{\ke}{\mathsf{in}}
+\newcommand{\dr}{\mathsf{out}}
+\newcommand{\fail}{\mathsf{none}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\mass}[1]{\lvert #1\rvert_1}
+\newcommand{\ord}{\nu}
+\newcommand{\alg}[1]{\text{\normalfont\scshape #1}}
+\newcommand{\eqby}[1]{\text{\normalfont\small #1}}
+% Enable the link only when readers can access the companion repository.
+\newif\ifrepositoryonline
+\repositoryonlinetrue
+\newcommand{\companion}{%
+  \ifrepositoryonline
+    \href{https://github.com/tomabou/deltamatroid-intersection}{\nolinkurl{tomabou/deltamatroid-intersection}}%
+  \else
+    \nolinkurl{tomabou/deltamatroid-intersection}%
+  \fi}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\hxp}[1]{\href{https://hexagonmath.org/#1}{\nolinkurl{hexagon:#1}}}
+\newcommand{\axp}[1]{\href{https://arxiv.org/abs/#1}{\nolinkurl{arXiv:#1}}}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\pick}{pick}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Bound}{Bound}
+\newcounter{procedure}
+\newenvironment{procedure}[2]{\par\medskip\noindent\begin{minipage}{\linewidth}
+   \refstepcounter{procedure}\label{#1}
+   {\color{sea}\hrule height .8pt}\vspace{5pt}
+   \noindent{\bfseries\color{sea}Algorithm \theprocedure}\quad\textbf{#2}\par
+   \vspace{4pt}{\color{hair}\hrule}\vspace{2pt}
+   \small\begin{enumerate}[leftmargin=2.1em,label=\textcolor{muted}{\arabic*},labelsep=.8em,
+                          itemsep=1.6pt,topsep=4pt]}
+   {\end{enumerate}\vspace{1pt}{\color{hair}\hrule}\end{minipage}\par\medskip}
+
+% Manuscript metadata. The date is the preparation date of this revision.
+\newcommand{\MSTitle}{Fast Witness Recovery for Weighted Linear Delta-Matroid Intersection}
+\newcommand{\MSPaperTitle}{Fast Witness Recovery for Weighted Linear Delta-Matroid Intersection}
+\newcommand{\MSDisplayTitle}{Fast Witness Recovery for Weighted\\Linear Delta-Matroid Intersection}
+\newcommand{\MSShortTitle}{Witness Recovery for Linear Delta-Matroid Intersection}
+\newcommand{\MSRecord}{Hexagon 2612.09200}
+\newcommand{\MSRecordLink}{https://hexagonmath.org/2612.09200}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.09200v1}{v1}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:proof}
+\newcommand{\MSProofURL}{https://github.com/tomabou/deltamatroid-intersection/tree/9b5e57bc60f285f3674bad76a0fd12a35676eee5}
+\newcommand{\MSProofID}{9b5e57bc60f2}
+\newcommand{\MSDeclaration}{Delta.weighted\_delta\_intersection}
+\newcommand{\MSProofFile}{https://github.com/tomabou/deltamatroid-intersection/blob/9b5e57bc60f285f3674bad76a0fd12a35676eee5/Delta/Main.lean\#L50}
+\newcommand{\MSTextWidth}{152mm}
+
+% BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% The single-file editions contain this block verbatim for offline compilation.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{Formal verification}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={en},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\fontfamily{lmr}\selectfont}
+\newcommand{\MSSans}{\fontfamily{lmss}\selectfont}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{Title and abstract}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{Contact}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}Abstract.}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{Theorem~\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{Proof sources \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Every vertex of a triangle with profits $3,2,2$ belongs to some optimal pair. Yet choosing the two vertices worth $2$ gives $4$ instead of $5$. For two linear delta-matroids on $N>0$ elements over any common field, we recover a maximum-weight common feasible set with high probability whenever one exists. We allow signed integer weights. One random labeling guides an entire trial, avoiding up to $N$ separate optimizations. If square products of order $b$ cost $O(b^\omega)$ with $\omega\ge2$, every tape uses $\widetilde O(N^{\omega-1}(N+\sum_e |w_e|))$ unit-cost operations in a nonuniform arithmetic and comparison model. Unit weights give $\widetilde O(N^\omega)$. Every returned set is feasible. An unlucky trial can return a suboptimal set or report failure on a feasible input. For projections we count both private dimensions and one extra index and recover both witnesses. Lean 4 verifies feasibility, success probability and worst-case cost.
+\end{abstract}
+\MSGuide{Follow the triangle in Section~\ref{sec:idea}, then see Section~\ref{sec:projected} for projection and Section~\ref{sec:proof} for the Lean proof.}
+
+\section{Introduction}\label{sec:intro}
+On four vertices let the red graph have edges $12,34$ and the blue
+graph edges $13,24$. They share no edge, yet both can pair all four
+vertices. Suppose now that each vertex
+has a profit. Which set of vertices of largest total profit can be paired
+in \emph{both} graphs, allowing the partners to change with the color?
+
+This question already appears in the principal minors of two matrices.
+For a forest, orient every edge and put $1$ and $-1$ in the two
+corresponding positions of its adjacency matrix, with zeros elsewhere.
+The principal minor on $Z$ is nonzero exactly when the forest induced by
+$Z$ has a perfect matching. Indeed, a contributing permutation has only
+transpositions, and two distinct perfect matchings would give a cycle.
+For general graphs the analogous statement uses independent
+indeterminates in the Tutte matrix~\cite{KW}. Thus the object that must
+survive both tests is a \emph{set of indices}. It can be considerably
+less obvious how to choose that set than how to test it.
+
+Even knowing the optimum and which elements occur in \emph{some}
+optimum leaves a compatibility problem. Take the same triangle on both
+sides, with profits $3,2,2$ (Figure~\ref{fig:choices}). The optimum is five. Every vertex occurs in
+an optimum, but the two vertices of profit two cannot be used together
+at that value. A search must remember earlier choices. Recomputing the
+optimum after each choice solves this problem at the price of up to one
+full optimization per vertex. We show how to retain precisely the
+comparisons that are needed as the choices accumulate.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+   dot/.style={circle,minimum size=.44cm,inner sep=0pt,font=\small\bfseries},
+   selected/.style={dot,draw=sea,text=white,fill=sea},
+   other/.style={dot,draw=hair,text=muted,fill=white}]
+\foreach \offset/\i/\j/\k in {-4.65/1/2/3,0/1/3/2,4.65/2/3/1}{
+ \begin{scope}[shift={(\offset,0)}]
+   \coordinate (1) at (0,1.10);
+   \coordinate (2) at (-1.04,0);
+   \coordinate (3) at (1.04,0);
+   \draw[hair,thin,densely dashed] (1)--(2)--(3)--cycle;
+   \draw[sea,line width=1.35pt] (\i)--(\j);
+   \node[selected] at (\i) {\i};
+   \node[selected] at (\j) {\j};
+   \node[other] at (\k) {\k};
+   \ifnum\i=1
+      \node[font=\small,text=ink] at (0,-.59) {$3+2=\mathbf{5}$};
+   \else
+      \node[font=\small,text=ink] at (0,-.59) {$2+2=4$};
+   \fi
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{The three nonempty feasible sets. Solid edges indicate the
+chosen pairs. Vertices $2$ and $3$ each occur in an optimum, but
+choosing them together costs one unit of profit.}
+\label{fig:choices}
+\end{figure}
+
+\subsection{The problem and the result}\label{sec:result}
+A delta-matroid is a nonempty family of subsets of a finite set $E$
+satisfying symmetric exchange. For feasible $X,Y$ and $e\in X\dt Y$
+there is $f\in X\dt Y$, possibly $e$ itself, for which
+$X\dt\{e,f\}$ is feasible~\cite{Bouchet}. Here $\dt$ denotes symmetric
+difference. In a linear presentation, a matrix $A$ with $A\tr=-A$ and
+a \emph{twist} $\widehat S\subseteq E$ represent the family
+\[
+ \mathcal F(A,\widehat S)=
+ \{Z\subseteq E:\det A[Z\dt\widehat S]\ne0\},
+ \qquad \det A[\varnothing]=1.
+\]
+Brackets denote principal submatrices. We allow an arbitrary diagonal
+in characteristic two. We call a skew-symmetric matrix with zero
+diagonal \emph{alternating} in all characteristics. The proofs use
+only the displayed test and the transpose identity.
+
+The input consists of two such presentations $(A_i,\widehat S_i)$ over
+a common field $\F$, and weights $w:E\to\Z$. Write $N=|E|$ and
+$\Lambda=N+\sum_{e\in E}|w_e|$. We seek $Z$ in the intersection
+maximizing $w(Z)=\sum_{e\in Z}w_e$. If the intersection is empty the
+correct answer is $\fail$.
+
+\begin{theorem}[Weighted witness recovery]\label{thm:main}
+Fix $c>0$. Suppose square products of order $b\ge1$ over $\F$ cost
+at most $Cb^\omega$ primitive operations, including output, for
+$\omega\ge2$ and $C\ge0$. For each $E$ and $\F$ there is a single
+finite randomized arithmetic and comparison program for all the above
+inputs. For $N>0$ it has the following guarantees.
+\begin{enumerate}
+\item Every set returned is common feasible. On an infeasible input the
+answer is always $\fail$.
+\item With probability at least $1-(N+1)^{-c}$ the answer is correct,
+including optimality on feasible inputs.
+\item On every random tape, the cost is at most
+\begin{equation}\label{eq:bound}
+ \costB(N,\Lambda)=
+ 12\cdot10^{14}\ceil c\,(C\,40^{\omega-2}+2)\,
+ N^{\omega-1}\Lambda\,
+ \bigl(\ceil{\log_2(\Lambda+1)}+7\bigr)^{32}.
+\end{equation}
+\end{enumerate}
+At $N=0$ the program returns the empty set at cost one.
+\end{theorem}
+
+The soft bound is $\softO(N^{\omega-1}\Lambda)$ for fixed $c,C,\omega$.
+For $|w_e|\le W$ this gives $\softO((1+W)N^\omega)$ and for unit
+weights it gives $\softO(N^\omega)$. The distinction between total and
+maximum weight matters. One weight of magnitude $N$ and $N-1$ unit
+weights still give $\Lambda<3N$. The square-product hypothesis is
+concrete. The accompanying proofs instantiate it with $(\omega,C)=(3,17)$
+and $(\log_2 7,387)$ using ordinary and Strassen
+multiplication~\cite{Strassen}. No attainment of an infimum of
+exponents is presumed.
+
+\lead{The scope of the claim}
+We count scalar field operations and zero tests, weight arithmetic and
+comparisons, and individual accesses. Random bits and output are
+charged. A program is a \emph{nonuniform} decision tree. Its path
+length is bounded, and its construction time and description size are
+outside the model. The program precedes the matrices, twists, all
+integer weights and the tape. Section~\ref{sec:assembly} explains why
+a finite tree suffices even for unbounded weights. This is a
+pseudopolynomial arithmetic bound. It gives neither a uniform RAM
+implementation nor a bit-complexity bound. On a feasible instance an
+unlucky tape may produce $\fail$ or a suboptimal feasible set. A lone
+$\fail$ therefore does not certify infeasibility.
+
+\lead{Private indices}
+In a projected presentation the two matrices may also have their own
+private indices $X_1,X_2$. A public set $Z$ must have an extension
+$Z\sqcup U_i$ in each family, with $U_i\subseteq X_i$.
+Corollary~\ref{cor:projected} returns all three sets in one call with
+$m=N+|X_1|+|X_2|+1$ in place of $N$, at an additional cost of at most
+$6m$. We include the private dimensions even if the public set is small.
+
+\subsection{Why recovering a witness has been difficult}\label{sec:history}
+Bouchet's theory~\cite{Bouchet,BMatch} places bases, matchable vertex
+sets and their twists in a common framework. The change from one
+family to two is substantial. In a single alternating presentation one
+can optimize by finding a maximum-weight column basis in a
+contraction representation~\cite[Theorem~2]{KW}. Two families can
+already impose a parity constraint on a linear matroid.
+
+To see this, take a full-row-rank representation $[I\ D]$ with basis
+columns $R$. Use
+\[
+ A_1=\begin{pmatrix}0&D\\-D\tr&0\end{pmatrix},\qquad
+ \widehat S_1=R,\qquad
+ A_2=\bigoplus_{\{i,j\}\in\Pi}\begin{pmatrix}0&1\\-1&0\end{pmatrix},
+ \qquad\widehat S_2=\varnothing ,
+\]
+where $\Pi$ partitions the columns into pairs. The first test says
+that the columns entering $R$ replace equally many leaving columns
+through a nonsingular submatrix of $D$. The second says that no pair
+is broken. The common sets are exactly the parity bases. Putting each
+pair's profit on just one endpoint preserves its value. This also
+illustrates the role of actual output. A parity basis identifies a
+collection of pairs that can be used together. Allowing private rows
+also lets us find an independent union of pairs of unrestricted size and a
+minor certifying its independence (Section~\ref{sec:pairs}).
+
+Geelen, Iwata and Murota~\cite{GIM} developed an augmenting algorithm
+for linear delta-matroid parity. A direct sum of two presentations
+with corresponding elements paired expresses common feasibility as
+parity. Kakimura and Takamatsu~\cite{KT} asked how large a matching can be
+when its covered vertices must be feasible in a projected linear
+delta-matroid. They gave algorithms for special cases. In the language
+of intersection, a matching of size $k$ respecting the constraint gives
+a common set of size $2k$ with the graph's matching delta-matroid,
+and conversely. Koana and
+Wahlstr\"om~\cite{KW,KWfull} separated three tasks that can easily be
+confused here. They found arbitrary witnesses by fast algebraic
+updates, encoded the optimum in a polynomial, and obtained optimal
+witnesses by self-reduction. They asked whether the last step could avoid a factor
+of $N$~\cite[p.~62:8]{KW}. Table~\ref{tab:history} locates the
+improvement in the search bound.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Comparison on unprojected alternating matrices of order $N$
+with weights in $\{1,\ldots,W\}$. The first three rows count field
+operations in the STACS paper~\cite{KW}. The last counts primitive
+operations along a path of the nonuniform program in
+Theorem~\ref{thm:main}. The requested output is correct with high
+probability in all four rows.}
+\label{tab:history}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+Output & Operations & Field size & Reference\\
+\midrule
+Any common set & $O(N^\omega)$ & $\Omega(N^3)$ & \cite[Cor.~4]{KW}\\
+Optimum value & $O(WN^\omega)$ & $\Omega(N^2)$ & \cite[Thm.~5]{KW}\\
+Optimal set & $O(WN^{\omega+1})$ & $\Omega(N^2)$ & \cite[Cor.~6]{KW}\\
+\addlinespace[2pt]
+\textbf{Optimal set} & $\softO(WN^\omega)$ & any & Theorem~\ref{thm:main}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+There are two distinct obstacles to transferring fast feasibility
+search to this setting. First, during feasibility search one can
+preserve a nonzero determinant. For optimization a nonzero determinant
+may already have lost its extremal coefficient. Second, a subproblem
+on half the elements may still see nearly the entire degree of that
+polynomial. A recursive algorithm that charges the largest degree to
+every column can lose the same factor it set out to save.
+
+\Needspace{8\baselineskip}
+\subsection{Related approaches and the tradeoff}\label{sec:related}
+Harvey's recursive updates for matching and matroid
+problems~\cite{Harvey}, extended to linear matroid parity by Cheung,
+Lau and Leung~\cite{CLL}, provide a precedent for restricting work to
+the part of a matrix still under consideration. Over a rational
+function field the analogue of an inverse can accumulate large
+denominators. We work in coordinates given by a
+\emph{polynomial basis for the kernel of the fixed rows}. The common
+determinant factor introduced by this restriction need never be
+computed. Shifted kernel bases and multiplication with uneven degrees,
+as in Zhou, Labahn and Storjohann~\cite{ZLS} and Labahn, Neiger and
+Zhou~\cite[Theorems~2.1 and~2.5]{LNZ}, suggest how to control the cost. Our implementation
+only needs a basis over the fraction field and an upper bound on its
+total shifted degree.
+
+One might try to make the optimum unique by isolation~\cite{MVV}.
+For example, perturb each weight to $Mw_e+\varepsilon_e$ with
+$\varepsilon_e\in\{1,\ldots,2N\}$. Taking $M>2N^2$ preserves every
+strict comparison of original integer scores. In a polynomial
+encoding this direct implementation inflates the degrees even for
+unit weights. Our labels enter the \emph{coefficients} instead.
+Their role is to prevent complete cancellation at the optimum, and
+ties may persist throughout the search.
+
+Weighted graph matching admits specialized algebraic recovery
+techniques~\cite{CGS}. For exact matching and linear matroid parity,
+Sato and Yamaguchi~\cite{SY} use a matrix pencil to test many target
+values at once and study construction separately. Our comparison
+requires an \emph{extremal} coefficient. For instance, two elements
+of unit weight can produce $(1-z^2)^2$, with the exponent recording
+twice the omitted profit (Section~\ref{sec:count}). Its $z^2$
+coefficient over $\mathbb Q$ is nonzero, although it is impossible
+to omit exactly one element.
+
+Weight-independent algorithms address a different regime. Iwata and
+Kobayashi~\cite{IK} give a weighted linear matroid parity algorithm.
+For explicitly listed even delta-matroid constraints, Kolmogorov's
+preprint~\cite{Kolmogorov} treats a weighted edge constraint problem
+that includes two constraints joined by parallel edges. A list may
+have exponential size in the order of a matrix.
+
+\lead{Choosing a method for projected inputs}
+Both algorithms below return the public set and both private witnesses
+on success. Write $m=N+|X_1|+|X_2|+1$ for both rows. This is the size
+called $N$ in~\cite{Matoya}.
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Method & Weights & Operation bound\\
+\midrule
+Deterministic~\cite[Thm.~1.1]{Matoya} & Ordered field & $O(m^5)$\\
+Randomized, Corollary~\ref{cor:projected} & Signed integers &
+$\softO(m^{\omega-1}(m+\sum_{e\in E}|w_e|))$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The first method requires alternating matrices, certifies infeasibility
+on failure and uses $O(m^3)$ words. The second allows a nonzero diagonal
+in characteristic two. Its nonuniform path bound approaches the cost of
+matrix multiplication for small average weight magnitude. It gives no
+space bound. A feasible input can yield a suboptimal witness or $\fail$,
+as the triangle in Section~\ref{sec:idea} and its full enumeration
+in Section~\ref{sec:proof} illustrate for one trial.
+
+The next section gives the search idea with three vertices.
+Sections~\ref{sec:polar}--\ref{sec:recover} prove it for a fixed
+labeling and count the successful labelings.
+Section~\ref{sec:projected} handles private coordinates.
+The remaining sections construct the polynomial operations, simulate
+the labels over the input field, and account for the program.
+\section{How a value encoding can guide a search}\label{sec:idea}
+
+\subsection{Two tied solutions and one bad label}
+Return to the triangle with weights $(3,2,2)$. On both sides take
+\[
+ A_1=A_2=
+ \begin{pmatrix}0&1&1\\-1&0&1\\-1&-1&0\end{pmatrix},
+ \qquad \widehat S_1=\widehat S_2=\varnothing.
+\]
+Write $12$ for $\{1,2\}$ and similarly for other pairs. The feasible
+sets are $\varnothing,12,13,23$. Charge a \emph{loss} for each omitted
+vertex. The four losses are $7,2,2,3$, respectively. Attach a field
+label $\alpha_i$ to the omission of $i$, put $d_i=\alpha_i z^{w_i}$,
+and let $D=\diag(d_1,d_2,d_3)$. Direct expansion gives
+\begin{equation}\label{eq:triangle}
+ \det\begin{pmatrix}A_1&D\\-D&A_2\end{pmatrix}
+ =\bigl(d_1d_2d_3-d_1-d_2-d_3\bigr)^2 .
+\end{equation}
+The terms $-d_3$ and $-d_2$ record the omissions in $12$ and $13$.
+They occur at the same degree. The coefficient of $z^4$ is
+$(\alpha_2+\alpha_3)^2$. It can vanish even though both optimal
+minors are nonsingular. Over $\F_7$, exactly $7^2\cdot6=294$ of the
+$343$ labelings retain degree four. For each fixed $\alpha_2$, just
+one choice of $\alpha_3$ is bad, irrespective of $\alpha_1$.
+
+Let $\ord$ denote the least exponent with nonzero coefficient, with
+$\ord(0)=\infty$. To force vertex~1 in, set $d_1=0$. To force it out,
+keep only the part of degree two in $d_1$, including the factor $d_1^2$.
+The two determinants are $(d_2+d_3)^2$ and $d_1^2(d_2d_3-1)^2$.
+Choose the smaller order. Figure~\ref{fig:triangle} traces the
+consequence of this rule on two tapes.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+   every node/.style={font=\small},
+   edge/.style={draw=hair,line width=.7pt},
+   follow/.style={draw=sea,line width=1.15pt,-{Stealth[length=4.3pt]}},
+   state/.style={inner sep=3pt,rounded corners=2pt,fill=black!3},
+   choice/.style={state,fill=sea!8,text=sea}]
+\foreach \off/\lab/\rootval/\inval/\answer in
+ {0/{(1,1,1)}/4/4/{12\text{ or }13},7.35/{(1,1,-1)}/6/{\infty}/{23}} {
+ \begin{scope}[shift={(\off,0)}]
+ \node[text=ink,font=\small\bfseries] at (0,0) {Labels $\lab$};
+ \node[state] (root) at (0,-.68) {Free\quad $\ord=\rootval$};
+ \ifdim\off pt=0pt
+   \node[choice] (l) at (-1.58,-1.89) {In $1$\quad $\ord=\inval$};
+   \node[state] (r) at (1.58,-1.89) {Out $1$\quad $\ord=6$};
+   \draw[edge] (root.south) -- (r.north);
+   \draw[follow] (root.south) -- (l.north);
+   \node[anchor=north,text=sea] at (0,-2.35) {Finish with $\answer$ of weight $5$};
+ \else
+   \node[state] (l) at (-1.58,-1.89) {In $1$\quad $\ord=\inval$};
+   \node[choice] (r) at (1.58,-1.89) {Out $1$\quad $\ord=6$};
+   \draw[edge] (root.south) -- (l.north);
+   \draw[follow] (root.south) -- (r.north);
+   \node[anchor=north,text=sea] at (0,-2.35) {Finish with $\answer$ of weight $4$};
+ \fi
+ \end{scope}
+}
+\draw[hair] (3.675,.11)--(3.675,-2.78);
+\end{tikzpicture}
+\caption{The same decision rule over $\F_7$. Arrows mark the chosen
+branch. With the first labeling the next comparison is a tie, so
+either optimum remains available. With the second, the lowest term
+has canceled before the first decision. Soundness survives.}
+\label{fig:triangle}
+\end{figure}
+
+This calculation suggests a tempting but incorrect shortcut. Adding the two forced determinants misses a mixed term, visible
+already in the square in~\eqref{eq:triangle}. If its order could be strictly smaller than
+both endpoint orders, the free state could promise a value that neither
+branch could realize. The key to recovery is ruling out that event.
+
+\subsection{Two invariants, one for decisions and one for speed}
+
+\lead{An order that can only improve}
+Give every element two rows. Each pair can be in, out, or free. With
+all other decisions frozen, varying the remaining label $x$ gives
+\[
+ q(x)=a+bx+dx^2,\qquad
+ \underbrace{b^2=4ad}_{\text{polar identity}}
+ \quad\Longrightarrow\quad
+ \min\{\ord(a),\ord(dx^2)\}\le\ord(q(x)).
+\]
+Here $a$ and $dx^2$ are precisely the two forced determinants.
+The relation follows by looking at two coordinates of a kernel.
+It continues to hold in characteristic two, where the mixed term
+vanishes. Even after many decisions, at least one endpoint has order
+no larger than the current order. A fully decided nonzero determinant
+certifies feasibility and has order exactly twice the loss. Hence a
+\emph{single} event, survival of the optimum order at the root, suffices
+for every subsequent decision. No isolation of an optimum is required.
+
+\lead{An order difference that does not change}
+The preceding rule still appears to require two large determinants per
+decision. Suppose only $k$ elements can currently change. Stack all
+fixed rows into $G$, and write $H$ for the remaining $2k$ rows. If
+the full matrix is nonsingular for at least one choice, the kernel of
+$G$ has dimension $2k$. For a basis $W$ of this kernel there is a
+nonzero scalar function $\gamma$, independent of $H$, with
+\[
+      \det(HW)=\gamma\,\det\begin{pmatrix}G\\ H\end{pmatrix}.
+\]
+The two orders in any comparison move by the \emph{same} amount.
+It is therefore safe to forget $G$ and to work on $2k$ columns. In
+particular, the compressed matrix need no longer resemble the original
+skew-symmetric representation.
+
+\lead{Why the traversal is asymmetric}
+Bisect the undecided elements into $L$ and $R$
+(Figure~\ref{fig:split}). First freeze $R$ in
+its free state, compress, and decide $L$. Then return to the parent's
+coordinates, freeze $L$ at its chosen endpoints, compress afresh and
+decide $R$. Solving the two halves independently would recreate the
+triangle's compatibility problem. Only the decisions on $L$ cross from
+the first call to the second. The compressed coordinates do not.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+ every node/.style={font=\small},
+ cell/.style={minimum width=2.6cm,minimum height=.66cm,inner sep=1pt},
+ flow/.style={draw=muted,line width=.7pt,-{Stealth[length=4.5pt]}},
+ carry/.style={draw=sea,line width=.9pt,-{Stealth[length=4.5pt]}}]
+ \node[cell,fill=ink!7] (l) at (-1.31,0) {$L$ free};
+ \node[cell,fill=ink!7] (r) at (1.31,0) {$R$ free};
+ \node[cell,fill=sea!9,text=sea] (a) at (-4.95,-1.85) {Decide $L$};
+ \node[cell,fill=black!5] (b) at (-2.33,-1.85) {$R$ frozen free};
+ \node[cell,fill=black!5] (c) at (2.33,-1.85) {$L$ fixed};
+ \node[cell,fill=sea!9,text=sea] (d) at (4.95,-1.85) {Decide $R$};
+ \draw[flow] (l.south) -- (-3.63,-1.44);
+ \draw[flow] (r.south) -- (3.63,-1.44);
+ \node[anchor=east,text=muted] at (-3.17,-.84) {$1.\ \ker G_R$};
+ \node[anchor=west,text=muted] at (3.17,-.84) {$2.\ \ker G_L$};
+ \draw[carry] (a.south) -- (-4.95,-2.75) -- (2.33,-2.75) -- (c.south);
+ \node[fill=white,text=sea] at (-1.32,-2.75) {membership bits on $L$};
+\end{tikzpicture}
+\caption{Each arrow from the parent starts a new restriction of its
+columns. Gray rows determine the kernel and disappear from the
+child. The horizontal arrow imposes the order of the recursive calls.}
+\label{fig:split}
+\end{figure}
+
+The cost argument will attach a degree allowance to each column.
+Compression never increases the sum of the allowances in either
+child. Charging every square product of size $b=O(N)$ at a common
+rate $O(N^{\omega-2} b^2)$ will give a local budget of
+$\softO(N^{\omega-2} k\Lambda)$ for $k$ remaining pairs. Even if
+both children inherit the full allowance, the sizes $k$ at a fixed
+depth sum to $N$.
+This is where the factor of $N$ in repeated optimization disappears.
+
+\lead{What a trial actually computes}
+Sample the labels once. Test whether the all-free matrix has full
+rank over the rational function field. A failed test ends this
+trial. On success, run the two recursive calls of
+Figure~\ref{fig:split} down to single pairs, where only two
+$2\times2$ determinants remain to compare. Decode the membership
+bits and score the resulting set with the original weights. Keep
+the best answer across independent trials. The large determinant
+and the unknown optimum order are used to prove that this procedure
+works. Neither appears as an input to a decision.
+\section{A determinant with two rows per decision}\label{sec:polar}
+
+\subsection{Signed weights and twists}
+Let $H_-=\{e:w_e<0\}$ and set
+\[
+ X=Z\dt H_-,\qquad S_i=\widehat S_i\dt H_-,\qquad
+ \rho_e=|w_e|,\qquad L(X)=\sum_{e\notin X}\rho_e .
+\]
+Then $Z\dt\widehat S_i=X\dt S_i$ and
+\begin{equation}\label{eq:loss}
+ w(Z)=\sum_e\max(w_e,0)-L(X).
+\end{equation}
+Thus the problem is to minimize loss. We call $X$ feasible in these
+coordinates if $X\dt H_-$ is common feasible. In particular, keeping a
+negative-weight coordinate in $X$ means omitting it from the answer.
+
+Work over a field $\K$ containing $\F$ and choose labels
+$\alpha:E\to\K$. Only the proof will need arbitrary extensions.
+On two copies of $E$ take $A=A_1\oplus A_2$. Let $P$ be the diagonal
+indicator of $S_1\sqcup S_2$ and $\bar P=I-P$. Define
+\begin{equation}\label{eq:polar}
+ U=\bar P A+P,\qquad V=P A+\bar P,\qquad
+ U\tr V+V\tr U=A\tr+A=0 .
+\end{equation}
+At a twisted coordinate the roles of the matrix row and the identity
+row are exchanged. The last equality uses $P\bar P=0$. It is the
+feature of the representation that the decision rule will use.
+
+Write $U_e,V_e$ for the two rows with index $e$, first copy followed
+by second copy. Define $J=\left(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\right)$
+and let $Y$ act by $d_eJ$ on each such pair, where
+$d_e=\alpha_e z^{\rho_e}$. For a state
+$\sigma\in\{\ke,\dr,\fr\}^E$ put
+\begin{equation}\label{eq:pick}
+ D_\sigma=\det\pick_\sigma(U,YV),\qquad
+ (\pick_\sigma(U,YV))_e=
+ \begin{cases}
+     U_e             &\sigma_e=\ke,\\
+     d_eJ V_e        &\sigma_e=\dr,\\
+     U_e+d_eJ V_e    &\sigma_e=\fr .
+ \end{cases}
+\end{equation}
+The notation $\pick$ will also apply to any pair of row arrays of
+the same shape. The all-free state is $*$, and the state with exactly
+$X$ in and all other indices out is denoted by $[X]$. With no twists
+after the sign change, $D_*$ has the block form in~\eqref{eq:triangle}.
+For alternating inputs this is closely related to the weighted
+Pfaffian construction of Koana and Wahlstr\"om~\cite[Section~4.3]{KWfull}.
+Working with the determinant lets us admit nonzero diagonal entries
+in characteristic two.
+
+\begin{lemma}[Terminal states]\label{lem:terminal}
+For every $X\subseteq E$,
+\begin{equation}\label{eq:terminal}
+ D_{[X]}=z^{2L(X)}\prod_{e\notin X}\alpha_e^2
+       \cdot\det A_1[X\dt S_1]\cdot\det A_2[X\dt S_2].
+\end{equation}
+\end{lemma}
+\begin{proof}
+Factor $d_eJ$ out of each out pair, contributing $d_e^2$ even when
+$d_e=0$. On side $i$ the remaining rows come from $A_i$ exactly on
+$X\dt S_i$. Every other row is a row of the identity. Expanding along
+those rows deletes the same row and column indices, with positive
+sign. The two sides now give the displayed minors.
+\end{proof}
+
+\subsection{A local quadratic identity}
+For $0\ne f\in\Rpol$ write $\ord(f)=\min\{i:[z^i]f\ne0\}$ and
+$\ord(0)=\infty$. Orders add under multiplication, and addition
+cannot lower the smaller order. We use $\ord$ on polynomials only.
+
+\begin{lemma}[Two rows]\label{lem:two}
+Fix the states and labels away from $e$. Leave $e$ free and vary its
+label $x$. The resulting determinant is a formal polynomial
+$q(x)=a+bx+dx^2$ over $\Rpol$. Its constant term $a$ is the in
+determinant, and $dx^2$ is the out determinant at label $x$. Moreover
+\begin{equation}\label{eq:quad}
+                      b^2=4ad .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The description of the terms follows by multilinearity in the two
+rows. Place the remaining $2N-2$ rows in a matrix $G$. If they are
+dependent over $\Lrat$, every coefficient vanishes. Otherwise choose
+two columns $W$ forming a basis of $\ker G$ and adjoin them to a
+right inverse of $G$. The resulting change of columns is invertible.
+Expansion against the identity rows in the transformed $G$ shows
+that, up to a common nonzero factor in $\Lrat$, the determinant is
+\[
+             \det(B+xz^{\rho_e}JC),\qquad
+             B=U_eW,\quad C=V_eW .
+\]
+For $f\ne e$ the two matrices $U_fW,V_fW$ satisfy a relation
+$sU_fW+tJV_fW=0$ for scalars $s,t$ not both zero. Indeed these are
+the rows of $GW=0$, and a frozen zero pair would violate full row
+rank. If $s=0$ then $V_fW=0$. Otherwise substitute
+$U_fW=-(t/s)JV_fW$. In either case
+\[
+              (U_fW)\tr V_fW+(V_fW)\tr U_fW=0 .
+\]
+Summing the contributions in $W\tr(U\tr V+V\tr U)W=0$ leaves just
+$B\tr C+C\tr B=0$.
+
+Set $T=B\tr C$. In $\det(B+yJC)$ the middle coefficient is
+$\beta=T_{21}-T_{12}$ and the extreme coefficients are $\det B,\det C$.
+Consequently
+\[
+ \beta^2-4\det B\det C
+ =(T_{12}+T_{21})^2-4T_{11}T_{22}=0 .
+\]
+Indeed the off-diagonal sum vanishes and $2T_{ii}=0$. This also
+covers characteristic two. Substitution of $y=xz^{\rho_e}$ and a
+common rescaling preserve the identity, which holds back in $\Rpol$.
+\end{proof}
+
+\begin{corollary}[A safe endpoint]\label{cor:safe}
+If $\sigma_e=\fr$ and $\sigma^+,\sigma^-$ force $e$ in and out, then
+\begin{equation}\label{eq:safe}
+    \min\{\ord D_{\sigma^+},\ord D_{\sigma^-}\}\le\ord D_\sigma .
+\end{equation}
+Every state of finite order has a feasible completion $X$ with
+$2L(X)\le\ord D_\sigma$. In particular, if a feasible set exists and
+$r=2\min_X L(X)$ over feasible $X$, all orders are at least $r$,
+strictly so for states admitting no optimal completion.
+\end{corollary}
+\begin{proof}
+Since $(bx)^2=4a(dx^2)$, the order of $bx$ is at least the smaller
+endpoint order. This includes the case of a zero product, when
+$bx=0$. Apply the order inequality for sums to $q(x)$ and repeat,
+always choosing a smaller-order endpoint. At a terminal state use
+Lemma~\ref{lem:terminal}. An infinite order satisfies every claimed
+lower bound automatically.
+\end{proof}
+
+\subsection{Counting labelings before the search}\label{sec:count}
+Call a labeling \emph{good} if $\ord D_*=r$. The count below is useful
+even when many optimal solutions tie or some weights are zero. It
+also explains why the triangle loses only one of seven choices.
+
+\begin{proposition}[Good labelings]\label{prop:count}
+Let $\Omega$ be a nonempty set of $Q$ distinct field elements. Choose
+an inclusion-minimal feasible minimizer $X_*$ of $L$, and write
+$k=|X_*|$. At least
+\begin{equation}\label{eq:count}
+                   Q^k(Q-1)^{N-k}
+\end{equation}
+of the $Q^N$ labelings in $\Omega^E$ are good.
+\end{proposition}
+\begin{proof}
+Start at $[X_*]$ with all out labels provisionally set to $1$, which
+need not belong to $\Omega$. Its order is $r$. Release the in
+coordinates one at a time, allowing any label from $\Omega$. At such
+a release the in endpoint has order $r$. With the current coordinate
+out at label $1$, any completion is a proper subset of $X_*$, so the
+out coefficient $d$ has order strictly greater than $r$ by
+Corollary~\ref{cor:safe}. Equation~\eqref{eq:quad} gives
+$\ord b>r$. Hence every choice of label preserves order $r$. This
+accounts for $Q^k$ choices. Minimality is what makes the argument
+work even for a zero-weight coordinate.
+
+Now release the remaining coordinates, which were forced out. For
+every successful prefix the current out determinant is $d$ of order
+$r$, and $\ord a,\ord b\ge r$. Thus
+\[
+ [z^r]q(x)=A+Bx+Dx^2,\quad D\ne0,\qquad B^2=4AD ,
+\]
+where the last relation is the coefficient of $z^{2r}$ in
+\eqref{eq:quad}. This quadratic has at most one distinct root in any
+field. Two distinct roots $u,v$ would give $D^2(u-v)^2=0$ by
+factorization. At least $Q-1$ choices therefore extend each prefix.
+The release order is fixed, and different prefixes stay distinct.
+Multiplying the counts proves~\eqref{eq:count}.
+\end{proof}
+
+For the triangle $k=2$ and $Q=7$ the lower bound is attained. More
+generally, uniform independent labels give failure probability at most
+$1-(1-1/Q)^{N-k}\le(N-k)/Q$. This is a bound on a single polynomial
+at the start of the trial. It incurs no union bound over the states
+visited by the algorithm.
+
+\lead{Why a minimal optimum}
+Take $A_1=A_2=J$ with no twists and both weights zero. The empty
+set and the full set are optimal, but
+$D_*=(1-\alpha_1\alpha_2)^2$ vanishes at $(1,1)$. Using the full
+set in~\eqref{eq:count} would predict that every labeling is good.
+Taking the empty set, as required by minimality, avoids this
+contradiction. The algorithm never has to find $X_*$ in advance.
+With unit weights and both labels set to one, the same instance
+gives $D_*=(1-z^2)^2$. The middle term is a cross term between
+the two feasible sets, whose losses are two and zero.
+\section{Blockwise recovery}\label{sec:recover}
+
+For two $2k\times2k$ polynomial matrices $B,C$ whose rows are paired,
+write $\psi(\sigma)=\ord\det\pick_\sigma(B,C)$. Our recursive
+precondition is the conjunction of
+\[
+    \psi(*)<\infty,\qquad
+    \min\{\psi(\sigma^+),\psi(\sigma^-)\}\le\psi(\sigma)
+    \quad\text{for every state and every free pair.}
+\]
+We call such an input \emph{ready}. The second condition concerns
+all states, including ones that will never be visited. This makes it
+possible to pass it to a child without reconstructing the polar identity.
+
+\subsection{Removing fixed rows}
+A kernel call on an $r\times b$ polynomial matrix $G$, $r\le b$,
+fails exactly if $G$ lacks full row rank over $\Lrat$. On success it
+returns a $b\times(b-r)$ polynomial matrix $W$ whose columns form a
+basis of $\ker G$ over $\Lrat$. Section~\ref{sec:kernel} constructs
+such a routine with a degree guarantee. In particular, it is immaterial
+whether every \emph{polynomial} vector of the kernel is a polynomial
+combination of these columns.
+
+\begin{lemma}[Compression]\label{lem:compress}
+If $G$ has full row rank and $W$ is as above, let $H$ range over all
+$(b-r)\times b$ polynomial matrices. The two functions
+\[
+   p(H)=\det\begin{pmatrix}G\\ H\end{pmatrix},
+   \qquad q(H)=\det(HW)
+\]
+vanish on the same arguments. For all $H,H'$,
+$\ord p(H)\le\ord p(H')$ if and only if
+$\ord q(H)\le\ord q(H')$.
+\end{lemma}
+\begin{proof}
+Take a right inverse $T$ of $G$ over $\Lrat$. Then $[T\ W]$ is
+invertible, as is seen by multiplying a dependence by $G$. We have
+\[
+ \begin{pmatrix}G\\ H\end{pmatrix}[T\ W]
+       =\begin{pmatrix}I&0\\ HT&HW\end{pmatrix}.
+\]
+Thus $q(H)=p(H)\det[T\ W]$ in $\Lrat$, proving the zero assertion.
+For an argument $H_0$ with $p(H_0)\ne0$, cross multiplication gives
+$q(H)p(H_0)=p(H)q(H_0)$ in $\Rpol$. Take orders and cancel the same
+finite offsets for $H$ and $H'$. Such an $H_0$ exists by extending
+the independent rows, or one can simply take the known nonsingular
+state at each use. Row permutations contribute only a unit.
+\end{proof}
+
+Fix some pairs in any states and make their rows $G$. If leaving
+the other pairs free gives a nonsingular square matrix, $G$ has full
+row rank. The remaining candidates satisfy
+\[
+ \pick_\sigma(B',C')W=\pick_\sigma(B'W,C'W)
+\]
+by rowwise linearity. Hence the compression lemma transfers both
+parts of readiness to the smaller problem. For the second part, fix
+an arbitrary child state and transfer the better endpoint comparison
+from its extension in the parent.
+
+\begin{procedure}{alg:recover}{\alg{Recover}$(B,C,s)$ on $k\ge1$ ready pairs}
+\item If $k=1$, form the two $2\times2$ determinants. Scan their
+coefficients from degree zero. Choose in if $\ord\det B\le\ord\det C$
+and out otherwise.
+\item Partition the pairs into $L,R$ of sizes $\floor{k/2},\ceil{k/2}$.
+Subscripts below restrict rows and retain every parent column.
+\item $(W_R,s_L)\gets\alg{Kernel}(B_R+C_R,s)$.
+\item $u\gets\alg{Recover}(B_LW_R,C_LW_R,s_L)$.
+\item In the parent, set $G_L\gets\pick_u(B_L,C_L)$.
+\item $(W_L,s_R)\gets\alg{Kernel}(G_L,s)$.
+\item $v\gets\alg{Recover}(B_RW_L,C_RW_L,s_R)$. Return $(u,v)$.
+\end{procedure}
+
+Here $s$ and the returned shifts bound column degrees. They affect
+cost only. The body uses no determinant of order greater than two
+as a decision oracle.
+
+\begin{lemma}[Recovery]\label{lem:recover}
+Algorithm~\ref{alg:recover} never encounters kernel failure on a ready
+input and returns a terminal state $\tau$ with $\psi(\tau)\le\psi(*)$.
+\end{lemma}
+\begin{proof}
+For $k=1$ the endpoint inequality suffices. For larger $k$ the first
+call freezes $R$ free, with the all-free state as nonsingular witness.
+The preceding argument gives a ready left child. By induction and
+Lemma~\ref{lem:compress}, $\psi(u,*)\le\psi(*,*)<\infty$.
+This is exactly the witness required to freeze $L$ at $u$. The right
+child is ready in turn and gives $\psi(u,v)\le\psi(u,*)$. The two
+halves are strictly smaller, so the induction terminates.
+\end{proof}
+
+\lead{Why absolute orders would be misleading}
+In the direct two-pair representation put $A_1=J$, $A_2=0$, with
+empty twists and unit weights and labels. Order columns by pair.
+The second pair free and a possible kernel are
+\[
+ G_R=\begin{pmatrix}-1&0&0&z\\0&0&-z&0\end{pmatrix},
+ \qquad W_R=\begin{pmatrix}0&z\\1&0\\0&0\\0&1\end{pmatrix}.
+\]
+The compressed in candidate for the first pair is zero and the out
+candidate is $\diag(z,-z^2)$. Its order is three, whereas the
+corresponding parent determinant has order four. Dividing the local
+order by two would give a meaningless loss. The comparison correctly
+selects out. Back in the parent, the third and fourth unit columns
+span the kernel of the fixed first pair. They give the second pair
+the choices $0,zJ$ and hence the empty answer.
+
+\subsection{Starting a trial without spreading a large weight}
+The matrix $YV$ in~\eqref{eq:pick} is convenient for the proof but a
+single large $\rho_e$ could impose a large degree on many columns.
+We instead use $4N$ columns and the three row arrays
+\begin{equation}\label{eq:wide}
+            G=[I\ {-V}],\qquad B_0=[0\ U],\qquad C_0=[Y\ 0] .
+\end{equation}
+The determinant obtained by stacking $G$ above
+$\pick_\sigma(B_0,C_0)$ equals $D_\sigma$, by eliminating the first
+block column using $I$. The first $2N$ columns now have degree
+bounds $\rho_e$ twice per element, and the other $2N$ have bound
+zero. The total is $2\sum_e\rho_e$. Using a constant basis
+$\left(\begin{smallmatrix}V\\I\end{smallmatrix}\right)$ would
+undo this advantage. The shifted kernel routine preserves it.
+
+\begin{procedure}{alg:trial}{\alg{Trial}$(A_1,A_2,\widehat S_1,\widehat S_2,w,\alpha)$ for $N>0$}
+\item Normalize signs by~\eqref{eq:loss}. Form the row arrays
+in~\eqref{eq:wide} with the indicated shift $s_0$.
+\item $(W,s)\gets\alg{Kernel}(G,s_0)$. Set $B\gets B_0W$, $C\gets C_0W$.
+\item Run $\alg{Kernel}(B+C,s)$. If it fails, return $\fail$.
+\item Interpret $\alg{Recover}(B,C,s)$ as a set $X$. Return $X\dt H_-$.
+\end{procedure}
+
+\begin{proposition}[Fixed labels]\label{prop:fixed}
+The trial returns $\fail$ exactly when $D_*=0$. Every returned set
+is feasible and satisfies $2L(X)\le\ord D_*$. In particular, a good
+labeling yields an optimum.
+\end{proposition}
+\begin{proof}
+The first kernel has full row rank input because of $I$. The next
+test is on a square matrix, so success means a zero-dimensional
+kernel over $\Lrat$. By Lemma~\ref{lem:compress} this is equivalent
+to $D_*\ne0$. The endpoint inequalities of Corollary~\ref{cor:safe}
+then transfer to $B,C$. Apply Lemma~\ref{lem:recover} and transfer
+the resulting comparison back. Lemma~\ref{lem:terminal} and
+\eqref{eq:loss} finish the argument. If no feasible set exists,
+Corollary~\ref{cor:safe} forces $D_*=0$ for every labeling.
+\end{proof}
+\section{Private indices and a shared parity bit}\label{sec:projected}
+
+A projected input has disjoint public and private index sets
+$E,X_1,X_2$. The presentation on side $i$ has indices $E\sqcup X_i$.
+The objective only charges $Z\subseteq E$, but an answer must give
+$U_i\subseteq X_i$ with $Z\sqcup U_i$ feasible on side $i$. Simply
+padding each matrix by zeros on the other side's private indices
+would force those indices out. Even a padding block accepting every
+even-sized set could incorrectly couple the two witnesses. One
+shared bit suffices to make the two parity requirements agree.
+
+\begin{corollary}[Projected intersection]\label{cor:projected}
+In the model of Theorem~\ref{thm:main}, put
+$m=N+|X_1|+|X_2|+1$ and $\Lambda_m=m+\sum_{e\in E}|w_e|$. There is
+a program returning $Z,U_1,U_2$ as slices of a single answer, or
+$\fail$. Its success probability is at least $1-(m+1)^{-c}$ and its
+cost on every tape is at most $\costB(m,\Lambda_m)+6m$. Every triple
+returned is feasible, and on infeasible inputs it always returns
+$\fail$.
+\end{corollary}
+\begin{proof}
+Adjoin one index $h$. Give all private indices and $h$ weight zero.
+On side $i$ use the original block $A_i$ and a disjoint padding block
+on $X_{3-i}\sqcup\{h\}$. Extend the twist by $h$ if and only if
+$|\widehat S_i|$ is odd.
+
+If $1=-1$ in the field, use the identity as padding. It satisfies the
+transpose promise in this characteristic and accepts every subset.
+Otherwise order the padding indices and put $1$ strictly above the
+diagonal, $-1$ below and $0$ on it. Every even principal minor is one.
+Indeed the first two indices of a nonempty even selection give the
+pivot $J$. Its two rows to the remaining indices are identical, so
+the Schur correction is zero. Deleting the pair proves the assertion
+by induction.
+
+Every common set restricts to a feasible triple by block
+diagonality. Conversely, given a feasible triple, choose the bit
+$\eta$ of $h$ as
+\[
+      \eta\equiv |Z|+|U_1|+|U_2|\pmod 2.
+\]
+In characteristic different from two, a nonsingular skew-symmetric
+matrix has even order, by taking the determinant of its negative
+transpose. Thus $|Z|+|U_i|\equiv|\widehat S_i|\pmod 2$ on each side.
+The padding minor on side $i$ has parity
+$|U_{3-i}|+\eta+|\widehat S_i|\equiv0$. Both padding minors are
+therefore nonsingular. In characteristic two the chosen bit works
+without the parity argument. Since the two directions preserve weight,
+the conclusion follows from one call to Theorem~\ref{thm:main}.
+
+For the cost, all padded matrix positions are fixed aliases of an
+original entry or of $0,1,-1$. The field is fixed by the program, and
+$-1$ is formed once at cost four. A parity scan of $a$ twist bits
+takes $3a+1$ steps, one initialization and a read, comparison and
+write per bit. The two scans and the subtraction cost
+$4+3(N+|X_1|)+1+3(N+|X_2|)+1\le6m$. The base program already emits
+the tagged membership bits, so the three indicated slices need no
+further search.
+\end{proof}
+
+The padding construction keeps the given representations. It does
+not require a preliminary random compression of either private set.
+In particular, the success bound refers to the entire computation,
+including retrieval of both private witnesses.
+\subsection{A row witness for a collection of independent pairs}\label{sec:pairs}
+Here is a consequence of the projected formulation. Let $D$ have
+$r$ rows and $2q$ columns, grouped into $q$ prescribed pairs with
+integer profits $v_i$. We want a maximum-profit collection of pairs
+whose combined columns are independent. An optimum need not span
+all the rows. Use the columns as public indices, the rows as private
+indices on the first side, and no private indices on the second.
+Both twists are empty. Take
+\[
+         A_1=\begin{pmatrix}0&D\tr\\-D&0\end{pmatrix},
+         \qquad A_2=\bigoplus_{i=1}^q J .
+\]
+A principal submatrix of $A_1$ on public columns $Z$ and private
+rows $U$ can be nonsingular only if $|Z|=|U|$, by the dimensions
+of its two off-diagonal blocks. In that case its determinant is
+$\det(D[U,Z])^2$, where $D[U,Z]$ denotes the indicated row and
+column restriction. Thus an extension exists exactly when the
+chosen columns are independent. The second matrix enforces the
+pairing. Give the two endpoints of pair $i$ weights $v_i,0$.
+
+Put $m=2q+r+1$. Forming the two block matrices costs $O(m^2)$
+individual operations. Corollary~\ref{cor:projected} gives a search
+bound of
+$\softO(m^{\omega-1}(m+\sum_i|v_i|))$ and returns the row set $U$
+of a nonsingular minor along with the pairs. This specialization
+does not exploit a small ratio $r/q$.
+
+For example, take the pairs of columns
+$(e_1,e_2),(e_3,e_1),(e_2,e_2)$ in three dimensions with profits
+$5,8,13$. The most valuable pair is dependent, and two complete
+pairs would need four independent columns. The second pair wins.
+The private witness consists of rows $1,3$, on which its two columns
+form a permutation matrix.
+\section{What an operation means}\label{sec:program}
+
+We now construct the algebraic routines used above. It is useful to
+separate the proof of a bound from the definition of what is counted.
+In particular, a kernel, a polynomial, an extension-field element and
+a set each require many scalar cells.
+
+\subsection{From pseudocode to a charged path}
+The input consists of individually addressable field entries, two
+membership arrays, a signed weight array and a tape of independent
+fair bits. A field source is a single input cell, a previously produced
+scalar, or $0$ or $1$. A field program has three constructors. A
+\emph{calculation} reads its operands, performs one of the operations
+below, writes a fresh cell and continues. A \emph{test} reads one
+source and branches on zero. A \emph{leaf} specifies a fixed result
+for that branch. In particular it cannot invoke a function of the
+unexamined input.
+
+\begin{center}
+\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Instruction & Charged steps & Cost\\
+\midrule
+Copy & read, write & $2$\\
+Add, subtract, multiply & two reads, arithmetic, write & $4$\\
+Divide & two reads, zero test, possible division, write & $4$ or $5$\\
+Test & read, compare with zero & $2$\\
+Discrete question & read one bit or weight, compare & $2$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Division at zero writes zero. Sets at the input and output are
+membership arrays. A discrete question tests one twist bit, one tape
+bit, or equality of one weight to a specified integer. The separate
+initial size scan and final selection use single weight operations,
+tests and cell accesses. No operation encodes a string of answers in
+an integer or compares a vector in one step.
+
+The interpreter returns a value and a cost. Sequential composition
+of $(v,a)$ with $f$ evaluates $(u,b)=f(v)$ and returns $(u,a+b)$.
+Only the chosen continuation is run. The cost is obtained by this
+recursion on the instructions, with no user-supplied charge in a
+program node. The program is unrolled along each branch. Thus a
+fixed permutation, submatrix, coefficient window or zero-padding
+specifies addresses for future reads and need not be copied into a
+new array. A data-dependent permutation can be fixed only after the
+branch has established the information on which it depends. This
+is exactly where nonuniformity enters, including the choices of
+pivot order and shifts. There is no search oracle for the permutation.
+
+\lead{Upper bounds used during construction}
+During the proof count a scalar calculation or field test as one
+\emph{node}. A plan records the inputs still consistent with the
+branch and the scalar quantities already available. For every
+available quantity there must be one source, valid on \emph{all}
+those inputs. An arithmetic step adds its output to this collection.
+A test requires proofs for both continuations. Bounds may be
+increased by an inequality. Induction on the plan produces an actual
+program, with cost at most five times the raw node count. In that
+induction a scalar equality valid on the entire branch can reuse a
+source. It cannot branch on an untested equality. This distinction
+allows proofs by ordinary matrix identities without assigning a cost
+of one to matrix operations.
+
+\subsection{The single multiplication hypothesis}\label{sec:prices}
+For $N\ge1$ put
+\begin{equation}\label{eq:price}
+ R=\ceil{C(40N)^{\omega-2}}+1,\qquad D=32\Lambda,\qquad
+ \lambda(a)=\ceil{\log_2 a}+1\quad(a\ge1).
+\end{equation}
+In intermediate plans only, allow a square product of order
+$1\le b\le40N$ at a budget of $Rb^2$ nodes. This allowance is
+eliminated before execution. Indeed, $Cb^\omega\le Rb^2$. Reflecting
+a concrete multiplication program into a plan costs at most its
+path bound in nodes, since each nonterminal instruction costs at
+least one and the output sources are available at its leaves. The
+hypothesis requires the complete product on \emph{every} pair of
+matrices. A call over another field will be simulated using products
+over $\F$ in Section~\ref{sec:fields}.
+
+For completeness, entrywise dot products cost at most
+$(2b+1)b^2\le3b^3$ nodes. Allowing five steps per node and two to copy
+each output proves the constant $17$. For Strassen's recursion on
+order $2^j$, an upper bound $T_j$ satisfies
+\[
+ T_0=2,\qquad T_{j+1}=7T_j+26\cdot4^j,\qquad
+ T_j+9\cdot4^j\le11\cdot7^j .
+\]
+In fact, for block rows $(A,B),(C,D')$ and $(E,F),(G,H)$, take the
+seven products with left and right factors
+\[
+ \begin{array}{c|ccccccc}
+ i&1&2&3&4&5&6&7\\ \hline
+ L_i&A+D'&C+D'&A&D'&A+B&C-A&B-D'\\
+ R_i&E+H&E&F-H&G-E&H&E+F&G+H
+ \end{array}
+\]
+and write $M_i=L_iR_i$. The output blocks in row order are
+$M_1+M_4-M_5+M_7$, $M_3+M_5$, $M_2+M_4$, and
+$M_1-M_2+M_3+M_6$, as direct expansion verifies. At most fourteen
+block additions or subtractions for the inputs and three per output
+block suffice.
+The inequality follows by induction. Padding to the next power of two
+gives $77b^{\log_2 7}$ nodes, hence the constant $5\cdot77+2=387$.
+
+\lead{An explicit budget for polynomials}
+For the polynomial routines we set
+\begin{equation}\label{eq:fees}
+ p=12\,000\,000\,R\bigl(\lambda(D)+1\bigr)^{23},\qquad
+ f=pD\lambda(D),\qquad g=f\lambda(D).
+\end{equation}
+The logarithmic powers cover a direct construction over arbitrary
+fields. We have made no effort to minimize these constants.
+\section{A kernel routine that controls total degree}\label{sec:kernel}
+
+A polynomial kernel computation serves two purposes here. It tests
+whether fixed rows are independent, and it supplies coordinates for
+later computations. The second purpose explains why ordinary
+elimination over $\Lrat$ alone does not give the desired cost bound.
+
+For nonnegative integer shifts $s,t$ on the rows and columns of a
+polynomial matrix $M$ write
+\begin{equation}\label{eq:shift}
+ \Bound(M;s,t)
+ \quad\Longleftrightarrow\quad
+ M_{ij}\ne0\ \Longrightarrow\ s_i+\deg M_{ij}\le t_j
+ \quad\text{for all }i,j.
+\end{equation}
+Write $\mass{s}=\sum_i s_i$ for the total allowance.
+The relation composes under products, since intermediate shifts
+cancel in each nonzero summand. It also survives row choices and
+sums with the same bounds. In particular
+$\Bound(B;0,s)$ and $\Bound(W;s,t)$ imply $\Bound(BW;0,t)$.
+
+\begin{lemma}[Shifted kernel]\label{lem:ker}
+Let $G$ be $r\times b$ with $1\le r\le b\le5r$,
+$\Bound(G;0,s)$ and $S=\mass{s}$. Assume $10r\le40N$, $5r\le D$
+and $3S+r\le D$. There is a routine with the kernel specification
+of Section~\ref{sec:recover}. On success it returns $(W,t)$ with
+$\Bound(W;s,t)$ and $\mass{t}\le S$. Its node budget, including on
+failure, is $400fr\lambda(r)$.
+\end{lemma}
+
+We prove the lemma in three steps. The first removes one coefficient,
+the second removes enough coefficients to expose exact kernel vectors,
+and the last reduces the number of rows. The multiplication bounds
+used in the counts are proved independently in
+Section~\ref{sec:products}.
+
+\subsection{A constant-matrix elimination}
+Given an $r\times b$ field matrix $A$ and column shifts $s$, choose
+pivot columns $P$ in nondecreasing shift order and construct a
+$b\times r$ matrix $L$ such that
+\begin{align}
+ ALA&=A, & L_{i,*}&=0\quad(i\notin P),\label{eq:prof1}\\
+ (LA)_{*,j}&=e_j\quad(j\in P),&
+ (LA)_{ij}&=0\quad(s_i>s_j).\label{eq:prof2}
+\end{align}
+Here $e_j$ is a coordinate column. The pivot columns are independent
+by~\eqref{eq:prof2}, and~\eqref{eq:prof1} expresses every column
+through them. In particular $|P|\le r$.
+
+For a single column scan for a nonzero entry. If there is one, put
+its reciprocal in the corresponding position of the only row of
+$L$, and select the column. Otherwise use zero and select nothing.
+For more columns split the ordered array into balanced halves
+$[A_1\ A_2]$. First obtain $L_1$ on $A_1$, then obtain $M$ on
+$B=A_2-A_1(L_1A_2)$. Form
+\begin{equation}\label{eq:stitch}
+ H=M-(MA_1)L_1,\qquad
+ L=\begin{pmatrix}L_1-(L_1A_2)H\\H\end{pmatrix}.
+\end{equation}
+Use the union of the two pivot sets. Since $HA_1=0$ and $HA_2=MB$,
+\[
+ L[A_1\ A_2]=
+ \begin{pmatrix}
+ L_1A_1 & (L_1A_2)(I-MB)\\
+ 0 & MB
+ \end{pmatrix}.
+\]
+The diagonal blocks satisfy the ordered pivot property by induction.
+The upper-right block vanishes on right pivot columns, and all left
+shifts are at most every right shift. Rows away from the pivots
+vanish in $L$. Finally, multiplication on the left by $[A_1\ A_2]$
+recovers $[A_1\ A_2]$ using $BMB=B$.
+
+To see the cost, let $m$ bound both initial dimensions and let
+$q\le m$ be the width at a recursive call. A product with only the
+outer dimension long costs at most $2Rmq$ by splitting it into
+$\ceil{m/q}$ chunks, padding each to order $q$. With only the inner
+dimension long the partial products must also be added, for at most
+$4Rmq$. The residual $B$ thus costs at most $7Rmq$ including
+$L_1A_2$, and~\eqref{eq:stitch} at most $10Rmq$ reusing that
+product. At each depth the widths sum to at most $b$. The scans and
+all combinations fit in $20Rmb\lambda(b)$ nodes. The order of a
+known shift is fixed in the corresponding branch of the program.
+
+\subsection{From a constant coefficient to precision \texorpdfstring{$h$}{h}}
+For a positive integer $h$ we construct a square polynomial matrix
+$P$ and bounds $\delta$ with
+\begin{equation}\label{eq:approx}
+ \begin{gathered}
+ \det P\ne0,\qquad GP\equiv0\pmod{z^h},\qquad\deg P\le h,\\
+ \Bound(P;s,\delta),\qquad \mass{\delta}\le S+rh .
+ \end{gathered}
+\end{equation}
+Here $\deg P$ is the largest degree of a nonzero entry. For $h=1$
+apply the preceding elimination to $A=G(0)$. For each pivot $j$ take
+column $ze_j$ and increase $s_j$ by one. For every other $j$ take
+$e_j-LAe_j$ and leave $s_j$ unchanged. After the pivots are ordered
+first, this matrix is block triangular with diagonal blocks $zI,I$.
+Its constant matrix is $I-LA$, so $A(I-LA)=0$. Equations
+\eqref{eq:prof1}--\eqref{eq:prof2} give the shifted bounds.
+
+For $h>1$ take $a=\floor{h/2}$ and $d=h-a$. Solve first to precision
+$a$, obtaining $P_1,\delta_1$. The first $d$ coefficients of
+$z^{-a}GP_1$ are the window of degrees $a,\ldots,h-1$ of
+$(G\bmod z^h)P_1$. Solve on that window to precision $d$ with
+shift $\delta_1$, obtaining $P_2,\delta$. Return $P=P_1P_2$.
+Divisibility composes because $GP_1$ vanishes below $a$. Degrees
+and the increases in total shift add. This proves~\eqref{eq:approx}
+using only the input window below $h$.
+
+For $b,h\le D$ and $b\le40N$, the base elimination with $m=b$,
+one multiplication and the scalar updates fit in $4pb^2$ nodes.
+At precision $h>1$ the two products cost at most $pb^2h$ each
+by Lemma~\ref{lem:uniform}. Precision sums to at most $h$ on each
+level, giving the bound $4pb^2h\lambda(h)$.
+
+\subsection{Exposing the exact kernel}
+Choose
+\begin{equation}\label{eq:h}
+ h=\floor{2S/r}+1,\qquad 2S\le rh\le2S+r .
+\end{equation}
+Partition $P=[P_0\ P_1]$ by $\delta_j<h$ and $\delta_j\ge h$, writing
+$\delta_0,\delta_1$ for the corresponding subarrays and $\ell$ for
+the width of $P_1$. Because $\Bound(GP;0,\delta)$, every low column
+of $GP$ is at once divisible by $z^h$ and of degree less than $h$.
+It is \emph{exactly zero}. The remaining columns give
+\begin{equation}\label{eq:narrow}
+ GP=[0\ z^h H],\qquad t=\delta_1-h,\qquad
+ \Bound(H;0,t),\qquad
+ \mass{\delta_0}+\mass{t}+\ell h\le S+rh .
+\end{equation}
+Since $\ell h\le S+rh$ and $2S\le rh$, we have $2\ell\le3r$.
+Nonsingularity of $P$ over $\Lrat$ implies that $G$ has full row
+rank exactly when $H$ does. Thus $\ell<r$ is a certified failure.
+Otherwise $\mass{t}\le S$.
+
+\begin{procedure}{alg:ker}{\alg{Kernel}$(G,s)$ with $r$ rows}
+\item Compute $h$ by~\eqref{eq:h} and the approximation
+in~\eqref{eq:approx}. Form $P_0,P_1,\delta_0,\delta_1$.
+\item Form $H=z^{-h}GP_1$ and $t=\delta_1-h$. If $\ell<r$, fail.
+\item If $r=1$, then $\ell=1$. Scan all coefficients of the scalar
+$H$ until a nonzero one is found. Fail if there is none. Otherwise
+take $T$ with one row and zero columns, and $v$ empty.
+\item If $r>1$, split $H$ into balanced row blocks $H_a,H_b$.
+Compute $(U,u)\gets\alg{Kernel}(H_a,t)$ and
+$(V,v)\gets\alg{Kernel}(H_bU,u)$. Propagate failure. Put $T=UV$.
+\item Return $W=[P_0\ P_1T]$ and the concatenated shift
+$(\delta_0,v+h)$.
+\end{procedure}
+
+\begin{proof}[Proof of Lemma~\ref{lem:ker}]
+If $H_a$ has full row rank, a prescribed top output has a particular
+preimage $x$. Every other preimage is $x+Uy$. Thus the bottom output
+can be prescribed independently exactly when $H_bU$ has full row
+rank. When both calls succeed, the columns of $UV$ are independent
+and span $\ker H$ over $\Lrat$. The one-row test has the same
+contract. Equation~\eqref{eq:narrow} and invertibility of $P$ show
+that $W$ is a kernel basis for $G$.
+
+We have $\Bound(T;t,v)$ and $\mass{v}\le\mass{t}$ by composition.
+Adding $h$ to both shifts preserves this relation, so
+$\Bound(P_1T;s,v+h)$. There are $\ell-r$ columns in $T$, and
+\[
+  \mass{\delta_0}+\mass{v}+(\ell-r)h
+  \le\mass{\delta_0}+\mass{t}+(\ell-r)h\le S .
+\]
+For $r\ge2$ each child has at least $r/3$ rows and at most $3r/2$
+columns. Its width is at least its row count because $\ell\ge r$.
+The dimensions, the bound on shift sum, and the conditions involving
+$D,N$ therefore hold recursively. In particular the width is at most
+five times the row count.
+
+It remains to check the local work. Since $rh\le2S+r\le D$ and
+$b\le5r$, the approximation costs at most $100fr$. The four
+possible further products are
+\[
+              GP_1,\qquad H_bU,\qquad UV,\qquad P_1T .
+\]
+For the first use the intermediate and final shifts $s,\delta_1$,
+for the second $t,u$, for the third $u,v$, and for the last
+$\delta_1,v+h$. The required left factor always satisfies the bound
+with row shift zero, by dropping any nonnegative row shift.
+All shift sums are at most $D$ since $S+rh\le3S+r\le D$.
+Lemma~\ref{lem:uneven} with dimension cap $5r$ charges at most
+$70pDr\le70fr$ per product. The scalar scan, when needed, costs
+at most $D+1$ tests. Selecting columns and removing an initial
+coefficient window merely reindex cells. Thus $400fr$ covers the work
+at a node. The row counts of the two recursive calls sum to $r$,
+and balanced splitting gives at most $\lambda(r)$ levels. This
+also bounds a path ending in failure.
+\end{proof}
+\section{Polynomial products and the cost of one trial}\label{sec:products}
+
+The kernel proof needs two forms of multiplication. The first is for
+a short common precision. The second allows the degrees to be very
+uneven. We start with the reduction from the second to the first,
+since it explains the use of total degree.
+
+\begin{lemma}[Uniform product]\label{lem:uniform}
+For matrices with all dimensions at most $b\le40N$, and entries of
+degree at most $d$ for $1\le d\le D$, a polynomial product costs at most
+$pb^2d$ nodes, with $p$ as in~\eqref{eq:fees}.
+\end{lemma}
+
+\begin{lemma}[Uneven product]\label{lem:uneven}
+Suppose the dimensions are at most $b$, $1\le b\le D$, $2b\le40N$,
+and $\Bound(A;0,s)$, $\Bound(B;s,t)$ with
+$\mass{s},\mass{t}\le D$. The product $AB$ costs at most
+$14pbD$ nodes.
+\end{lemma}
+\begin{proof}
+Put $d=\ceil{D/b}$. Split column $j$ of $A$ into
+$1+\floor{s_j/d}$ consecutive pieces of length $d$. Write
+$A_{*,j}=\sum_i z^{id}A_{*,(j,i)}'$ for the split columns, all
+of degree less than $d$. There are at most $b+D/d\le2b$ pieces.
+For the matching row of the right factor take
+$B'_{(j,i),*}=z^{id}B_{j,*}$. Now $A'B'=AB$, and
+\[
+          id+\deg B_{jk}\le s_j+\deg B_{jk}\le t_k
+\]
+for every nonzero entry. Thus the shifted copies have not inflated
+the output column bounds. Split the columns of $B'$ using $t$ in
+exactly the same way, producing at most $2b$ columns. Multiply the
+two short arrays once and reassemble each output column with the
+powers of $z$ from the second split.
+
+Both splits and the inserted zeros are address choices. Each output
+coefficient can receive contributions from at most three consecutive
+pieces since a piece product has degree at most $2d$. The cost is at
+most $p(2b)^2d+3b(D+b)\le14pbD$ by $bd\le2D$ and $p\ge1$.
+\end{proof}
+
+\subsection{Uniform multiplication over arbitrary fields}
+We give details to avoid assuming an FFT oracle or roots of unity
+in the input field. The construction uses the idea of adjoining a
+root in a quotient algebra, in the spirit of Cantor and
+Kaltofen~\cite{CK}. In this subsection $\rho$ denotes a radix, unrelated
+to the weights. Take $\rho=2$ unless the field has characteristic
+two, in which case take $\rho=3$.
+
+\begin{proof}[Proof of Lemma~\ref{lem:uniform}]
+Consider first inputs of length $d_0=\rho^s$, meaning every degree
+is strictly smaller than $d_0$. Let $T(s)$ be a node bound for this
+length and dimension cap $b$. We show
+\begin{equation}\label{eq:fft}
+       T(s)\le 2\,000\,000\,(s+1)^{23}\rho^s Rb^2 .
+\end{equation}
+When $s<12$, compute the coefficient convolution directly using
+padded field products and entrywise additions. At most $2d_0$
+coefficients with at most $d_0$ summands each fit in
+$8d_0^2Rb^2$, and $8\cdot3^{11}\le2\,000\,000$.
+
+For $s\ge12$ put
+\[
+ a=\rho^{\ceil{s/2}},\quad m=\rho a,\quad n=\rho m=\rho^t,\qquad
+ t=\ceil{s/2}+2 .
+\]
+Cut each entry into at most $a$ blocks of length $a$. Treat a block
+as a polynomial in $y$ and perform a length-$n$ convolution in the
+block index over the ring
+\[
+       \mathcal R=\K[y]/(1+y^m+\cdots+y^{(\rho-1)m}).
+\]
+The block index cannot wrap around since $2a\le n$. The product
+blocks have degree less than $2a\le m$, so they can be recovered
+uniquely. Substituting $y=z$ and shifting block $j$ by $ja$
+then gives the required polynomial product.
+
+\emph{Why the transform is invertible.}
+Write $\xi$ for the residue of $y$. We have $\xi^n=1$ and $n$ is a
+unit. For $0<j<n$, write $j=\rho^v u$ with $\rho\nmid u$.
+Group the terms of $\sum_{i=0}^{n-1}\xi^{ij}$ into cycles under the
+index shift $n/\rho^{v+1}$ modulo $n$. The ratio within each cycle
+is $\xi^{mu}$, and each consecutive group of $\rho$ terms sums to
+zero by the defining relation, since multiplication by $u$ permutes
+the residues modulo $\rho$. This proves orthogonality without
+dividing by $\xi^j-1$. The transform at $\xi$ followed by that at
+$\xi^{-1}$ therefore gives $n$ times the input. Expansion of the
+product of two transforms gives convolution, preserving the order
+of the matrix factors.
+
+\emph{How the ring operations are implemented.}
+Store a representative of degree less than $n$ in ordinary field
+cells. Multiplication by a power of $\xi$ is a cyclic shift.
+Products of two representatives are ordinary polynomial products
+of length $n$ followed by folding the high half into the low half,
+using $y^n=1$. If $A(y)$ of degree below $n$ represents $B(y)$ of
+degree below $m$, then, for $0\le j<m$,
+\[
+       [y^j]B=[y^j]A-[y^{j+(\rho-1)m}]A .
+\]
+Indeed $A-B$ is the modulus times a polynomial of degree below $m$,
+so the low and last length-$m$ blocks of that difference coincide.
+This recovers the short convolution coefficients. The inverse scale
+is applied by constructing $n$ as a sum of ones and dividing.
+
+\emph{Counting nodes.}
+Splitting transform indices by residues modulo $\rho$ gives $\rho$
+transforms of length $n/\rho$ at $\xi^\rho$. Each of the $n$ outputs
+then combines at most three shifted length-$n$ arrays. Allowing $6n$
+nodes per output per stage gives $6n^2t$ per scalar transform.
+There are two forward transforms and one inverse on at most $b^2$
+entries each. There are $n$ recursive matrix products of length $n$.
+Folding takes $n^2b^2$ additions. Constructing $n$, subtracting and
+scaling the short blocks, and reassembling cost at most
+$n+2nmb^2+6d_0b^2$ further nodes, as only neighboring blocks overlap.
+Using $d_0\le n^2$,
+\[
+       T(s)\le nT(t)+40(t+1)n^2 Rb^2 .
+\]
+Now $n^2\le243\rho^s$, $4(t+1)\le3(s+1)$ and
+$486(3/4)^{23}\le1$. Substitution of the induction hypothesis gives
+\eqref{eq:fft}, bounding the additive term by a second copy of the
+recursive allowance.
+
+Finally take $s=\ceil{\log_\rho(d+1)}$ for degree bound $d$.
+Then $d<\rho^s\le6d$ and $s+1\le\lambda(D)+1$. Inserting these in
+\eqref{eq:fft} gives the claimed budget.
+\end{proof}
+
+\subsection{Returning to the recovery tree}\label{sec:trialcost}
+The root shift has sum $2\sum_e\rho_e\le2\Lambda$. By
+Lemma~\ref{lem:ker} and~\eqref{eq:shift} neither child of a
+compression inherits a larger sum. At a recovery node on $k\ge2$
+pairs the frozen half has $r$ rows with $2k/3\le r\le2k$ and
+$b=2k$ columns. At the root the two kernel calls have $(r,b)$ equal
+to $(2N,4N)$ and $(2N,2N)$. All satisfy the hypotheses of the lemma
+with $D=32\Lambda$.
+
+For a compression with $b$ parent columns the kernel costs at most
+$400gb$. Its two products cost at most $28pbD$ by
+Lemma~\ref{lem:uneven}. Picking rows or forming their sums takes
+at most $b(D+b)$ additions. Thus $500gb$ suffices for compression
+after the rows have been specified, and $1100gk$ covers a half step
+including row selection at $b=2k$. At a leaf the two scalar
+determinants use four polynomial products, two differences and
+coefficient scans, within $16g$ nodes. The two half steps and
+balanced recursion therefore cost at most $2200gk\lambda(k)$.
+At the root, access to~\eqref{eq:wide}, the first compression,
+and the square rank test cost at most $3700gN$ together. For example,
+the compression uses at most $2000gN$, the sum and square test
+$900gN$, and forming the constant and signed monomial entries fits
+in the remaining $800gN$. Thus a fixed trial takes at most
+\begin{equation}\label{eq:trialcost}
+             T_*=6000gN\lambda(N)
+\end{equation}
+plan nodes. All comparisons of orders are made by scanning
+individual coefficients. The depth calculation uses a separate
+bound on the shift sum of each child. It never assumes that the two
+children partition that sum.
+\section{Random labels over the input field}\label{sec:fields}
+
+For a single trial we want $Q\ge2N$ distinct labels. Asking for a
+large enough field would exclude, for example, binary inputs. There
+is a second issue. A polynomial irreducible over the prime field can
+split over the input field. Treating its quotient as a field would
+then make division and even the meaning of a pivot suspect. We give
+a construction that works with scalar operations in $\F$ throughout.
+
+\subsection{A table of labels}
+Put $t=\ceil{\log_2(2N)}$ and $Q=2^t$. Form the field elements
+$0,1,\ldots,Q-1$ by addition and test the positive ones for zero.
+If none is zero, the table already gives $Q$ distinct labels. Regard
+this case as having one component, $\ell=1$. Otherwise the first
+positive zero is the characteristic $p_0<Q$. Let
+\[
+    \ell=\ceil{\log_{p_0} Q}\le t,\qquad
+    Q\le p_0^\ell<p_0 Q<Q^2 .
+\]
+We seek a monic irreducible polynomial of degree $\ell$ over the
+prime field. For each of the $p_0^\ell$ candidates use its companion
+matrix $M$ over $\F$ and test
+\begin{equation}\label{eq:sieve}
+             M^{p_0^j}-M\ \text{is invertible for every }1\le j<\ell .
+\end{equation}
+For a polynomial $x^\ell-\sum_{i<\ell}a_ix^i$, columns of $M$ are
+the successive shifted unit columns with last column $(a_i)_i$.
+For any root $\theta$, the row $(1,\theta,\ldots,\theta^{\ell-1})$
+is a left eigenvector of $M$. A reducible candidate has a root of
+degree $j<\ell$ fixed by the $j$th power of Frobenius, so it fails
+\eqref{eq:sieve}. An irreducible candidate has $\ell$ distinct roots
+of degree $\ell$. Their eigenvectors form an invertible Vandermonde
+matrix and each test succeeds. Existence follows from the finite
+field of order $p_0^\ell$, whose multiplicative generator has
+degree $\ell$ over the prime field. These arguments use an algebraic
+closure for the proof only.
+
+Choose $Q$ distinct polynomials of degree below $\ell$ over the prime
+field in a fixed order. Store their evaluations at $M$. For each
+individual root $\theta_i$ the corresponding evaluations at $\theta_i$
+are distinct, since no nonzero polynomial of degree below $\ell$
+can vanish there. Thus a common $t$-bit index gives a valid uniform
+label for \emph{each} component.
+
+\subsection{Branching when the modulus splits}\label{sec:splitfield}
+Let $V$ be the matrix of the eigenvectors just described.
+An $\ell\times\ell$ matrix $A$ encodes $(a_1,\ldots,a_\ell)$ if
+$VAV^{-1}=\diag(a_i)$ over the closure. The scalar $x\in\F$ is
+encoded by $xI$. Neither $V$ nor a root is computed. Addition,
+subtraction and multiplication of encodings act componentwise.
+
+\lead{Reciprocals on all components}
+Apply~\eqref{eq:prof1} to $A^3$ with zero shifts, obtaining a matrix
+$L$ such that $A^3LA^3=A^3$. Then $ALA$ encodes the tuple with entry
+$a_i^{-1}$ for $a_i\ne0$ and zero otherwise. To verify this, put
+$B=VLV^{-1}$. Where $a_i a_j\ne0$, the equality
+$a_i^3 B_{ij} a_j^3=\mathbf1_{i=j}a_i^3$ forces the off-diagonal
+entry to vanish and the diagonal entry to be $a_i^{-3}$. Multiplying
+on both sides by $\diag(a_i)$ kills all other rows and columns.
+In particular $A(ALA)$ encodes the indicator of the nonzero components.
+
+\lead{Zero tests and restarts}
+Keep a matrix $S$ encoding the indicator of the active components.
+Initially $S=I$. When a simulated field program tests $A$, form
+$T=S A(ALA)$. Test all entries of $T$ for zero. If $T=0$, keep $S$
+and follow the zero branch. Otherwise keep $T$ and follow the
+nonzero branch. In both cases the active set stays nonempty and all
+retained components agree with the branch. Quantities already
+available need only have the required values on this set.
+
+At a leaf record the returned candidate. It is a valid fixed-label
+answer for every component remaining there. Subtract that leaf's
+indicator from the indicator at the start of the pass. If any
+components remain, restart from the original data and the same
+label indices on those components. Each pass removes a nonempty
+subset, so at most $\ell$ passes cover all components. This proves
+both facts needed later. Every recorded set is feasible, and the
+list includes a correct answer for any particular component whose
+root order was good. The random events on different components need
+not be independent.
+
+\lead{Square products}
+To multiply two $b\times b$ arrays of encodings, group their entries
+by the $\ell\times\ell$ internal indices. Denote the resulting
+$b\times b$ matrices by $A^{ij}$ and $B^{ij}$. Output slot $(i,j)$
+is $\sum_k A^{ik}B^{kj}$. This uses $\ell^3$ square products of order
+$b$ over $\F$ and at most $\ell^3b^2$ scalar additions. In particular
+the square-product hypothesis is used only over the stated input
+field and only within the stated dimension cap.
+
+\subsection{Cost of setup and simulation}
+Write $B(q)=(q+1)^4$. At dimension $\ell$, ordinary multiplication
+takes at most $2B(\ell)$ nodes. For elimination use the bound
+$20R'\ell^2\lambda(\ell)$ from Section~\ref{sec:kernel} with the
+local square price $R'=2\ell+1$ from dot products.
+This is at most $40B(\ell)$. Testing invertibility therefore costs
+at most $44B(\ell)$, by forming $AL-I$ for $ALA=A$ and scanning its
+entries. The criterion is valid because an invertible $A$ forces
+$AL=I$, and a right inverse of a square matrix suffices. Empty
+matrices pass with the same bound. Forming the reciprocal above
+uses at most $48B(\ell)$ nodes. Masking, scanning, dividing and
+all other scalar instructions each fit in $100B(\ell)$. The
+square-product calculation fits the same overhead factor per
+allowed node. Testing the remaining indicator and removing a leaf
+indicator cost at most $2B(\ell)$ per pass. Thus a whole trial over
+all components uses at most
+\begin{equation}\label{eq:coded}
+          T_{\rm sim}=(2B(t)+100B(t)T_*)t
+\end{equation}
+raw field nodes.
+
+For setup, powers with exponent at most $2^{2t}$ take at most
+$2(2t)$ small matrix products by binary powering. Including a
+subtraction and an invertibility test, each check in~\eqref{eq:sieve}
+fits in $50B(t)(2t+1)$ nodes. A table entry uses at most
+$t(4B(t)t+2B(t))+B(t)$ nodes by forming the powers, scaling and
+summing. With at most $Q^2$ candidates and $t$ checks each, a setup
+budget is
+\begin{equation}\label{eq:prep}
+ \begin{aligned}
+    T_{\rm prep}={}&Q^2+Q+Q^2t\,50B(t)(2t+1)\\
+       &+ Q\bigl(t(4B(t)t+2B(t))+B(t)\bigr).
+ \end{aligned}
+\end{equation}
+The first two terms allow separate construction and inspection of
+the integer constants. Setup is shared by all trials.
+\section{One program for all weights}\label{sec:assembly}
+
+There is a quantifier issue in turning the preceding calculations into
+a finite arithmetic tree. For a given list of weights each coefficient
+array has a known finite shape. The theorem, however, puts the program
+\emph{before} the weights. Simply taking a different tree for every
+possible array length would give a weaker statement.
+
+\lead{A finite cutoff}
+For a fixed $N>0$ define
+\begin{equation}\label{eq:cut}
+ B_N=4N+5\cdot2^N\cdot88(N+1)^4+2N+4+(10N+8)2^N .
+\end{equation}
+This is an upper bound for testing every subset and choosing the
+best one, excluding the common initial size scan. Indeed read the
+two twists at cost $4N$. Each subset needs two principal-minor
+tests using the $44B(N)$-node elimination above. They include the
+empty minor and either test may reject. A failed subset gives
+$\fail$. All successful subsets are scored with their original
+signed weights.
+
+To check the selection cost, a score takes at most $1+5N$ operations
+by scanning the membership bits and adding the selected weights.
+A comparison of two candidates including both tags, both scores
+if needed, and the choice costs at most $10N+8$. A feasible set
+beats $\fail$ even when its weight is negative. For $a$ candidates
+the initial empty result, selection, copying the membership bits
+and writing the output tag take at most $2N+4+(10N+8)a$.
+The subsets in~\eqref{eq:cut} are a fixed enumeration. Their tests
+are paid for separately.
+
+If $\Lambda>B_N$, this entire alternative costs less than
+$\Lambda$. If $\Lambda\le B_N$, then $|w_e|\le B_N$ and a finite
+tree can identify each integer by asking successively about
+$0,-0,1,-1,\ldots,B_N,-B_N$. This costs at most $4(|w_e|+1)$
+per coordinate. Together with the twists the cost is at most
+$8\Lambda$. All coefficient locations can now be fixed on that
+branch. The very large cutoff is a device for the finite-tree
+quantifiers. It also illustrates why the path bound gives no small
+upper bound on the size of the tree.
+
+\begin{procedure}{alg:main}{Maximum-weight common set}
+\item If $N=0$, return $\varnothing$. Compute
+$\Lambda=N+\sum_e |w_e|$. If $\Lambda>B_N$, use the exhaustive
+branch of~\eqref{eq:cut} and return its best answer.
+\item Put $t=\ceil{\log_2(2N)}$, $Q=2^t$, $u=\ceil c\,t$.
+Read both twists, identify the weights on the bounded branch and
+read $uNt$ fair bits in blocks of $t$.
+\item Prepare the table of $Q$ labels. For each of the $u$ trials
+use one block per element as its label index. Simulate
+Algorithm~\ref{alg:trial} as in Section~\ref{sec:splitfield},
+retaining at most $t$ candidates per trial.
+\item Compare the resulting candidates using the original signed
+weights. Emit the best set or $\fail$ if no candidate is a set.
+\end{procedure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+All branches are finite. The size scan and cutoff comparison take
+at most $5N+4$ operations by a read, sign test, possible negation and
+accumulation for each weight, including initialization and the final
+addition of $N$. The large-weight branch is exact by enumeration.
+On the other branch, feasibility and weights are preserved by the
+embedding into the algebraic closure because the principal
+determinants map injectively and the weights are separate.
+Proposition~\ref{prop:fixed} and the simulation thus guarantee
+soundness on every tape. In particular an infeasible input can only
+give $\fail$.
+
+Assume feasibility and fix just one component of the label table.
+On that component, independent uniform bit blocks give independent
+uniform labels. By Proposition~\ref{prop:count} the chance of missing
+the optimum order in one trial is at most $N/Q\le1/2$. The simulation
+covers this component. Trials use disjoint bits, so the chance that
+none of them supplies an optimum is at most
+\[
+        2^{-u}=Q^{-\ceil c}\le(N+1)^{-c}.
+\]
+One optimum in the list suffices. This proof also explains why
+restarting the simulation uses no extra randomness.
+
+For clarity, the entire worst-case cost on the bounded branch is
+at most
+\begin{equation}\label{eq:total}
+ \begin{aligned}
+  &5N+4+8\Lambda+2uNt\\
+  &\quad{}+5(T_{\rm prep}+uT_{\rm sim})+2N+4+(10N+8)ut .
+ \end{aligned}
+\end{equation}
+The factor five converts the raw nodes to actual instructions with
+accesses. The term $2uNt$ reads and tests the bits. Put
+$H=\ceil{\log_2(\Lambda+1)}+7$ and $P=RN\Lambda$. Then
+$t+1,\lambda(D)+1,\lambda(N)\le H$, $Q\le4N$, and
+$N^2,\Lambda\le P$. Substituting
+\eqref{eq:fees}, \eqref{eq:trialcost}, \eqref{eq:coded} and
+\eqref{eq:prep} gives
+\begin{align*}
+ T_{\rm prep}&\le4000N^2H^6,\\
+ T_*&\le 2\,304\,000\,000\,000\,PH^{26},\\
+ T_{\rm sim}&\le 231\,000\,000\,000\,000\,PH^{31}.
+\end{align*}
+For example, the setup estimate follows from $B(t)\le H^4$,
+$2t+1\le2H$ and $Q^2\le16N^2$. The trial coefficient is
+$6000\cdot12\,000\,000\cdot32$. The last estimate absorbs the
+factor $100B(t)t$ and the indicator checks. With
+$u=\ceil c\,t$, expression~\eqref{eq:total} is at most
+$12\cdot10^{14}\ceil c\,PH^{32}$. This also covers the exhaustive
+branch including the size scan. Finally
+\[
+        R\le (C\,40^{\omega-2}+2)N^{\omega-2}
+\]
+by~\eqref{eq:price}. This yields~\eqref{eq:bound}. For $N=0$ the
+empty principal minors are both one and the stipulated output costs
+one.
+\end{proof}
+\section{What the formal proof establishes}\label{sec:proof}
+
+The accompanying Lean~4 development~\cite{Lean} formalizes the
+existence theorem for the charged interpreter. Its main statement
+has the quantifier order
+\[
+       \text{multiplication guarantee},\ c>0
+          \quad\Longrightarrow\quad
+       \exists M\ \forall I,\quad
+       \mathsf{Solves}(M,I,c,\costB(N,\Lambda(I)))
+\]
+for a fixed ground type and field, with the separate empty case.
+Here $\mathsf{Solves}$ refers to the result and cost of
+\emph{one and the same evaluation} on each tape. The probability
+is a ratio of finite counts on the tape space. The closed Strassen
+and cubic versions discharge the multiplication guarantee.
+The proof is an existence proof of finite programs. In particular it
+does not certify the running time of the Lean elaborator or of a
+separate software implementation.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Mathematical statement & Lean declaration within \code{Delta}\\
+\midrule
+Theorem~\ref{thm:main} & \code{weighted\_delta\_intersection}\\
+Corollary~\ref{cor:projected} & \code{Projection.weighted\_projected\_intersection}\\
+Triangle identity~\eqref{eq:triangle} & \code{Example.triangle\_formula}\\
+Proposition~\ref{prop:count} & \code{Input.good\_label\_count}\\
+Proposition~\ref{prop:fixed} with a public size cap & \code{fixed\_label\_program}\\
+Lemmas~\ref{lem:recover} and~\ref{lem:ker} & \code{recover}, \code{kernel}\\
+Lemma~\ref{lem:uniform} & \code{uniform\_fast}\\
+Section~\ref{sec:fields} & \code{Seed.prepare}, \code{SplitField.simulate}\\
+Section~\ref{sec:program} & \code{Plan.realizeWith}, \code{Accounting.array\_spec}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The fixed-label statement is phrased using the equivalent
+presentation in which twists are represented by attaching auxiliary
+leaves. The identity \code{Input.attachedDet\_eq} identifies the
+determinants at \emph{every} partial state, including singular states.
+The triangle and projected statements are separate results. The main
+theorem does not require either as a hypothesis.
+
+\Needspace{10\baselineskip}
+\lead{Reproducibility}
+The companion project
+\companion{}
+pins Lean and mathlib at \code{v4.37.1}. For the proof inputs, check out
+\href{https://github.com/tomabou/deltamatroid-intersection/tree/9b5e57bc60f285f3674bad76a0fd12a35676eee5}{commit \code{9b5e57bc60f2}}.
+Run
+\code{bash scripts/verify.sh} from the project root. The checked
+snapshot has 88 library modules and an axiom audit of 19 declarations.
+Their transitive axiom sets contain only \code{propext},
+\code{Classical.choice} and \code{Quot.sound}. The SHA-256 digest of
+the proof input manifest \code{PROOF-SHA256SUMS} is
+\begin{center}
+\footnotesize\texttt{018ac108ef0e1eb86680da100941389fb74af2667ceaf81a3d1070a0be084bf0}.
+\end{center}
+
+\lead{A finite check of the decision rule}
+Run \code{python3 examples/triangle.py} from the project root.
+This script expands the determinant
+in~\eqref{eq:pick} directly over $\F_7[z]$ and compares the resulting
+choices with the recursive Python implementation. For the
+tie-breaking rule that keeps the current vertex, in the order
+$1,2,3$, the full enumeration gives
+\begin{center}
+\small
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrl@{}}
+\toprule
+Condition on labels & Count & Trial result\\
+\midrule
+$\alpha_2+\alpha_3\ne0$ & $294$ & $12$ or $13$, weight $5$\\
+$\alpha_2+\alpha_3=0$, $\alpha_1\ne0$ & $42$ & $23$, weight $4$\\
+$\alpha_2+\alpha_3=0$, $\alpha_1=0$ & $7$ & $\fail$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The counts follow directly from~\eqref{eq:triangle} and the first
+comparison in Figure~\ref{fig:triangle}. The example checks the
+endpoint inequality for all $27$ partial states of each labeling.
+It is a way to inspect cancellation independently of the kernel
+algorithm. The general proof does not rely on this enumeration.
+
+\lead{Further questions}
+The proof uses the lowest surviving coefficient twice, to make safe
+decisions and to count labelings. A deterministic choice of labels
+that preserves this coefficient within the same operation bound
+would remove the source of error. The other question is whether one
+can obtain the same total-degree bound with an explicit uniform
+implementation that charges the management of all dynamic indices.
+Neither question is settled by a small path length alone.
+
+\lead{AI assistance}
+OpenAI Codex assisted with mathematical development, the Lean
+formalization, verification runs, manuscript drafting and the editorial
+revision of the comparison and reading guide.
+The formal checks cover the Lean statements. The exposition and the
+comparisons with prior work require separate scholarly assessment.
+\clearpage
+\begingroup
+\small
+\phantomsection\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2.5pt plus 1pt minus 1pt}
+\bibitem{Bouchet}
+Andr\'e Bouchet.
+Greedy algorithm and symmetric matroids.
+\emph{Mathematical Programming} 38 (1987), 147--159.
+\doi{10.1007/BF02604639}.
+
+\bibitem{BMatch}
+Andr\'e Bouchet.
+Matchings and $\Delta$-matroids.
+\emph{Discrete Applied Mathematics} 24 (1989), 55--62.
+\doi{10.1016/0166-218X(92)90272-C}.
+
+\bibitem{CK}
+David G.~Cantor and Erich Kaltofen.
+On fast multiplication of polynomials over arbitrary algebras.
+\emph{Acta Informatica} 28 (1991), 693--701.
+\doi{10.1007/BF01178683}.
+
+\bibitem{CLL}
+Ho Yee Cheung, Lap Chi Lau, and Kai Man Leung.
+Algebraic algorithms for linear matroid parity problems.
+\emph{ACM Transactions on Algorithms} 10 (2014), Article~10, 1--26.
+\doi{10.1145/2601066}.
+
+\bibitem{CGS}
+Marek Cygan, Harold N.~Gabow, and Piotr Sankowski.
+Algorithmic applications of Baur--Strassen's theorem:
+Shortest cycles, diameter, and matchings.
+\emph{Journal of the ACM} 62 (2015), Article~28, 1--30.
+\doi{10.1145/2736283}.
+
+\bibitem{Lean}
+Leonardo de Moura and Sebastian Ullrich.
+The Lean 4 theorem prover and programming language.
+In \emph{Automated Deduction -- CADE 28}, LNCS 12699, 2021, 625--635.
+\doi{10.1007/978-3-030-79876-5_37}.
+
+\bibitem{GIM}
+James F.~Geelen, Satoru Iwata, and Kazuo Murota.
+The linear delta-matroid parity problem.
+\emph{Journal of Combinatorial Theory, Series B} 88 (2003), 377--398.
+\doi{10.1016/S0095-8956(03)00039-X}.
+
+\bibitem{Harvey}
+Nicholas J.~A.~Harvey.
+Algebraic algorithms for matching and matroid problems.
+\emph{SIAM Journal on Computing} 39 (2009), 679--702.
+\doi{10.1137/070684008}.
+
+\bibitem{IK}
+Satoru Iwata and Yusuke Kobayashi.
+A weighted linear matroid parity algorithm.
+\emph{SIAM Journal on Computing} 51 (2022), STOC17-238--STOC17-280.
+\doi{10.1137/17M1141709}.
+
+\bibitem{KT}
+Naonori Kakimura and Mizuyo Takamatsu.
+Matching problems with delta-matroid constraints.
+\emph{SIAM Journal on Discrete Mathematics} 28 (2014), 942--961.
+\doi{10.1137/110860070}.
+
+\bibitem{KW}
+Tomohiro Koana and Magnus Wahlstr\"om.
+Faster algorithms on linear delta-matroids.
+In \emph{42nd International Symposium on Theoretical Aspects of
+Computer Science (STACS 2025)}, LIPIcs 327, 2025, 62:1--62:19.
+\doi{10.4230/LIPIcs.STACS.2025.62}.
+
+\bibitem{KWfull}
+Tomohiro Koana and Magnus Wahlstr\"om.
+Faster algorithms on linear delta-matroids.
+Full version, 2024. \axp{2402.11596v1}.
+
+\bibitem{Kolmogorov}
+Vladimir Kolmogorov.
+A blossom algorithm for weighted edge CSPs over even delta-matroids.
+Preprint, 2026. \hxp{2612.02980v1}.
+
+\bibitem{LNZ}
+George Labahn, Vincent Neiger, and Wei Zhou.
+Fast, deterministic computation of the Hermite normal form and
+determinant of a polynomial matrix.
+\emph{Journal of Complexity} 42 (2017), 44--71.
+\doi{10.1016/j.jco.2017.03.003}.
+
+\bibitem{Matoya}
+Kazuki Matoya.
+A deterministic strongly polynomial algorithm for weighted linear
+delta-matroid intersection.
+Preprint, 2026. \hxp{2612.04675v2}.
+
+\bibitem{MVV}
+Ketan Mulmuley, Umesh V.~Vazirani, and Vijay V.~Vazirani.
+Matching is as easy as matrix inversion.
+\emph{Combinatorica} 7 (1987), 105--113.
+\doi{10.1007/BF02579206}.
+
+\bibitem{SY}
+Ryotaro Sato and Yutaro Yamaguchi.
+Exact matching in matrix multiplication time.
+Preprint, 2026. \axp{2508.04081v2}.
+
+\bibitem{Strassen}
+Volker Strassen.
+Gaussian elimination is not optimal.
+\emph{Numerische Mathematik} 13 (1969), 354--356.
+\doi{10.1007/BF02165411}.
+
+\bibitem{ZLS}
+Wei Zhou, George Labahn, and Arne Storjohann.
+Computing minimal nullspace bases.
+In \emph{Proceedings of the 37th International Symposium on
+Symbolic and Algebraic Computation (ISSAC 2012)}, 2012, 366--373.
+\doi{10.1145/2442829.2442881}.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,17 @@
+.lake/
+.direnv/
+.DS_Store
+*.olean
+*.ilean
+*.olean.*
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+__pycache__/
+*.py[cod]
+/build/
+/dist/

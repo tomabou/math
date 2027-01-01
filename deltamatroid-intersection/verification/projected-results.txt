@@ -1,0 +1,4 @@
+Shared public vertex and two private partners: ((0,), (0,), (0,))
+Parity columns and private witnesses: ((2, 3), (0, 2), ()), profit 8
+F_2: 1024 pairs of two-by-two presentations checked.
+F_3: 144 pairs of two-by-two presentations checked.

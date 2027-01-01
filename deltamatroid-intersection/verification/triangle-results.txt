@@ -1,0 +1,12 @@
+labels (1, 1, 1), root order 4
+  vertex 1: in 4, out 6 -> +**
+  vertex 2: in 4, out 4 -> ++*
+  vertex 3: in inf, out 4 -> ++-
+  answer (1, 2), weight 5
+labels (1, 1, -1), root order 6
+  vertex 1: in inf, out 6 -> -**
+  vertex 2: in 6, out 14 -> -+*
+  vertex 3: in 6, out inf -> -++
+  answer (2, 3), weight 4
+343 labelings, 9261 partial states and 343 recursive answers checked.
+294 optimal, 42 feasible but suboptimal, 7 zero determinants.
