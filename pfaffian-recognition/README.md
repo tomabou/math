@@ -1,4 +1,4 @@
-# Pfaffian Recognition is in P
+# Finding Pfaffian Orientations in Polynomial Time
 
 **Kazuki Matoya** · Preprint of 1 January 2027 · Lean 4.28.0 · mathlib v4.28.0
 
@@ -7,6 +7,8 @@
 [Main theorem](PfaffianRecognition/Main.lean#L120) · [Verification](docs/Verification.md) · [Examples](scripts/Examples.lean) · [Paper record](paper/RECORD.md) · [論文と Lean の対応](docs/Lean-map-ja.md)
 
 **Given a finite simple graph, a deterministic polynomial-time algorithm finds a Pfaffian orientation or reports that none exists.** An orientation is Pfaffian when all perfect matchings have the same sign in the Pfaffian expansion. An orientation then allows the number of perfect matchings to be recovered from a determinant.
+
+[Kasteleyn (1963)](https://doi.org/10.1063/1.1703953) used Pfaffians to count perfect matchings on planar lattices. [Little (1973), Corollary 2](https://doi.org/10.4153/CJM-1973-077-1) gives a parity obstruction to the existence of a Pfaffian orientation. The six equations for $K_{3,3}$ on [page 1](paper/main.pdf#page=1) exhibit this obstruction. The [paper record](paper/RECORD.md) gives the historical sources and the precise results used in the proof.
 
 ## The reduction in one equation
 

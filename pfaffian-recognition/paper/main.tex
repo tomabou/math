@@ -1,7 +1,7 @@
 % Standalone pdfLaTeX preprint. Compile three times without shell escape.
 % All macros and bibliography entries are included in this file.
 % Proof snapshot in pfaffian-recognition/docs/lean-sources.sha256
-% SHA-256 of that list: b5f07d820d10c8207d03b15e606a8774936156119e0d79758b77760c429250c7
+% SHA-256 of that list: 602649b80c04925e98768eb8a17f2c0e1fcf45d7149374ceaf83cb7acc38c4db
 \newcommand{\DoNotLoadEpstopdf}{}
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
@@ -10,8 +10,8 @@
 \usepackage{bookmark}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newcommand{\MSTitle}{Pfaffian Recognition is in P}
-\newcommand{\MSDisplayTitle}{Pfaffian Recognition is in \(\mathsf{P}\)}
+\newcommand{\MSTitle}{Finding Pfaffian Orientations in Polynomial Time}
+\newcommand{\MSDisplayTitle}{{\fontsize{16.4}{20}\selectfont\MSTitle}}
 \newcommand{\MSRecord}{Preprint}
 \newcommand{\MSDate}{1 January 2027}
 \newcommand{\MSMain}{thm:main}
@@ -24,7 +24,6 @@
 \newcommand{\supp}{\operatorname{supp}}
 \newcommand{\id}{\mathbf 1}
 \newcommand{\e}{\mathbf e}
-\newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}}
 \setlength{\emergencystretch}{1em}
 \raggedbottom
 \clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
@@ -119,32 +118,35 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We give a deterministic polynomial-time algorithm for Pfaffian
-recognition in general graphs, resolving a question open since at least
-1989. The algorithm constructs a Pfaffian orientation whenever one exists.
-Pant and Singh expressed the wrong-sign polynomial on the nonsingular
-locus as a Tutte determinant times a square. We absorb the edge weights
-into columns of the inverse Tutte matrix. The square root of the normalized
-polynomial is then quadratic in a single block response of width two.
-Matoya's common center theorem gives one polynomial-size test set for all
-orientations. Each failed test yields a binary equation by edge deletion.
-At most \(m+2\) such equations suffice for a graph with \(m\) edges.
-We prove polynomial bit complexity and verify the two uniform program
-families in Lean~4.
+In 1963, Kasteleyn showed how to count perfect matchings on planar
+lattices using Pfaffians. We resolve the long-standing problem of recognizing
+Pfaffian graphs in deterministic polynomial time. Given a finite simple
+graph, our algorithm finds a Pfaffian orientation or reports that none
+exists. Pant and Singh expressed the wrong-sign polynomial at nonsingular
+points as a Tutte determinant times a square. We absorb edge weights into
+columns of the inverse Tutte matrix. The factor inside the square then has
+degree at most two in a single response matrix of block width two.
+Matoya's common center theorem gives one
+polynomial-size test set for all orientations. Each failed test yields a
+linear equation over the two-element field. At most \(m+2\) such equations
+suffice for a graph with \(m\) edges. We prove polynomial bit complexity
+and verify both uniform program families in Lean~4.
 \end{abstract}
 \MSGuide{The key identity is \eqref{eq:columns}. The only common center
 parameters used are \(d=2\) and \(h_0\in\{1,2\}\).}
 
 \section{Signs and equations}\label{sec:sign}
-An orientation is \emph{Pfaffian} if all perfect matchings have the
-same sign in the Pfaffian expansion. Given such an orientation, one can
-count perfect matchings using a determinant. Kasteleyn's planar
-method~\cite{K} and the polynomial-time algorithms for bipartite
-graphs~\cite{McC,RST} are classical. In 1989, Vazirani and Yannakakis~\cite{VY}
-reduced recognition to checking one prescribed orientation. Pant and
-Singh~\cite[Theorem~1.1]{PS} obtained a \(\mathsf{coRP}\) algorithm for
-general graphs. Their Section~5 asks about deterministic recognition and
-a direct algebraic method for recognition.
+An orientation is \emph{Pfaffian} if all perfect matchings have the same
+sign in the Pfaffian expansion. Kasteleyn's method~\cite{K,K67} gives such
+an orientation for every planar graph and counts perfect matchings via a
+determinant. In 1974, Little~\cite[p.~64]{L74} noted that characterizing
+Pfaffian graphs remained open. In 1989, Vazirani and Yannakakis~\cite[pp.~180, 184]{VY}
+described the complexity of recognition as a long-standing
+open problem and reduced it to testing one orientation. Polynomial-time
+algorithms followed for bipartite graphs~\cite{McC,RST}. Pant and
+Singh~\cite[Theorem~1.1 and Section~5]{PS} placed general recognition in
+\(\mathsf{coRP}\) and asked for a deterministic polynomial-time algorithm and a direct
+algebraic approach.
 
 \begin{theorem}\label{thm:main}
 For every finite simple graph, a deterministic algorithm finds a Pfaffian
@@ -174,15 +176,16 @@ We seek a solution with \(\lambda=1\) of the homogeneous system
 The bit \(s\) specifies the common sign. If there is no perfect matching,
 every orientation qualifies. The graph on no vertices has one empty matching.
 
-For example, order the parts of \(K_{3,3}\) consecutively. Each edge is
-in two of its six perfect matchings. Exactly three matchings have odd
-crossing parity, since crossings are increasing pairs of a permutation
-of three letters. Summing the six rows gives \(\lambda=0\).
+The six perfect matchings of \(K_{3,3}\) illustrate Little's
+obstruction~\cite[Corollary~2, p.~763]{L73}. Order the parts consecutively.
+Each edge occurs twice. Crossings are increasing pairs of a permutation
+of three letters, so exactly three matchings have odd crossing parity.
+Summing the six rows gives \(\lambda=0\).
 
 \newpage
 \section{Weighted inverse columns}\label{sec:columns}
 Work over \(F=\K\). For \(x\in F^E\), let \(T(x)\) be the symmetric
-zero-diagonal Tutte matrix with entries \(x_e\) on the edges and zero
+zero-diagonal Tutte matrix~\cite{T} with entries \(x_e\) on the edges and zero
 elsewhere. Put \(D(x)=\det T(x)\) and use the formulas
 \begin{equation}\label{eq:det}
  D(x)=\sum_{M\in\M(G)}x_M^2,\qquad
@@ -212,7 +215,7 @@ write \(B=T(x)^{-1}\). The formula of Pant and Singh
 \end{equation}
 Indeed, marking disjoint edges leaves their squared weights times
 the principal minor on the remaining vertices. Jacobi's
-identity converts this minor divided by \(D\) to the complementary minor
+identity~\cite{HJ} converts this minor divided by \(D\) to the complementary minor
 of \(B\). The matrix \(B=B^{\mathsf T}T(x)B\) is alternating. Its principal minors
 of orders two and four are the squares used in \eqref{eq:quadratic},
 and squaring is additive.
@@ -318,78 +321,80 @@ Return its edge bits, or report failure if there is no such column.
 \newpage
 \section{Running time and verification}\label{sec:verification}
 \paragraph{Bit complexity.}
-For each of the two fixed degrees, the finite tests and support limit in
-\cite[Theorem~3]{M} are constants independent of the graph. A common grid
-can exceed both required thresholds. There are at most
-\((1+m|\Gamma|)^{L-1}\) trials per scan for the corresponding \(L\).
-All loops above therefore use polynomially many field operations,
-including the \(O((m+1)^2)\) determinants in each evaluation
-of~\eqref{eq:deletion}. The evaluations in \eqref{eq:project} may use
-\(r_M(w)=P_w(\id_M)\).
+For each degree, the tests and support bound \(L-1\) in
+\cite[Theorem~3]{M} are fixed. Take the smallest grid meeting both size bounds.
+Each scan tries at most \((1+m|\Gamma|)^{L-1}\) displacements.
+Thus all loops use polynomially many field operations, including
+\(O((m+1)^2)\) determinants per evaluation of~\eqref{eq:deletion}.
+Use \(r_M(w)=P_w(\id_M)\) in~\eqref{eq:project}.
 
-The rank and center computations over \(\K\) have polynomial numerator
-and denominator degrees by~\cite[Sections~9.1--9.3]{M}. In particular
-each pass recomputes the array from its original data and a cumulative
-displacement. Deletions preserve the coordinate degree bound. After
-clearing denominators, all minors of each numerical matrix have polynomial
-degree. Elimination with pivoting uses ratios of such minors, and products
-of pivots and sums in \eqref{eq:deletion} have only polynomially many
-factors or summands. Reduced fractions over \(\F_2[t]\) therefore suffice
-with polynomially many bits, using ordinary polynomial arithmetic and
-Euclidean reduction.
+Rank and center computations over \(\K\) use fractions of polynomial
+degree~\cite[Sections~9.1--9.3]{M}. Each pass starts from the original
+data and the cumulative displacement. Deletions preserve the degree bound.
+After clearing denominators, every minor has polynomial degree. Elimination
+with pivoting uses ratios of minors. Pivot products have polynomially many factors and the sums in~\eqref{eq:deletion} have polynomially many terms. Polynomial arithmetic
+and Euclidean reduction over \(\F_2[t]\) therefore suffice with polynomially
+many bits.
 
-The test lists are fixed once for all input sizes~\cite[Section~7.6]{M}.
-Two fixed instruction trees suffice, one per output. Their dimensions,
-loop counts and buffer lengths are expressions in \(n,m\) using constants,
-addition and multiplication. Each table entry costs a write and can
-store a reference to earlier data. A tape machine can scan these
-polynomially many cells, each of polynomial bit length, with polynomial
-overhead. This proves Theorem~\ref{thm:main} for explicitly listed
-vertices and edges. The proof gives no practical exponent.
+The same test lists work for every input size~\cite[Section~7.6]{M}.
+Two fixed instruction trees, one per output, use dimensions, loop bounds
+and buffer lengths built from \(n,m\) and constants by addition and
+multiplication. We charge each table write, including references to earlier
+data. A tape machine can scan the polynomially many cells of polynomial
+bit length with polynomial overhead. This proves Theorem~\ref{thm:main}
+for explicitly listed vertices and edges.
 
 \paragraph{Formal verification.}
-The project \texttt{pfaffian-recognition} for
-\href{https://github.com/tomabou/math}{\texttt{tomabou/math}} contains
-the theorem \texttt{Pfaffian.pfaffian\_recognition\_in\_p} in
-\nolinkurl{PfaffianRecognition/Main.lean}. Lean~4.28.0 checks the
-permutation signs, the common grid and both outputs. It verifies uniform
-generation of the closed programs over \(\F_2\) and polynomial bounds on
-generation, initialization, execution and counter lengths. The proof uses
-a four-column update for \eqref{eq:quadratic}, the common center and
-scalar arithmetic of~\cite{M} and the determinant routine of~\cite{D}.
-The tape simulation is outside Lean. Run
-\verb|bash scripts/verify.sh --cache --fresh|. The SHA-256 digest of
-\texttt{docs/lean-sources.sha256} begins with \texttt{b5f07d820d10}.
+In \href{https://github.com/tomabou/math}{\texttt{tomabou/math}},
+project \texttt{pfaffian-recognition}, Lean~4.28.0 checks
+\texttt{Pfaffian.pfaffian\_recognition\_in\_p} in \nolinkurl{PfaffianRecognition/Main.lean}.
+This covers signs, the common grid, both outputs, uniform generation of closed
+programs over \(\F_2\) and polynomial bounds on generation, initialization,
+execution and counter lengths. We use a four-column update for
+\eqref{eq:quadratic}, the common center and arithmetic of~\cite{M} and
+the determinant routine of~\cite[Section~6.1]{D}. Tape simulation is outside
+Lean. Run \verb|bash scripts/verify.sh --cache --fresh|. The SHA-256 of
+\texttt{docs/lean-sources.sha256} starts with \texttt{602649b80c04}.
 
 \paragraph{Methodology.}
-OpenAI Codex (GPT-6) assisted with the reduction, proofs, Lean
-formalization, drafting, translation, typesetting and verification of
-references and builds.
+OpenAI Codex (GPT-6) assisted with the reduction, proofs, Lean formalization,
+drafting, translation, typesetting and checks of references and builds.
 
 \begingroup
-\small
-\begin{thebibliography}{9}
-\setlength{\itemsep}{1pt}
-\bibitem{K} P.~W. Kasteleyn. Dimer statistics and phase transitions.
-\emph{J. Math. Phys.} 4 (1963), 287--293. \doi{10.1063/1.1703953}.
+\fontsize{9.5}{11.25}\selectfont
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{HJ} R.~A. Horn and C.~R. Johnson. \href{https://doi.org/10.1017/CBO9781139020411}{\emph{Matrix Analysis}}, 2nd ed.
+Cambridge University Press, 2013.
+\bibitem{K} P.~W. Kasteleyn. \href{https://doi.org/10.1063/1.1703953}{Dimer statistics and phase transitions}.
+\emph{J. Math. Phys.} 4 (1963), 287--293.
+\bibitem{K67} P.~W. Kasteleyn. \href{https://zbmath.org/3326387}{Graph theory and crystal physics}.
+In F.~Harary (ed.), \emph{Graph Theory and Theoretical Physics},
+Academic Press, 1967, 43--110.
+\bibitem{L73} C.~H.~C. Little. \href{https://doi.org/10.4153/CJM-1973-077-1}{Kasteleyn's theorem and arbitrary graphs}.
+\emph{Canad. J. Math.} 25 (1973), 758--764.
+\bibitem{L74} C.~H.~C. Little. \href{https://doi.org/10.1007/BFb0057377}{An extension of Kasteleyn's method of enumerating
+the 1-factors of planar graphs}. In \emph{Combinatorial Mathematics},
+Lecture Notes in Math. 403, Springer, 1974, 63--72.
 \bibitem{M} K. Matoya. A deterministic polynomial-time algorithm for
 Edmonds' problem with bounded coefficient rank. 2026.
 \href{https://hexagonmath.org/2612.09187v3}{Hexagon 2612.09187v3}.
 \bibitem{D} K. Matoya. Deterministic identity testing for fixed sums of
 determinants with bounded coefficient rank. 2026.
 \href{https://hexagonmath.org/2612.13433}{Hexagon 2612.13433}.
-\bibitem{McC} W. McCuaig. P\'olya's permanent problem.
-\emph{Electron. J. Combin.} 11 (2004), R79. \doi{10.37236/1832}.
+\bibitem{McC} W. McCuaig. \href{https://doi.org/10.37236/1832}{P\'olya's permanent problem}.
+\emph{Electron. J. Combin.} 11 (2004), R79.
 \bibitem{PS} P. Pant and R. Singh. Pfaffian recognition is in
 \(\mathsf{coRP}\). 2026.
 \href{https://arxiv.org/abs/2610.29817v2}{arXiv:2610.29817v2}.
-\bibitem{RST} N. Robertson, P.~D. Seymour and R. Thomas. Permanents,
-Pfaffian orientations, and even directed circuits. \emph{Ann. of Math.}
-150 (1999), 929--975. \doi{10.2307/121059}.
-\bibitem{VY} V.~V. Vazirani and M. Yannakakis. Pfaffian orientations,
-0--1 permanents, and even cycles in directed graphs.
+\bibitem{RST} N. Robertson, P.~D. Seymour and R. Thomas. \href{https://doi.org/10.2307/121059}{Permanents,
+Pfaffian orientations, and even directed circuits}. \emph{Ann. of Math.}
+150 (1999), 929--975.
+\bibitem{T} W.~T. Tutte. \href{https://doi.org/10.1112/jlms/s1-22.2.107}{The factorization of linear graphs}.
+\emph{J. London Math. Soc.} 22 (1947), 107--111.
+\bibitem{VY} V.~V. Vazirani and M. Yannakakis. \href{https://doi.org/10.1016/0166-218X(89)90053-X}{Pfaffian orientations,
+0--1 permanents, and even cycles in directed graphs}.
 \emph{Discrete Appl. Math.} 25 (1989), 179--190.
-\doi{10.1016/0166-218X(89)90053-X}.
 \end{thebibliography}
 \endgroup
 \end{document}

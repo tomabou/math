@@ -2,7 +2,7 @@ import PfaffianRecognition.Main
 import PfaffianRecognition.Paper
 
 /-!
-# Pfaffian Recognition is in P
+# Finding Pfaffian Orientations in Polynomial Time
 
 The main theorem is `Pfaffian.pfaffian_recognition_in_p`. For the
 graph and sign conventions see `Pfaffian.matchingEquiv` and

@@ -1,4 +1,6 @@
-# 一般グラフの Pfaffian 認識は P に属する
+# Pfaffian 向きを多項式時間で求める
+
+*Finding Pfaffian Orientations in Polynomial Time*
 
 **Kazuki Matoya** · 2027年1月1日プレプリント · Lean 4.28.0 · mathlib v4.28.0
 
@@ -7,6 +9,8 @@
 [主定理](PfaffianRecognition/Main.lean#L120) · [証明の要点](docs/Proof-ja.md) · [論文と Lean の対応](docs/Lean-map-ja.md) · [検証手順](docs/Verification.md) · [例題](scripts/Examples.lean) · [書誌情報](paper/RECORD.md)
 
 **有限単純グラフが与えられたとき、決定的多項式時間で Pfaffian 向きを構成するか、存在しないと正しく判定できる。** Pfaffian 向きとは、Pfaffian 展開で完全マッチングに対応する項の符号がすべて一致する向きである。その向きが分かると、行列式を使って完全マッチングの個数を求められる。
+
+[Kasteleyn（1963）](https://doi.org/10.1063/1.1703953) は、平面格子上の完全マッチングを Pfaffian で数える方法を示した。[Little（1973）の系2](https://doi.org/10.4153/CJM-1973-077-1) は、Pfaffian 向きが存在しないことを完全マッチングの族の偶奇で特徴付ける。[論文の第1節](paper/main-ja.pdf#page=1) では $K_{3,3}$ の六本の式を例に取り、[証明の要点](docs/Proof-ja.md) で系2との対応を説明した。
 
 ## 証明の要点
 

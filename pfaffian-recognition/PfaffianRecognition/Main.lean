@@ -3,7 +3,7 @@ import PfaffianRecognition.Matching
 import PfaffianRecognition.UniformProgram
 
 /-!
-# Pfaffian recognition is in P
+# Finding Pfaffian Orientations in Polynomial Time
 
 The programs take a list of edges on an explicitly given labelled vertex
 set. They use only binary scalars. One returns an orientation, the other

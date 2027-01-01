@@ -1,4 +1,4 @@
-# Checking Pfaffian Recognition is in P
+# Verifying *Finding Pfaffian Orientations in Polynomial Time*
 
 [Theorem](../PfaffianRecognition/Main.lean#L120) · [Paper](../paper/main.pdf) · [Paper and source record](../paper/RECORD.md) · [論文と Lean の対応](Lean-map-ja.md)
 
@@ -27,7 +27,7 @@ The [toolchain](../lean-toolchain) selects Lean 4.28.0. The [Lake manifest](../l
 
 ## Source snapshot and trust boundary
 
-The [source list](lean-sources.sha256) contains 158 hashes. These cover the 35 local proof modules, the two Lean checks, the verification script, all three projects' Lake files and toolchains, and both siblings' root Lean modules. Its own SHA-256 is `b5f07d820d10c8207d03b15e606a8774936156119e0d79758b77760c429250c7`. With LF line endings and GNU coreutils, check the snapshot inside `pfaffian-recognition` using
+The [source list](lean-sources.sha256) contains 158 hashes. These cover the 35 local proof modules, the two Lean checks, the verification script, all three projects' Lake files and toolchains, and both siblings' root Lean modules. Its own SHA-256 is `602649b80c04925e98768eb8a17f2c0e1fcf45d7149374ceaf83cb7acc38c4db`. With LF line endings and GNU coreutils, check the snapshot inside `pfaffian-recognition` using
 
 ~~~sh
 sha256sum docs/lean-sources.sha256

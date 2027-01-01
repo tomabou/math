@@ -22,8 +22,7 @@
 \newtheorem{lemma}[theorem]{補題}
 \renewcommand{\proofname}{証明}
 \renewcommand{\refname}{参考文献}
-\newcommand{\MSTitle}{一般グラフの Pfaffian 認識は P に属する}
-\newcommand{\MSDisplayTitle}{一般グラフの Pfaffian 認識は \(\mathsf{P}\) に属する}
+\newcommand{\MSTitle}{Pfaffian 向きを多項式時間で求める}
 \newcommand{\MSRecord}{プレプリント\enspace 日本語版}
 \newcommand{\MSDate}{2027年1月1日}
 \newcommand{\MSProofHeading}{形式検証}
@@ -37,7 +36,6 @@
 \newcommand{\supp}{\operatorname{supp}}
 \newcommand{\id}{\mathbf 1}
 \newcommand{\e}{\mathbf e}
-\newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}}
 \setlength{\emergencystretch}{1em}
 \raggedbottom
 \clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
@@ -147,24 +145,26 @@
 \begin{CJK}{UTF8}{min}
 \maketitle
 \begin{abstract}
-一般グラフの Pfaffian 認識が決定的多項式時間で可能かどうかは、少なくとも1989年以来の未解決問題であった。本稿ではこの問題を解決し、Pfaffian 向きが存在すればその一つを構成する。
-Pant と Singh は、Tutte 行列が正則な点で、符号が異なる完全マッチングを検出する多項式を行列式と平方の積に分解した。
+1963年、Kasteleyn は Pfaffian を用いて平面格子上の完全マッチングを数える方法を示した。
+本稿では、長年未解決だった一般グラフの Pfaffian 認識を決定的多項式時間で解く。任意の有限単純グラフに対し、Pfaffian 向きを一つ求めるか、存在しないと判定する。
+Pant と Singh は、Tutte 行列が正則な点で、指定した符号に反する項を検出する多項式を行列式と平方の積に分解した。
 辺の重みを逆行列の列に掛けると、平方の中身はブロック幅 2 の一つの応答行列について 2 次以下になる。
-Matoya の共通中心定理により、すべての向きに使える多項式個の評価点が得られる。
-検査に失敗するたびに、辺の削除によって二元体上の方程式を一本取り出す。辺数を \(m\) とすると、高々 \(m+2\) 本で十分である。
-ビット計算量が多項式であることを示し、判定・構成の両プログラムの一様性と正しさを Lean~4 で検証する。
+Matoya の共通中心定理により、どの向きにも使える多項式個の評価点が得られる。
+検査に失敗するたびに二元体上の一次方程式を一本得る。辺数が \(m\) なら高々 \(m+2\) 本で足りる。
+ビット計算量が多項式であることを示し、判定・構成の一様性と正しさを Lean~4 で検証する。
 \end{abstract}
 \MSGuide{鍵は式 \eqref{eq:columns} である。共通中心定理は \(d=2\)、\(h_0\in\{1,2\}\) の場合だけを使う。}
 
 \section{符号と連立方程式}\label{sec:sign}
-完全マッチングに対応する項の符号が Pfaffian 展開ですべて一致するとき、その向きを \textbf{Pfaffian 向き}という。
-そのような向きが得られれば、行列式を使って完全マッチングの個数を求められる。
-平面グラフに対する Kasteleyn の方法~\cite{K}と、二部グラフの多項式時間認識~\cite{McC,RST}が知られている。
-1989年に Vazirani と Yannakakis~\cite{VY} は認識を一つの指定された向きの検証に帰着した。
-Pant と Singh~\cite[Theorem~1.1]{PS} は一般グラフの認識が \(\mathsf{coRP}\) に属することを示した。同論文の第5節では、決定的多項式時間で解けるか、代数的手法を認識に直接使えるかを問うている。
+Pfaffian 展開で完全マッチングの項がすべて同符号になる向きを \textbf{Pfaffian 向き}という。
+Kasteleyn の方法~\cite{K,K67}はすべての平面グラフにそのような向きを与え、行列式を使って完全マッチングを数える。
+1974年に Little~\cite[p.~64]{L74} は Pfaffian グラフの特徴付けを未解決問題に挙げた。
+1989年には Vazirani と Yannakakis~\cite[pp.~180, 184]{VY} が認識の計算量を長年の未解決問題と記し、認識を一つの向きの検証に帰着した。
+二部グラフには多項式時間認識法がある~\cite{McC,RST}。
+Pant と Singh~\cite[Theorem~1.1, 第5節]{PS} は一般グラフの認識が \(\mathsf{coRP}\) に属することを示し、決定的多項式時間で解けるか、認識に代数的手法を直接使えるかを問うた。
 
 \begin{theorem}\label{thm:main}
-任意の有限単純グラフに対し、Pfaffian 向きを構成するか、そのような向きが存在しないと正しく判定する決定的アルゴリズムが存在する。実行時間は頂点数と辺数の多項式で抑えられる。
+任意の有限単純グラフに対し、Pfaffian 向きを構成するか、存在しないと判定する決定的アルゴリズムがある。実行時間は頂点数と辺数の多項式で抑えられる。
 \end{theorem}
 
 \(G=(V,E)\) の \(n\) 個の頂点に順序を入れ、\(m=|E|\) とする。
@@ -182,11 +182,11 @@ Pant と Singh~\cite[Theorem~1.1]{PS} は一般グラフの認識が \(\mathsf{c
 \end{equation}
 の解で \(\lambda=1\) を満たすものを求める。\(s\) は共通の符号を指定する。完全マッチングがなければ、どの向きも条件を満たす。頂点数 0 のグラフには空の完全マッチングが一つある。
 
-例えば \(K_{3,3}\) で、片側の頂点をすべて先に並べる。各辺は六つの完全マッチングのうち二つに属する。交差は 3 文字の順列の増加対に当たるので、交差数が奇数のマッチングは三つある。六本の式を足すと \(\lambda=0\) を得る。
+Little~\cite[Corollary~2, p.~763]{L73} の条件を \(K_{3,3}\) の六つの完全マッチングで見る。片側の頂点をすべて先に並べる。各辺はちょうど二度現れる。交差は 3 文字の順列の増加対に当たるので、交差数が奇数のマッチングは三つある。六本の式を足すと \(\lambda=0\) を得る。
 
 \newpage
 \section{重みを掛けた逆行列の列}\label{sec:columns}
-体 \(F=\K\) 上で考える。\(x\in F^E\) に対し、\(T(x)\) は辺 \(e\) に対応する二つの成分が \(x_e\)、他の成分が対角を含めてすべて 0 の対称な Tutte 行列とする。
+体 \(F=\K\) 上で考える。\(x\in F^E\) に対し、\(T(x)\) は辺 \(e\) に対応する二つの成分が \(x_e\)、他の成分が対角を含めてすべて 0 の対称な Tutte 行列~\cite{T}とする。
 \(D(x)=\det T(x)\) と、もう一つの多項式 \(P_u(x)\) を用いる。
 \begin{equation}\label{eq:det}
  D(x)=\sum_{M\in\M(G)}x_M^2,\qquad
@@ -213,7 +213,7 @@ Pant と Singh の公式~\cite[Lemmas~2.3, 3.4, Eq.~(4)]{PS} に式 \eqref{eq:ro
 \end{aligned}
 \end{equation}
 実際、辺を指定した和は、指定した各辺の重みの平方と、その端点をすべて除いた主小行列式との積である。
-Jacobi の公式により、この主小行列式を \(D\) で割ったものは \(B\) の相補主小行列式に等しい。
+Jacobi の公式~\cite{HJ}により、この主小行列式を \(D\) で割ったものは \(B\) の相補主小行列式に等しい。
 \(B=B^{\mathsf T}T(x)B\) は交代行列なので、ここで使う 2 次と 4 次の主小行列式はいずれも式 \eqref{eq:quadratic} に現れる量の平方となる。標数 2 では平方は加法的である。
 
 \(D(a)\ne0\) となる \(a\) を固定して \(A=T(a)^{-1}\) とする。
@@ -286,56 +286,66 @@ Jacobi の公式により、この主小行列式を \(D\) で割ったものは
 \newpage
 \section{計算量と形式検証}\label{sec:verification}
 \paragraph{ビット計算量}
-二つの次数のそれぞれについて、共通中心定理~\cite[Theorem~3]{M} の有限個のテストと台の大きさの上限はグラフに依存しない。格子は両方の下限を超える共通のものにできる。
-対応する \(L\) に対して、一度の走査で試す変位は高々 \((1+m|\Gamma|)^{L-1}\) 個である。
-式 \eqref{eq:deletion} 一回あたりの \(O((m+1)^2)\) 個の行列式を含め、全体の体演算回数は多項式で抑えられる。式 \eqref{eq:project} では \(r_M(w)=P_w(\id_M)\) を使える。
+各次数で共通中心定理~\cite[Theorem~3]{M} のテストと台の大きさの上限 \(L-1\) は固定である。
+両方の下限を満たす最小の格子を選ぶ。各走査で試す変位は高々 \((1+m|\Gamma|)^{L-1}\) 個で、式 \eqref{eq:deletion} 一回あたりの \(O((m+1)^2)\) 個の行列式を含め、全体の体演算回数は多項式で抑えられる。
+式 \eqref{eq:project} では \(r_M(w)=P_w(\id_M)\) を使える。
 
 \(\K\) 上のランク計算と中心の探索で、分子と分母の次数は多項式で抑えられる~\cite[第9.1--9.3節]{M}。
-各走査では元のデータと累積変位から行列を計算し直す。辺を削除しても座標の次数の上限は保たれる。
-分母を払えば、評価した各行列のすべての小行列式の次数は多項式で抑えられる。
+各走査では元のデータと累積変位から行列を計算し直す。辺の削除は次数の上限を保つ。
+分母を払えば、すべての小行列式の次数は多項式で抑えられる。
 ピボットを選ぶ消去法の途中の値は小行列式の比で書け、ピボットの積の因子数や式 \eqref{eq:deletion} の項数も多項式である。
-よって \(\F_2[t]\) 上の既約分数を使い、通常の多項式演算と互除法で約分すれば、必要なビット数も多項式で抑えられる。
+従って \(\F_2[t]\) 上の多項式演算と互除法で約分すれば、必要なビット数も多項式で抑えられる。
 
 テストのリストは全入力サイズに共通である~\cite[第7.6節]{M}。
-判定用と構成用にそれぞれ一つの命令木を固定し、各次元、走査回数の上限、バッファ長を \(n,m\) と定数から加算と乗算で計算できる。
-表は一要素ごとに書き込みの費用を数え、既存データへの参照も格納できる。一つのセルは多項式ビットで表せる。テープ上で多項式個のセルを逐次探索しても、計算時間は多項式に収まる。
-これで頂点と辺を明示したグラフについて定理~\ref{thm:main} が従う。この証明から実用的な指数は得られない。
+判定と構成の命令木を一つずつ固定し、各次元、走査回数の上限、バッファ長を \(n,m\) と定数から加算と乗算で計算する。
+参照も含めて表への書き込みを一要素ずつ数える。各セルは多項式ビットで表せ、多項式個のセルをテープ上で逐次探索しても多項式時間で済む。これで頂点と辺を明示したグラフについて定理~\ref{thm:main} が従う。
 
 \paragraph{形式検証}
-\href{https://github.com/tomabou/math}{\texttt{tomabou/math}} 用の \texttt{pfaffian-recognition} に証明を収めた。
-主定理は \texttt{Pfaffian.pfaffian\_recognition\_in\_p} であり、ファイル
-\nolinkurl{PfaffianRecognition/Main.lean} にある。
-Lean~4.28.0 で置換の符号、共通の評価点、判定と構成の出力を検証した。また \(\F_2\) 上の閉じたプログラムの一様な生成法と、生成・初期化・実行の費用およびカウンタのビット長の多項式上界も検証した。
-式 \eqref{eq:quadratic} は 4 列の行列式更新で証明し、文献~\cite{M} の共通中心定理と体演算、文献~\cite{D} の行列式計算を再利用した。
-テープ上での模倣は形式化の範囲外である。再検証にはプロジェクト内で \verb|bash scripts/verify.sh --cache --fresh| を実行する。
-\texttt{docs/lean-sources.sha256} の SHA-256 の先頭は \texttt{b5f07d820d10} である。
+\href{https://github.com/tomabou/math}{\texttt{tomabou/math}} の \texttt{pfaffian-recognition} で、主定理を
+\nolinkurl{PfaffianRecognition/Main.lean} に \texttt{Pfaffian.pfaffian\_recognition\_in\_p} として収めた。
+Lean~4.28.0 で符号、共通の評価点、判定・構成の出力、\(\F_2\) 上の閉じたプログラムの一様な生成と、生成・初期化・実行の費用およびカウンタのビット長の多項式上界を検証した。
+式 \eqref{eq:quadratic} は 4 列の更新で証明し、文献~\cite{M} の共通中心定理と体演算、文献~\cite[第6.1節]{D} の行列式計算を再利用した。テープ上の模倣は形式化の範囲外である。
+検証コマンドは \verb|bash scripts/verify.sh --cache --fresh|。
+\texttt{docs/lean-sources.sha256} の SHA-256 は \texttt{602649b80c04} で始まる。
 
 \paragraph{作成方法}
-OpenAI Codex (GPT-6) を帰着と証明の検討、Lean による形式化、原稿の執筆と翻訳、文献およびビルドの確認に用いた。
+OpenAI Codex (GPT-6) を帰着と証明の検討、Lean による形式化、原稿の執筆・翻訳・組版、文献とビルドの確認に用いた。
+
 \begingroup
-\small
-\begin{thebibliography}{9}
-\setlength{\itemsep}{1pt}
-\bibitem{K} P.~W. Kasteleyn. Dimer statistics and phase transitions.
-\emph{J. Math. Phys.} 4 (1963), 287--293. \doi{10.1063/1.1703953}.
+\fontsize{9.5}{11.25}\selectfont
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{HJ} R.~A. Horn and C.~R. Johnson. \href{https://doi.org/10.1017/CBO9781139020411}{\emph{Matrix Analysis}}, 2nd ed.
+Cambridge University Press, 2013.
+\bibitem{K} P.~W. Kasteleyn. \href{https://doi.org/10.1063/1.1703953}{Dimer statistics and phase transitions}.
+\emph{J. Math. Phys.} 4 (1963), 287--293.
+\bibitem{K67} P.~W. Kasteleyn. \href{https://zbmath.org/3326387}{Graph theory and crystal physics}.
+In F.~Harary (ed.), \emph{Graph Theory and Theoretical Physics},
+Academic Press, 1967, 43--110.
+\bibitem{L73} C.~H.~C. Little. \href{https://doi.org/10.4153/CJM-1973-077-1}{Kasteleyn's theorem and arbitrary graphs}.
+\emph{Canad. J. Math.} 25 (1973), 758--764.
+\bibitem{L74} C.~H.~C. Little. \href{https://doi.org/10.1007/BFb0057377}{An extension of Kasteleyn's method of enumerating
+the 1-factors of planar graphs}. In \emph{Combinatorial Mathematics},
+Lecture Notes in Math. 403, Springer, 1974, 63--72.
 \bibitem{M} K. Matoya. A deterministic polynomial-time algorithm for
 Edmonds' problem with bounded coefficient rank. 2026.
 \href{https://hexagonmath.org/2612.09187v3}{Hexagon 2612.09187v3}.
 \bibitem{D} K. Matoya. Deterministic identity testing for fixed sums of
 determinants with bounded coefficient rank. 2026.
 \href{https://hexagonmath.org/2612.13433}{Hexagon 2612.13433}.
-\bibitem{McC} W. McCuaig. P\'olya's permanent problem.
-\emph{Electron. J. Combin.} 11 (2004), R79. \doi{10.37236/1832}.
+\bibitem{McC} W. McCuaig. \href{https://doi.org/10.37236/1832}{P\'olya's permanent problem}.
+\emph{Electron. J. Combin.} 11 (2004), R79.
 \bibitem{PS} P. Pant and R. Singh. Pfaffian recognition is in
 \(\mathsf{coRP}\). 2026.
 \href{https://arxiv.org/abs/2610.29817v2}{arXiv:2610.29817v2}.
-\bibitem{RST} N. Robertson, P.~D. Seymour and R. Thomas. Permanents,
-Pfaffian orientations, and even directed circuits. \emph{Ann. of Math.}
-150 (1999), 929--975. \doi{10.2307/121059}.
-\bibitem{VY} V.~V. Vazirani and M. Yannakakis. Pfaffian orientations,
-0--1 permanents, and even cycles in directed graphs.
+\bibitem{RST} N. Robertson, P.~D. Seymour and R. Thomas. \href{https://doi.org/10.2307/121059}{Permanents,
+Pfaffian orientations, and even directed circuits}. \emph{Ann. of Math.}
+150 (1999), 929--975.
+\bibitem{T} W.~T. Tutte. \href{https://doi.org/10.1112/jlms/s1-22.2.107}{The factorization of linear graphs}.
+\emph{J. London Math. Soc.} 22 (1947), 107--111.
+\bibitem{VY} V.~V. Vazirani and M. Yannakakis. \href{https://doi.org/10.1016/0166-218X(89)90053-X}{Pfaffian orientations,
+0--1 permanents, and even cycles in directed graphs}.
 \emph{Discrete Appl. Math.} 25 (1989), 179--190.
-\doi{10.1016/0166-218X(89)90053-X}.
 \end{thebibliography}
 \endgroup
 \clearpage
