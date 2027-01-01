@@ -1,15 +1,15 @@
-# Seventeen papers on combinatorial optimization and symbolic matrices
+# Eighteen papers on combinatorial optimization and symbolic matrices
 
 [Kazuki Matoya](https://orcid.org/0009-0003-6714-827X) · [Hexagon profile](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e) · [日本語](README.ja.md) · [Assumptions and bounds](bounds.md) · [BibTeX](matoya.bib) · [LaTeX template](template/)
 
-This guide groups 16 Hexagon papers and the [NR53 manuscript](../weighted-linear-matroid-parity-nr53/) on GitHub by problem. Paper numbers link to the Hexagon version history. Lean declarations link to specific commits. When citing a result, identify the manuscript version and the proof revision separately.
+This guide groups 16 Hexagon papers, the [NR53 manuscript](../weighted-linear-matroid-parity-nr53/), and the [delta-matroid scaling manuscript](../weighted-linear-delta-matroid-intersection-scaling/) on GitHub by problem. Paper numbers link to the Hexagon version history. Lean declarations link to specific commits. When citing a result, identify the manuscript version and the proof revision separately.
 
 ## Where to start
 
 - **Linear matroid intersection.** Choose 04348 for deterministic word RAM instructions including data movement. Choose 05444 for arbitrary common fields and real weights, with separate expected and worst-case operation counts.
 - **Matching.** Follow the two unweighted searches in 05948 and their replacements in 06996. The general-graph algorithm in 09194 handles odd sets and reuses some of the bipartite routines.
 - **Parity.** For the largest number of independent pairs, start with 04817 for matrices or 10384 for graphs given by endpoints. With weights, choose 13268 for a minimum-cost basis or NR53 for a maximum-weight independent set of pairs, even when no parity basis exists.
-- **Delta-matroid intersection.** Compare the deterministic decision and recovery guarantees in 04675 with the high-probability optimality guarantee in 09200. In the latter, a failed trial leaves feasibility unresolved.
+- **Delta-matroid intersection.** Compare the deterministic decision and recovery guarantees in 04675 with the high-probability optimality guarantee in 09200. In the latter, a failed trial leaves feasibility unresolved. For a deterministic algorithm with integer weights, see [Weighted linear delta-matroid intersection by scaling](../weighted-linear-delta-matroid-intersection-scaling/).
 - **Edmonds' problem.** Start at 09001. Continue to 09187 for a fixed coefficient rank bound, 10471 for weighted degree and 12918 for faster rank computation on factors. Check the output mode before comparing bounds.
 - **Polynomial identity testing.** Start with 09187 for a single determinant. [13433](https://hexagonmath.org/2612.13433) tests whether several determinants cancel in a weighted sum.
 
@@ -92,6 +92,12 @@ In the [three-pair example](../weighted-linear-matroid-parity-nr53/README.md#sta
 The [deterministic algorithm](https://hexagonmath.org/2612.04675v2) handles ordered-field weights and alternating matrices in $O(m^5)$ operations and $O(m^3)$ words, counting private indices and one extra index in $m$. The randomized method here allows a nonzero diagonal in characteristic two and a near-matrix-multiplication path bound for small integer weights. A single failure cannot certify infeasibility.
 
 [PDF](../deltamatroid-intersection/paper/main.pdf) · [TeX](../deltamatroid-intersection/paper/main.tex) · [Guarantees and history](../deltamatroid-intersection/paper/RECORD.md) · [`Delta.weighted_delta_intersection`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection/Delta/Main.lean#L50)
+
+### [Scaling](../weighted-linear-delta-matroid-intersection-scaling/) · Weighted Linear Delta-Matroid Intersection in Deterministic $O_\varepsilon(N^{5/2+\varepsilon}\log(2+W))$ Time
+
+[04675](https://hexagonmath.org/2612.04675) gives a deterministic $O(N^5)$ bound for weights in an ordered field. For signed integers of magnitude at most $W$, processing one digit at a time gives $O_\varepsilon(N^{5/2+\varepsilon}\log(2+W))$ operations for fixed $\varepsilon>0$. The algorithm returns an optimum with both private completions or reports infeasibility.
+
+[PDF](../weighted-linear-delta-matroid-intersection-scaling/paper/main.pdf) · [TeX](../weighted-linear-delta-matroid-intersection-scaling/paper/main.tex) · [Paper guide](../weighted-linear-delta-matroid-intersection-scaling/paper/README.md) · [`FastLDMI.weighted_linear_delta_matroid_intersection`](https://github.com/tomabou/math/blob/54320a0b7a34901d3be7f646c8bdbd3a126a2b12/weighted-linear-delta-matroid-intersection-scaling/FastLDMI/Main.lean#L54)
 
 ## Edmonds' problem
 

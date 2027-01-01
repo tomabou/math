@@ -179,6 +179,20 @@ Notation is local to each paper. The models count different operations. Read the
 
 [Theorem 1 and verification scope](../deltamatroid-intersection/paper/RECORD.md) · [`Delta.weighted_delta_intersection`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection/Delta/Main.lean#L50)
 
+### [Scaling](../weighted-linear-delta-matroid-intersection-scaling/) · Weighted Linear Delta-Matroid Intersection with Integer Weights
+
+| Question | Result |
+|---|---|
+| Input representation | Two twisted projections of skew-symmetric matrices. $N$ is one plus the number of shared elements and both private set sizes combined |
+| Field and weights | Any common field, including characteristic two. Signed integer weights of magnitude at most $W$ |
+| Output | A maximum-weight common feasible set and both private completions, or a report of infeasibility |
+| Randomness and guarantee | Deterministic for each fixed $\varepsilon>0$ |
+| Cost model | Unit-cost field operations, arithmetic, comparisons, indexing and single-cell accesses |
+| Worst-case work | $O_\varepsilon(N^{5/2+\varepsilon}\log(2+W))$ operations |
+| Bit lengths and space | No bit-complexity or memory bound is claimed |
+
+[Verification](../weighted-linear-delta-matroid-intersection-scaling/VERIFICATION.md) · [`FastLDMI.weighted_linear_delta_matroid_intersection`](https://github.com/tomabou/math/blob/54320a0b7a34901d3be7f646c8bdbd3a126a2b12/weighted-linear-delta-matroid-intersection-scaling/FastLDMI/Main.lean#L54)
+
 ## Edmonds' problem
 
 ### [2612.09001](https://hexagonmath.org/2612.09001) · Edmonds' Problem with Coefficient Rank at Most Two

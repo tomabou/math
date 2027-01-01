@@ -1,15 +1,15 @@
-# 組合せ最適化と記号行列の17本
+# 組合せ最適化と記号行列の18本
 
 [Kazuki Matoya](https://orcid.org/0009-0003-6714-827X) · [Hexagon の投稿者ページ](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e) · [English](README.md) · [計算量・仮定の一覧](bounds.md) · [BibTeX](matoya.bib) · [共通 LaTeX](template/README.ja.md)
 
-Hexagon 掲載の16本と、GitHub で公開している [NR53 の原稿](../weighted-linear-matroid-parity-nr53/README.ja.md) を問題別にまとめました。論文番号からは Hexagon の版履歴を、Lean の宣言名からは検証対象のコミットにある定理を開けます。
+Hexagon 掲載の16本と、GitHub で公開している [NR53 の原稿](../weighted-linear-matroid-parity-nr53/README.ja.md)、[デルタマトロイド交差のスケーリング法](../weighted-linear-delta-matroid-intersection-scaling/README.ja.md) を問題別にまとめました。論文番号からは Hexagon の版履歴を、Lean の宣言名からは検証対象のコミットにある定理を開けます。
 
 ## 読む順序
 
 - **線形マトロイド交差**　決定的な命令数を追うなら 04348、任意の共通体と実数重みなら 05444。前者はデータ移動も数え、後者は期待値と全乱数列の上限を分けます。
 - **マッチング**　05948 の2回の探索を押さえ、06996 で初期化と復元の変更を追います。09194 は一般グラフで奇集合を扱い、二部グラフの手続きも一部再利用します。
 - **パリティ**　対の個数を最大化するなら、行列入力は 04817、グラフの端点入力は 10384。重みがあるときは、基底の費用を最小化する 13268 と、基底を作れなくても独立な対の総重みを最大化する NR53 を読み比べられます。
-- **デルタマトロイド交差**　04675 の決定的な判定と、09200 の高確率での最適解復元を比較します。09200 の単発の失敗から実行不能は判定できません。
+- **デルタマトロイド交差**　04675 の決定的な判定と、09200 の高確率での最適解復元を比較します。09200 の単発の失敗から実行不能は判定できません。 整数重みでの決定的な高速化は [整数重みの線形デルタマトロイド交差のスケーリング法](../weighted-linear-delta-matroid-intersection-scaling/README.ja.md) を参照してください。
 - **Edmonds 問題**　09001 を入口に、係数ランクを固定上限まで拡張する 09187、重み付きの 10471、因子入力で高速化する 12918 に進めます。ランク、小行列、代入点、辞書順最小の台、指数ベクトルは別の出力です。
 - **行列式の恒等性判定**　09187 で一つの行列式が恒等的にゼロかを判定し、[13433](https://hexagonmath.org/2612.13433) で複数の行列式が互いに打ち消し合う場合に進みます。
 
@@ -92,6 +92,12 @@ Hexagon 掲載の16本と、GitHub で公開している [NR53 の原稿](../wei
 符号付き整数重み。解があるとき高確率で最適解を得る。単発の失敗は実行不能の証明にならない。
 
 [PDF](../deltamatroid-intersection/paper/main.pdf) · [TeX](../deltamatroid-intersection/paper/main.tex) · [保証範囲と履歴](../deltamatroid-intersection/paper/RECORD.md) · [`Delta.weighted_delta_intersection`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection/Delta/Main.lean#L50)
+
+### [Scaling](../weighted-linear-delta-matroid-intersection-scaling/README.ja.md) · 整数重みの線形デルタマトロイド交差のスケーリング法
+
+[04675](https://hexagonmath.org/2612.04675) は順序体上の重みに対して $O(N^5)$ 演算を保証します。重みが絶対値 $W$ 以下の整数なら、一桁ずつ処理することで、固定した $\varepsilon>0$ ごとに $O_\varepsilon(N^{5/2+\varepsilon}\log(2+W))$ 演算で最適解と両側の証人を求めるか、実行不能と判定できます。
+
+[PDF](../weighted-linear-delta-matroid-intersection-scaling/paper/main.pdf) · [TeX](../weighted-linear-delta-matroid-intersection-scaling/paper/main.tex) · [原稿案内](../weighted-linear-delta-matroid-intersection-scaling/paper/README.md) · [`FastLDMI.weighted_linear_delta_matroid_intersection`](https://github.com/tomabou/math/blob/54320a0b7a34901d3be7f646c8bdbd3a126a2b12/weighted-linear-delta-matroid-intersection-scaling/FastLDMI/Main.lean#L54)
 
 ## Edmonds 問題
 
