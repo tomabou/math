@@ -80,7 +80,7 @@ Notation is local to each paper. The models count different operations. Read the
 
 [Theorem 1 and verification scope](../weighted-matching/paper/RECORD.md) · [`GM.main`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-matching/GeneralMatching/Main.lean#L37)
 
-### [Finding Pfaffian Orientations in Polynomial Time](../pfaffian-recognition/)
+### [2701.00570](https://hexagonmath.org/2701.00570) · [Finding Pfaffian Orientations in Polynomial Time](../pfaffian-recognition/)
 
 | Question | Result |
 |---|---|

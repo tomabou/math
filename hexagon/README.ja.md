@@ -2,7 +2,7 @@
 
 [Kazuki Matoya](https://orcid.org/0009-0003-6714-827X) · [Hexagon の投稿者ページ](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e) · [English](README.md) · [計算量・仮定の一覧](bounds.md) · [BibTeX](matoya.bib) · [共通 LaTeX](template/README.ja.md)
 
-Hexagon 掲載の15本と、GitHub で公開している [NR53 の原稿](../weighted-linear-matroid-parity-nr53/README.ja.md)、[Pfaffian 向きの構成に関する原稿](../pfaffian-recognition/README.ja.md) を問題別にまとめました。論文番号からは Hexagon の版履歴を、Lean の宣言名からは検証対象のコミットにある定理を開けます。
+Hexagon 掲載の16本と、GitHub で公開している [NR53 の原稿](../weighted-linear-matroid-parity-nr53/README.ja.md) を問題別にまとめました。論文番号からは Hexagon の版履歴を、Lean の宣言名からは検証対象のコミットにある定理を開けます。
 
 ## 読む順序
 
@@ -47,7 +47,7 @@ Hexagon 掲載の15本と、GitHub で公開している [NR53 の原稿](../wei
 
 [PDF](../weighted-matching/paper/main.pdf) · [TeX](../weighted-matching/paper/main.tex) · [保証範囲と履歴](../weighted-matching/paper/RECORD.md) · [`GM.main`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-matching/GeneralMatching/Main.lean#L37)
 
-### [Pfaffian 向きを多項式時間で求める](../pfaffian-recognition/README.ja.md)
+### [2701.00570](https://hexagonmath.org/2701.00570) · [Pfaffian 向きを多項式時間で求める](../pfaffian-recognition/README.ja.md)
 
 すべての完全マッチングの符号が一致するように辺を向き付けられるでしょうか。完全マッチングが指数個あっても、辺数を $m$ とすると、二元体上で必要な方程式は高々 $m+2$ 本です。符号の不一致を多項式の恒等性判定で検出し、決定的多項式時間で向きを構成するか、存在しないと判定します。
 

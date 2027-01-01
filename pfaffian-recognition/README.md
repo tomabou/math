@@ -1,6 +1,8 @@
 # Finding Pfaffian Orientations in Polynomial Time
 
-**Kazuki Matoya** · Preprint of 1 January 2027 · Lean 4.28.0 · mathlib v4.28.0
+**Kazuki Matoya** · [Hexagon 2701.00570](https://hexagonmath.org/2701.00570) · Preprint of 1 January 2027 · Lean 4.28.0 · mathlib v4.28.0
+
+The first Hexagon version appeared under the title *Pfaffian Recognition is in P*.
 
 [Paper, 4 pages](paper/main.pdf) · [Single-file TeX](paper/main.tex) · [日本語版](paper/main-ja.pdf) · [日本語 README](README.ja.md) · [BibTeX](paper/citation.bib)
 

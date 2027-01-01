@@ -2,7 +2,7 @@
 
 [Kazuki Matoya](https://orcid.org/0009-0003-6714-827X) · [Hexagon profile](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e) · [日本語](README.ja.md) · [Assumptions and bounds](bounds.md) · [BibTeX](matoya.bib) · [LaTeX template](template/)
 
-This guide groups 15 Hexagon papers, the [NR53 manuscript](../weighted-linear-matroid-parity-nr53/), and [Finding Pfaffian Orientations in Polynomial Time](../pfaffian-recognition/) on GitHub by problem. Paper numbers link to the Hexagon version history. Lean declarations link to specific commits. When citing a result, identify the manuscript version and the proof revision separately.
+This guide groups 16 Hexagon papers and the [NR53 manuscript](../weighted-linear-matroid-parity-nr53/) on GitHub by problem. Paper numbers link to the Hexagon version history. Lean declarations link to specific commits. When citing a result, identify the manuscript version and the proof revision separately.
 
 ## Where to start
 
@@ -47,7 +47,7 @@ For bipartite graphs the deterministic bounds of [2612.05948v2](https://hexagonm
 
 [PDF](../weighted-matching/paper/main.pdf) · [TeX](../weighted-matching/paper/main.tex) · [Guarantees and history](../weighted-matching/paper/RECORD.md) · [`GM.main`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-matching/GeneralMatching/Main.lean#L37)
 
-### [Finding Pfaffian Orientations in Polynomial Time](../pfaffian-recognition/)
+### [2701.00570](https://hexagonmath.org/2701.00570) · [Finding Pfaffian Orientations in Polynomial Time](../pfaffian-recognition/)
 
 Can we orient the edges so that every perfect matching has the same sign in the Pfaffian expansion? A graph with $m$ edges may have exponentially many perfect matchings, yet at most $m+2$ binary equations suffice. The algorithm uses polynomial identity testing to find sign violations and constructs an orientation or reports that none exists in deterministic polynomial time.
 

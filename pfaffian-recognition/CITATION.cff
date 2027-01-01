@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: Please cite the paper and identify the revision of the Lean sources used.
 type: software
 title: Finding Pfaffian Orientations in Polynomial Time
+url: https://hexagonmath.org/2701.00570
 repository-code: https://github.com/tomabou/math
 authors:
 - family-names: Matoya
@@ -23,4 +24,5 @@ preferred-citation:
     given-names: Kazuki
     orcid: https://orcid.org/0009-0003-6714-827X
   year: 2027
+  url: https://hexagonmath.org/2701.00570
   notes: Preprint of 1 January 2027. English and Japanese editions in pfaffian-recognition/paper.
