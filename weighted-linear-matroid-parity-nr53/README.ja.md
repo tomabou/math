@@ -1,8 +1,8 @@
-# 重み付き線形マトロイドパリティに対する決定的 $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ 時間アルゴリズム
+# 重み付き線形マトロイドパリティに対する $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ 時間の決定性アルゴリズム
 
 [日本語論文](paper/main-ja.pdf) · [English paper](paper/main.pdf) · [論文と Lean の対応](paper/README.md)
 
-[前稿の定理1.1と系10.1](https://hexagonmath.org/abs/2612.13268v1) は、行が一次独立な正の寸法の入力に、本稿の記号で $O_\varepsilon(rn^{5/2+\varepsilon})$ の算術 RAM 上界を与えました。本稿は整数重みを一桁ずつ扱い、列数への依存を寸法の対数因子を除いて線形にします。前稿と同じ接続対を使い、二つのコピーには対称な費用を与えます。第3.1節にその理由を示します。
+[前稿の定理1.1と系10.1](https://hexagonmath.org/abs/2612.13268v3) は、行が一次独立な正の寸法の入力に、本稿の記号で $O_\varepsilon(rn^{5/2+\varepsilon})$ の算術 RAM 上界を与えました。本稿は整数重みを一桁ずつ扱い、列数への依存を寸法の対数因子を除いて線形にします。前稿と同じ接続対を使い、二つのコピーには対称な費用を与えます。第3.1節にその理由を示します。
 
 **Kazuki Matoya** · [English](README.md) · [検証記録](VERIFICATION.md) · [オフライン証明索引](proof-index.html)
 

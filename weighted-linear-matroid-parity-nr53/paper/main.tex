@@ -1,21 +1,22 @@
+% pdfLaTeX. Compile three times. Standalone source.
+% Kazuki Matoya
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[a4paper,left=28mm,right=28mm,top=29mm,bottom=30mm,headheight=14pt]{geometry}
+\usepackage{geometry,titlesec}
 \usepackage{amsmath,amssymb,amsthm,booktabs,array}
 \usepackage{xcolor,tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{microtype}
 \usepackage{fancyhdr}
 \usepackage[hyphens]{url}
-\definecolor{ink}{HTML}{172F49}
-\definecolor{sea}{HTML}{00675F}
+\definecolor{ink}{HTML}{15364A}
+\definecolor{sea}{HTML}{00635E}
 \definecolor{rust}{HTML}{923F20}
 \definecolor{faint}{HTML}{EDF4F4}
 \usepackage[unicode,colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,
   bookmarksdepth=2,bookmarksnumbered,bookmarksopen,bookmarksopenlevel=0]{hyperref}
-\hypersetup{pdftitle={\detokenize{A deterministic soft-O(n r^(5/3+epsilon) log(W+2)) algorithm for weighted linear matroid parity}},
-  pdfauthor={Kazuki Matoya},pdfsubject={Algorithms and combinatorial optimization},
+\hypersetup{pdfsubject={Algorithms and combinatorial optimization},
   pdfkeywords={linear matroid parity, matroid matching, scaling, Lean}}
 \makeatletter
 \renewcommand*\l@subsection{\@dottedtocline{2}{1.5em}{3.05em}}
@@ -23,6 +24,8 @@
 \makeatother
 \newcommand{\lean}[1]{\begingroup\Urlmuskip=0mu plus .3mu\relax\nolinkurl{#1}\endgroup}
 \newcommand{\socite}[2]{\href{https://doi.org/#1}{#2}}
+\newtheoremstyle{statement}{8pt}{8pt}{\itshape}{}{\bfseries\color{ink}}{.}{.55em}{}
+\theoremstyle{statement}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -37,19 +40,7 @@
 \newcommand{\cost}{\operatorname{cost}}
 \newcommand{\linehead}[1]{\noindent{\color{sea}\sffamily\bfseries #1}\par\nobreak\smallskip}
 \newcommand{\ruleline}{\par\noindent{\color{sea}\rule{\linewidth}{0.6pt}}\par\nobreak}
-\pagestyle{fancy}
-\fancyhf{}
-\renewcommand{\sectionmark}[1]{}
-\newcommand{\headtopic}[2]{%
-  \markboth{\protect\hyperref[#1]{\protect\ref*{#1}\enspace #2}}{}}
-\fancyhead[L]{\small\sffamily\color{ink}\nouppercase{\leftmark}}
-\fancyhead[R]{\small\sffamily\color{ink}%
-  \hyperref[thm:main]{Theorem}\quad
-  \hyperref[sec:map]{Proof guide}\quad
-  \hyperlink{topic.1}{Index}\quad
-  \hyperlink{proofcontents.0}{Contents}}
-\fancyfoot[C]{\small\sffamily\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\headtopic}[2]{}
 \newcommand{\tocdivision}[1]{%
   \clearpage
   \noindent{\large\bfseries #1}\par\medskip}
@@ -78,82 +69,116 @@
     \newpage
   \fi}
 \AddToHook{env/example/before}{\roomforproof{7}}
+\titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{1.85ex plus .3ex minus .3ex}{.6em}
+\newcommand{\MSTitle}{A Deterministic $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ Algorithm for Weighted Linear Matroid Parity}
+\newcommand{\MSDisplayTitle}{A Deterministic $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$\\Algorithm for Weighted Linear Matroid Parity}
+\newcommand{\MSShortTitle}{Weighted Linear Matroid Parity}
+\newcommand{\MSPaperTitle}{\detokenize{A Deterministic Soft-O(n r^(5/3+epsilon) log(W+2)) Algorithm for Weighted Linear Matroid Parity}}
+\newcommand{\MSRecord}{Preprint}
+\newcommand{\MSDate}{1 January 2027}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:artifact}
+\newcommand{\MSProofURL}{https://github.com/tomabou/math/tree/cb518560cf3931b19baabdc307563e84492b56a8/weighted-linear-matroid-parity-nr53}
+\newcommand{\MSProofID}{cb518560cf39}
+\newcommand{\MSDeclaration}{NR53.weighted\_linear\_matroid\_parity}
+\newcommand{\MSProofFile}{https://github.com/tomabou/math/blob/cb518560cf3931b19baabdc307563e84492b56a8/weighted-linear-matroid-parity-nr53/NR53/Main.lean\#L32}
+\newcommand{\MSTextWidth}{156mm}
+% BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% The single-file editions contain this block verbatim for offline compilation.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{Formal verification}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={en},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\fontfamily{lmr}\selectfont}
+\newcommand{\MSSans}{\fontfamily{lmss}\selectfont}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{Title and abstract}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{Contact}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}Abstract.}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{Theorem~\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{Proof sources \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+% A running title links back to the contents, the page number to the index.
+\fancyhead[L]{\footnotesize\MSSans\hyperlink{proofcontents.0}{\textcolor{MSSlate}{\MSShortTitle}}}
+\fancyhead[R]{\footnotesize\MSSans\hyperlink{msopening.1}{\textcolor{MSSlate}{\MSAuthor}}}
+\fancyfoot[C]{\hyperlink{topic.1}{\MSPageNumber}}
 \begin{document}
-\thispagestyle{plain}
-\begin{center}
-{\LARGE\bfseries\color{ink}A deterministic
-$\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$\\[6pt]
-algorithm for weighted linear matroid parity\par}
-\vspace{10pt}
-{\large\href{https://github.com/tomabou}{Kazuki Matoya}\par}
-\vspace{3pt}
-{\footnotesize\sffamily\href{https://orcid.org/0009-0003-6714-827X}{ORCID 0009-0003-6714-827X}\qquad
-\href{https://github.com/tomabou/math/tree/main/weighted-linear-matroid-parity-nr53}{Lean 4\enspace$\cdot$\enspace tomabou/math}\par}
-\end{center}
+\maketitle
 \begin{abstract}
-% Source file abstract.tex
-The columns of an $r\times
-n$ matrix over a field
-$F$ come in pairs, each
-with an integer weight of
-magnitude at most $W$. We seek
-a collection of whole pairs
-of maximum total weight whose columns
-are jointly independent. For $r,n>0$
-and fixed $\varepsilon>0$, our deterministic algorithm
-uses $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ arithmetic and
-comparison operations, even with dependent rows.
-For full-row-rank matrices with $r=\Theta(n)$
-and polynomially bounded weights, the exponent
-of $n$ drops from $7/2+\varepsilon$
-in Matoya's earlier bound (Hexagon 2612.13268,
-Corollary 10.1) to $8/3+\varepsilon$, up
-to logarithmic factors. We process weights
-one digit at a time.
-A single search can support several
-exchanges by testing their combined
-effect on independence. Lean 4 verifies
-optimality and the operation bound.
+The columns of an $r\times n$ matrix over a field $F$ come in pairs. Each pair has an integer weight of absolute value at most $W$. We seek a maximum-weight set of pairs whose columns are jointly independent. For $r,n>0$ and fixed $\varepsilon>0$, our deterministic algorithm uses $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ arithmetic and comparison operations, even when the rows are dependent. Only logarithmic factors in the dimensions are suppressed. For full row rank, $r=\Theta(n)$ and polynomially bounded weights, the exponent of $n$ falls from $7/2+\varepsilon$ in our earlier bound (Hexagon 2612.13268, Corollary 10.1) to $8/3+\varepsilon$, up to logarithmic factors. We process the weights one digit at a time. One search can supply several exchanges if their combined minor is nonsingular. We postpone choices inside nested sets so that several searches share the cost of recovering the chosen pairs. Lean 4 verifies optimality, termination and the operation bound for the same program.
 \end{abstract}
-\smallskip
-\noindent{\small\textbf{Keywords.} Linear matroid parity, weighted matroid matching,
-shortest augmentations, scaling, formal verification.}
-\vspace{1.5em}
-\ruleline
-\smallskip
-\linehead{Reading the proof}
-{\small
-Section~\ref{sec:idea} illustrates one digit of the algorithm.
-Sections~\ref{sec:map} and~\ref{sec:notation} trace the argument
-and collect the main notation. Section~\ref{sec:prooforder}
-gives an order for checking the proofs of the individual procedures.
-Sections~\ref{sec:correct}--\ref{sec:formal} prove optimality, construct
-the search and add up its costs. The appendices form part of the proof.
-For a top-down reading, start with the branches of the program in
-Appendix~\ref{full:control} and follow the procedures they call.
-Appendix~\ref{full:arithmetic} derives the matrix multiplication exponents,
-Appendix~\ref{full:unweighted} proves the unweighted search theorem,
-and Appendices~\ref{full:dictionary}--\ref{full:terminal} construct
-and update the weighted exchange tables.
-The mathematical proof is self-contained.
-Section~\ref{sec:artifact} explains how to locate the corresponding
-formal results.\par}
-\vspace{1.2em}
-\begingroup
-\small\sffamily\renewcommand{\arraystretch}{1.45}
-\newcommand{\placeinpaper}[2]{\hyperref[#1]{#2\hfill\textcolor{sea}{p.\,\pageref*{#1}}}}
-\noindent\begin{tabular*}{\linewidth}{@{}p{.475\linewidth}@{\extracolsep{\fill}}p{.475\linewidth}@{}}
-\placeinpaper{thm:main}{Main theorem and model} & \placeinpaper{sec:control}{Pseudocode}\\
-\placeinpaper{sec:exponent}{Origin of the exponent $5/3$} & \placeinpaper{sec:combine}{Proof of the main theorem}\\
-\placeinpaper{sec:prooforder}{Proof dependencies} & \placeinpaper{full:control}{Detailed cost of one digit}
-\end{tabular*}
-\endgroup
-\clearpage
-\pdfbookmark[0]{Contents}{proofcontents}
-\markboth{Weighted linear matroid parity}{}
-{\small\tableofcontents}
-\clearpage
-\headtopic{sec:intro}{Problem and result}
+\MSGuide{Figure~\ref{fig:example} shows the three-pair exchange. See Section~\ref{sec:control} for pseudocode and Section~\ref{sec:prooforder} for the order of the proofs. The \hyperlink{proofcontents.0}{contents} and \hyperlink{topic.1}{index} include all thirteen appendices.}
+
 % Source file introduction.tex
 \section{Introduction}\label{sec:intro}
 
@@ -263,6 +288,7 @@ for related algebraic methods \cite{kw,delta}. Our analysis exploits
 the row dimension of the given rectangular representation.
 
 % Source file statement.tex
+\roomforproof{19}
 \subsection{Result and computational model}\label{sec:result}
 
 Let $L(x)=\lfloor\log_2(x+2)\rfloor$, so $L(0)=1$. Here $r$ counts
@@ -338,6 +364,7 @@ it. Section~\ref{sec:bands} explains how long the corresponding choice
 of actual columns can be left open. Section~\ref{sec:formal} follows
 the realized columns to the answer array.
 
+\roomforproof{19}
 \subsection{Why the cost of recovery needs a separate argument}\label{sec:paying}
 
 The algorithm here is the one formalized in Lean. One change from
@@ -386,7 +413,10 @@ bound for small retries (Lemma~\ref{band:retry}).
 Section~\ref{sec:response} explains why the recursive cost
 estimate still works.
 \clearpage
-\headtopic{sec:idea}{How the algorithm works}
+\pdfbookmark[0]{Contents}{proofcontents}
+\markboth{Weighted linear matroid parity}{}
+{\small\tableofcontents}
+\clearpage
 % Source file overview.tex
 \section{How the algorithm works}\label{sec:idea}
 
@@ -1140,7 +1170,6 @@ pairs. These statements concern this input to the fixed-price
 procedure. They do not prescribe the choice between $A$ and $B$
 at the earlier tie.
 \clearpage
-\headtopic{sec:correct}{Scaling and optimality}
 % Source file weighted.tex
 \section{Why the scaled algorithm returns an optimum}\label{sec:correct}
 
@@ -2288,7 +2317,6 @@ side at least $4(H+1)$. Thus $B_*$ minimizes $f$ exactly. This
 argument leaves equal-cost choices unrestricted and works also for
 $U=0$. By Lemma~\ref{wt:lift} the first $p$ bits of its ordinary
 pair mask select an optimum of the original input.
-\headtopic{sec:ordinary}{Searching at fixed prices}
 % Source file ordinary.tex
 \section{Searching at fixed prices}\label{sec:ordinary}
 
@@ -3860,7 +3888,6 @@ Here $\ell$ comes from the ordinary answer, while $k$ counts the
 identifiers actually returned. The two quantities are bounded
 separately in Section~\ref{band:middlecost}. A zero-size root pays
 for the flag scan even when there is no recursive request.
-\headtopic{sec:bands}{Amortized cost of a digit}
 % Source file bands.tex
 \section{How the cost of a digit is paid}\label{sec:bands}
 
@@ -5020,7 +5047,6 @@ searches and restorations as these cost bounds. Finally
 $u^{20}=M^{5/3}$, which gives the stated time.
 \end{proof}
 \clearpage
-\headtopic{sec:formal}{Execution and the main theorem}
 % Source file verification.tex
 \section{One execution and the main theorem}\label{sec:formal}
 
@@ -5285,7 +5311,7 @@ these operations, even if several selections have maximum weight.
 \roomforproof{28}
 \subsection{Reading and checking the formalization}\label{sec:artifact}
 
-The Lean sources for Theorem~\ref{thm:main} are in \href{https://github.com/tomabou/math/tree/main/weighted-linear-matroid-parity-nr53}{\lean{tomabou/math}}, directory \lean{weighted-linear-matroid-parity-nr53}.
+The Lean sources for Theorem~\ref{thm:main} are in \href{https://github.com/tomabou/math/tree/cb518560cf3931b19baabdc307563e84492b56a8/weighted-linear-matroid-parity-nr53}{\lean{tomabou/math}}, directory \lean{weighted-linear-matroid-parity-nr53}.
 
 The entry point of the accompanying Lean project is
 \lean{NR53.weighted_linear_matroid_parity} in \lean{NR53/Main.lean}.
@@ -5420,7 +5446,6 @@ subject to review.
 \clearpage
 \appendix
 \addtocontents{toc}{\protect\tocdivision{Arithmetic, unweighted search and numerical updates}}
-\headtopic{app:details}{Elimination, rejections and projection}
 % Source file details.tex
 \section{Checking the reductions on explicit matrices}\label{app:details}
 
@@ -5784,7 +5809,6 @@ bounds describe the argument, without requiring the program to
 compute any $H_i$. Section~\ref{band:total} starts a new count
 when the inspection set changes.
 \clearpage
-\headtopic{full:execution}{Costed execution}
 % Source file execution.tex
 \section{From the procedures to one costed execution}\label{full:execution}
 
@@ -6571,7 +6595,6 @@ $3+48+2+27+8=88$. The reference read and the evaluation of the
 requested scalar are both included.
 \end{example}
 \clearpage
-\headtopic{full:arithmetic}{Matrix multiplication}
 % Source file arithmetic.tex
 \section{Why the matrix formulas exist}\label{full:arithmetic}
 
@@ -7653,7 +7676,6 @@ $\mathcal U_s(z,t)\sum_i z_i$ up to the common implementation
 constant. This follows by multiplying the per-row bound by $z_i$
 and summing. No inverse is computed at height zero.
 \clearpage
-\headtopic{full:nested}{Nested pivot queries}
 % Source file nested.tex
 \section{Simultaneous pivot columns on nested sets}\label{full:nested}
 
@@ -8259,7 +8281,6 @@ on the matrix sum dominates $mt_0$ and is the fourth budget.
 A common implementation constant covers all four. The depth is
 used only to bound work on the masks actually visited.
 \clearpage
-\headtopic{full:unweighted}{Unweighted search and batching}
 % Source file unweighted.tex
 \section{Proof of the unweighted search and batching theorem}\label{full:unweighted}
 
@@ -8567,6 +8588,7 @@ As all contacts between labels have odd level sum, the next lower
 bound is $D+2$. This closes the induction.
 \end{proof}
 % Source file uw-certificate.tex
+\roomforproof{8}
 \subsection{A success produces a nonsingular original minor}\label{uw:witness}
 
 The predecessor contacts alone would give a matching term. A
@@ -11018,6 +11040,7 @@ counts together give $O(n_*m)$ probes and scalar operations.
 The remaining charges are the pending-entry and pivot costs
 proved next.
 % Source file uw-bounds.tex
+\roomforproof{8}
 \subsection{Paying for the same sweep that returns the endpoint}\label{uw:bounds}
 
 We finish the proof of Lemma~\ref{ord:local}. The numerical
@@ -11268,7 +11291,6 @@ on $a,b$. The length-one argument also works with $b=1$ when a
 schedule uses it there.
 \end{proof}
 \clearpage
-\headtopic{full:windows}{Numerical updates during a movement}
 % Source file windows.tex
 \section{Executing the numerical instructions during a movement}
 \label{full:windows}
@@ -11752,7 +11774,6 @@ from different runs of this one execution can be paid from
 the same sum, with final delivery charged once. In particular a
 surplus test incurs no factor $s$.
 \clearpage
-\headtopic{full:dictionary}{Exchange dictionary and price movements}
 \addtocontents{toc}{\protect\tocdivision{The dictionary, event times and saved branches}}
 % Source file dictionary.tex
 \section{The exchange dictionary and its price movements}\label{full:dictionary}
@@ -17727,6 +17748,7 @@ at a probe follow from the at most two terms at each end
 and the owner and price tests. This proves the claim.
 \end{proof}
 % Source file dc-select.tex
+\roomforproof{8}
 \subsection{Recovering pivots and changes without a full pass}\label{dc:select}
 
 The final cards of Proposition~\ref{dc:selective} are
@@ -18518,6 +18540,7 @@ and their total $|E|$ is $O(KU)$. The other stops use
 constant work each. Together with the price arrays this is
 $O(KU L(U))$ in total.
 % Source file dc-timeline.tex
+\roomforproof{8}
 \subsection{Scheduled openings and the event record}\label{dc:timeline}
 
 Three different objects are needed at a right endpoint.
@@ -19395,7 +19418,6 @@ formal series and all-support minima used to prove that
 the arrays answer the right questions do not enter the
 costed state.
 \clearpage
-\headtopic{full:clock}{Event times}
 % Source file clock.tex
 \section{Finding the next event without traversing the intervening times}
 \label{full:clock}
@@ -20369,7 +20391,6 @@ claim. This version does not use the sparse ordering of
 Section~\ref{ck:order}.
 \end{proof}
 \clearpage
-\headtopic{full:archive}{Accessing saved branches}
 % Source file archive.tex
 \section{Random access to the saved branches}\label{full:archive}
 
@@ -21023,7 +21044,6 @@ when needed, are computed by Section~\ref{rs:contacts}.
 The zero array in a projected handle contains no information
 about them.
 \clearpage
-\headtopic{full:recovery}{Recovering a support}
 \addtocontents{toc}{\protect\tocdivision{Recovery, certificates and the digit program}}
 % Source file recovery.tex
 \section{From an ordinary answer to a support}\label{full:recovery}
@@ -22298,7 +22318,6 @@ operations on the size fields. All tests, including those
 at empty roots and at the last failed strip, are charged
 on the actual recursion.
 \clearpage
-\headtopic{full:restore}{Exchange and restoration}
 % Source file restore.tex
 \section{Exchanging and restoring a weighted dictionary}\label{full:restore}
 
@@ -23379,6 +23398,7 @@ This variant uses $O(n+b+1)$ time per interval, still linear
 in $n+1$ by Section~\ref{rs:prepare}. No bit string representing
 a history is stored in an integer.
 % Source file rs-prepare.tex
+\roomforproof{8}
 \subsection{Preparing the postorder list from the actual stacks}\label{rs:prepare}
 
 We describe the interface with the motion of Theorem~\ref{dc:motion}
@@ -23974,6 +23994,7 @@ is zero. This accounts for every formation table even in
 a tree with a long chain of nested parts.
 \end{proof}
 % Source file rs-rebuild.tex
+\roomforproof{8}
 \subsection{One complete rebuild}\label{rs:rebuildsec}
 
 We now compose the computations. At first the axes retain their
@@ -29317,7 +29338,6 @@ allowance. The weighted retries in Section~\ref{band:retries}
 are separate. They resume with an already committed
 new basis.
 \clearpage
-\headtopic{full:terminal}{Writing the next certificate}
 % Source file terminal.tex
 \section{Writing the certificate at the end of a pass}\label{full:terminal}
 
@@ -30373,7 +30393,6 @@ Section~\ref{ct:cost} the conversion and packing together
 fit $\widetilde O(NM^{5/4+\delta})$, with coefficient
 $u^{15}$ since $M=u^{12}$.
 \clearpage
-\headtopic{full:control}{The digit program and its cost}
 % Source file control.tex
 \section{The complete digit program and its accounting}
 \label{full:control}
@@ -31929,9 +31948,8 @@ arbitrary fields.
 
 \bibitem{prior}
 K. Matoya.
-A deterministic $O_{\varepsilon}(mn^{5/2+\varepsilon})$ algorithm for
-weighted linear matroid parity.
-\href{https://hexagonmath.org/abs/2612.13268v1}{Hexagon 2612.13268v1}, 2026.
+A Deterministic $O_\varepsilon(mn^{5/2+\varepsilon})$ Algorithm for Weighted Linear Matroid Parity.
+\href{https://hexagonmath.org/abs/2612.13268v3}{Hexagon 2612.13268v3}, 2027.
 
 \bibitem{ram}
 K. Matoya.

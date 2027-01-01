@@ -1,85 +1,85 @@
 Topic_EN	Topic_JA	Term_EN	Term_JA	Page_EN	Page_JA	Sections	Labels
-Data	入力	Pair label	対ラベル	402	385	1 6.2	sec:intro sec:combine
-Data	入力	Dimensions	入力寸法	402	385	1.2 3.1 A.1	sec:result wt:copies app:elim
-Data	入力	Weight bound	重みの上界	402	385	3.1 3.2 6.2	wt:copies wt:stamp sec:combine
-Data	入力	Connector	接続対	402	385	2.1 3.1	sec:greedy wt:copies
-Data	入力	Private pair	私有対	402	385	3.2 3.7	wt:stamp wt:exit
-Data	入力	Singleton	単点	402	385	3.3 3.4 4.5	wt:partition wt:invariant ord:gadget
-Data	入力	Complete and completed bases	完全基底と補完基底	402	385	2.8 3.1 3.3	sec:notation wt:copies wt:partition
-Data	入力	Digit and prefix	桁と接頭部	402	385	2.2 3.2 3.9	sec:singles wt:stamp wt:round
-Data	入力	Working cost	作業費用	402	385	3.2 3.5 5.1	wt:stamp wt:ties band:progress
-Data	入力	Certificate	証明書	402	385	3.2 3.7 L.1	wt:stamp wt:exit ft:wire
-Data	入力	Projection	射影	402	385	3.8 L.4	wt:pack ft:fold
-Data	入力	Answer	出力	402	385	3.9 6.2	wt:round sec:combine
-Prices	価格	Row price	行価格	403	386	3.4 3.5 G.1	wt:invariant wt:ties dc:physical
-Prices	価格	Cut and distance	カットと距離	403	386	3.2 3.4	wt:stamp wt:invariant
-Prices	価格	Penalty	ペナルティ	403	386	3.4 3.6	wt:invariant wt:moves
-Prices	価格	Potential	下界	403	386	3.4 5.1	wt:invariant band:progress
-Prices	価格	Tie	同点	403	386	3.5 2.3 4.5	wt:ties sec:movement-idea ord:gadget
-Prices	価格	Exchange partition	交換分解	403	386	3.3 3.4 4.2	wt:partition wt:invariant ord:metric
-Prices	価格	Ready state	準備済み状態	403	386	3.6 M.1	wt:moves ct:route
-Prices	価格	Common movement	共通移動	403	386	3.6 5.1	wt:moves band:progress
-Prices	価格	Special movement	特殊移動	403	386	3.6 5.3 M.1	wt:moves band:width ct:route
-Prices	価格	Two-removal probe	二単点の照会	403	386	3.6 G.9 G.31	wt:moves dc:probe dc:times
-Prices	価格	Observation	観測	403	386	3.5 K.12 M.2	wt:ties rs:repairsec ct:middle
-Prices	価格	Repair	修復	403	386	3.5 K.9 K.12	wt:ties rs:carry rs:repairsec
-Search	探索	Ordinary pair	通常問題の対	404	387	2.10 4.5 4.1	sec:translate ord:gadget ord:products
-Search	探索	Gain	利得	404	387	4.2 4.5	ord:metric ord:gadget
-Search	探索	Distance and width	距離と交換幅	404	387	2.1 4.2 4.1	sec:greedy ord:metric ord:products
-Search	探索	Shortest length	最短長	404	387	4.2 5.4	ord:metric band:retries
-Search	探索	Discovery	発見	404	387	E.1 E.2 E.4	uw:search uw:witness uw:storage
-Search	探索	Frozen certificate	凍結証明書	404	387	E.3 E.5	uw:frozen uw:menu
-Search	探索	Local response	局所応答	404	387	E.5 E.6 E.6.2	uw:menu uw:generation uw:selection
-Search	探索	Trial at a centre	中心での試行	404	387	E.8 E.8.1 E.8.2	uw:panels uw:persistence uw:scan
-Search	探索	Short moves	短い増加	404	387	2.4 E.9	sec:sharing uw:short
-Search	探索	Equal-length interval	同長区間	404	387	4.2 4.3 E.10	ord:metric ord:batch uw:bounds
-Search	探索	Cutoff	打切り	404	387	4.4 A.4 K.23	ord:cost app:halving rs:interface
-Search	探索	Nearby competitor	近い競合解	404	387	4.6 5.4	sec:response band:retries
-Dictionary	辞書	Physical axis	物理軸	405	388	G.1 2.10	dc:physical sec:translate
-Dictionary	辞書	Contact	接触	405	388	G.1 G.3	dc:physical dc:records
-Dictionary	辞書	Full response	全応答	405	388	G.2 G.3 L.1	dc:exposure dc:records ft:wire
-Dictionary	辞書	Pivot and tip	支点と先端	405	388	4.5 G.3 J.2	ord:gadget dc:records rc:return
-Dictionary	辞書	Shear	せん断	405	388	G.5 G.11 L.1	dc:make dc:transfer ft:wire
-Dictionary	辞書	Source	始点	405	388	G.4 G.7 G.9	dc:split dc:moving dc:probe
-Dictionary	辞書	Jump	跳躍	405	388	G.7 G.8 H.5	dc:moving dc:persist ck:contact
-Dictionary	辞書	Rank in a scan	走査の順位	405	388	G.15 G.21 G.23	dc:order dc:skip dc:target
-Dictionary	辞書	Pending addition	保留した加算	405	388	F.4 F.5 F.6	win:board win:settle win:schedule
-Dictionary	辞書	Clock	時計	405	388	H.1 H.4 H.5	ck:board ck:alarm ck:contact
-Dictionary	辞書	Long movement	長い移動	405	388	G.20 G.30 G.31	dc:local dc:long dc:times
-Dictionary	辞書	Stack of records	記録のスタック	405	388	I.1 I.2 I.4	arx:mem arx:old arx:read
-Recovery	復元	Support	支持	406	389	G.1 4.5 J.1	dc:physical ord:gadget rc:select
-Recovery	復元	Root square	根の正方行列	406	389	1.4 4.6 J.4	sec:paying sec:response rc:cost
-Recovery	復元	Substitution	置換	406	389	4.5 J.2 K.16	ord:gadget rc:return rs:select
-Recovery	復元	Recovery directory	復元用の番地表	406	389	J.3 K.8 B.2	rc:route rs:pages op:reserve
-Recovery	復元	Basis change	基底変更	406	389	K.1 K.2 L.1	rs:spin rs:legs ft:wire
-Recovery	復元	Bordered kernel	縁を付けた行列の核	406	389	K.3 D.1	rs:oddsection vr:profile
-Recovery	復元	Rebuild	再構成	406	389	K.4 K.6 K.7	rs:compression rs:contacts rs:rebuildsec
-Recovery	復元	Cut branch	切断枝	406	389	5.6 K.14	band:middle rs:perioddepth
-Recovery	復元	Virtual leaf	仮想葉	406	389	K.13 K.15	rs:defer rs:underlying
-Recovery	復元	Joint choice	一括選択	406	389	K.16 K.17	rs:select rs:compile
-Recovery	復元	Restoration	復元	406	389	K.18 K.22 M.2	rs:normalize rs:returned ct:middle
-Recovery	復元	Terminal readout	終端の書出し	406	389	A.3 3.7 L.3	app:terminal wt:exit ft:table
-Control	制御	Padded dimensions	余裕を含む寸法	407	390	5 M.1	sec:bands ct:route
-Control	制御	Band	帯	407	390	2.5 M.1	sec:control ct:route
-Control	制御	Area	面積	407	390	5.2 5.6	band:area band:middle
-Control	制御	Stage and period	段階と期間	407	390	2.4 5.6 M.2	sec:sharing band:middle ct:middle
-Control	制御	Period clock	期間の時計	407	390	K.14 M.2	rs:perioddepth ct:middle
-Control	制御	Inspection set	監視集合	407	390	5.5 5.6 K.23	band:sides band:middle rs:interface
-Control	制御	Mismatch	不一致数	407	390	5.4 M.1	band:retries ct:route
-Control	制御	Retry	再試行	407	390	2.5 M.2	sec:control ct:middle
-Control	制御	Halving	半減	407	390	5.4 M.4	band:retries ct:cost
-Control	制御	Discarded run	破棄する試行	407	390	K.23 M.1 M.4	rs:interface ct:route ct:cost
-Control	制御	Prefix bound	接頭部での上界	407	390	5.2 M.3	band:area ct:count
-Control	制御	Exponent	指数	407	390	2.6 5.8 M.4	sec:exponent band:total ct:cost
-Cost	費用	Bilinear formula	双線形公式	408	391	C C.4 C.5	full:arithmetic ar:integer ar:execute
-Cost	費用	Rectangular product	長方形行列の積	408	391	C.3 C.6 4.1	ar:growth ar:tariff ord:products
-Cost	費用	Generalized inverse	一般化逆行列	408	391	A.1 3.8	app:elim wt:pack
-Cost	費用	Nested queries	入れ子の照会	408	391	D.1 D.3 K.3	vr:profile vr:laminar rs:oddsection
-Cost	費用	Costed program	費用付きプログラム	408	391	6.1 B.1	sec:price op:basic
-Cost	費用	Array version	配列の版	408	391	1.2 B.1	sec:result op:basic
-Cost	費用	Computed entry	計算して得る成分	408	391	B.2 K.8	op:reserve rs:pages
-Cost	費用	Surcharge	追加料金	408	391	6.1 B.2 M.4	sec:price op:reserve ct:cost
-Cost	費用	Inactive iteration	停止後の反復	408	391	B.1 M.3 M.4	op:basic ct:count ct:cost
-Cost	費用	Exponent slack	指数の余裕	408	391	C.4 4.1 6.2	ar:integer ord:products sec:combine
-Cost	費用	Logarithms	対数因子	408	391	1.2 1.3 6.2	sec:result sec:dimensions sec:combine
-Cost	費用	Main theorem	主定理	408	391	1.2 6.2 6.3	sec:result sec:combine sec:artifact
+Data	入力	Pair label	対ラベル	386	380	1 6.2	sec:intro sec:combine
+Data	入力	Dimensions	入力寸法	386	380	1.2 3.1 A.1	sec:result wt:copies app:elim
+Data	入力	Weight bound	重みの上界	386	380	3.1 3.2 6.2	wt:copies wt:stamp sec:combine
+Data	入力	Connector	接続対	386	380	2.1 3.1	sec:greedy wt:copies
+Data	入力	Private pair	私有対	386	380	3.2 3.7	wt:stamp wt:exit
+Data	入力	Singleton	単点	386	380	3.3 3.4 4.5	wt:partition wt:invariant ord:gadget
+Data	入力	Complete and completed bases	完全基底と補完基底	386	380	2.8 3.1 3.3	sec:notation wt:copies wt:partition
+Data	入力	Digit and prefix	桁と接頭部	386	380	2.2 3.2 3.9	sec:singles wt:stamp wt:round
+Data	入力	Working cost	作業費用	386	380	3.2 3.5 5.1	wt:stamp wt:ties band:progress
+Data	入力	Certificate	証明書	386	380	3.2 3.7 L.1	wt:stamp wt:exit ft:wire
+Data	入力	Projection	射影	386	380	3.8 L.4	wt:pack ft:fold
+Data	入力	Answer	出力	386	380	3.9 6.2	wt:round sec:combine
+Prices	価格	Row price	行価格	387	381	3.4 3.5 G.1	wt:invariant wt:ties dc:physical
+Prices	価格	Cut and distance	カットと距離	387	381	3.2 3.4	wt:stamp wt:invariant
+Prices	価格	Penalty	ペナルティ	387	381	3.4 3.6	wt:invariant wt:moves
+Prices	価格	Potential	下界	387	381	3.4 5.1	wt:invariant band:progress
+Prices	価格	Tie	同点	387	381	3.5 2.3 4.5	wt:ties sec:movement-idea ord:gadget
+Prices	価格	Exchange partition	交換分解	387	381	3.3 3.4 4.2	wt:partition wt:invariant ord:metric
+Prices	価格	Ready state	準備済み状態	387	381	3.6 M.1	wt:moves ct:route
+Prices	価格	Common movement	共通移動	387	381	3.6 5.1	wt:moves band:progress
+Prices	価格	Special movement	特殊移動	387	381	3.6 5.3 M.1	wt:moves band:width ct:route
+Prices	価格	Two-removal probe	二単点の照会	387	381	3.6 G.9 G.31	wt:moves dc:probe dc:times
+Prices	価格	Observation	観測	387	381	3.5 K.12 M.2	wt:ties rs:repairsec ct:middle
+Prices	価格	Repair	修復	387	381	3.5 K.9 K.12	wt:ties rs:carry rs:repairsec
+Search	探索	Ordinary pair	通常問題の対	388	382	2.10 4.5 4.1	sec:translate ord:gadget ord:products
+Search	探索	Gain	利得	388	382	4.2 4.5	ord:metric ord:gadget
+Search	探索	Distance and width	距離と交換幅	388	382	2.1 4.2 4.1	sec:greedy ord:metric ord:products
+Search	探索	Shortest length	最短長	388	382	4.2 5.4	ord:metric band:retries
+Search	探索	Discovery	発見	388	382	E.1 E.2 E.4	uw:search uw:witness uw:storage
+Search	探索	Frozen certificate	凍結証明書	388	382	E.3 E.5	uw:frozen uw:menu
+Search	探索	Local response	局所応答	388	382	E.5 E.6 E.6.2	uw:menu uw:generation uw:selection
+Search	探索	Trial at a centre	中心での試行	388	382	E.8 E.8.1 E.8.2	uw:panels uw:persistence uw:scan
+Search	探索	Short moves	短い増加	388	382	2.4 E.9	sec:sharing uw:short
+Search	探索	Equal-length interval	同長区間	388	382	4.2 4.3 E.10	ord:metric ord:batch uw:bounds
+Search	探索	Cutoff	打切り	388	382	4.4 A.4 K.23	ord:cost app:halving rs:interface
+Search	探索	Nearby competitor	近い競合解	388	382	4.6 5.4	sec:response band:retries
+Dictionary	辞書	Physical axis	物理軸	389	383	G.1 2.10	dc:physical sec:translate
+Dictionary	辞書	Contact	接触	389	383	G.1 G.3	dc:physical dc:records
+Dictionary	辞書	Full response	全応答	389	383	G.2 G.3 L.1	dc:exposure dc:records ft:wire
+Dictionary	辞書	Pivot and tip	支点と先端	389	383	4.5 G.3 J.2	ord:gadget dc:records rc:return
+Dictionary	辞書	Shear	せん断	389	383	G.5 G.11 L.1	dc:make dc:transfer ft:wire
+Dictionary	辞書	Source	始点	389	383	G.4 G.7 G.9	dc:split dc:moving dc:probe
+Dictionary	辞書	Jump	跳躍	389	383	G.7 G.8 H.5	dc:moving dc:persist ck:contact
+Dictionary	辞書	Rank in a scan	走査の順位	389	383	G.15 G.21 G.23	dc:order dc:skip dc:target
+Dictionary	辞書	Pending addition	保留した加算	389	383	F.4 F.5 F.6	win:board win:settle win:schedule
+Dictionary	辞書	Clock	時計	389	383	H.1 H.4 H.5	ck:board ck:alarm ck:contact
+Dictionary	辞書	Long movement	長い移動	389	383	G.20 G.30 G.31	dc:local dc:long dc:times
+Dictionary	辞書	Stack of records	記録のスタック	389	383	I.1 I.2 I.4	arx:mem arx:old arx:read
+Recovery	復元	Support	支持	390	384	G.1 4.5 J.1	dc:physical ord:gadget rc:select
+Recovery	復元	Root square	根の正方行列	390	384	1.4 4.6 J.4	sec:paying sec:response rc:cost
+Recovery	復元	Substitution	置換	390	384	4.5 J.2 K.16	ord:gadget rc:return rs:select
+Recovery	復元	Recovery directory	復元用の番地表	390	384	J.3 K.8 B.2	rc:route rs:pages op:reserve
+Recovery	復元	Basis change	基底変更	390	384	K.1 K.2 L.1	rs:spin rs:legs ft:wire
+Recovery	復元	Bordered kernel	縁を付けた行列の核	390	384	K.3 D.1	rs:oddsection vr:profile
+Recovery	復元	Rebuild	再構成	390	384	K.4 K.6 K.7	rs:compression rs:contacts rs:rebuildsec
+Recovery	復元	Cut branch	切断枝	390	384	5.6 K.14	band:middle rs:perioddepth
+Recovery	復元	Virtual leaf	仮想葉	390	384	K.13 K.15	rs:defer rs:underlying
+Recovery	復元	Joint choice	一括選択	390	384	K.16 K.17	rs:select rs:compile
+Recovery	復元	Restoration	復元	390	384	K.18 K.22 M.2	rs:normalize rs:returned ct:middle
+Recovery	復元	Terminal readout	終端の書出し	390	384	A.3 3.7 L.3	app:terminal wt:exit ft:table
+Control	制御	Padded dimensions	余裕を含む寸法	391	385	5 M.1	sec:bands ct:route
+Control	制御	Band	帯	391	385	2.5 M.1	sec:control ct:route
+Control	制御	Area	面積	391	385	5.2 5.6	band:area band:middle
+Control	制御	Stage and period	段階と期間	391	385	2.4 5.6 M.2	sec:sharing band:middle ct:middle
+Control	制御	Period clock	期間の時計	391	385	K.14 M.2	rs:perioddepth ct:middle
+Control	制御	Inspection set	監視集合	391	385	5.5 5.6 K.23	band:sides band:middle rs:interface
+Control	制御	Mismatch	不一致数	391	385	5.4 M.1	band:retries ct:route
+Control	制御	Retry	再試行	391	385	2.5 M.2	sec:control ct:middle
+Control	制御	Halving	半減	391	385	5.4 M.4	band:retries ct:cost
+Control	制御	Discarded run	破棄する試行	391	385	K.23 M.1 M.4	rs:interface ct:route ct:cost
+Control	制御	Prefix bound	接頭部での上界	391	385	5.2 M.3	band:area ct:count
+Control	制御	Exponent	指数	391	385	2.6 5.8 M.4	sec:exponent band:total ct:cost
+Cost	費用	Bilinear formula	双線形公式	392	386	C C.4 C.5	full:arithmetic ar:integer ar:execute
+Cost	費用	Rectangular product	長方形行列の積	392	386	C.3 C.6 4.1	ar:growth ar:tariff ord:products
+Cost	費用	Generalized inverse	一般化逆行列	392	386	A.1 3.8	app:elim wt:pack
+Cost	費用	Nested queries	入れ子の照会	392	386	D.1 D.3 K.3	vr:profile vr:laminar rs:oddsection
+Cost	費用	Costed program	費用付きプログラム	392	386	6.1 B.1	sec:price op:basic
+Cost	費用	Array version	配列の版	392	386	1.2 B.1	sec:result op:basic
+Cost	費用	Computed entry	計算して得る成分	392	386	B.2 K.8	op:reserve rs:pages
+Cost	費用	Surcharge	追加料金	392	386	6.1 B.2 M.4	sec:price op:reserve ct:cost
+Cost	費用	Inactive iteration	停止後の反復	392	386	B.1 M.3 M.4	op:basic ct:count ct:cost
+Cost	費用	Exponent slack	指数の余裕	392	386	C.4 4.1 6.2	ar:integer ord:products sec:combine
+Cost	費用	Logarithms	対数因子	392	386	1.2 1.3 6.2	sec:result sec:dimensions sec:combine
+Cost	費用	Main theorem	主定理	392	386	1.2 6.2 6.3	sec:result sec:combine sec:artifact

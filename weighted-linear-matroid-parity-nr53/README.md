@@ -1,4 +1,4 @@
-# A deterministic $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ algorithm for weighted linear matroid parity
+# A Deterministic $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ Algorithm for Weighted Linear Matroid Parity
 
 [English paper](paper/main.pdf) · [日本語論文](paper/main-ja.pdf) · [Paper and source map](paper/README.md)
 
@@ -8,7 +8,7 @@ Given a matrix whose columns are partitioned into weighted pairs, choose pairs o
 
 ## Relation to the earlier paper
 
-For positive full row rank, [Hexagon 2612.13268, Theorem 1.1 and Corollary 10.1](https://hexagonmath.org/abs/2612.13268v1) give an $O_\varepsilon(rn^{5/2+\varepsilon})$ arithmetic RAM bound in the notation used here. That bound does not depend on the magnitudes of the weights. The present algorithm processes integer weights one digit at a time, reducing the dependence on the number of columns to linear up to logarithmic factors. Section 3.1 charges the two copies symmetrically. The two Lean developments are separate projects.
+For positive full row rank, [Hexagon 2612.13268, Theorem 1.1 and Corollary 10.1](https://hexagonmath.org/abs/2612.13268v3) give an $O_\varepsilon(rn^{5/2+\varepsilon})$ arithmetic RAM bound in the notation used here. That bound does not depend on the magnitudes of the weights. The present algorithm processes integer weights one digit at a time, reducing the dependence on the number of columns to linear up to logarithmic factors. Section 3.1 charges the two copies symmetrically. The two Lean developments are separate projects.
 
 ## The theorem
 

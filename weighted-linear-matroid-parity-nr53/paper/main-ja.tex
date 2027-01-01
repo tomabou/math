@@ -1,3 +1,6 @@
+% LuaLaTeX. Compile three times. Standalone source.
+% Kazuki Matoya
+\RequirePackage{fix-cm}
 \documentclass[11pt,a4paper]{article}
 \usepackage{luatexja}
 \usepackage{luatexja-fontspec}
@@ -14,21 +17,20 @@
 \renewcommand{\refname}{参考文献}
 \renewcommand{\baselinestretch}{1.13}
 \setlength{\parindent}{1em}
-\usepackage[a4paper,left=26mm,right=26mm,top=27mm,bottom=28mm,headheight=17pt]{geometry}
+\usepackage{geometry,titlesec}
 \usepackage{amsmath,amssymb,amsthm,booktabs,array}
 \usepackage{xcolor,tikz}
 \usetikzlibrary{arrows.meta,positioning}
 
 \usepackage{fancyhdr}
 \usepackage[hyphens]{url}
-\definecolor{ink}{HTML}{172F49}
-\definecolor{sea}{HTML}{00675F}
+\definecolor{ink}{HTML}{15364A}
+\definecolor{sea}{HTML}{00635E}
 \definecolor{rust}{HTML}{923F20}
 \definecolor{faint}{HTML}{EDF4F4}
 \usepackage[unicode,colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,
   bookmarksdepth=2,bookmarksnumbered,bookmarksopen,bookmarksopenlevel=0]{hyperref}
-\hypersetup{pdftitle={重み付き線形マトロイドパリティに対する決定的スケーリングアルゴリズム},
-  pdfauthor={Kazuki Matoya},pdfsubject={Algorithms and combinatorial optimization},
+\hypersetup{pdfsubject={Algorithms and combinatorial optimization},
   pdfkeywords={linear matroid parity, matroid matching, scaling, Lean}}
 \makeatletter
 \renewcommand*\l@subsection{\@dottedtocline{2}{1.5em}{3.05em}}
@@ -36,6 +38,8 @@
 \makeatother
 \newcommand{\lean}[1]{\begingroup\Urlmuskip=0mu plus .3mu\relax\nolinkurl{#1}\endgroup}
 \newcommand{\socite}[2]{\href{https://doi.org/#1}{#2}}
+\newtheoremstyle{statement}{8pt}{8pt}{\normalfont}{}{\bfseries\color{ink}}{}{.7em}{}
+\theoremstyle{statement}
 \newtheorem{theorem}{定理}[section]
 \newtheorem{proposition}[theorem]{命題}
 \newtheorem{lemma}[theorem]{補題}
@@ -53,19 +57,7 @@
 \let\standardemph\emph
 \renewcommand{\emph}[1]{{\gtfamily\standardemph{#1}}}
 \renewcommand{\proofname}{証明}
-\pagestyle{fancy}
-\fancyhf{}
-\renewcommand{\sectionmark}[1]{}
-\newcommand{\headtopic}[2]{%
-  \markboth{\protect\hyperref[#1]{\protect\ref*{#1}\enspace #2}}{}}
-\fancyhead[L]{\small\sffamily\color{ink}\nouppercase{\leftmark}}
-\fancyhead[R]{\small\sffamily\color{ink}%
-  \hyperref[thm:main]{主定理}\quad
-  \hyperref[sec:map]{証明案内}\quad
-  \hyperlink{topic.1}{索引}\quad
-  \hyperlink{proofcontents.0}{目次}}
-\fancyfoot[C]{\small\sffamily\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\headtopic}[2]{}
 \newcommand{\tocdivision}[1]{%
   \clearpage
   \noindent{\large\bfseries #1}\par\medskip}
@@ -94,70 +86,117 @@
     \newpage
   \fi}
 \AddToHook{env/example/before}{\roomforproof{7}}
+\titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{1.85ex plus .3ex minus .3ex}{.6em}
+\newcommand{\MSTitle}{重み付き線形マトロイドパリティに対する $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ 時間の決定性アルゴリズム}
+\newcommand{\MSDisplayTitle}{重み付き線形マトロイドパリティに対する\\$\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ 時間の決定性アルゴリズム}
+\newcommand{\MSShortTitle}{重み付き線形マトロイドパリティ}
+\newcommand{\MSPaperTitle}{重み付き線形マトロイドパリティに対する決定的スケーリングアルゴリズム}
+\newcommand{\MSRecord}{プレプリント}
+\newcommand{\MSDate}{2027年1月1日}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:artifact}
+\newcommand{\MSProofURL}{https://github.com/tomabou/math/tree/cb518560cf3931b19baabdc307563e84492b56a8/weighted-linear-matroid-parity-nr53}
+\newcommand{\MSProofID}{cb518560cf39}
+\newcommand{\MSDeclaration}{NR53.weighted\_linear\_matroid\_parity}
+\newcommand{\MSProofFile}{https://github.com/tomabou/math/blob/cb518560cf3931b19baabdc307563e84492b56a8/weighted-linear-matroid-parity-nr53/NR53/Main.lean\#L32}
+\newcommand{\MSTextWidth}{158mm}
+% BEGIN MATOYA SERIES | Japanese LuaLaTeX edition | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% Adapted for LuaTeX-ja and the Japanese section names.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{形式検証}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={ja-JP},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\rmfamily}
+\newcommand{\MSSans}{\sffamily}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{表題と要旨}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{連絡先}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}要旨}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{定理\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{証明ソース \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+\setlength{\headheight}{17pt}
+% A running title links back to the contents, the page number to the index.
+\fancyhead[L]{\footnotesize\MSSans\hyperlink{proofcontents.0}{\textcolor{MSSlate}{\MSShortTitle}}}
+\fancyhead[R]{\footnotesize\MSSans\hyperlink{msopening.1}{\textcolor{MSSlate}{\MSAuthor}}}
+\fancyfoot[C]{\hyperlink{topic.1}{\MSPageNumber}}
 \begin{document}
-\thispagestyle{plain}
-\begin{center}
-{\small\sffamily\color{sea}日本語版\par}
-\vspace{13pt}
-{\LARGE\bfseries\color{ink}重み付き線形マトロイドパリティに対する\\[6pt]
-決定的 $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ 時間アルゴリズム\par}
-\vspace{10pt}
-{\large\href{https://github.com/tomabou}{Kazuki Matoya}\par}
-\vspace{3pt}
-{\footnotesize\sffamily\href{https://orcid.org/0009-0003-6714-827X}{ORCID 0009-0003-6714-827X}\qquad
-\href{https://github.com/tomabou/math/tree/main/weighted-linear-matroid-parity-nr53}{Lean 4\enspace$\cdot$\enspace tomabou/math}\par}
-\end{center}
+\maketitle
 \begin{abstract}
-% Source file abstract.tex
-体 $F$
-上の $r\times
-n$ 行列の列がペアに分かれ、各ペアには絶対値が
-$W$ 以下の整数の重みが付いている。
-選んだ列全体が一次独立になるようにペアを選び、重みの和を最大化する。  $r,n>0$
-で $\varepsilon>0$
-を固定すると、行が従属していても、決定的アルゴリズムの算術演算と比較は計 $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$
-回で済む。 行フルランクで
-$r=\Theta(n)$、重みの絶対値が多項式で抑えられる場合、対数因子を除くと $n$ の指数は
-Matoya の先行研究（Hexagon
-2612.13268、系10.1）の $7/2+\varepsilon$ から
-$8/3+\varepsilon$ に下がる。
- 重みを一桁ずつ処理する。 複数の交換を組み合わせても一次独立性が保たれるかを調べることで、1回の探索で複数の交換を実行できる。
-最適性と操作数の上界を Lean
-4 で検証した。
+体 $F$ 上の $r\times n$ 行列の列がペアに分かれている。各ペアの重みは絶対値が $W$ 以下の整数である。選んだ列全体が一次独立になるようにペアを選び、重みの和を最大化する。$r,n>0$ とし、$\varepsilon>0$ を固定する。行が従属する場合も、決定的アルゴリズムに必要な算術演算と比較は計 $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ 回である。省略した対数因子は行数と列数だけに依存する。行フルランクで $r=\Theta(n)$、重みの絶対値が多項式で抑えられる場合、対数因子を除くと $n$ の指数は前稿（Hexagon 2612.13268、系10.1）の $7/2+\varepsilon$ から $8/3+\varepsilon$ に下がる。重みを一桁ずつ処理し、複数の交換をまとめた小行列が正則なら、一度の探索でそれらを実行する。入れ子になった集合の内部での選択を保留し、実際のペアを復元する費用を複数の探索で分担する。一つのプログラムについて、出力の最適性、停止性、演算数の上界を Lean 4 で検証した。
 \end{abstract}
-\smallskip
-\noindent{\small\textbf{キーワード}\quad 線形マトロイドパリティ、重み付きマッチング、最短増加、スケーリング、形式検証}
-\vspace{1.5em}
-\ruleline
-\smallskip
-\linehead{証明の読み方}
-{\small
-第\ref{sec:idea}節で一桁の計算を例で追い、第\ref{sec:map}節と第\ref{sec:notation}節で
-証明の流れと記号を整理する。第\ref{sec:prooforder}節は各手続きの証明を確かめる順序を示す。
-第\ref{sec:correct}節から第\ref{sec:formal}節にかけて、最適性、探索、計算量を順に証明する。
-付録は証明の一部である。全体の手順から読みたい場合は、
-付録\ref{full:control}の分岐を出発点にして、そこから参照する各処理の構成をたどることもできる。
-行列積の指数の導出は付録\ref{full:arithmetic}、
-重みなし探索の証明は付録\ref{full:unweighted}、
-重み付きの交換表の構成と更新は付録\ref{full:dictionary}から\ref{full:terminal}にある。
-この証明は論文内で完結する。第\ref{sec:artifact}節では、同じアルゴリズムを
-扱う Lean 形式証明との対応を説明する。\par}
-\vspace{1.2em}
-\begingroup
-\small\sffamily\renewcommand{\arraystretch}{1.45}
-\newcommand{\placeinpaper}[2]{\hyperref[#1]{#2\hfill\textcolor{sea}{\pageref*{#1} 頁}}}
-\noindent\begin{tabular*}{\linewidth}{@{}p{.475\linewidth}@{\extracolsep{\fill}}p{.475\linewidth}@{}}
-\placeinpaper{thm:main}{主定理と計算モデル} & \placeinpaper{sec:control}{アルゴリズムの疑似コード}\\
-\placeinpaper{sec:exponent}{指数 $5/3$ の導出の考え方} & \placeinpaper{sec:combine}{主定理の証明}\\
-\placeinpaper{sec:prooforder}{補題の依存関係} & \placeinpaper{full:control}{一桁の分岐と計算量の明細}
-\end{tabular*}
-\endgroup
-\clearpage
-\pdfbookmark[0]{目次}{proofcontents}
-\markboth{重み付き線形マトロイドパリティ}{}
-{\renewcommand{\baselinestretch}{1.06}\small\tableofcontents}
-\clearpage
-\headtopic{sec:intro}{問題と主結果}
+\MSGuide{図\ref{fig:example}で三つのペアの交換を例示し、第\ref{sec:control}節に疑似コード、第\ref{sec:prooforder}節に証明をたどる順序を示す。\hyperlink{proofcontents.0}{目次}と\hyperlink{topic.1}{索引}は付録までを含む。}
+
 % Source file introduction.tex
 \section{はじめに}\label{sec:intro}
 
@@ -199,6 +238,7 @@ Lov\'asz は線形表現を持つマトロイドのパリティ問題が多項�
 関連する代数的手法をより広い設定で扱う問題として、重み付き線形デルタマトロイド交差 \cite{kw,delta} がある。本稿は与えられた長方形行列の行数に注目する。
 
 % Source file statement.tex
+\roomforproof{19}
 \subsection{主結果と計算モデル}\label{sec:result}
 
 $L(x)=\lfloor\log_2(x+2)\rfloor$ とおく。特に $L(0)=1$ である。$r$ は入力行列の行数、$n$ は列数である。
@@ -237,6 +277,7 @@ $d>0$ なら、後者は $y=(r+2)^{\varepsilon/(2d)}$ に
 
 消える二つの単点に注目して証明をたどるとよい。第\ref{sec:idea}節で消去の目的を、第\ref{sec:correct}節で消去を許す等号を説明する。第\ref{sec:ordinary}節は消去を証明する正則な小行列を求め、第\ref{sec:bands}節はその実現に使う列の選択をどこまで保留できるかを調べる。第\ref{sec:formal}節は確定した列を出力配列まで追う。
 
+\roomforproof{19}
 \subsection{復元の計算量に独自の議論が要る理由}\label{sec:paying}
 
 本稿では Lean で形式化したアルゴリズムを記述する。
@@ -277,7 +318,10 @@ $d>0$ なら、後者は $y=(r+2)^{\varepsilon/(2d)}$ に
 価格、印、監視集合を固定している間は、これから小さい利得で再試行する場合の半減則が得られる
 （補題\ref{band:retry}）。再帰の費用評価が成り立つ理由は第\ref{sec:response}節で述べる。
 \clearpage
-\headtopic{sec:idea}{アルゴリズムの考え方}
+\pdfbookmark[0]{目次}{proofcontents}
+\markboth{重み付き線形マトロイドパリティ}{}
+{\renewcommand{\baselinestretch}{1.06}\small\tableofcontents}
+\clearpage
 % Source file overview.tex
 \section{アルゴリズムの考え方}\label{sec:idea}
 
@@ -764,7 +808,6 @@ $P_x$ が必要になる。図\ref{fig:translate}に沿って進むと、入れ�
 ここでは価格を固定した手続きにこの入力を与えた場合を考えた。
 先の同点で $A$ と $B$ のどちらを選ぶかは指定していない。
 \clearpage
-\headtopic{sec:correct}{スケーリングと最適性}
 % Source file weighted.tex
 \section{スケーリング法が最適解を返す理由}\label{sec:correct}
 
@@ -1623,7 +1666,6 @@ $V\le2m'$ が成り立つ。一頂点なら明らかである。そうでなけ�
 ゆえに $B_*$ は $f$ の最小値を達成する。同費用の選択には何の制限も課さず、
 $U=0$ でもこの議論は有効である。補題~\ref{wt:lift} より、
 通常対のマスクの先頭 $p$ ビットは元の入力の最適解を選んでいる。
-\headtopic{sec:ordinary}{価格を固定した探索}
 % Source file ordinary.tex
 \section{価格を固定したときの探索}\label{sec:ordinary}
 
@@ -2924,7 +2966,6 @@ $N E_\alpha(k)$ に比例する。根では $\ell$ と $k$ の\emph{両方}に�
 $\ell$ は通常問題の解から決まり、$k$ は実際に返された番号の個数である。
 第\ref{band:middlecost}節ではこの二つを別々に評価する。
 根の大きさが零で、再帰呼出しが一度もなくても、フラグの走査にかかる費用は計上する。
-\headtopic{sec:bands}{一桁分の償却解析}
 % Source file bands.tex
 \section{1桁分の計算量の償却解析}\label{sec:bands}
 
@@ -3909,7 +3950,6 @@ $I$ を両側とも奇数に分ける必要があるからである。
 最後に $u^{20}=M^{5/3}$ より主張の計算時間を得る。
 \end{proof}
 \clearpage
-\headtopic{sec:formal}{実行と主定理}
 % Source file verification.tex
 \section{一回の実行と主定理の証明}\label{sec:formal}
 
@@ -4124,7 +4164,7 @@ $\delta\le\varepsilon$ であり、正の寸法では $r\ge1$ なので
 \roomforproof{28}
 \subsection{形式化の読み方と検査記録}\label{sec:artifact}
 
-定理\ref{thm:main}の Lean ソースは \href{https://github.com/tomabou/math/tree/main/weighted-linear-matroid-parity-nr53}{\lean{tomabou/math}} の \lean{weighted-linear-matroid-parity-nr53} ディレクトリにある。
+定理\ref{thm:main}の Lean ソースは \href{https://github.com/tomabou/math/tree/cb518560cf3931b19baabdc307563e84492b56a8/weighted-linear-matroid-parity-nr53}{\lean{tomabou/math}} の \lean{weighted-linear-matroid-parity-nr53} ディレクトリにある。
 
 付属の Lean プロジェクトの入口は \lean{NR53/Main.lean} の
 \lean{NR53.weighted_linear_matroid_parity} である。
@@ -4223,7 +4263,6 @@ $\delta\le\varepsilon$ であり、正の寸法では $r\ge1$ なので
 \clearpage
 \appendix
 \addtocontents{toc}{\protect\tocdivision{算術・重みなし探索・数値更新}}
-\headtopic{app:details}{掃き出し、棄却、射影}
 % Source file notes.tex
 \section{具体的な行列で確かめる四つの操作}\label{app:details}
 
@@ -4547,7 +4586,6 @@ $\rho\ge m/2>\kappa m^{2/3}$ が成り立つ。
 これは証明上の上界であり、プログラムで $H_i$ を求める必要はない。
 第\ref{band:total}節では監視集合が変わったところから数え直す。
 \clearpage
-\headtopic{full:execution}{費用を伴う実行}
 % Source file execution.tex
 \section{各手続きから一つの費用付き実行を構成する}\label{full:execution}
 
@@ -5155,7 +5193,6 @@ $G[i]$ と、そこから第 $j$ 成分を読む費用は $4+4$。
 参照を読む操作と、指定したスカラーを実際に計算する操作をともに含んでいる。
 \end{example}
 \clearpage
-\headtopic{full:arithmetic}{行列積}
 % Source file arithmetic.tex
 \section{行列積の公式の存在証明}\label{full:arithmetic}
 
@@ -6105,7 +6142,6 @@ $B(Kz,Kt)\le K^2B(z,t)$ である。
 行列計算の合計は実装に共通の定数を除けば $\mathcal U_s(z,t)\sum_i z_i$ 以下である。
 一行あたりの上界に $z_i$ を掛けて足せば従う。行数零では逆行列を計算しない。
 \clearpage
-\headtopic{full:nested}{入れ子状のピボット照会}
 % Source file nested.tex
 \section{入れ子の集合上で支点列を一括計算する方法}\label{full:nested}
 
@@ -6610,7 +6646,6 @@ $(c+1)(w+c+1)$、$g(c+1)$、$\sum_i(t_i+1)(b_i+1)$ は
 これが四番目の項になる。四項すべてに共通の実装の定数を掛ければよい。
 深さは実際に訪問したマスクの費用の上界にだけ用いた。
 \clearpage
-\headtopic{full:unweighted}{重みなし探索と一括処理}
 % Source file unweighted.tex
 \section{重みなし探索と一括処理の定理の証明}\label{full:unweighted}
 
@@ -9055,7 +9090,6 @@ $O_{F,\delta}(b n_*m^{1+\delta} L(n_*))$ となる。
 長さ一の議論はそのとき $b=1$ を用いるスケジュールにも適用できる。
 \end{proof}
 \clearpage
-\headtopic{full:windows}{移動中の数値更新}
 % Source file windows.tex
 \section{移動の途中で数値命令を実行する方法}
 \label{full:windows}
@@ -9463,7 +9497,6 @@ $K/s\le 2\sqrt K$ であり、合計は
 位置集合を取るときも、一つの総和と一度の最終出力で払える。
 特に余分な判定には因子 $s$ がかからない。
 \clearpage
-\headtopic{full:dictionary}{交換辞書と価格移動}
 \addtocontents{toc}{\protect\tocdivision{交換辞書・事象時刻・保存した枝}}
 % Source file dictionary.tex
 \section{交換辞書と価格の移動}\label{full:dictionary}
@@ -11619,6 +11652,7 @@ $i,j\ge m$ なら零を返す。従って配列の追加行と物理列軸で同
 試験行は現在の形式と同じ列座標で運ぶ。補題~\ref{dc:read} の指定時間に達すると、
 この最後の行と価格の一走査で上限付きの報告が得られる。
 % Source file dc-transfer.tex
+\roomforproof{8}
 \subsection{数値命令の発行}\label{dc:transfer}
 
 補題~\ref{dc:uncut} の表は跳躍ごとに変わり得る。そのたびに全成分を書き直すのは高くつく。
@@ -13685,6 +13719,7 @@ $j$ に挿入の印を付ける。今回の確定、その通常欄があれば�
 補題~\ref{dc:busy}、開放数、$D,F_1$ の評価、走査回数から従う。
 連続する順序全体を一つのポテンシャルで評価できる。照会用の旧版に挿入を行うことはないからである。
 % Source file dc-target.tex
+\roomforproof{8}
 \subsection{選択された順位での作業}\label{dc:target}
 
 印の探索だけでは開放を短く処理するプログラムにならない。
@@ -15087,7 +15122,6 @@ $\widetilde O(N_*M(1+u^2))$ に収まる。
 配列が正しい問に答えることを示すための分解、形式級数、全台についての最小値は、
 費用付きの状態に含まれない。
 \clearpage
-\headtopic{full:clock}{事象の時刻}
 % Source file clock.tex
 \section{間の時刻をたどらずに次の事象を求める}
 \label{full:clock}
@@ -15851,7 +15885,6 @@ $O(s)$ とする。各跳躍で $m+1$ 行の速度と他の $n$ 本の速度を�
 主張を得る。この方法では第\ref{ck:order}節の疎な順序を使わない。
 \end{proof}
 \clearpage
-\headtopic{full:archive}{保存した枝の参照}
 % Source file archive.tex
 \section{保存した枝の任意位置を読む}\label{full:archive}
 
@@ -16384,7 +16417,6 @@ $J>0$ なら最初のリストは $n$ 項である。以後の各リストには
 形成時の接触は必要なら\ref{rs:contacts}節で計算する。射影に
 含まれる零配列にはその情報は残っていない。
 \clearpage
-\headtopic{full:recovery}{支持の復元}
 \addtocontents{toc}{\protect\tocdivision{復元・証明書・一桁の処理}}
 % Source file recovery.tex
 \section{通常問題の解から支持を復元する}\label{full:recovery}
@@ -17333,7 +17365,6 @@ $1+\lceil\log_2 l\rceil$ 段が両順位の間に真に収まる。
 これらの上界は大きさの欄から定数回の整数演算で計算できる。
 空の根や最後の不成功の区間を含め、すべての検査の費用は実際の再帰に従って数える。
 \clearpage
-\headtopic{full:restore}{交換と復元}
 % Source file restore.tex
 \section{重み付き辞書の交換と復元}\label{full:restore}
 
@@ -23010,7 +23041,6 @@ $O(u^{20})$ の一回分の予算に収まる。第\ref{band:retries}節の
 重み付き再試行では既に確定した新基底で続けるため、
 これとは別に計上する。
 \clearpage
-\headtopic{full:terminal}{次の証明書の出力}
 % Source file terminal.tex
 \section{一つのパスの終わりに証明書を書き出す}\label{full:terminal}
 
@@ -23692,7 +23722,6 @@ $L(m_0)=O(L(m_{\rm in}))$ なので総圧縮時間は
 この表を、探索が返した二つのマスクの通常ラベルの部分とともに次の桁の境界で使う。
 第\ref{ct:cost}節の記法で、変換と詰め直しを合わせて $\widetilde O(NM^{5/4+\delta})$ に収まり、$M=u^{12}$ なので係数は $u^{15}$ となる。
 \clearpage
-\headtopic{full:control}{一桁分のプログラムと計算量}
 % Source file control.tex
 \section{一桁のプログラム全体とその計算量}
 \label{full:control}
@@ -24967,9 +24996,8 @@ arbitrary fields.
 
 \bibitem{prior}
 K. Matoya.
-A deterministic $O_{\varepsilon}(mn^{5/2+\varepsilon})$ algorithm for
-weighted linear matroid parity.
-\href{https://hexagonmath.org/abs/2612.13268v1}{Hexagon 2612.13268v1}, 2026.
+A Deterministic $O_\varepsilon(mn^{5/2+\varepsilon})$ Algorithm for Weighted Linear Matroid Parity.
+\href{https://hexagonmath.org/abs/2612.13268v3}{Hexagon 2612.13268v3}, 2027.
 
 \bibitem{ram}
 K. Matoya.

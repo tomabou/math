@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite the paper and specify the revision or proof-input manifest used."
 type: software
-title: 'A deterministic $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ algorithm for weighted linear matroid parity'
+title: 'A Deterministic $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ Algorithm for Weighted Linear Matroid Parity'
 authors:
   - family-names: Matoya
     given-names: Kazuki
@@ -17,7 +17,7 @@ keywords:
   - formal verification
 preferred-citation:
   type: unpublished
-  title: 'A deterministic $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ algorithm for weighted linear matroid parity'
+  title: 'A Deterministic $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ Algorithm for Weighted Linear Matroid Parity'
   authors:
     - family-names: Matoya
       given-names: Kazuki
