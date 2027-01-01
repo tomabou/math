@@ -1,0 +1,234 @@
+\section{Repetition, uniform generation and the main bound}\label{sec:assembly}
+For $r\ge1$ use the integer budget
+\[
+  \mathcal B(c,d;n,r)=cnrz_r L_r^d,\qquad
+  z_r=\floor{\sqrt r}+1,\qquad L_r=\ceil{\log_2(2r)}.
+\]
+The letter $D$ in the analysis of thin products is local to that
+construction. We use $D_0$ from Section~\ref{sec:field} below and
+reserve the final $D$ for \eqref{eq:time}.
+
+\subsection{Choosing the branch and stopping the trials}
+
+\begin{lemma}[Cutoff]\label{lem:cut}
+Suppose each trial costs at most $t$ including its tape, is safe on
+every tape, and succeeds with probability at least $1/M$ for an integer
+$M\ge1$. Allocate $b=2ML_r$ independent trials. Return the first
+accepted answer, using Proposition~\ref{prop:det} if all trials fail.
+With $H_b=10+b(2t+26)$, the internal computation has cost at most
+$H_b+96000nr^3$ and mean at most $H_b+24000nr$.
+\end{lemma}
+\begin{proof}
+For $M>1$, $(1+1/(M-1))^M\ge 1+M/(M-1)\ge2$ by the binomial theorem.
+Thus each block of $M$ trials fails with probability at most $1/2$,
+also true for $M=1$. All blocks fail with probability at most
+$2^{-2L_r}\le1/(4r^2)$. Allocating the full tape before execution
+and charging even unused bodies gives $H_b$. Here $2t$ allows a
+separate bound for sampling and execution, $26$ covers each iteration's
+control, array access, tag handling and pairing, and $10$ covers the
+outer constructors. Every acceptance is correct. Multiplying the
+deterministic cost by the failure bound proves the expectation
+(\code{LV.cutoff_exact}).
+\end{proof}
+
+For each fixed integer $k\ge0$ we have
+\begin{equation}\label{eq:log}
+       L_r^k\le4k^k r,\qquad
+       \mathcal B(c,k;n,r)\le8c k^k nr^3 .
+\end{equation}
+For $k>0$ put $j=\floor{L_r/k}$. Then $L_r\le k(j+1)\le k2^j$
+and $2^{kj}\le 2^{L_r}\le4r$. The case $k=0$ uses $0^0=1$.
+The second inequality follows from $z_r\le 2r$.
+
+Proposition~\ref{prop:wide} and Lemma~\ref{lem:cut} with $M=2$ give
+a mean bounded by $\mathcal B(c,2;n,r)$ in the very wide case.
+In the ordinary case of Proposition~\ref{f:trial}, the trial exponent is
+$D_0+14$ and $M=O(L_r^2)$. The cutoff gives a mean bounded by
+$\mathcal B(c_0,d_0;n,r)$ for $d_0=D_0+17$ and a fixed $c_0$.
+The overhead $H_b$ is also covered by these budgets, hence
+\eqref{eq:log} suffices for the worst case.
+
+We still have to justify the large-rank assumptions in the ordinary
+case. Set $a=578r$, $J=L_n+10$, $u$ as in Section~\ref{w:time} and
+$Z=2^{1000}+10^8$. If $a<2^{1000}$ or $u<30000\cdot128J$, then
+\[
+  r\le (ZL_r)^{20}
+\]
+by $r\le a\le u^{20}$ and $J\le16L_r$. Hence
+$nr^3\le\mathcal B(Z^{40},d_0;n,r)$ since $d_0\ge40$.
+The program therefore tests whether
+\begin{equation}\label{eq:gate}
+             nr^3\le\mathcal B(c_0+Z^{40},d_0;n,r).
+\end{equation}
+When it holds use deterministic augmentation immediately. Its cost,
+including constant overhead, fits the expected bound with coefficient
+$96010(c_0+Z^{40})$. When it fails the large-rank assumptions hold,
+so the paired trial is available (\code{Resources.enough}).
+This threshold is for the asymptotic existence proof. The construction
+makes no claim of a competitive numerical crossover point.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{.96\linewidth}
+\hrule\smallskip
+\textbf{Solve}$(r,n;A,B,w)$ \hfill\emph{Branching by dimension}\\[-3pt]
+\rule{\linewidth}{0.25pt}
+\begin{enumerate}[label=\arabic*.,leftmargin=1.8em,itemsep=4pt]
+\item For $rn=0$ return the empty answers with basis flag $[r=0]$.
+\item For $0<n<r$ summarize both matrices in row blocks, solve the
+square instance, extend the two independent sets and mark the basis absent.
+\item For $r\le n\le r^6$ satisfying \eqref{eq:gate}, return the answers
+of deterministic augmentation.
+\item For $n>r^6$ choose the masked restriction trial of
+Proposition~\ref{prop:wide} and $M=2$. Otherwise choose the two-objective
+trial of Proposition~\ref{f:trial} and $M=2(8q)^2$.
+\item Take up to $2ML_r$ independent trials, returning at the first
+acceptance. After the last rejection return the answers of deterministic
+augmentation on the original problem of this call.
+\end{enumerate}
+\smallskip\hrule
+\end{minipage}
+\caption{The solver before conversion to membership arrays. The generator
+resolves steps 1--4 and allocates the entire source of random bits.}
+\label{fig:solve}
+\end{figure}
+
+\subsection{Paying for the program itself}
+
+There is a difference between a proof that a family of finite trees
+exists and a proof that one program constructs them all. We describe
+the construction cost because this distinction affects the dependence
+on $n$. Write $m=\max(r,n)$ and
+\[
+ S=\ceil{\log_2\max(1,m)}+2,\qquad
+ W=\begin{cases}NR& n\le r^6,\\1& n>r^6.\end{cases}
+\]
+\begin{proposition}[Generation]\label{prop:gen}
+One finite outer program constructs the tree and tape description of
+Figure~\ref{fig:solve} at cost at most
+\[
+                     28m+15+WS^k
+\]
+for an absolute integer $k$.
+\end{proposition}
+\begin{proof}
+The initial code compares the dimensions and iterates $m$ times,
+doubling an accumulator starting at one until it reaches $m$ and
+incrementing a counter starting at two on these doublings. The final
+counter is $S$. Including the inactive iterations costs at most
+$28m+15$ (\code{Start.setup_ok}).
+
+For the remaining code the induction invariant is that a fixed
+generator produces the prescribed handle from the current parameters
+at cost $WS^{O(1)}$. The exponent is uniform over parameters.
+A short quantity is bounded by $S^{O(1)}$. For a general index used
+as a dimension we also permit a bound $2^{S^{O(1)}}$ on its value.
+Such bounds are closed under sums, products and raising to short powers.
+All index computations have to be generated. For instance powers use
+a loop of multiplications, integer logarithms can use successive powers
+and comparisons, and the prime $q$ is found by trial division up to
+$2\ell$, a short bound (\code{Ix.degree}). Large indices here specify
+dimensions, offsets or time bounds. They never serve as encodings of
+collections of scalar data.
+
+Here are the closure steps of the induction.
+\begin{enumerate}
+\item For a primitive, construct its tag and parameters. For a fixed
+composition or a case split, add the costs of the required children and
+a constant per constructor. A loop in the generated program uses a bound
+and a body handle. When constructing a sequence of different bodies
+over a short range we instead iterate in the generator, multiplying
+the bound by at most a short factor. Passing a handle never erases
+the execution cost of any use of its body.
+\item For equal recursive shapes, build bottom up with the previous
+handle available. This gives the fixed bilinear powers and quadrant
+elimination. For halves of a length $v\le2^h$, there are only two
+possible lengths at depth $j$, namely $\floor{v/2^j}$ and its successor,
+clipped to the valid interval $[1,2^{h-j}]$. The halves at the next
+depth are again in this pair of possibilities at that depth. Build
+both handles together from the bottom up, starting with singletons.
+This pays a short factor in $h+1$ for the merge sort, even on the
+branch with $W=1$ (\code{Makes.halves}).
+\item For different bodies at the leaves of a full binary recursion,
+a per-node bound $w S^c$ gives at most
+$2^{h+1}wS^c$ at height $h$. We use this rule only with
+$w2^h\le WS^{O(1)}$. For example, a padded interval tree for $v+1$
+positions has $2^h\le2(v+1)$ leaves. The search construction uses
+this allowance for arrays of subprograms indexed by an interval and
+a buffer position. The per-position bound can be propagated down
+the tree because both subtrees are charged in the rule.
+\end{enumerate}
+
+To check the last resource condition, in the ordinary branch the
+position bound is $m_0+1$ and the buffer bound is
+$K=2^{\ceil{\log_2 z_a}}$. We have
+$K^2\le16a$ and
+\[
+ K(m_0+1)\le(16\cdot578)579\,nr .
+\]
+This is the estimate in \code{Request.widths}. Smaller projections
+inherit it. Dyadic choices of projection size, recursion levels for
+products, digit lengths, and the parameters $J,L,\ell$ range over
+short lengths. The two thin-product generators use the computed radius
+$h\le2J$ of their local construction. They emit the code for the formula
+search whose execution was charged in Section~\ref{sec:products}
+(\code{Setup.Offer.catalog}). The unrestricted depth allowances
+$4$ and $100$ are fixed. Repetitions of an identical body use the
+loop constructor. Thus composing the search, projected calls, alarm
+and verifier preserves the invariant. In the very wide branch the
+same sort, elimination and product bodies are reused across all groups
+and blocks. In the tall branch the square request uses at most
+$n^2\le nr$ units of multiplicity. Zero dimensions require only the
+fixed empty-output construction with the given bounds.
+
+These inductions on the commands produce both the tape and code
+handles. The formal composition is \code{Request.package},
+\code{Request.candidate} and \code{Request.all}. Since $S\ge2$,
+a fixed multiplicative constant can be absorbed by increasing $k$.
+This proves the claimed bound (\code{Setup.prepared}).
+\end{proof}
+\subsection{Conclusion of the proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix the finite product formulas, their generators and the constants
+from the preceding bounds. Use the program of Proposition~\ref{prop:gen}.
+By Propositions~\ref{prop:det}, \ref{prop:inspect}, \ref{f:trial}
+and~\ref{prop:wide}, every accepted answer is correct. The cutoff,
+the dimension test and the treatment of tall and empty instances show
+that the interior cost, including sampling and pairing with the input,
+has mean at most $\mathcal B(C_*,d_*;N,R)$ and worst case at most
+$D_*NR^3$ for fixed natural constants. All recursion in the generated
+code has finite bounds. The alarms of Lemma~\ref{lem:clock} enforce
+the required caps even on an unsuccessful simulation.
+
+For clarity, transferring this argument to an arbitrary universe of
+fields requires no change of program. The finitely many input entries
+generate a countable subfield, since finite expressions over finitely
+many symbols form a countable set. Take an isomorphic copy in the
+small universe. A field embedding preserves and reflects all zero
+tests, and commutes with arithmetic including totalized inversion.
+Induction over commands therefore transports the output and duration
+on each tape. Every independent-set test is preserved and reflected
+by the minor criterion. The real weights are unchanged. This proves
+the transfer used in \code{Scalar.restrict_input} and \code{solution},
+without computing the subfield.
+
+Set $A_k=43+8^k+3^k(4k^k)$. The first two terms $28m+15$ in the
+generation cost are at most $43NR$. If $n\le r^6$, then $S\le8L_R$.
+Otherwise $W=1$, $S\le3L_N$, and \eqref{eq:log} bounds $S^k$ by
+$3^k4k^kN$. Hence the whole generation cost is at most
+$\mathcal B(A_k,k;N,R)$. By Proposition~\ref{prop:run}, loading and
+reading out together cost at most $73NR$. Reading out selects exactly
+the labels in the internal slots. In particular the determinant
+condition is equivalent to common independence of size $r$.
+
+Finally use \eqref{eq:log} for the worst case and
+$z_R\le2\sqrt R$ for the expectation. The constants
+\[
+ C=2(A_k+C_*+73),\qquad d=k+d_*,\qquad
+ D=8A_k k^k+D_*+73
+\]
+suffice in \eqref{eq:time}. All three projections of the answer,
+the universal time bound and the mean refer to the run in
+\eqref{eq:cost}. This is the composition in \code{WLMI.uniform}.
+\end{proof}

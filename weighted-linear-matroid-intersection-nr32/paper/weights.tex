@@ -1,0 +1,678 @@
+\section{Removing the dependence on weight magnitudes}\label{sec:weights}
+
+A call on arbitrary real weights will invoke the bounded-precision
+algorithm of Section~\ref{sec:search} on several different sets of
+pairs. Two issues arise. A restriction to a set of pairs has to remember
+which choices extend to the rest. Also, the number of different scales
+examined cannot depend on the ratio of two input weights. We address the
+first issue by passing faces of the set of bases between calls. For the
+second we charge a change of scale to a refinement of price classes.
+
+\subsection{Paired matrices and faces}
+
+Write $U_i,V_i$ for the blue and red columns of pair $i$, respectively,
+in an $m$-row matrix $D$ over the working field. An endpoint is a column
+index $e=(i,c)$, with $c=0,1$ for blue and red. Let $P$ consist of the
+ordered $m$-tuples $f$ for which $D_f$ is invertible. A transversal
+has $f_i=(i,c_i)$ and value $w(f)=\sum_i c_i w_i$. We use arbitrary
+tuples in $P$ for exchange arguments, even when the optimization is over
+transversals. Write
+\[
+ p[f]=\sum_i p(f_i),\qquad
+ (\partial p)_i=p(i,1)-p(i,0).
+\]
+An arc $(i,e)$ at $f$ means $f[i\gets e]\in P$. Its slack for $p$ is
+$p(f_i)-p(e)$.
+
+The representation maintained in wide instances is
+\begin{equation}\label{w:pack}
+ V=XY,\qquad U=I-V\operatorname{diag}(x),
+ \qquad X\in\K^{m\times a},\quad Y\in\K^{a\times m}.
+\end{equation}
+Here $a$ bounds the red rank and the field notation includes the
+extension used for sampling. To see how this arises, consider two
+$a\times m$ matrices $A,B$ admitting a common basis. Put
+$C=A\operatorname{diag}(x)B^{\mathsf T}$. In the event $\det C\ne0$
+take $X=B^{\mathsf T}C^{-1}$ and $Y=A$ (\code{Skin.initial}).
+For indeterminates $y_i$,
+\[
+ \det(U+V\operatorname{diag}(y))
+ =\det(I+C^{-1}A\operatorname{diag}(y-x)B^{\mathsf T})
+ =\frac{\det(A\operatorname{diag}(y)B^{\mathsf T})}{\det C}.
+\]
+The first equality follows by eliminating either diagonal block of a
+block matrix with identity diagonal and off-diagonal blocks $X$ and
+$-Y\operatorname{diag}(y-x)$. Comparing square-free coefficients by
+multilinearity and Cauchy--Binet proves that the red sets of transversal
+bases are exactly the common bases. The indeterminates serve only in
+this identity. The computation uses the two factors in
+\eqref{w:pack}.
+
+\begin{lemma}[Filtration]\label{w:cut}
+A tuple $f\in P$ maximizes $p[f]$ over $P$ if and only if every arc
+at $f$ has nonnegative slack. In coordinates $D_f^{-1}D$ of such a
+tuple, erase each entry whose row and column prices differ, where row
+$i$ has price $p(f_i)$. The resulting family $P'$ is precisely the set
+of maximizers. It retains the arcs of zero slack at every $g\in P'$.
+\end{lemma}
+\begin{proof}
+An entry $(i,e)$ of this chart is nonzero precisely on an arc, by
+expansion of the determinant after changing one column. For $g\in P$,
+a nonzero term of $\det(D_f^{-1}D_g)$ matches all columns of $g$ to
+distinct rows by arcs. Summing the slacks proves sufficiency. Necessity
+follows by one exchange. More generally, suppose all nonzero entries
+in some representation satisfy $s_i\ge p(e)$ for row bounds $s_i$.
+Every nonzero term of a tuple determinant uses only equalities when
+$p[g]=\sum_i s_i$. At any other total the determinant after erasure
+is zero. Thus erasure preserves the entire determinant at equality,
+including any cancellations. The assertion on arcs follows by comparing
+the totals before and after an exchange.
+\end{proof}
+
+Call $p$ aligned on a family if all its bases maximize $p$ there, and
+$u$ flat for $p$ if $u$ is constant on each class of equal prices.
+The matching in the proof pairs equal prices between any two maximizing
+bases. Consequently $u[f]$ is constant on this face and replacing $w$
+by $w-\partial u$ preserves differences of transversal values.
+Two successive faces for $p$ and $p'$ are a single face for the ranks
+of the lexicographically ordered pairs $(p(e),p'(e))$. Indeed, match
+from a final basis to any original basis. Each arc weakly decreases
+the first price and, on equality, weakly decreases the second. Equality
+of rank sums forces equality in both components on every matched arc.
+Conversely, equality of both totals forces termwise equality in the same
+order. This proves the composition rule \code{Filter.trans}. The ranks
+are computed by comparisons and range from $1$ to $2m$.
+
+\subsection{The recursive contract}
+
+Fix parameters $A_0,E,M,F\ge1$ and tolerance $\tau\ge0$. The analysis
+fixes a reference transversal $f^*\in P$ satisfying
+\[
+   w(f)-w(f^*)\le A_0\tau
+   \quad\text{for every transversal } f\in P .
+\]
+The program receives a hint $h$, an arbitrary choice of colors. A
+successful call returns a transversal $b$, a face $P'$ exposed by $p$
+containing both $b$ and $f^*$, and a flat vector $u$ for $p$ with
+$\|w-\partial u\|_\infty\le F\tau$. The prices $p$ lie in $[1,2m]$
+with distinct values separated by at least one. If $h=f^*$, the
+returned certificate $z$ must also satisfy
+\begin{equation}\label{w:bonds}
+ \partial z=w,\qquad
+ z(f_i^*)-z(e)\ \ge\
+ \begin{cases}
+  -E\tau & \text{on arcs of }P',\\
+   M\tau & \text{on arcs of }P\text{ absent from }P'.
+ \end{cases}
+\end{equation}
+All these arcs are at $f^*$. These are \code{Feeds}, \code{Answers}
+and \code{Bonds}. At $\tau=0$ the first call returns an optimum since
+$w=\partial u$ is constant in total on the retained transversals.
+A second call may use this optimum as both reference and hint. The
+analysis of that call conditions on the first answer.
+
+For $\|w\|_\infty\le 2^g\tau$, the interface required from
+Section~\ref{sec:search} is a transversal $b$ and prices $z$ such that
+$\partial z=w$ and
+\[
+ z[f]\le z[b]+3m\tau \qquad(f\in P).
+\]
+Thus every arc at $b$ has slack at least $-3m\tau$, and at $f^*$ at
+least $-(A_0+3m)\tau$, since $z[b]-z[f^*]=w(b)-w(f^*)$.
+Split the sorted endpoint prices at consecutive gaps strictly larger
+than $M\tau$. If $E,M\ge A_0+3m$, the class ranks have nonnegative
+slack at both bases, so the face contains both. An arc lost at $f^*$
+crosses a gap in the decreasing direction. Taking $u$ equal to the
+lowest price of each class gives $0\le z(e)-u(e)\le 2mM\tau$.
+Hence $F\ge2mM$ suffices for the contract
+(\code{terrace}, \code{Response.success}). Ties and zero tolerance
+require no perturbation.
+
+\subsection{Projection and lifting}\label{w:lift}
+
+Let $T$ index $t$ internal pairs and let $c=m-t$ be the number of
+external pairs. The projected family $P_T$ consists of all $t$-tuples
+of internal endpoints that can be completed by choosing one color in
+each external pair. It is convenient to reason about this family even
+though the program works with a specialization. Replace the external
+pairs by $U_j+x'_j V_j$ and quotient by their span. For any fixed
+internal tuple $f$, the determinant obtained by adjoining these mixed
+columns is a multilinear polynomial whose coefficients are the pure
+completion determinants. Thus the specialized family is contained in
+$P_T$. An invertible mixed completion gives coordinates for the quotient
+by keeping its internal rows. In \eqref{w:pack}, after changing the
+external mixing coefficients and normalizing all mixed columns to
+identity, restriction to the internal rows and pairs simply restricts
+the two factors.
+
+Use the events of Lemma~\ref{f:local} with alphabet size $Q>2c$.
+Any two fixed members of $P_T$ survive together for some specialization,
+since their joint failure probability is at most $2c/Q$. Applying the
+matching argument in that specialization gives the exchange matching
+in $P_T$. For an actual call protect $f^*|_T$ and all its legal
+one-column exchanges. The cost in failure probability is at most
+$(1+2t^2)c/Q$. If the returned face in the quotient contains $f^*|_T$,
+its price $p$ has nonnegative slack at that tuple in $P_T$ as well.
+Its returned transversal $b$ has the same total and therefore also
+maximizes $p$ in $P_T$. The same protection transfers
+\eqref{w:bonds} at the reference, since membership in the face on each
+arc is exactly equality of prices. If the external weights have
+absolute value at most $\rho\ge\tau$, the input loss on $T$ is at most
+$A_0\tau+c\rho$. Indeed a better internal transversal has a completion,
+and changing each external choice loses at most $\rho$.
+
+\begin{lemma}[Extension of a price]\label{w:ext}
+Use fresh mixed coefficients on the external pairs and let $H$ be
+the chart of $D$ at the internal basis $b$ together with the new mixed
+columns. On the reliable event of Lemma~\ref{f:local}, set
+\[
+ l_j=\max\bigl(\{0\}\cup
+    \{p(e): e\text{ internal},\ H_{je}\ne0\}\bigr)
+       \quad(j\notin T).
+\]
+Extend $p$ by giving both external colors price $l_j$. If $p\ge0$
+and $b$ maximizes $p$ in $P_T$, the cut of $H$ with row prices
+$p(b_i)$ internally and $l_j$ externally is a face of $P$. It contains
+every completion of every internal maximizer.
+\end{lemma}
+\begin{proof}
+An internal column in an internal row satisfies the upper bound by
+the exchange test, since any nonzero specialized determinant has a
+pure completion. In an external row the bound is the definition of
+$l_j$. If $H_{i,(j,1)}\ne0$ for an external $j$, every internal $e$
+with $H_{je}\ne0$ also has $H_{ie}\ne0$ by the shortcut property.
+Hence row $i$ has price at least $l_j$. The blue column is the $j$th
+unit vector minus $x'_j$ times the red column, so it satisfies the same
+bound. A pure completion of an internal maximizer attains the sum of
+the row bounds. The general erasure argument of Lemma~\ref{w:cut}
+now applies. The hit property of the reliable event identifies the
+support used in each maximum with possible pure completions after
+replacing external slot $j$ by $e$. Thus these levels depend only on
+the family and the chosen internal tuple.
+\end{proof}
+
+Extend a flat correction by looking up its value on the class of
+$l_j$ and using zero for a missing class. This adds zero color
+difference externally. The new error is at most $\max(F'\rho,\rho)$
+for child span $F'$. Each $l_j$ is zero or an internal price, so the
+lifted price $\bar p$ has separation at least one and range $[0,2t]$.
+A final lexicographic composition restores positive ranks.
+
+\paragraph{Keeping the factors small.}
+The chart at $b$ and mixed external columns uses at most $a$ pure red
+choices because they are independent. Its basis matrix has the form
+$I+LR$ with inner dimension at most $2a$. The changes to mixed
+coefficients and the red parts of pure columns lie in the span of $X$,
+and the missing unit columns are supported at the pure red choices.
+Multiplying out gives
+\[
+ (I+LR)^{-1}=I-L(I+RL)^{-1}R .
+\]
+Invertibility of the small matrix follows by the same block elimination
+as in \eqref{w:pack}. In these coordinates red columns still have
+factors $X'Y$. Blue columns have form $e_j-\beta_j V'_j$ except at
+the pure red positions, where the transformed $e_j$ is stored in a
+separate panel of width at most $a$.
+
+For a nonnegative red price vector $q$, take a maximum-price column
+basis $N$ of $[Y\ I_a]$ with the added columns priced zero, and let
+$d$ be its column prices. Every nonzero of $N^{-1}Y$ satisfies
+$d_k\ge q_j$ by exchange. For nonnegative row bounds $s$ on $X'Y$,
+a nonzero of $X'N$ gives $s_i\ge d_k$ because the selected column
+comes from $Y$ or has price zero. Consequently the equality cut of
+$X'Y$ equals the product of the equality cuts of $X'N$ and $N^{-1}Y$.
+In any term with equal outer prices both inequalities are equalities.
+For the blue part cut the exceptional panel at the blue price and
+keep $\beta_j$ only for equal blue and red prices. This works because
+a pure red selection gives a unit red column, while elsewhere either
+$\beta_j=0$ or the two prices coincide. Freshly mixing the cut pairs
+and applying the inverse formula again returns \eqref{w:pack}
+(\code{Respect.trim_ok}, \code{Board.rebase_ok}). The same column
+basis calculation evaluates row maxima without forming $X'Y$. For
+any row of $X'$, the maximum price of a nonzero product with $Y$
+or zero is the corresponding maximum on $N$, by the two inclusions
+just proved. For internal blue columns the exceptional panel is
+handled separately. These operations use comparisons, rank-revealing
+elimination, and products with inner or outer blocks of size $O(a)$.
+
+\subsection{Returning a certificate through many cuts}
+
+A cut at tolerance $\rho\gg\tau$ need not give accurate prices at
+scale $\tau$. The useful property is a gap large enough to survive
+subsequent changes. Suppose the child parameters carry primes and
+choose $C_0$ so that
+\begin{equation}\label{w:policy}
+\begin{split}
+ A_0+m&\le A'_0,\qquad F'\le F,\qquad 2mC_0\le M',\\
+ M+m(E'+2+M)&\le C_0-(E'+2).
+\end{split}
+\end{equation}
+The first line permits projection and bounds the change of internal
+prices. When $h=f^*$, replace the child certificate $z'$ temporarily by
+\[
+ z_0(e)=z'(e)-C_0\rho\,p(e)
+       +E'\rho\,{\bf1}_{e\in f^*|_T}+c_0 ,
+\]
+where a common constant $c_0$ makes all entries nonnegative.
+On an internal exchange kept in the child face, $p$ is unchanged
+and every nontrivial entering column is unselected. The bonus therefore
+covers a possible deficit $E'\rho$. On a removed exchange the subtraction
+costs at most $2mC_0\rho$. Hence $z_0$ is dominant at $f^*|_T$.
+Use Lemma~\ref{w:ext} for this tuple and $z_0$, and separately for
+$b,p$. Both reliable events can be requested on the same fresh sample
+by a union bound. The first lifted price has nonnegative slacks at
+$f^*$, as does the second, $\bar p$, with slacks at least one on
+arcs removed by its cut. Add $C_0\rho\,\bar p$ to the first, remove
+the internal bonuses, and add $w_j$ on external red columns. The result
+$z$ has $\partial z=w$. The last changes have range of width at most
+$H=(E'+2)\rho$, so every slack is at least $-H$ and removed arcs have
+slack at least
+\begin{equation}\label{w:reserve}
+ B_0=C_0\rho-H\ \ge\ M\tau+m(H+M\tau).
+\end{equation}
+When using shifted weights, restore the flat correction as well. It
+changes no exchange slack in the current family. On branches where
+the hint differs, only the face and approximation are needed.
+
+\begin{lemma}[Repair, \code{repair_labels}]\label{w:repair}
+Suppose a cut $P\supseteq P_1$ gives $z,H,B_0$ as above and the
+remaining calls on $P_1$ give a face $P_2$ and prices $v$ satisfying
+\eqref{w:bonds} there. Then one shortest-path computation produces
+\eqref{w:bonds} for $P\supseteq P_2$.
+\end{lemma}
+\begin{proof}
+Both price differences are $w$. Put $s_i=z(f_i^*)-v(f_i^*)$,
+which is the same difference on the other color of $i$. For each
+nontrivial arc of $P_1$ at $f^*$ entering the other color $e$ of pair
+$j$, use an edge $i\to j$ of length
+\[
+ \lambda_{ij}=v(f_i^*)-v(e)-G_{ij},\qquad
+ G_{ij}=\begin{cases}
+ -E\tau & \text{if the exchange remains in }P_2,\\
+ M\tau & \text{otherwise}.
+ \end{cases}
+\]
+The lengths are nonnegative. Initialize distances with the possibly
+negative seeds $s_i$ and take their shortest-path closure $d$.
+The inequalities $d_j\le d_i+\lambda_{ij}$ give the desired slacks
+in $P_1$ for $v(e)+d_j$ on endpoints of pair $j$.
+Also $\lambda_{ij}\ge s_j-s_i-H-M\tau$ by the old slack bound.
+A minimizing path can be simple, hence
+$s_i-m(H+M\tau)\le d_i\le s_i$. Compared with $z$, an arc removed
+in the first cut loses at most $m(H+M\tau)$, covered by
+\eqref{w:reserve}. Equal shifts on a pair preserve the difference.
+\end{proof}
+
+A dense chart permits ordinary array-based shortest paths in $O(m^2)$
+time by scanning all unsettled vertices and one row per extraction.
+For a wide matrix the chart at the hint has red part of rank at most
+$a$. Its alternative blue columns occupy at most $a$ exceptional
+positions. Thus the matrix of alternative columns factors through
+dimension $2a$. The two edge lengths are distinguished by equality
+of the final price classes. This is the implicit graph used by
+\code{Recover.sew_ok} in the search of Section~\ref{sec:search}.
+
+\subsection{A quantile of the residuals}\label{w:quant}
+
+For $3m\le2^j$, put $q_j=1500j$ and $D_m=4m+2$. Let
+$N(v,d)=|\{i:|w_i-(\partial v)_i|>d\}|$. We need a quantitative
+inconsistency test for fitting $w$ by differences of class values.
+
+\begin{lemma}[Quantile, \code{Ball.quantile} and \code{Flag.fitter}]
+\label{w:quantile}
+For aligned $p$ and $0\le b\le m$, a deterministic computation returns
+a flat $v$ and $\delta\ge0$ with
+\begin{align*}
+ N(v,\delta)&\le bq_j,\qquad
+ \|v\|_\infty\le 2m\|w\|_\infty,\\
+ \delta>0&\ \Longrightarrow\
+ N(v',\delta/D_m)>b\quad\text{for every flat }v'.
+\end{align*}
+Its cost is $O(m^2+(b+1)m(j+1)^2)$.
+\end{lemma}
+\begin{proof}
+Identify equal prices to form at most $2m$ vertices and use a directed
+edge of prescribed difference $w_i$ from blue to red for each pair.
+Paths may traverse an edge backwards with the sign reversed. A rooted
+forest gives a candidate by summing along root paths. These paths have
+at most $2m$ edges, giving the magnitude bound. If an edge within a
+tree has residual $\Delta>0$ in absolute value, its two root paths
+and the edge give a closed walk of at most $4m+1$ edge occurrences
+with absolute signed sum $\Delta$. Any assignment has an error
+strictly larger than $\Delta/D_m$ on this walk by telescoping. For
+$b=0$ a spanning forest and the largest residual suffice.
+
+For $b>0$ give the edges lengths $l_e=1$ initially. In each of $8bj$
+rounds let $U_0=\sum_e l_e$, $h_0=U_0/(96b)$ and $R=4j/h_0$.
+Build disjoint rooted trees of radius at most $h_0$ in these lengths,
+with at most $R(2m+U_0)$ edges between trees. We give the construction
+below. Ignore intertree edges and edges longer than $h_0$. The number
+ignored is at most
+\[
+ R(2m+U_0)+U_0/h_0\le(12j+1)96b\le bq_j,
+\]
+since $U_0\ge m$. Take the maximum absolute residual on the remaining
+edges, or zero if empty, and retain the best round, minimizing this
+maximum. For a positive maximum double the lengths of all distinct
+edges on its witnessing walk. The walk length is at most $3h_0$, so
+after $k$ updates $U_0\le m(1+1/(32b))^k\le m\exp(j/4)$.
+If the best maximum $\delta$ is positive, a proposed fit with at most
+$b$ exceptions at $\delta/D_m$ must meet every walk in an exceptional
+edge. The product of lengths on those exceptions is at least $2^{8bj}$
+and at most $(m\exp(j/4))^b$, a contradiction.
+
+To construct the trees, start at an unassigned vertex and grow in
+the graph induced by the remaining vertices, using shortest arrival
+times. At time $t$ let $d$ count frontier edges to unreached vertices.
+Start a volume $V_0$ at one, increasing it by $d\,\Delta t$ between
+events. Stop if $d\le R V_0$ at the next arrival or radius limit,
+testing before admitting the arriving vertex. If the test fails,
+$V_0$ at the end of the interval is at least the initial volume times
+$\exp(R\Delta t)$, because
+$1-R\Delta t\le \exp(-R\Delta t)$. Thus failure through $h_0$
+would give $V_0\ge\exp(4j)>2m+U_0$. This is impossible. Each edge
+contributes to the integrated frontier for at most its length and
+only in the first tree reaching one endpoint. Summed over trees the
+volumes are at most $2m+U_0$, which proves the boundary bound.
+Exponentials enter only the analysis.
+
+One can assign class representatives by $O(m^2)$ scalar comparisons.
+Store incidences in lists and maintain the minimum scheduled arrival
+in a binary tree with one leaf per edge. Admission updates incident
+leaves, and closing a tree clears its frontier. Each edge is examined
+a bounded number of times per round, each update changing $O(j+1)$
+tree nodes. Predecessors and signed path sums take constant work per
+admission. Scanning the edges and marking the two chosen paths takes
+$O(m)$ additional work. This yields the claimed bound, including
+all unsuccessful trials.
+\end{proof}
+
+
+\subsection{Sampling the quantile on a wide matrix}
+
+The quadratic term in Lemma~\ref{w:quantile} is too large when $m$
+greatly exceeds $a$. The following reduction uses the rank of $V$.
+Call red $i$ visible if column $i$ of $V$ is nonzero, and blue $i$
+visible if row $i$ of $V$ is nonzero. An invisible red column is a
+loop, and an invisible blue position has its unit row supported only
+there. Every basis must include the latter. Thus making each invisible
+endpoint a singleton, by a lexicographic refinement, preserves alignment.
+
+\begin{lemma}\label{w:visible}
+At most $2a$ aligned price classes contain visible endpoints.
+\end{lemma}
+\begin{proof}
+Use a transversal basis as a chart. A nonzero red entry identifies the
+row price with the column price. Choose at most $a$ spanning red
+columns. Any row with a red nonzero has a nonzero in one of these
+columns. Thus all visible reds and all selected columns in these
+rows have one of at most $a$ prices. Add the prices of the at most
+$a$ unselected blues. If a selected visible blue $i$ is not yet
+accounted for, its row has no red nonzero and no other blue nonzero.
+Multiplying this chart row by the mixed identity in \eqref{w:pack}
+shows that row $i$ of the inverse basis matrix is the $i$th unit row.
+The original row $i$ of $V$ must then vanish, a contradiction.
+This is the argument of \code{Survey.few}. The visibility tests use
+spanning panels for $V$ and its transpose.
+\end{proof}
+
+Call a pair active if both endpoints are visible. An inactive pair can
+be fitted exactly by changing a singleton, choosing blue value zero
+if both are singletons. Consider all possible sets of active exceptions
+as the flat vector and threshold vary. Each is determined by the signs
+of $2m$ strict affine inequalities in at most $2a+1$ variables, the
+visible class values and one threshold. Their number is at most
+$(3m)^{2a+1}$. Indeed more than $d=2a+1$ linear parts have a nonzero
+dependence. Orient its coefficients to have at least one positive
+coefficient. Requiring precisely the positive coefficients' inequalities
+to be strict and the rest nonpositive makes the corresponding weighted
+sum positive. The complementary prescription makes it nonpositive.
+Both cannot hold for different parameters because the sum is constant.
+Thus no $d+1$ tests are shattered. On deleting a test, patterns that
+occur with both outcomes have shattering dimension at most $d-1$,
+and the projected patterns have dimension at most $d$. Induction gives
+at most $\sum_{i=0}^d\binom{2m}{i}\le(2m+1)^d$ patterns.
+
+For $3m\le 2^J$ and $b>0$, take $s<m$ independent samples with
+replacement satisfying
+\[
+ sb\ge m\bigl(J(2a+1)+\ell+1\bigr).
+\]
+Reduce a uniform $\lceil\log_2 m\rceil$-bit index modulo $m$.
+Each pair has probability between $1/(2m)$ and $2/m$.
+Set $z=\lfloor sb/m\rfloor+1$ and $\beta=\min(s,8z)$.
+With failure probability at most $2^{-\ell}$, every possible active
+exception set $T$ satisfies, for its sample count $X_T$,
+\begin{equation}\label{w:typical}
+ |T|\le b\ \Longrightarrow\ X_T\le\beta,\qquad
+ X_T\le\beta q_J\ \Longrightarrow\ |T|\le b q_{128J}.
+\end{equation}
+In the first case its mean is at most $2z$. When
+$|T|>bq_{128J}$ the mean is at least $32zq_J$ since $z\le2sb/m$.
+For a sum of independent indicators of mean $\mu$,
+$\mathbb E\,2^{X_T}\le e^\mu$ and
+$\mathbb E\,2^{-X_T}\le e^{-\mu/2}$ by multiplication of the
+one-trial factors. Markov's inequality therefore bounds each forbidden
+tail by $2^{-z}$. Summing over the patterns proves \eqref{w:typical}
+(\code{Survey.universal}).
+
+Run Lemma~\ref{w:quantile} on the sampled pairs with budget $\beta$.
+Extend by equal class values, using zero on missing classes, then fit
+inactive pairs exactly. The magnitude bound is preserved because
+$2s+1\le2m$. The second implication of \eqref{w:typical} bounds the
+full exception count. Conversely a full fit with at most $b$ errors
+at $\delta/D_m$ could first fit inactive pairs exactly, then restrict
+to the sample with at most $\beta$ errors at $\delta/D_s$, contradicting
+sample hardness if $\delta>0$. This gives the lemma with index $128J$.
+Computing on $s$ pairs and extending by scalar lookups costs at most
+$O(ms(J+1)^2)$ in addition to finding visibility. When $s=m$ use the
+full deterministic fit. Simultaneity in \eqref{w:typical} justifies
+using the same sample for the successive tests of a fixed residual,
+by a union bound over their budgets.
+
+\subsection{A round and its progress bound}\label{w:round}
+
+For a partition into price classes write
+\[
+ \Phi(p)=\sum_e \lceil\log_2 |[e]_p|\rceil\le 2mj .
+\]
+Refining prices cannot increase $\Phi$. Suppose every flat vector for
+$p$ has more than $b$ errors at radius $d$. If a refinement $p'$
+admits a flat vector fitting all pairs at $d$, then
+\begin{equation}\label{w:potential}
+ \Phi(p)-\Phi(p')\ge b+1 .
+\end{equation}
+Indeed, in each old class copy the value on the unique new subclass
+of strictly more than half the size, using zero if there is none.
+Every new error uses an endpoint in a subclass of at most half the
+old size. Each such endpoint loses at least one in the potential and
+belongs to just one pair. This proves \code{Hard.progress}.
+
+We give the round explicitly. Take $j=L$ for local calls and $j=128J$
+for wide calls, with $L\ge128(128J+4)$. Put
+\[
+ D_0'=112(L+4),\qquad g=D_0'(L+2),\qquad
+ 2^{D_0'}\ge D_m F.
+\]
+The last inequality holds for the parameters below. The initial
+partition has one class. Each round starts with aligned prices $p$
+and the original weights of this call. Let $H_0=\Phi(p)$.
+\begin{enumerate}
+\item Fit the weights with budget $k$, obtaining $v,\delta$, and set
+$\rho=\max(\tau,\delta)$. Recursively solve the unrestricted problem
+on the $\min(m,kq_j)$ largest absolute residuals of $w-\partial v$
+at tolerance $\rho$. All outside residuals are at most $\rho$.
+Lift, restore $v$ and compose the prices. For $k=0$ skip the projected
+call. Either way there is now an aligned refinement $p_1$ and a flat
+$u$ with $\|w-\partial u\|_\infty\le F\rho$.
+\item Set $b=k+1$ and $\sigma=\rho/2^{D_0'}$. If $\sigma\le\tau$,
+finish on all pairs at tolerance $\tau$ with the bounded-precision
+routine on $w-\partial u$. Otherwise, if $b\ge m$ accept $u$ at
+$\sigma$. For $b<m$ fit $w-\partial u$ on $p_1$ with budget $b$.
+If its threshold is at most $\sigma$, accept $u$ plus this correction.
+On failure double $b$, divide $\sigma$ by $2^{D_0'}$, and repeat this
+step with the same $p_1,u$.
+\item For accepted correction $\hat u$, let $s$ count residuals
+exceeding $\sigma$ in absolute value. Choose the largest residuals
+up to the next power of two covering $\max(1,s)$, capped at $m$.
+On that projection run the bounded-precision routine at $\sigma$.
+Lift and restore $\hat u$. Continue on the new face, and repair the
+two saved certificates in reverse order on return.
+\end{enumerate}
+
+These steps describe a round on a successful history. The checks in
+Section~\ref{sec:heights} also specify the behavior on other histories.
+A singular dense projection passes the zero matrix to the child.
+A rejected factored projection skips the child call and returns the
+saved parent dictionary with three zero price arrays. A failed lift
+in either representation gives the same return value.
+
+There are at most $j$ failed tests since $2^j\ge m$. The candidate
+residual norm is at most $(4m+1)F\rho$ by the magnitude bound in
+Lemma~\ref{w:quantile}. As $\sigma\ge\rho/2^{D_0'(j+1)}$, this is
+at most $2^g\sigma$, including when $\rho=0$. The terminal case
+uses the larger tolerance $\tau$. Each projection and repair has
+the required input by \eqref{w:policy} and the preservation of
+transversal value differences under flat shifts.
+
+For a continuing round let $p_2$ be its final refinement. It has a
+flat correction fitting all weights within $F\sigma$. Since
+$\sigma>\tau$, we had $\rho=\delta>0$ and $F\sigma\le\delta/D_m$.
+Apply \eqref{w:potential} to the first fit to get
+$H_0-\Phi(p_2)\ge k+1$. Also $b\le2(H_0-\Phi(p_2))$. For the
+initial budget this follows at once. Otherwise the last failed fit
+had budget $b/2$ and threshold greater than $2^{D_0'}\sigma$.
+Subtracting $u$ from the final correction and applying
+\eqref{w:potential} at $p_1$ proves the claim. Thus
+\[
+ s\le 2q_j(H_0-\Phi(p_2)),\qquad
+ R_j\le 1+\left\lfloor\frac{2mj}{k+1}\right\rfloor,\qquad
+ \sum_{\rm continuing} s\le4mjq_j ,
+\]
+where $R_j$ counts all rounds. Any singleton refinements for sampling
+only decrease the potential. These inequalities are the accounting in
+\code{GoalScale}, \code{Flag.pays_next} and \code{Flag.combine}.
+They also cover repeated zero residuals. No ratio of input magnitudes
+enters the bound.
+
+To conclude correctness, induct on the remaining number of rounds,
+assuming correctness of the unrestricted child call. The terminal
+digit call supplies the transversal and the final approximation.
+On returning across a cut, the final transversal and the reference
+belong to the smaller family, hence also to the larger one. Compose
+the two exposing prices by lexicographic ranks. The correction is
+still flat because every new class lies in a class of each constituent
+price. If the suffix solved shifted weights, add the shift back to
+both the correction and the certificate before applying
+Lemma~\ref{w:repair}. This preserves the suffix error bound and gives
+the two certificates identical color differences. Induction therefore
+returns the full contract at the original tolerance, even when several
+successive cuts used much larger tolerances.
+
+\subsection{Closing the time recurrence}\label{w:time}
+
+Hereafter $u$ denotes an integer size parameter, with
+$a\le u^{20}\le2^{30}a$. Assume $3m\le2^J$, $a\le m$,
+$L\ge128(128J+4)$, and $\ell=200(L+4)$. In the wide regime we
+also assume $a\ge 2^{1000}$ and $u\ge30000\cdot128J$. The reduction
+to these dimensions and the accounting of failure events are given
+separately. We suppress polynomial factors in $L+4$ in this subsection.
+
+For clarity, the following are the base-two logarithms of the four
+parameters $(A_0,E,M,F)$. Put $x=L+4$ and $y=128J+4$. In local
+calls use
+\[
+ ((8-d)x,10x,(100-10d)x,110x),\qquad 0\le d\le4,
+\]
+where $d=0$ is available for projected digit calls and unrestricted
+children have smaller $d$. In wide calls of depth allowance $i$ use
+\[
+ (4x-iy,10x,60x-2iy,110x),\qquad 0\le i\le100.
+\]
+The local parameters at $d=4$ cover the wide ones whenever the smaller
+problem enters the local regime. For a local parent take
+$C_0=M2^x$, and for a wide parent take $C_0=M2^y$.
+Indeed $2^x,2^y\ge8(m+1)$, the ratio of child to parent margins is
+at least $2^{2x}$ or $2^{2y}$ respectively, and the allowed input
+loss increases by a factor of at least $2^x$ or $2^y$.
+Since $M\ge E'=E$, these inequalities imply \eqref{w:policy}.
+The exponents also give $E,M\ge A_0+3m$, $F\ge2mM$, and the asserted
+stride bound. The powers are constructed by successive doublings
+(\code{Tiers.fits}, \code{Scale.bridge}).
+
+For a per-pair allowance $W$, suppose the work in a round apart from
+projected solves is bounded by $(k+1)W$ up to logarithmic factors.
+If each projected solve costs its size times $W$, the first projections
+cost at most $R_j k q_j W$ in total. The continuing digit solves cost
+at most $2W\sum(s+1)$, and the terminal one costs $mW$. Thus the total
+is $\softO(mW)$ by Section~\ref{w:round}. Tapes must be bounded even
+for branches whose success was not proved. For each possible dyadic
+size the digit routine has its own tape bound, and we pay for all
+$O(j+1)$ options in each round. A bound $(k+1)W$ per option is enough.
+The explicit recurrence for both resources uses the multiplier
+$10^5(j+4)^2$ on $W$ (\code{Local.round_bound},
+\code{Local.tape_bound}).
+
+\paragraph{Dense calls.}
+Use an auxiliary parameter $v$ with $m\le v^{10}$. For $d=3,2$
+take $k=\lfloor m/v^2\rfloor$ and $j=L$. The respective unrestricted
+child sizes are at most $v^8 q_L$ and $v^6 q_L^2$. At $d=1$ use
+$k=0$. The square products and elimination of Section~\ref{sec:products}
+cost $\softO(m^2 v^3)$ per round, since $m^{0.251}\le v^3$.
+This covers the full quantiles and graph scans. At the upper two
+levels $m^2 v^3\le(k+1)v^{15}$, and at the bottom it is at most
+$q_L^4v^{15}$. A digit solve on $s\le v^{10}$ costs
+$\softO(s^{5/2})\le\softO(sv^{15})$ by Section~\ref{sec:search}.
+Its random input for the search is bounded by $\softO(s)$.
+Starting at the bottom proves a bound
+$O(mv^{15}(L+4)^{17})$ for the dense routine
+(\code{Tiers.paired}).
+
+\paragraph{Near the rank.}
+If $m^{10}\le a^{11}$, then $m\le u^{22}$. At $d=4$ use
+$k=\min(m,\lfloor m/u^2\rfloor+1)$, $j=L$. The first projection
+has size at most $2u^{20}q_L$ and so admits the dense algorithm with
+$v=3000(L+4)u^2$. This gives cost $\softO(u^{30})$ per projected
+pair. The full matrix work is bounded by
+$\softO(m^2u^6)\subseteq\softO(mu^{28})$ since
+$m^{0.251}\le u^6$. For a digit solve of size $s\le a$ one may
+materialize the restricted matrix and use the dense search.
+For $s>a$ use the rank-sensitive search of Section~\ref{sec:search}.
+Both give time $\softO(su^{30})$ and tape at most
+$\softO(mu^{28}+u^{30})$ including the change of representation.
+As $m\le(k+1)u^2$, the recurrence proves $\softO(mu^{30})$
+for both resources (\code{Skin.Local.run}).
+
+\paragraph{Far above the rank.}
+Suppose $m^{10}>a^{11}$ and $m\le au^i$ for $1\le i\le100$. Set
+\[
+ j=128J,\qquad k=\min(m,a+\lfloor m/u^2\rfloor+1),\qquad
+ s_0=\min(m,u^2[J(2a+1)+\ell+1]).
+\]
+Use $s_0$ samples for fits with budget $b\ge k$. We have $m\le ku^2$,
+so the sample requirement holds when $s_0<m$. Also
+$(u^2a)^{10}\le2^{30}a^{11}<8^{10}m^{10}$, whence $ku^2\le17m$.
+The first projection has size at least $a$ and at most
+$kq_{128J}\le m/u\le au^{i-1}$. Thus induction reaches the near
+case, since $m\le a$ at depth allowance zero.
+
+The sample size is $\softO(u^{22})$. Thus the sampled tests cost
+$\softO(mu^{22})$ plus the visibility calculations. Matrix products
+and elimination for the factors use $O(1+m/a)$ blocks of side $O(a)$,
+up to logarithmic factors, costing $\softO(ma^{1.251})$.
+The implicit graph repair and the operations on the factors together
+fit within $\softO(mu^{28})$ per round
+(\code{Rates.repair}, \code{Rates.auxiliary}, \code{Rates.lifting}).
+Digit calls use the same bounds per pair and per tape as above, now
+using the wide search for sizes above the near range. In particular
+$mu^{28}\le(k+1)u^{30}$ pays even for unused options.
+
+More explicitly, for a sufficiently large fixed multiple $B$ of $L+4$
+and the thin-product exponent $D$ of Section~\ref{sec:products},
+the induction uses $W_i=B^{D+50+3i}u^{30}$ per pair.
+The nonrecursive allowance $mB^{40}u^{28}$ fits in $(k+1)W_{i-1}$
+and $10^5(128J+4)^2W_{i-1}\le W_i$. This proves the bound $mW_i$
+on good executions and on the unconditional tape allocation
+(\code{Skin.Long.Rates.solve}). Since $u^{30}\le 2^{45}a^{3/2}$,
+the dependence on rank is as claimed. The independent check and the
+time limit in Section~\ref{sec:field} handle unsuccessful executions.

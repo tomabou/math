@@ -1,0 +1,156 @@
+\section{From two objectives to a checkable basis}\label{sec:bridge}
+Suppose $1\le r\le n\le r^6$. We describe one trial, leaving the
+implementation and probability of its paired solver to
+Sections~\ref{sec:weights}--\ref{sec:field}. For any weights $w$ put
+\[
+ H=1+\max(0,\max_e w_e)+\max(0,\max_e(-w_e)),\qquad
+ \Delta=(2r+1)H .
+\]
+The difference between any two feasible scores has absolute value at
+most $2rH$. Thus maximizing $\sum_{e\in I}(w_e+\Delta)$ over $\mathcal I$
+first maximizes size and then weight. This gives answers (i) and (ii).
+Maximizing the original score gives (iii). Computing the extrema by
+a scan and the multiple by repeated addition costs $O(n+r)$.
+
+\subsection{Zero-weight columns}
+
+Add the same $r$ identity columns on the two sides. Independently for
+each of $4r$ groups, sample twelve vectors $v_1,\ldots,v_{12}$ of
+$r$ independent uniform bits, interpreted as field elements. In that
+group add the $144$ labels $(v_i,v_j)$, $1\le i,j\le12$, using the first
+vector on the left and the second on the right. The new matrices
+$D,F$ have $m_0=n+577r\le578n$ columns. Both objectives assign zero to
+all the added columns. Filling them costs $O(r^2)$ including the
+$48r^2$ bits. The identities ensure feasibility. The groups will force
+a sign condition on prices.
+
+\begin{lemma}[Simultaneous support]\label{lem:hits}
+With probability at least $15/16$, in every pair of invertible row
+changes and for every pair of rows, some group label has nonzero entries
+in both rows.
+\end{lemma}
+\begin{proof}
+A nonzero linear form vanishes on one bit vector with probability at
+most $1/2$. Flip a bit with a nonzero coefficient to pair the masks.
+It therefore kills an entire fixed group with probability at most
+$2^{-12}$. We claim that simultaneously every such form kills fewer
+than $2r$ groups, except with probability $2^{-4r}$ or less.
+
+Indeed, if a form kills $2r$ groups, the vectors in those groups span a
+proper subspace. Select a basis from their union. Its vectors lie in at
+most $r$ groups. At least $r$ remaining groups have all their vectors
+in the span of these selected groups. Fix two disjoint index sets for
+the selected and remaining groups. There are at most $2^{8r}$ choices.
+Expose the selected groups. If their span is proper, fix one nonzero
+annihilator of it. The probability that all the remaining groups lie
+in the span is at most $2^{-12r}$. A union bound proves the claim,
+including for infinite fields. Two rows of the respective row changes
+are nonzero forms. The strict majorities of groups they hit intersect,
+and all ordered pairs within a group are available
+(\code{Dummy.Hits}, \code{Dummy.hit}).
+\end{proof}
+
+\subsection{The verifier}
+
+Let $u$ denote either padded objective. A proposal consists of two
+ordered lists of $r$ labels and two row-price vectors $p,q$. Recompute
+the dictionaries by applying the generalized inverse of each listed
+square submatrix to its entire matrix. Check that the selected columns
+are the corresponding unit vectors, that the lists specify the same set
+$I$, and that the recomputed coordinates satisfy
+\begin{align}
+ u_e&\le p_i+q_j &&\text{on every arc},\label{eq:inspect}\\
+ \sum_i p_i+\sum_j q_j&\le u(I),&
+   \qquad p_i+q_j&\ge0\quad\text{for all }i,j.\nonumber
+\end{align}
+
+\begin{proposition}\label{prop:inspect}
+Every accepted proposal, after deleting all added labels, is a free
+optimum of the corresponding unpadded objective. On the event of
+Lemma~\ref{lem:hits}, the last test in \eqref{eq:inspect} follows
+from the first one. The check takes $O(nr^{3/2})$ operations.
+\end{proposition}
+\begin{proof}
+The unit tests imply that the computed row changes are left inverses
+of square matrices, hence invertible. In particular there are no repeated
+labels in either list. Inject any original common independent set into
+the rows on each side as in Lemma~\ref{lem:dual}. Pair the unused rows
+arbitrarily. Every added price sum is nonnegative, so the full sum bounds
+the score from above. Trimming $I$ keeps independence and its entire
+score. This proves optimality. On the simultaneous support event, a
+zero-weight label supplies the last inequality for each row pair.
+These are \code{Border.sound} and \code{Border.enough}.
+
+Two eliminations of order $r$ and two products with $m_0$ columns
+cost $O(r^{5/2}+(1+m_0/r)r^{5/2})$ by
+Lemmas~\ref{p:fixed} and~\ref{p:elim}, using
+$r^{2.251}\log(2r)=O(r^{5/2})$ for the eliminations. The unit and sign tests use
+$O(r^2)$ operations. Scanning the two lists for each possible label
+and minimizing the two supported prices take $O(m_0r)$ more.
+\end{proof}
+
+\subsection{Where the two price vectors come from}
+
+A pair has a blue and a red endpoint. A transversal takes one endpoint
+from every pair. The bordered matrix has $m_0+r$ rows and $m_0+r$ pairs of columns given by
+\[
+\begin{array}{ccll}
+ &\text{index}&\text{blue}&\text{red}\\ \midrule
+ \text{ordinary}&e&(\mathbf e_e,0)&(0,D_e)\\
+ \text{auxiliary}&j&((F^{\mathsf T})_j,0)&((F^{\mathsf T})_j,0).
+\end{array}
+\]
+Here $\mathbf e_e$ denotes a unit vector. A nonsingular transversal
+must have exactly $r$ ordinary red columns by the two block dimensions.
+If their labels form $I$, expansion at the ordinary blue columns gives
+determinant $\pm\det D_I\det F_I$. The auxiliary columns can be fixed
+and factored out by taking the quotient by their span. They give the
+low-rank representation in \eqref{w:pack} below.
+
+Call a transversal \emph{certified} if it is nonsingular and has a
+real price $z$ on every endpoint with red minus blue difference $u_e$
+on ordinary pairs and zero on auxiliary pairs, such that replacing any
+selected column by any endpoint while preserving nonsingularity cannot
+increase the price sum. The replacement may destroy transversality.
+A certificate for the quotient extends by setting both prices of each
+auxiliary pair equal to a common upper bound on the other prices.
+Indeed, an ordinary replacement in the quotient is legal precisely
+when the corresponding replacement with the auxiliary columns fixed
+is legal. Replacing an ordinary column by an auxiliary one repeats
+a column. Replacing an auxiliary column cannot increase its price
+(\code{Skin.restore}).
+
+\begin{lemma}[Decoding]\label{lem:decode}
+List the red labels of a certified transversal as $b_1,\ldots,b_r$.
+In this order the choice
+\[
+            p_i=z(b_i,\mathrm{red}),\qquad
+            q_i=-z(b_i,\mathrm{blue})
+\]
+passes the first two tests in \eqref{eq:inspect}.
+\end{lemma}
+\begin{proof}
+A replacement is possible precisely when the corresponding coordinate
+in the selected basis is nonzero. The coordinates of a red column $e$
+in the selected red positions are $D_I^{-1}D_e$, by the lower block.
+Thus a nonzero entry in row $i$ implies $p_i\ge z(e,\mathrm{red})$.
+For $e\notin I$, the coefficient of the selected blue column $e$ in
+the expansion of the blue column $b_j$ is $-(F_I^{-1}F_e)_j$.
+Indeed the auxiliary coefficients $c$ solve
+$F_I^{\mathsf T}c=\mathbf e_j$ on the rows $I$, and on row $e$ the
+blue coefficient cancels $F_e^{\mathsf T}c$. A nonzero entry therefore
+implies $z(e,\mathrm{blue})\ge z(b_j,\mathrm{blue})$. For $e\in I$
+the same implication follows from the identity submatrix. Addition
+proves the arc inequalities, and summing the price differences for
+the selected red labels gives equality of the totals
+(\code{Border.offer}). Packing the red labels can use a scan per slot
+within $O(m_0r)$.
+\end{proof}
+
+Consequently a trial can solve both objectives with one draw of the
+padding and independent paired computations conditional on that draw.
+For each objective it tries the three scalar constructions in
+Section~\ref{sec:field}, stopping at the first accepted proposal.
+A timeout or rejection has no effect on soundness. The trial reports
+success only if both objectives pass. This separation lets us study the
+paired routine on the event that its algebraic tests are reliable.

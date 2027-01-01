@@ -1,0 +1,99 @@
+% Compile with pdfLaTeX until references stabilize. No shell escape or BibTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,enumitem}
+\usepackage{microtype,graphicx,xcolor}
+\usepackage[labelfont=bf,font=small,labelsep=space]{caption}
+\usepackage{fancyhdr,titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{xurl}
+\usepackage[unicode,pdfencoding=auto,psdextra]{hyperref}
+\usepackage{bookmark}
+\definecolor{ink}{HTML}{18304B}
+\definecolor{link}{HTML}{085974}
+\definecolor{accent}{HTML}{08675F}
+\definecolor{rust}{HTML}{A54728}
+\definecolor{pale}{HTML}{EFF5F7}
+\newcommand{\PaperTitle}{A Strongly Polynomial Las Vegas Algorithm for Weighted Linear Matroid Intersection over Arbitrary Fields}
+\newcommand{\PaperAuthor}{Kazuki Matoya}
+\newcommand{\ArtifactURL}{https://github.com/tomabou/WMI_strong_nr32}
+\hypersetup{pdftitle={\PaperTitle},pdfauthor={\PaperAuthor},
+ pdfsubject={Exact combinatorial optimization and formal verification},
+ pdfkeywords={weighted matroid intersection, strongly polynomial algorithms, Lean 4, Las Vegas algorithms, matrix multiplication},
+ colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,bookmarksnumbered=true}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.5em}{}
+\setlist{itemsep=2pt,topsep=5pt,leftmargin=1.65em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.3em}
+\widowpenalty=8500 \clubpenalty=8500
+\allowdisplaybreaks[2]
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\K}{\mathbb K}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\softO}{\widetilde{O}}
+\newcommand{\code}[1]{{\small\color{link}\nolinkurl{#1}}}
+\newcommand{\RR}{\mathsf R}
+\newcommand{\LL}{\mathsf L}
+\newcommand{\E}{\mathbb E}
+\newcommand{\vol}[3]{\mathcal V_{#1}(#2,#3)}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}}
+
+% Manuscript metadata. The date is the preparation date of this revision.
+\newcommand{\MSTitle}{A Strongly Polynomial Las Vegas Algorithm for Weighted Linear Matroid Intersection over Arbitrary Fields}
+\newcommand{\MSPaperTitle}{A Strongly Polynomial Las Vegas Algorithm for Weighted Linear Matroid Intersection over Arbitrary Fields}
+\newcommand{\MSDisplayTitle}{A Strongly Polynomial Las Vegas Algorithm for\\Weighted Linear Matroid Intersection\\over Arbitrary Fields}
+\newcommand{\MSShortTitle}{Las Vegas Weighted Linear Matroid Intersection}
+\newcommand{\MSRecord}{Hexagon 2612.05444}
+\newcommand{\MSRecordLink}{https://hexagonmath.org/2612.05444}
+\newcommand{\MSBeforeDate}{Revision of \href{https://hexagonmath.org/2612.05444v2}{v2}\enspace\textperiodcentered\enspace }
+\newcommand{\MSDate}{31 December 2026}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:audit}
+\newcommand{\MSProofURL}{https://github.com/tomabou/WMI_strong_nr32/tree/d7cf401f7be6f7259050771471047ce02cb5deed}
+\newcommand{\MSProofID}{d7cf401f7be6}
+\newcommand{\MSDeclaration}{WLMI.uniform\_rational}
+\newcommand{\MSProofFile}{https://github.com/tomabou/WMI_strong_nr32/blob/d7cf401f7be6f7259050771471047ce02cb5deed/WLMI.lean\#L120}
+\newcommand{\MSTextWidth}{162.6mm}
+\input{matoya-series}
+
+\begin{document}
+\input{intro}
+\input{cost}
+\input{fallback}
+\input{bridge}
+\input{weights}
+\input{search}
+\input{products}
+\input{field}
+\input{aspect}
+\input{assembly}
+\input{rational}
+\input{heights}
+\input{weightbits}
+\input{pivotbits}
+\input{binary}
+\input{audit}
+\input{refs}
+\end{document}

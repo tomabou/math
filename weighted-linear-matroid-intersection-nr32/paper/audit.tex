@@ -1,0 +1,193 @@
+\section{Formal verification and scope}\label{sec:audit}
+
+The companion development uses Lean~4 \cite{Lean} and mathlib
+\cite{Mathlib}. The joint statement \code{WLMI.uniform_rational}
+in \code{WLMI.lean} has the quantifier order
+\[
+ \exists C,d,D,M,e,p\qquad
+ \begin{cases}
+   \forall\, r,n,\K,A,B,w & \mathcal A(p,A,B,w),\\
+   \forall\, r,n,A,B,w\text{ over }\mathbb Q,\ \forall\,\xi
+     & \mathcal H(p,A,B,w,\xi,M s^e).
+ \end{cases}
+\]
+Here $p$ is a single dimension compiler. In the first clause, $A,B$
+are over $\K$ and $w$ is real. The assertion $\mathcal A$ gives the
+three optimal answers on every tape, the worst-case bound with
+constant $D$ and the expected bound with constants $C,d$ in
+\eqref{eq:time}. Its projection is \code{WLMI.uniform}.
+In the second clause $s$ is the explicit input length
+\code{History.inputBits}. The predicate $\mathcal H$ bounds the
+binary lengths for the same run that yields the answers and the
+arithmetic cost. Neither the compiler nor its operation bound takes
+$s$ as an argument.
+
+\paragraph{Which values does the bound cover?}
+The definition \code{History.BinaryRun} includes the numeric parameters
+of the dimension compiler, the random source and the generated code.
+It bounds the arguments and results of every completed primitive in
+the body and the final value. The bound descends through pairs, arrays,
+stacks, options and sums. For each rational $a/b$ in lowest terms,
+$b>0$, it includes the binary lengths of $|a|$ and $b$ and one sign
+bit. Each real value in the trace has such a rational representation.
+Natural and signed integer values have the corresponding digit bounds.
+Theorem \code{History.BinaryRun.at_event} states the digit bounds
+directly. The file \code{Audit.lean} checks the expanded statements, including
+the optimality predicates, the denominator of the finite expectation
+and the binary lengths on both sides of every instruction.
+
+The observer \code{History.observe} records each primitive at its
+last paid tick. It retains all records made before a time limit
+interrupts the computation. Erasing these observations gives the
+original interruptible execution (\code{History.erase_observe}).
+Thus the tape quantifier includes discarded trials. Let $t$ be the
+charged time. Including setup, at most $t$ records are made.
+
+The more detailed theorem \code{WLMI.uniform_trace} also gives a
+local estimate. Let $k$ bound the exponents of setup literals, a
+smaller operand at each multiplication and the argument of each
+inversion, as measured by \code{History.localBits}. Put
+\[
+             j=s+k+t(k+2),\qquad h=j+s+t(j+2).
+\]
+The exponents of the recorded values are at most $h$.
+Counting the setup peaks and one scalar chosen from each body
+record costs at most $t(2h+3)$ bits. The choice may be the widest
+scalar at each event (\code{History.BinaryRun.widest}). Composite
+values are shared, so using an array handle does not entail copying
+all its entries.
+A polynomial bound on the local operands suffices for a polynomial
+peak bound (\code{History.PolynomialBits}). The result
+\code{History.PolynomialBits.total} also bounds the scalar sum.
+The joint theorem gives a polynomial in $s$ alone for both bounds.
+
+\paragraph{The retained matrices.}
+The proof distinguishes the values retained in a chart from temporary
+values used to build or test it. Give $0,1$ cost zero and each entry
+of $A,B$ cost one. Negation preserves cost, addition takes one plus
+the larger cost, and multiplication adds costs. Allow padding to a
+larger bound. If $D$ clears the two input matrices with denominator
+and numerators of exponent at most $a$, then $D^m$ clears an
+expression of cost $m$ with exponent at most $(a+1)m$. This follows
+by induction (\code{FieldHeight.Expression.cleared}).
+A quotient of two such expressions with nonzero denominator thus
+has exponent at most $2(a+1)m$. Theorems \code{FieldHeight.first_path},
+\code{second_path} and \code{third_path} establish these representations
+for the retained matrices along the recursive transitions of
+Section~\ref{sec:heights}, including the rational coordinates of
+the third method.
+
+For example, consider a call with $1\le r\le n\le r^6$ and the
+parameters of Section~\ref{sec:field}. Put $m=(578+4\beta)s$.
+Then $r,m_0,a,\ell,q\le m$, since $q\le2\ell$ and
+$\lambda(r)\le 2r$. Substitution in the three expression bounds
+gives costs at most $49m^3,81m^5,695m^5$, respectively. For the
+third bound the polynomial before rounding up is
+$84m^5+247m^4+254m^3+99m^2+11m$. The common exponent for the
+reduced coordinates of all retained dictionaries in this call is
+therefore at most
+\[
+                  1390(578+4\beta)^5s^6 .
+\]
+Here $s$ uses the size convention of \code{History.inputBits}.
+The results are \code{FieldHeight.retained_first},
+\code{retained_second} and \code{retained_third}. This degree-six
+estimate concerns the retained entries. The temporary operations
+on those entries can require higher-degree bounds.
+
+Theorems \code{FieldHeight.invoke_radix}, \code{invoke_mix}
+and \code{invoke_roll} apply the retained-state estimate to the
+actual padded inputs for both objectives and every mask.
+Theorem \code{Invoked.both} includes the second call with the
+answer of the first call, and the saved outer frames of both calls.
+For a degree-$q$ ticket, \code{GateBits.actual} relates an operation
+on the extension field to the recorded rational operations of its
+coordinate implementation. The simulation of a time limit is included
+in \code{GateBits.roll_ready}.
+
+\paragraph{The executed instructions.}
+Theorem \code{Setup.prepared_sourced} fixes the solver resources
+and identifies the exact branches and rectangular products emitted
+by the compiler. The bounds \code{PivotBits.TraceCheck.deterministic_trace}
+and \code{WideBits.wide} cover the deterministic and very wide
+programs. For $0<n<r$, \code{Setup.tall_bound} covers row reduction
+and \code{TallBits.square_bound} bounds the size passed to the
+square solver by $24s^3$. The proof of \code{Setup.CandidateBound.trials}
+handles verification on arbitrary proposals, including repeated labels.
+It suffices to bound the candidate computations up to their individual
+time limits. Three steps provide these bounds.
+
+First, \code{NumberHeight.Tame.executed} transfers a certificate on
+the expressions in the formula search to their compiled instructions.
+A loop carries a bound on its state together with the increment
+allowed per iteration. In particular the estimate for a product
+uses a factor independent of the accumulating product. The proof
+covers every slot assignment, including a failed search. Theorems
+\code{Indexing.search} and \code{Indexing.products} bound the search
+and both orientations of the resulting matrix product.
+Theorem \code{Indexing.supply} applies these estimates to the
+catalog used by the compiler, with a single polynomial for all
+admissible dimensions.
+
+Second, the digit routines use the same estimates in both the
+direct and coordinate implementations. The fitter
+(\code{Fitting.fitters}), dictionary updates
+(\code{SparseChecks.Sound.phase} and \code{SpineChecks.Sound.phase})
+and searches on the current representation are charged before any
+assumption about the final verifier. The proof tracks the real
+operands of the product generator (\code{Weave.CommonProduct.trace})
+as well as the field and index calculations. The result
+\code{EpochChecks.MenuReady.run} covers the actual selection
+and execution of products. Theorem \code{Digits.compose} combines
+the charges for the three solvers, including these calls.
+
+Third, the estimates propagate through the three dense levels
+(\code{DenseTerms.paired}), the switch to dense representations
+(\code{NearTerms.run}) and up to one hundred levels of rank reduction
+(\code{LongTerms.solve}). Each child is charged to the original
+matrices, so changes of chart do not multiply the degree at every
+recursive call. Theorem \code{Sourced.closed} supplies the local
+estimates simultaneously. Theorem \code{ClosedChecks.polynomial}
+then gives the polynomial bound for the full rational trace. No
+hypothesis about the operands, success of a trial or outcome of a
+random draw occurs in \code{WLMI.uniform_rational}.
+
+\paragraph{Reproducibility.}
+The companion repository is
+\href{\ArtifactURL}{\texttt{github.com/tomabou/WMI\_strong\_nr32}}.
+The distribution pins Lean 4.34.1 and the package revisions.
+The version 2 proof can be identified independently of the branch
+name by the SHA-256 digest of its source inventory \code{SHA256SUMS}.
+\begin{center}
+\code{97304a068cd1d7e339f29020d94deb808e37c5a815828e1fc5e30dc4d9c9e4ba}
+\end{center}
+From the project root, \texttt{bash replay.sh -{}-check} checks
+the source inventory and local import closure offline. Run
+\texttt{bash replay.sh -{}-release} to build the theorem, audit the
+declarations, test boundary cases and request a fresh kernel replay.
+The replay record for the joint statement is
+\code{docs/verification-v2.txt}. The older \code{verification.txt}
+documents the first version. The axiom dependencies of the joint theorem are
+\code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+Classical choice fixes finite witnesses outside the generated
+instructions. The integral tensor results used by Lemma~\ref{p:fixed}
+are included with attribution and license.
+
+The Lean result concerns the arithmetic language and binary lengths
+of the numbers it uses. The polynomial-time simulation on a
+multitape Turing machine at the end of Section~\ref{sec:bits}
+is a mathematical argument. The large fixed parameters and
+asymptotic tensor constructions leave open the problem of obtaining
+practical constants. A further question is whether one can remove
+randomness while keeping the same bound over arbitrary fields with
+signed real weights.
+
+\paragraph{Use of AI tools.}
+OpenAI Codex was used extensively to develop the Lean formalization
+from a Japanese mathematical draft, draft the exposition and prepare
+the reproducibility checks. The Hexagon record also lists OpenAI
+ChatGPT. OpenAI Codex assisted with this editorial revision, including
+the account of the two versions and the comparison with the matching
+algorithms. The formal verification applies to the
+Lean statements. The interpretation of the computational model and
+the mathematical exposition remain matters for scholarly review.

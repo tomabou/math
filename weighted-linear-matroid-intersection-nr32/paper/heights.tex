@@ -1,0 +1,307 @@
+\subsection{Maximal minors through the weight recursion}\label{sec:heights}
+
+A fresh determinant estimate after every change of basis would multiply
+the preceding bit bound by the row count. We keep a single scale for all
+the maximal minors of a matrix. This also controls both factors in
+\eqref{w:pack}.
+
+Use the integral coordinates of Lemma~\ref{lem:height-ring}. Write
+$S_b$ for the integral elements whose coordinates have absolute value
+at most $2^b$. We use
+\[
+       S_b+S_b\subseteq S_{b+1},\qquad
+       S_b S_h\subseteq S_{b+h+L},\qquad -S_b=S_b .
+\]
+The multiplication loss $L$ is zero over $\mathbb Q$ and
+$(q-1)(H+1)+q$ in the auxiliary field. These are the bounds of
+\code{Height.Coords.shift}, \code{Height.Coords.mul} and
+\code{Height.powerGauge}.
+
+A table has \emph{height at most $b$} if some $0\ne d\in S_b$ puts
+every entry in $S_b$ upon multiplication by $d$. An $m$-row table
+$D$ has \emph{projective height at most $b$} if a single nonzero
+field element $\lambda$ satisfies
+\[
+             \lambda\det D_f\in S_b
+       \qquad\text{for every ordered $m$-tuple of columns $f$.}
+\]
+There is no size requirement on $\lambda$. The multiplier and the
+list of minors are used only in the proof. Both definitions include rank-deficient
+tables. A table of height $b$ has projective height at most
+$m(b+L+m)$. Indeed, use $\lambda=d^m$ and expand the integral
+determinants along a row. At size $j$ multiplication costs at most
+$b+L$ additional bits and summing the terms costs at most $j$ more.
+The empty determinant is one. See \code{Height.Gauge.det} and
+\code{Height.Table.frame}.
+
+\begin{lemma}[Changing and projecting a dictionary]\label{lem:minorheight}
+Let $D$ have projective height at most $b$. Each mixing letter $x_j$
+has a common denominator $0\ne t\in S_h$ with $t x_j\in S_h$.
+Put $\Delta=h+L+1$.
+\begin{enumerate}[label=(\roman*)]
+\item Column selection, relabelling, invertible row operations and
+the equality cut of Lemma~\ref{w:cut} under its entrywise domination
+hypothesis preserve the bound $b$.
+\item Projecting away the span of $c$ external mixtures from
+Section~\ref{w:lift} gives projective height at most $b+c\Delta$.
+Additional columns can accompany the internal columns through the
+projection.
+\item If a basis consisting of pure columns or mixtures
+$U_j+x_j V_j$ is normalized to the identity, the resulting table has
+height at most $b+m\Delta$. For an entirely pure basis, height $b$
+suffices.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Selection only restricts the list of minors. A row permutation can
+be accompanied by the same permutation of tuple positions. A row
+change $R$ replaces $\lambda$ by $\lambda/\det R$. Under domination
+the cut keeps an entire determinant or replaces it by zero, by
+Lemma~\ref{w:cut}. In particular cancellation in the old determinant
+causes no difficulty.
+
+With $s$ slots already mixed the common multiplier is
+$\lambda t^s$. Mixing one more slot replaces an old scaled determinant
+by $t z_0+(t x_j)z_1$, where $z_0,z_1$ are the two scaled determinants
+for its pure choices. This costs at most $\Delta$ bits regardless of
+cancellation. To project, choose $s\le c$ of the external mixtures
+forming a basis of their span. Change coordinates to make them the
+last $s$ unit columns. Complete each internal tuple with these columns.
+By block triangularity, its determinant equals that of the internal
+restriction. The cost is at most $s\Delta$, proving (ii).
+
+For (iii), append the basis mixtures conceptually and retain all
+original columns. In a maximal minor at most $m$ slots are mixed.
+Pad the remaining slots by using coefficient zero so the multiplier
+$\lambda t^m$ is the same for every minor, with the adjustment for
+the common row change in (i). Each entry of the normalized table is
+the ratio of a one-column replacement minor to the basis minor.
+The scaled basis minor therefore supplies a common nonzero denominator.
+For pure columns apply this argument directly with $\lambda$.
+The Lean proofs are \code{Height.Frame.select}, \code{relabel},
+\code{row}, \code{cut}, \code{mix}, \code{project},
+\code{mixedEntries} and \code{entries}, with the same namespace
+prefix throughout. The rational versions of the two height predicates
+are identified by \code{Height.rational_frame} and
+\code{Height.rational_table}.
+\end{proof}
+
+\paragraph{The invariant for two factors.}
+Write $D=[U\mid V]$ with $V=XY$ and keep projective bounds on
+\[
+                 [D\mid X]\qquad\text{and}\qquad [Y\mid I_a].
+\]
+These distinguish the two factors even when $XY$ vanishes.
+During a row change of $D$ apply the same change to $X$.
+The new left factor $X'$ is exactly the one obtained from the small
+inverse formula of Section~\ref{w:lift}. For example,
+$(I+LR)^{-1}L=L(I+RL)^{-1}$ by multiplication on both sides,
+where in this formula $L,R$ denote the two matrices in that section.
+On projecting, retain all auxiliary columns $X'$ in (ii) and restrict
+$Y$ to the internal columns. This charges $c\Delta$ to the first
+bound and zero to the second. Permuting the order of pairs changes
+neither bound.
+
+For a lift let $s,p$ be the row and column prices in the full chart,
+let $q_j=p(j,1)$, and take the selected basis $N$ of $[Y\mid I_a]$
+with prices $d_k$ as in Section~\ref{w:lift}. The columns of $X'N$
+are selected columns of $[D\mid X']$ in this chart. They are either
+red columns or columns of $X'$ with price zero. The new left-hand
+table, before the cut, is thus obtained by selection. For the other
+table select $[Y\mid N]$ and multiply by $N^{-1}$, giving
+$[N^{-1}Y\mid I_a]$. Use row prices $d_k$ and give the identity
+columns those same prices. Both augmented cuts preserve the old
+projective bounds when the support inequalities hold. The trimmed
+factors still multiply to the cut red matrix because every nonzero
+summand satisfies $s_i\ge d_k\ge q_j$. This uses
+\code{Height.Frame.panelRow}, \code{Height.leftUpper},
+\code{Height.Frame.factors}, \code{Height.Frame.withId} and
+\code{Skin.BasisFor.cut}.
+
+\paragraph{Guards on unsuccessful trials.}
+The inverse used here is zero on a singular square matrix. Raw
+elimination may still produce a nonzero partial inverse. The test
+\code{Gauss.det_test} checks the selected diagonal, and
+\code{Flag.invCode} returns zero when the test fails. At
+initialization a singular $C$ therefore gives $X=0$, $Y=A$,
+$V=0$ and $U=I$. At a dense projection a singular mixed basis
+sends the all-zero matrix to the child. Both outcomes are allowed.
+Neither needs to represent the intended family on this tape.
+
+On a dense lift let $F$ consist of the proposed internal basis and
+external mixtures. Compute $H=F^{-1}D$ once. Selecting and mixing the
+same columns of $H$ gives $F^{-1}F$. Require this to equal $I$,
+which is equivalent to $\det F\ne0$ even in dimension zero.
+See \code{Height.Local.complete_iff}. In factored form check the
+changes at projection, lifting and final mixed normalization. For
+a change $I+LR$ the small inverse already gives the transformed
+panel $Z=L(I+RL)^{-1}$. Check that $Z=0$ implies $L=0$.
+Indeed, if $I+LR$ is singular then so is $I+RL$, so $Z=0$, whereas
+$L=0$ would give the identity. If $I+LR$ is invertible then
+$(I+LR)Z=L$.
+One can test the implication separately for each block of columns.
+These are the tests in \code{Height.Test.image_inv} and
+\code{Height.Test.pair_rank}. Before using this identity for the
+chart of the returned internal basis, verify that the list of $a$
+panel positions contains every pure red choice.
+Use the actual columns selected from $[Y\mid I_a]$ for $N$, including
+when a price is zero. Test the support inequalities for every cut.
+A temporary computation used only to read prices from the supplied
+hint may use the totalized elimination even if the hint fails to give
+a basis. Its matrix is discarded and never becomes a new dictionary.
+
+If a check fails, return the saved parent dictionary with three zero
+price arrays. In particular a failed factored projection skips the
+child, and a failed final normalization discards the whole proposed
+update, including its factors. The caller can continue with the
+usual interface. No validity of these zero prices is asserted.
+All later lifts run their checks even if a child has returned an
+incorrect proposal. The final verifier still decides acceptance.
+
+In a dense table scan all entries. With factors, check $s_i\ge0$
+for each row and require
+\[
+ (X'N)_{ik}\ne0\ \Longrightarrow\ s_i\ge d_k,\qquad
+ (N^{-1}Y)_{kj}\ne0\ \Longrightarrow\ d_k\ge q_j .
+\]
+The first implication is tested directly. The second holds for every
+input by the basis selection guarantee \code{Skin.BasisFor.major}.
+Together they imply the red inequalities without forming the product.
+For a selected red label the red column is the corresponding unit
+vector. Check its price equality and the support inequality on the
+actual blue column, computed from the exceptional panel and this unit
+vector. For each other position the blue column is
+$e_j-\beta_j V'_j$. Check $s_j=p(j,0)$ and require either $\beta_j=0$
+or $p(j,0)=q_j$. These conditions give the blue inequalities as well.
+They justify the exceptional-panel and diagonal updates by
+\code{Skin.Board.Respect.trim_ok}. A repeated active label in the
+padded list gives identical transformed columns in every occurrence.
+Thus a scan of the slots suffices even with repetitions.
+The checks cost $O(m^2)$ in dense form and
+$O(ma)$ in factored form apart from already budgeted eliminations and
+products. They fit Section~\ref{w:time}. The successful events of
+Lemma~\ref{w:ext} and the basis selections there give all these
+conditions. The Lean statements \code{Height.WideGate.test} and
+\code{Height.kit_selects} justify the narrow test and the concrete
+choice of columns. The original local failure bounds still hold with
+the guard included in the success event. See \code{Height.initialGate},
+\code{Height.denseProjection}, \code{Height.wideProjection},
+\code{Height.denseLift}, \code{Height.wideLift} and \code{Height.wideKeep}.
+In particular a support query alone need never certify an inequality
+on an unsuccessful trial.
+
+\begin{proposition}[Height along a recursive execution]\label{prop:recheight}
+On rational inputs the guarded weight recursion preserves polynomial
+bit lengths in its matrix states on every random tape, including
+the computations before and after any failed check.
+\end{proposition}
+\begin{proof}
+Let $m_0$ bound the number of pairs. All letters used on one trial
+admit a common height $h$ polynomial in $\ell_{\rm in}$. In the first
+alphabet they are short integers. In the second they are binary sums
+of powers of a subset sum of padded entries or of the replacement
+base two, with exponents less than $\ell$. Use the product of the
+input denominators for this base and its $\ell$th power for all the
+letters. In the power basis the
+third alphabet has coordinates zero or one. A pure basis position
+can use coefficient zero. Thus $\Delta$ is polynomial. The three
+estimates are \code{Height.Letters.radix}, \code{subsetPowers}
+and \code{rootPowers}.
+
+Initialize \eqref{w:pack} by the product, inverse and product given
+there, allowing zeros in padded coordinates. These are a fixed number
+of stages on tables of polynomial height. Their internal arithmetic
+is covered by Section~\ref{sec:pivotbits}. Form the two initial
+projective bounds once by determinant expansion and denote their
+maximum by $b_0$, increasing it to cover the initial tables too.
+The dense representation uses the bound on $D$ alone. We can pass
+to this representation by column selection. The same initialization
+bound holds for a singular $C$ by the zero-inverse convention.
+
+Follow the ancestry of any retained table, including all successive
+rounds in its call. At $m$ pairs, let $b$ be the current projective
+bound on the left table or on $D$ in dense form. We maintain
+\[
+                    b+m\Delta\le b_0+m_0\Delta .
+\]
+A nonsingular projection eliminating $c$ pairs raises $b$ by at
+most $c\Delta$ and reduces $m$ by $c$. A singular dense projection
+resets $b$ to zero. Indeed the zero table has height and projective
+height zero, including when the child has no rows and the empty
+minor is one. An accepted lift uses the child's labels and prices
+to filter a chart of the saved parent. It preserves the parent's
+projective bound by (i). Reapplying the mixed normalization is a row
+change. A rejected round keeps the parent bound unchanged. Thus the
+same inequality holds for each subsequent round. The bound on the
+right table stays at most $b_0$.
+By (iii), the normalized matrices and both factors therefore have
+height at most $b_0+m_0\Delta$ at every depth, independently of
+the number of lifts. In dense form also keep this ordinary height
+bound explicitly, so it persists when coordinates are copied from
+a singular projection. The identity in the second table already gives
+a pure basis. Immediately after a cut, the stored entries are copied
+or zeroed. The exceptional panel comes from transforming unit vectors
+in the preceding mixed chart, and the diagonal coefficients are
+selected letters or zero. Between normalized states each update uses
+a fixed number of products, eliminations and selections on these
+bounded inputs. Section~\ref{sec:pivotbits} bounds their intermediate
+values even on a singular query or an interrupted check. Thus these
+local costs in height never compound along the sequence of retained
+tables.
+\end{proof}
+
+\paragraph{Correspondence with the formal statements.}
+The algebraic transitions for nonsingular charts are collected in
+\code{Height.Lineage.bound}. To include all tapes,
+\code{Height.PackOK.startAll} covers the initial specialization and
+\code{Height.Local.projectionSafe} includes the singular dense
+projection. The recursive calls use \code{Height.Local.denseCall}
+and \code{Height.Local.wideCall}. The latter uses
+\code{Height.Test.roundW} internally and replaces its failure tag
+by the saved parent and zero prices. The dense call uses
+\code{Height.Local.note_eq} for the same choice on return.
+
+The height bounds for the messages actually sent to the children
+are \code{Height.Local.denseOfferSafe} and \code{Height.Test.safe_sendW}.
+The bounds on the returned dictionaries are
+\code{Height.Local.denseCallSafe} and \code{Height.Local.wideCallSafe}.
+They hold on every tape even with arbitrary child programs.
+\code{Height.ProgramPath} follows these program outputs starting from
+the initial specialization. It allows permutations and conversion to
+dense form, and tracks the alphabet supplied with each message.
+\code{Height.ProgramPath.bound} gives one bound for every such sequence.
+\code{Height.ProgramPath.padded} includes the binary dummy columns
+without increasing the common input height. For reduced numerators
+and denominators see \code{Height.ProgramPath.reduced} over
+$\mathbb Q$ and \code{Height.Ticket.compiled} for the rational
+coordinates of the auxiliary field. These theorems concern the
+retained matrices, factors and mixing coefficients. The estimates
+inside a single update also use Section~\ref{sec:pivotbits}.
+
+The proofs for the surrounding control flow are in the namespace
+\code{Height.Origin}. The theorem \code{submitted} identifies the
+initial dictionary used in both calls, including the call with a
+hint. The theorems \code{dChild}, \code{wChild} and \code{borrow}
+cover the messages on descent and the change to dense form.
+The ordering and adaptive selection of a cut preserve membership
+in \code{ProgramPath} on either branch of each comparison.
+In particular, the plot calculation for a wide instance can
+rewrite prices and still transmits the same two matrices.
+The theorems \code{dCombine} and \code{wCombine} follow the
+actual tapes of the loops. At a continuation the next round and
+both saved return frames carry dictionaries in \code{ProgramPath}.
+They also identify the arguments of the return operations on those
+frames. The theorems \code{solve}, \code{localRun}, \code{paired}
+and \code{dProceed} instantiate the loop invariants for the concrete
+factored and dense programs. These statements require no success
+of a digit call or a support query.
+
+Under the original success hypothesis for the child,
+\code{Height.Local.denseCall_ok} and \code{Height.Local.wideCall_ok}
+preserve the local failure bounds. The dense overhead is unchanged.
+The factored overhead before sorting is at most three times the
+original one. The child's work is charged once in either case, and
+the tape bounds are unchanged. The proofs of field independence
+and staged generation include the new calls, with the generation
+steps in \code{WLMI.Height.Staged}.

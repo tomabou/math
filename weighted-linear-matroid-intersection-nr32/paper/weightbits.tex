@@ -1,0 +1,467 @@
+\subsection{Weights, auxiliary computations and generated coefficients}\label{sec:weightbits}
+
+We analyse prefixes of executions. This includes a rejected proposal and
+the last instruction executed before a timeout. Increase the dimension
+polynomial $P$ by a fixed factor if necessary to count the elementary
+updates below. We store each rational in reduced form with a positive
+denominator. Say it has exponent at most $b$ if the absolute numerator
+and the denominator are both at most $2^b$.
+
+\begin{lemma}[Shared denominators]\label{lem:weight-trace}
+Start with rationals of individual exponents summing to at most $b$.
+Keep old values available for reuse. A step may choose two of them,
+$x,y$, and append
+\[
+             z=(a x+u y+v)/q,
+ \qquad a,u,v\in\mathbb Z,\quad q\in\mathbb Z_{>0},
+ \qquad \max(|a|,|u|,|v|,q)\le 2^k .
+\]
+All choices may depend on the execution so far. After $t$ steps one
+positive denominator and all numerators on that denominator are bounded
+in magnitude by $2^{b+t(k+2)}$.
+\end{lemma}
+
+\begin{proof}
+Initially take the product of the input denominators. Scaling one
+numerator uses only the other denominators, so the initial bound is
+$2^b$. If the old denominator is $D$, change it to $Dq$. Multiply
+every old numerator by $q$. For the new one use $aX+uY+vD$, where
+$X=Dx$ and $Y=Dy$. Each bound increases by a factor at most
+$3\cdot 2^k$. This proves the result by induction. Reducing a fraction
+can only decrease the two magnitudes. The common denominator is an
+analysis device and no rescaling of stored arrays is charged or required.
+\end{proof}
+
+\begin{proposition}[Rational weight arithmetic]\label{prop:weight-bits}
+For rational input weights, all computations in the real scalar sort
+use $O(\ell_{\rm in}+P^2)$ bits per scalar on every tape. This bound also
+applies when the two matrix representations are over an unrelated field.
+\end{proposition}
+
+\begin{proof}
+First follow the values carrying input weights. Constants zero and one
+can be included at exponent zero. A separate integral computation
+starting at zero and one with additions, subtractions and selection has
+absolute values at most $2^P$, by induction on the number of executed
+additions and subtractions. This applies also when comparisons or
+support tests determine the next operation. We check where such
+integers can multiply a price.
+
+In Sections~\ref{sec:fallback}, \ref{sec:bridge} and~\ref{sec:aspect}
+the relevant operations are sums, differences, comparisons and selection.
+The cardinality bonus multiplies an extremal range plus one by $2r+1$
+using repeated addition. The other component of a lexicographic
+distance is an integer updated additively. Neither matrix entries
+nor their digits are converted to prices.
+
+In Section~\ref{sec:weights} the exposing class numbers are ranks,
+formed by counting comparisons, including after a lexicographic
+refinement. Extending them selects an old rank or zero. The price
+corrections and certificates are separate from these ranks. A forest
+coordinate is a signed sum of edge weights. Residuals, extrema,
+path lengths, seeds, and the shifts in Lemma~\ref{w:repair} use
+addition, subtraction and selection. Products such as $C_0\rho\,p(e)$
+in lifting use a power of two and an integral rank $p(e)$. The
+quantile calculation passes back a correction and an absolute residual.
+The tests in Section~\ref{w:round} select a tolerance or divide it by
+a power of two. Every power used in the scale parameters is formed
+by successive doubling. Consequently its exponent is at most $P$
+whenever it is used.
+
+For Section~\ref{sec:search}, separate the remainder $t_e$ from the
+integer digit weight $u_e$. The two updates are $2t_e\pm W$ and
+$2u_e\mp1$, with $W=2^j\rho$. Only the sign test connects the
+remainder to the integer search. Its group prices start at zero.
+The initial scores, their shifts, slacks, tentative distances,
+truncations, new labels, and unit boosts in the search use integer
+addition, subtraction and selection. Thus the $\pi_g$ used to return
+$w_e-\rho\pi_g$ in Section~\ref{s:finish} are integers of magnitude
+at most $2^P$. This argument concerns the arithmetic instructions
+even when a search decision is wrong. In particular it does not use
+the potential bound for a successful search.
+
+These operations fit Lemma~\ref{lem:weight-trace} with $t,k\le P$
+and $b\le\ell_{\rm in}$. An inverse of $2^j$ taken separately has
+exponent $j$. Thus the exponent for the prices is at most
+$\ell_{\rm in}+P(P+2)$. Two other computations use the same scalar sort.
+
+\emph{Forest lengths.}
+In Section~\ref{w:quant}, edge lengths start at one and change only
+by doubling. Their sum $U_0$, the integer $96b$ for a positive
+exception budget $b$, and $4j$ have $O(P)$ bits. The radius
+$h_0=U_0/(96b)$ and rate $4j/h_0$ have the same bound. At budget
+zero one can use a spanning forest. The equivalent implementation
+with $L=4(\#\text{vertices}+\#\text{edges}+1)$ uses radius $L^2$
+and rate $1/L$. Arrival times are sums of lengths. If clipped at
+the radius, they all have a common denominator dividing $96b$ for
+the current positive budget. Widths are counts, so the volume
+$1+\sum d\,\Delta t$ over all processed intervals in a tree has
+this same denominator bound and $O(P)$ bits. The product of rate
+and volume is only compared. It is never used as an edge length.
+Only the decision to double a length can pass from one sweep to the
+next through the residual test.
+
+\emph{Conditional expectations.}
+In the coloring of Lemma~\ref{p:primer}, let $N$ be the table size
+and $c$ the value in the palette slot. The counting loop gives
+$q=\min(N,c)$ even for an invalid assignment. The code evaluates
+$(q-1)q^{-1}$, which is zero at $q=0$ by the convention for
+inversion (\code{ColorHeight.tally_on}, \code{ColorHeight.miss_on}).
+For $q>0$ a color test sums products of factors $0,1,(q-1)/q$.
+With at most $B$ factors per product and $A$ summands, pad products
+with ones. Every partial product or partial sum admits denominator
+$q^B$ and numerator between zero and $(A+1)q^B$. Each factor is
+multiplied individually, so $A,B\le P$ for nonempty sums and
+products actually processed. Counting uses successive additions,
+so $\log_2 q=O(P)$. This gives $O(P^2)$ bits. At $q=0$ only zero
+and one occur as factors. Only the chosen color is carried forward.
+This covers the auxiliary real computations.
+\end{proof}
+
+\paragraph{Counters, addresses and time limits.}
+The dimension generator of Proposition~\ref{prop:gen} uses indices
+of at most $S^{O(1)}$ bits for $S=\lceil\log_2\max(1,n,r)\rceil+2$.
+For a product the bit bounds add, and a sum increases the larger
+bound by at most one. The powers in the generator are formed by
+multiplying by the fixed base of that power at most $S^{O(1)}$
+times, so the same estimate holds for the intermediate products.
+The initial doubling stops upon reaching the dimension threshold.
+Integer logarithms and the search for a prime use these same
+operations and quotient, remainder and comparison. In the
+generator's complete binary recursion a child index is $2i$ or
+$2i+1$. Hence the index at depth $j$ from the root numbered zero
+is less than $2^j$. The depth is short, and the fold counters are
+bounded by their requested lengths. These observations apply to
+all intermediate index expressions of the construction in
+Proposition~\ref{prop:gen}. They include the integer parameters
+written to the instruction tree and the description of the random
+tape. The remaining state passed recursively consists of handles to
+previously constructed code and descriptions.
+
+The inner program uses bounded indices, their sums and products for
+addressing, and counts of iterations or events. In the formula search,
+slot values and loop indices are bounded by the table side $N\ge1$.
+The search for a best color uses sums of indicators. On an invalid
+assignment the slots for zero and one may have other values. Even then
+a sum starts with a slot value and adds at most $N$ further slot
+values, so it is at most $N(N+1)$. Each update of the label table
+caps its entries at the table side. This preserves every
+admissible label and also bounds the next state on an invalid slot
+assignment (\code{NumberHeight.clamp_eval}). The powers in
+\code{Design.NatG.pow}, \code{Design.Power.powCode} and
+\code{Design.Power.partCode} use a fixed base throughout each loop.
+For an $a$-bit base and a $b$-bit initial value, the product
+after $j$ updates has at most $b+ja$ bits. In \code{Design.NatG.pow}
+the initial value comes from the slot for one, so
+$b\le 1+\ceil{\log_2 N}$ even for an invalid assignment. Both
+\code{Design.Power} routines start at the literal one.
+Strides are updated by the same rule. The inputs to these loops
+are dimensions, slot-derived sizes and table indices. Outside the
+loops there are only a fixed number of nested coordinate conversions.
+Counts, mixed-radix encodings and offsets therefore involve at most
+$P$ additions or successive multiplications by dimension bounds. For instance, an
+update $i\gets mi+j$ with $m,j<2^a$ increases the bit length by at
+most $a+1$. Signed counters add or subtract. A time limit is a
+generated integer. The remaining budget only decreases, including
+when a simulation restarts an alarm with a separately prescribed
+budget as in Lemma~\ref{f:clocks}. Store shared arrays, continuations
+and trees by addresses of allocated cells. Their number is bounded
+by the input size plus a constant times the work done, using lazy
+evaluation for suspended loops. All of these integers have polynomial
+bit length.
+
+\paragraph{Field coefficients in the formula search.}
+We spell out the choice of implementation for Sections~\ref{sec:products}
+and~\ref{sec:field}. This part assumes rational matrix entries and
+uses Lemma~\ref{lem:height-ring}. The output specification alone
+would allow repeated squarings whose results are discarded before
+returning the correct formula. Accordingly, \code{Design.Factory}
+also requires a proof of \code{ColorHeight.Controlled} for the
+search expression. The proof bounds one operand of each
+multiplication and the argument of each inversion, including
+at every iteration of a bounded fold (\code{NumberHeight.Inspect}).
+The construction in \code{Design.Capsule.builder} supplies this
+proof. It expands fixed local coefficient expressions into alphabet
+reads, constants and field operations (\code{Design.expand_local}).
+
+In \code{Design.Expr.lock}, each \code{Expr.seekStep} tests the
+previous candidate. It keeps that candidate if it passes. Otherwise
+it evaluates the expression afresh with the slot set to the next
+index. The old coefficients never enter the arithmetic of the
+replacement. A replacement in the last iteration need not be tested
+again. If some assignment passes, the returned formula satisfies the
+entire test predicate by \code{Expr.seek_ok} applied to the nested
+searches.
+
+Write $N_0=2^{O(h)}$ for the
+local table bound, with $h=O(\log(2r))$. Thus $N_0$ is polynomial
+in the dimensions. The estimates below hold for every candidate,
+including invalid assignments of the integer slots. Use the bounded
+loops and table indices of the search and totalize inversions at zero.
+
+The alphabet for the first method consists of powers of two.
+For the second method clear the denominators in the subset sum $y$
+of padded entries. The test $y(y-1)(y+1)=0$ takes $O(1)$ rational
+operations and its intermediate values have polynomial height by
+the fixed degree. Use $2$ if the test succeeds and $y$ otherwise
+(\code{Uniform.nudge}). Form successive powers by multiplication
+by this corrected base. There are at most $\ell$ factors, so the
+exponent is polynomial. In the third method the letters are coordinate
+vectors in the integral power basis. The defining polynomial has
+polynomial degree and coefficient bit length. Thus every subset sum
+used as an interpolation node has polynomial coordinate height.
+For rational inputs all three methods have distinct subset sums
+on every tape and return valid formulas under the stated size
+conditions (\code{Uniform.Rational.all_formulas}). The height
+estimates below also apply to coincident nodes.
+
+Here are details controlling the repeated operations in coefficient
+generation. Any polynomial list of scalars of polynomial coordinate
+height admits a common integer denominator of polynomial bit length,
+by taking a product over entries and coordinates. In a sum of products
+of length at most $s$, use its $s$th power as denominator, padding
+with ones. If the exponent after clearing is $H$, a product has
+exponent at most $s(H+L)$ for the multiplication overhead $L$ of
+Lemma~\ref{lem:height-ring}. Summing $M$ such products adds at most
+$\lceil\log_2\max(1,M)\rceil$ bits by the triangle inequality.
+This estimate applies to partial sums too.
+
+For Lagrange interpolation, form the inverses of node differences
+first. Each has polynomial height by Lemma~\ref{lem:height-ring}.
+At each nonskipped node $j$ the coefficient array for node $i$
+is updated from the preceding array $c$ by
+\[
+       c'_a=(c_{a-1}-\theta_j c_a)(\theta_i-\theta_j)^{-1},
+       \qquad c_{-1}=0 .
+\]
+After $s$ updates each entry is a sum of at most $2^s$ products
+of at most $2s$ cleared factors, allowing signs and a constant
+initial coefficient. The preceding bound applies for $s\le N_0$.
+Any reciprocal of a completed leading coefficient is taken once
+at this stage. Evaluation powers and tensor words multiply one
+factor at a time. Composition of dense entries uses a sum of
+products. Successive layer products of length $s$ have at most
+$N_0^s$ paths per entry, again with $s\le N_0$. These estimates
+hold for every intermediate layer and for each partial dot product.
+All further nesting of the fixed tensor substitutions is of fixed
+depth, since the parameters in \eqref{p:sched} are absolute constants.
+A table of previously obtained polynomial-height values can therefore
+be cleared anew at each such nesting level. The validation sum in
+\eqref{p:id} has at most $N_0$ terms of degree three in completed
+entries. No trial uses the preceding candidate's coefficients as
+new interpolation nodes.
+
+For the actual coefficient recurrence,
+\code{FormulaBits.all_coefficients} gives a common denominator for
+all intermediate rows, even at repeated nodes.
+\code{FormulaBits.validation} bounds the prefix matrices in
+\code{Design.compose} and the partial sums in the identity test
+before the result of that test is known.
+
+Finally, applying a validated map to data of polynomial height has
+the same path bound, now with one input value at the end of each
+path. The coordinatewise products multiply two such results. The
+remaining maps are linear, and the tensor repetition count in
+Theorem~\ref{p:thin} is fixed. Fixed-shape products use fixed
+integer coefficients with logarithmically many levels of linear
+maps on each side of one bilinear multiplication. This proves the
+local polynomial bound for the work inside a product. Across calls
+the exact output identity of a validated product permits the use of
+the height bound for its mathematical result.
+
+\paragraph{Scope of the formal calculation.}
+In the namespace \code{WLMI.WeightBits},
+\code{Common.of_budgets} and \code{Trace.common} prove the shared
+denominator estimate. \code{AtDen.height} passes to reduced rational
+coordinates. \code{Integral.atDen}, \code{Prices.trace} and
+\code{Prices.height} prove the reduction of the integer and price
+update rules to this estimate. \code{forest_rates}, \code{volume_height}
+and \code{risk_height} give the auxiliary bounds. The last bound also
+has a variant \code{risk_zero_height} for an empty palette.
+
+There is a separate check directly on the setup and execution
+semantics. Write $t_0,t_1$ for their respective charged costs and
+$b$ for an exponent bounding $r,n$. In \code{SetupBits.history}
+each primitive records the maximum magnitude in its input and
+output, including the numerical parameters of handles. Additional
+records cover loop and recursion counters. The length bound $t_0$
+is unconditional (\code{SetupBits.history_length}). If the literal
+parameters and one operand of each executed setup multiplication
+are at most $2^m$, the magnitude in every record and every returned
+parameter is at most $2^j$ for
+\[
+                       j=b+t_0(m+2).
+\]
+Indeed, sum and product increase the running exponent by at most
+one and $m$, respectively. A child index increases it by at most
+two. The induction uses the actual two child states and the state
+passed from the first child to the second (\code{SetupBits.compiler}).
+
+For the dimension compiler of Proposition~\ref{prop:gen} Lean
+also proves this hypothesis with $m=S^a$ for a fixed $a$.
+The generation invariant \code{Setup.Makes} includes a single
+exponent valid over the entire input context. For a product in
+\code{Ix.mul} either index has a supplied bit bound. In
+\code{Ix.pow} the fixed base of the loop supplies it. The initial
+dimension scan multiplies by two. Restricting a context, extending it
+with a loop state, or passing the first child's result into the
+second preserves the scale $S$. Thus one exponent for the body
+of a loop works on every iteration. The translation into extension
+arithmetic passes each original setup multiplication through with
+its original operands. In the extra multiplication that adjusts an
+alarm the pace factor is short. The proof of the relation \code{Setup.Translate.Preserves}
+follows the corresponding states of the two programs, including
+both children at every recursive call. Consequently
+\code{Setup.prepared_polynomial} gives one compiler with the
+correctness and cost guarantees and bounds each setup magnitude,
+tape parameter and code parameter by
+$2^{M(1+r+n)^e}$ for absolute $M,e$. This statement has no
+operand hypothesis.
+
+For the body choose $k\ge0$ and put $l=\max(k,j)$. At each natural multiplication
+require one operand at most $2^l$. At each real multiplication
+require one rational operand of exponent at most $l$, and at a
+real inversion require this of its argument. The calculations
+above identify these operands. In particular, the forest uses
+the width or rate, and the coloring uses the individual probability
+factor even when a running product has much larger height.
+\code{Atoms.seen} and \code{Within.conditions} transfer the bounds on
+the generated code to executed instruction parameters and loop
+lengths. \code{step} handles the entire instruction set for the
+nonfield sorts. \code{loaded_good} covers the input and every tape.
+
+Let $b_w$ be the sum of the binary lengths of the absolute
+numerators and denominators of the weights, counting a zero as one
+bit. With these hypotheses, \code{Execution.compiler} gives a single
+denominator for all real values and an exponent
+\[
+                       l+b_w+t_1(l+2)
+\]
+for the nonfield scalars in all recorded arguments and results
+and the final value.
+\code{Execution.Bound.scalars} passes to reduced rational coordinates
+and integer magnitudes at arbitrary nesting depths in these values.
+The theorem quantifies over compilers and tapes.
+For the chosen compiler the proof follows the generated instructions
+and bounds the operands of products and inversions in the executed
+body. Section~\ref{sec:audit} explains how these bounds cover every
+tape, including a trial stopped during coefficient generation.
+
+\paragraph{Bounds from the observed arithmetic.}
+There is a second way to state a sufficient condition that avoids
+measuring any computed weight. Put $b_*=M(1+r+n)^e$ as above.
+Let $u$ be the maximum of the parameters of the generated tree,
+including loop bounds, and $t$ the total charged cost. Write $s$
+for the number of recorded body instructions, including those
+completed in interrupted attempts. Thus $u\le 2^{b_*}$ and $s\le t$.
+In \code{WLMI.BodyHeight} the initial set of scalars consists
+of the input weights, real zero and one, and the natural numbers
+through $\max(1,u)$. From a set at level $i$, start a pass with
+this set available and scan the recorded instructions in execution
+order. Retain the output scalars of an instruction when its
+nonfield scalar arguments are available and the following extra
+tests hold. A real or natural multiplication needs one operand at
+level $i$, and a real inversion needs its argument at level $i$.
+The set at the end of the pass is level $i+1$. This permits an
+entire sequence of additions, or successive multiplications by
+previously available factors, within one pass.
+
+Let $d$ be the least level supplying the required operands for
+every such multiplication and inversion. Then $d\le s$. Indeed,
+each pass covers at least one further instruction of the execution
+prefix, since structural operations introduce only indices bounded
+by $u$. With
+\[
+              R=b_w+3s+b_*+4,\qquad H=R^{d+1},
+\]
+\code{BodyHeight.level_common} gives exponent $H$ at level $d$.
+For the induction, a pass starting at exponent $k\ge1$ with a
+common denominator ends with exponent at most $k+s(k+2)\le kR$.
+In particular, applying the previous execution bound once more gives
+a common denominator and exponent $H+b_w+s(H+2)$ throughout the
+observed nonfield arithmetic. Independently, every signed integer
+has magnitude at most $2^t$, since only addition and subtraction can
+increase its magnitude beyond one. Both conclusions hold on every
+tape of the chosen compiler (\code{BodyHeight.prepared_body}).
+
+A local certificate (\code{BodyHeight.Segment}) requires the
+necessary operands to be available using only earlier instructions
+in the segment. Arbitrary preceding and following events are
+allowed. Such certificates compose by concatenation and persist
+under truncation, so they apply through counted loops, nested alarms
+and branches. For example, repeated doubling in \code{Flag.powerOfTwo}
+and counting in \code{Ball.indexCost} supply first-level factors.
+Division by the doubled scale needs only one additional level
+(\code{BodyHeight.lower_scale}). For \code{Design.Power.powCode},
+a base in the initial set suffices for the whole loop
+(\code{BodyHeight.power_code}).
+
+For the actual \code{Flag.fitter}, Lean proves a local certificate
+at level six for every input and both budget cases
+(\code{BodyHeight.fit}). The positive-budget proof tracks an
+additive invariant of the entire length table through successive
+trials. The sum of lengths is available at level one. In the
+denominator of \code{Ball.radiusCode} the counts give a product
+at level two and its reciprocal at level three. This puts the
+radius at level four, its reciprocal at level five and the rate
+at level six (\code{BodyHeight.rate}). In the sparse forest loop
+the rate stays in the context. Each queue update changes the
+width by adding or subtracting indicators, preserving a level-one
+certificate. The two products in a growth decision can therefore
+use the width and rate respectively. The accumulated volume
+does not have to supply a factor certificate
+(\code{BodyHeight.engines}). The same argument applies at zero
+budget with the separately constructed rate $1/L$.
+
+The certificate for the adaptive search \code{Flag.planCode}
+preserves any common level $i\ge2$ of the individual fitters
+at every recursion depth (\code{BodyHeight.search}). In particular
+the concrete family \code{Tiers.Pool.ff} gives level six for the
+whole plan at the recursion boundary
+(\code{BodyHeight.opening_plan}). The continuing branch
+\code{Flag.againCode} has level one
+(\code{BodyHeight.continue_prices}). For \code{Flag.lastCodeD}
+and \code{Flag.undoCode} a certificate for the supplied matrix
+normalization routine at any level $i\ge1$ suffices at that same
+level (\code{BodyHeight.final_prices}, \code{BodyHeight.undo_prices}).
+
+For coloring, the probability factors are computed afresh from a
+count, with at most one reciprocal and one product before accumulation.
+The slot search and coloring loops pass along selected indices or
+test outcomes. They never use the accumulated probability as the
+base of a further power.
+
+A constant upper bound on $d$ would yield a polynomial bound for
+all nonfield values independently of the field computation
+(\code{BodyHeight.levels_only}). The estimate $d\le s$ by itself
+can give an exponential exponent. The alternative criterion
+\code{BodyHeight.criterion} combines a bound on the levels with
+the field estimates specified by \code{BodyHeight.FieldOperands}.
+The proof for the whole program uses direct bounds for the
+operations within each digit and for the values passed to the
+next digit. It does not require a constant global level count.
+
+\paragraph{Bounds across digits.}
+In the dense solver the first dictionary follows a single pivot
+history across all digits. The second retains only zero and unit
+columns, even when the selected minor is singular. The proof of
+this invariant (\code{Digits.UnitColumns.transform}) is given in
+Section~\ref{sec:pivotbits}.
+
+For the compact factored solver the proof counts the actual
+instructions on each tape (\code{Digits.WarmTime.clock}).
+For the wide solver one can bound the price change directly.
+In a phase on $m$ pairs with buffer length $k$, at most $6m+1$
+searches run. Each logs at most one token per turn. The search
+limit is $(j+4)^2(3m+1)$ turns, where the chosen depth satisfies
+$j\le 2^j\le 2k$ by the split in Section~\ref{s:prefix}.
+Replaying a token pushes at most one
+stack entry. Undoing one entry increases any given right price
+by zero or one. Thus the total increase per right price is at most
+$(6m+1)(2k+4)^2(3m+1)$, with left prices and costs unchanged
+(\code{Digits.RealTime.Increases.menu}). These bounds hold even
+for unsuccessful searches. In \code{WLMI.ThreadBits.Digits},
+\code{stockFee_poly} bounds the input heights required of the
+rectangular products over all descendant sizes. Given a polynomial
+bound for the arithmetic inside those products, \code{totalFee_poly}
+gives a polynomial bound for all three solvers.

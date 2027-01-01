@@ -1,0 +1,149 @@
+\section{Polynomial bit length on rational inputs}\label{sec:bits}
+
+We prove Theorem~\ref{thm:strong}. There are two reasons to examine
+the computation itself. First, a sequence of $t$ squarings starting
+at two produces a number with $2^t+1$ binary digits. Second, a
+rejected proposal can have been computed using incorrect support
+answers. Correctness of the final verifier alone gives no information
+about the sizes of the discarded values.
+
+\subsection{Input size and the choice of implementation}\label{sec:implementation}
+Write $\ell_{\rm in}$ for the input length in this section. For a
+rational $a/b$ in lowest terms with $b>0$ count the binary digits
+of $|a|$ and $b$, counting zero as one digit. Include a sign and
+use an explicit array encoding with row and column delimiters.
+Up to constant factors we can take
+\[
+ \ell_{\rm in}=1+r+n+\sum_{i,j}\bigl(\operatorname{bits}(A_{ij})
+          +\operatorname{bits}(B_{ij})\bigr)
+          +\sum_j\operatorname{bits}(w_j).
+\]
+In particular the convention also covers empty dimensions. An
+encoding with only the two dimensions on a completely empty input
+can instead handle that case directly. We take $P$ to be a fixed
+polynomial in $1+r+n$ bounding the number of executed operations
+on every tape, enlarged to cover the bookkeeping described below.
+In formulas about a particular matrix we retain the local notation
+of the earlier sections. All height estimates in this section are
+bounds on magnitudes by powers of two. Exponent $b$ allows a magnitude
+of $2^b$ and hence $b+1$ digits.
+
+Use the concrete bilinear maps, eliminations and searches described
+above. On rational data all three alphabets will be distinct, so
+the formula selected in Theorem~\ref{p:thin} satisfies the entire
+predicate of~\eqref{p:id} on every tape. The search itself can still
+evaluate many unsuccessful candidates. Use
+the additional checks of Sections~\ref{sec:heights}
+and~\ref{sec:pivotbits} before propagating a new matrix state.
+When a check fails, use the specified safe state. For example, a
+rejected lift returns the saved parent with zero notes. A rejected
+wide pivot leaves the walk unchanged. The caller can continue. The
+independent input-field verifier excludes every incorrect proposal.
+A timeout or a failed verification leaves the subsequent
+methods available. The final fallback is unchanged.
+
+The checks consist of field tests, comparisons, scans and
+rank information from the same eliminations. They are applied
+over every field. They never examine a numerator, denominator or
+bit length. For the third method implement them in the same
+coordinate arithmetic as the rest of the candidate. The additional
+work and the validity of the success estimate are detailed in
+Section~\ref{sec:bitfinish}. We first bound the sizes of the
+numbers, including every prefix before or after a failed check.
+
+\subsection{The auxiliary field on every tape}\label{sec:height-ring}
+Over $\mathbb Q$ method 1 has a distinct alphabet. Nevertheless its
+candidate can time out or fail verification. The program can then
+reach both other methods. The modified sampling in
+Section~\ref{sec:field} ensures that even a rejected attempt in
+method 3 admits a field interpretation.
+
+\begin{lemma}[The second alphabet]\label{lem:second}
+On rational data all $2^\ell$ binary sums of the powers supplied
+by method 2 are distinct, including for an empty random subset.
+\end{lemma}
+
+\begin{proof}
+The base $z$ avoids $0,1,-1$. Write $z=a/b$ in lowest terms with
+$b>0$. If two different binary sums coincide, subtract them and
+remove the lowest common power of $z$. The resulting relation
+has constant and leading coefficients equal to $1$ or $-1$.
+For degree $k$, clearing the denominator gives $a\mid b^k$ and
+$b\mid a^k$. Coprimality forces $|a|=b=1$, a contradiction.
+The formal proof \code{Uniform.BinaryWords.separate} uses the
+first differing digit in each of the two orders.
+\end{proof}
+
+\begin{lemma}[Integral coordinates]\label{lem:height-ring}
+For each ticket of method 3 over $\mathbb Q$ there is a number
+field $F=\mathbb Q(\theta)$ of degree $q$ with the prescribed
+power basis. Put $H=3q+2$ and $L=(q-1)(H+1)+q$.
+In the order $\mathbb Z[\theta]$, addition of integral vectors
+of exponents $b,b'$ costs at most $\max(b,b')+1$ in exponent,
+and multiplication costs at most $b+b'+L$.
+Suppose a table of elements of $F$ has a common nonzero denominator
+in this order, with the denominator and all integral numerators of
+exponent at most $b$. Its rational coordinates have one nonzero
+integer denominator and integer numerators of exponent at most
+\[
+                        q(b+L).
+\]
+The two base-field methods use $F=\mathbb Q$ and can take $L=0$.
+\end{lemma}
+
+\begin{proof}
+For raw words $0\le a_i<2^{3q}$ the polynomial is
+\[
+                  X^q-\sum_{i<q}(4a_i+2)X^i.
+\]
+All lower coefficients are even and its constant coefficient is
+nonzero modulo four. Eisenstein's criterion at two and Gauss's lemma
+give irreducibility over $\mathbb Q$. Its lower coefficients have
+absolute value less than $2^H$. This is the argument of
+\code{Uniform.Equation.irreducible}, \code{adjusted_bound}
+and \code{has_basis}. In particular all inversions in the coordinate
+simulation have the indicated field interpretation, including the
+zero convention.
+
+Addition is coordinatewise. Multiplication by $\theta$ shifts a
+vector and folds back the last coordinate using the relation. This
+raises the exponent by at most $H+1$. Multiplying by a general
+integral element is a sum of $q$ multiples of the first $q$ shifts,
+including the unshifted vector. Allowing $q$ bits for the sum gives
+the stated bound. To divide by a nonzero integral denominator $d$,
+form its multiplication matrix. Column $j$ represents $d\theta^j$,
+so every entry has exponent at most $b+(q-1)(H+1)$. The matrix is
+invertible. Cramer's rule gives one common denominator, its
+determinant, and the same bound for the replacement determinants
+since $q!\le 2^{q^2}$. This is \code{Height.Table.decode}.
+The determinants need never be computed. Reducing the coordinates
+can only decrease the magnitudes.
+\end{proof}
+
+An element of $F$ is stored as $q$ reduced rationals. Conversely,
+given polynomially many coordinates of polynomial bit length, the
+product of their denominators clears them all with polynomial bit
+length. The reciprocal of a nonzero fraction in the order exchanges
+its numerator and denominator. A zero reciprocal gives zero. Thus
+a fixed number of field operations on polynomial-height elements
+has polynomial height. The work \emph{inside} a simulated operation
+also needs a bound. The powers $P_c^jv$ in Section~\ref{sec:field}
+are obtained by successive shifts, with a common rational denominator
+and polynomially bounded exponent at each shift. Their partial dot
+products satisfy the same estimate by clearing the two input vectors.
+Inverting the resulting $q\times q$ rational matrix uses the
+base-field elimination estimate of Section~\ref{sec:pivotbits}.
+That estimate over $\mathbb Q$ uses no extension-field simulation.
+Hence it applies here without a circular dependence.
+The bounds on the stream of columns and the partial dot products,
+including the update following the last emitted column, appear in
+\code{Uniform.Rational.scalar_components}. The target of the actual
+rectangular elimination is treated in \code{Uniform.Rational.elimination}.
+
+In method 3 the first $\ell<q$ basis vectors are linearly
+independent. Together with Lemma~\ref{lem:second} and ordinary
+binary expansion this gives distinct alphabets on every rational
+tape. In particular \code{Uniform.Rational.all_formulas} gives the
+validation predicate for all three formula searches in their
+prescribed size range. Incorrect random support answers or singular
+changes of basis can still occur. We treat those next.

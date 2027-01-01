@@ -1,0 +1,129 @@
+\section{A costed arithmetic language}\label{sec:cost}
+We use two nested programs. The outer program reads $(r,n)$ and builds
+a description of the random tape and a tree of commands. The inner
+program executes the tree with the given input and tape. The separation
+makes uniformity an explicit obligation. An efficient tree for each
+dimension, chosen without paying for its construction, would not suffice.
+
+\subsection{Values and operations}
+A scalar is a field element, a real weight, an index, a signed counter or
+a Boolean. We also use pairs, tagged alternatives, stacks and finite arrays.
+An operand denoting such a structure is a handle. A read retrieves one
+entry or handle. Every new array is constructed entry by entry. Passing
+a handle to two subcomputations shares the existing value. In particular,
+changing a view of an array of pairs between a two-color indexing
+convention and the original indexing convention moves no entries.
+
+Constants in the field and weight sorts are zero and one. We charge one
+unit for an addition, subtraction, multiplication, comparison of weights,
+zero test in $\K$, or basic index operation. Inversion costs two units,
+allowing for a zero test and returning zero on zero. We charge for
+quotient and remainder on indices, scalar reads and writes, control and
+each fair bit. Stack push and pop, testing and packaging a bounded
+index, forming a product index and separating a sum index cost two
+units each. The remaining single instructions cost one unit. Lexicographic prices store a real and a signed counter
+separately. Comparing them uses scalar tests. No instruction converts the
+digits of a weight or a field element to an index. Matrices and sets
+have no primitive arithmetic or comparison operations.
+
+The outer language has indices, Booleans and handles for the tree and
+tape constructors. It has bounded iteration and a binary recursion of
+computed depth. The two children are charged separately. A constructor
+for a command with up to three operands costs at most four units, including
+the tag. Static constants belong to the finite program. The dimensions
+and all variable parameters of instructions must be constructed by that
+program. The closed instruction families appear in \code{Setup.Prim}
+and \code{Twin.Instruction}.
+\subsection{Evaluation and interruption}
+Write $\langle P,x\rangle\Downarrow(y,t)$ when running $P$ on $x$
+returns value $y$ at cost $t$. For instance, the rules for composition
+and tabulation are
+\[
+\frac{\langle P,x\rangle\Downarrow(y,s)\quad
+      \langle Q,y\rangle\Downarrow(z,t)}
+     {\langle Q\circ P,x\rangle\Downarrow(z,s+t)},\qquad
+\frac{\langle P,(x,i)\rangle\Downarrow(y_i,t_i)\quad (0\le i<h)}
+     {\langle\operatorname{tab}_h P,x\rangle\Downarrow
+      ((y_i)_{i<h},1+\sum_{i<h}(t_i+3))}.
+\]
+The three units at a cell pay for control, index advancement and the
+store. A conditional pays for the condition, one branch instruction
+and the selected branch. The syntax also includes bounded early exit,
+unwinding a stack and generating consecutive entries from a state.
+A proof annotation can relax a time bound without modifying the command
+(\code{Build.limit}).
+
+A time limit must apply even to a computation that would be prohibitively
+slow if run to completion. We schedule the tree as a finite inductive
+object with alternatives $\operatorname{done}(y)$ and
+$\operatorname{step}(f)$, where $f$ is a suspended continuation.
+Binding a continuation at a step suspends the bind in the next step.
+\begin{lemma}[Clock]\label{lem:clock}
+Let a schedule have value $y$ and duration $t$. Monitoring it for $b$
+steps returns $y$ with a success tag if $t\le b$ and a failure tag
+otherwise. The monitor costs $3+3\min(t,b)$, and the enclosing alarm
+takes two more units.
+\end{lemma}
+\begin{proof}
+At a completed node return the value. At a step with budget zero return
+failure without forcing its continuation. These cases cost three units
+each. At a step with positive budget, pay three, force one continuation
+and recurse with budget reduced by one. Induction on the budget gives
+both assertions, including equality at the boundary
+(\code{Model.Log.eval_watch}).
+\end{proof}
+
+\subsection{The probability space and the complete cost}
+For a tape description $D$, the sample space $\Omega_D$ is a singleton
+for an empty tape, $\{0,1\}$ for a fair bit, a product for a pair
+and a function space $[h]\to\Omega_{D'}$ for an array of $h$ copies.
+Here $[h]$ denotes a set of $h$ indices. Induction gives
+$|\Omega_D|=2^{b(D)}$ where $b$ counts bit leaves with multiplicity.
+A uniform element of this space gives independent draws, including
+when the descriptions of the subtrees are shared. Sampling costs one
+for either leaf, the sum plus one for a pair, and $1+h(t+3)$ for an
+array with entry cost $t$. In particular the cost is at least $b(D)$.
+
+\begin{proposition}[One execution]\label{prop:run}
+For any outer program $p$ and input $x$, let $(D,P)$ be its generated
+tape description and tree. Write $g$ for the construction cost, $s$
+for sampling and $t(x,\xi)$ for the duration of $P$ on the loaded input
+and tape $\xi$. Then the cost returned by \code{run} is
+\begin{align}
+ T(x,\xi)&=g+t_{\rm in}+s+1+t(x,\xi)+t_{\rm out},\label{eq:cost}\\
+ t_{\rm in}&=9+2r(5+4n)+4n,\qquad
+ t_{\rm out}=9+3(1+n(4+6r)).\nonumber
+\end{align}
+The expectation is $2^{-b(D)}\sum_{\xi\in\Omega_D}T(x,\xi)$.
+\end{proposition}
+\begin{proof}
+A row costs $1+4n$ including the input reads. A matrix therefore costs
+$1+r(5+4n)$. Two matrices, a row of weights and six handle operations
+give the first formula. The drive operation samples $D$, pairs the
+result with the input in one step, and executes the tree. A solution
+is stored internally as $r$ slots, each empty or holding a column label.
+For each of the $n$ output positions, the readout visits all $r$ slots,
+paying six per slot for the counter test and decrement, read, tag
+selection, equality test and Boolean combination, plus one final test.
+Tabulation and nine outer operations give the second formula. When the
+basis is absent a spare pass over the size-prioritized answer keeps the
+duration constant. Addition along binds proves \eqref{eq:cost}.
+The mean now follows by counting. The decomposition
+(\code{run_cost}, \code{Twin.steps_eval}) is independent of any
+hypothesis about the solver.
+\end{proof}
+
+Most constructions below are proved first with types retained. An
+instruction carries its prescribed function as a type index. A derivation
+of \code{Build} exhibits a command, equality to the intended function,
+and a time upper bound. There is no command that takes an arbitrary
+function as executable input. Erasing types preserves both projections
+of evaluation. For an atom this follows from its fixed interpretation
+on represented values. At a branch the same Boolean selects the same
+child. At a loop one inducts on the remaining iterations, and at an
+alarm Lemma~\ref{lem:clock} transfers the equality of durations. Tape
+products and arrays transport the correspondence by bijections, so the
+equality also holds for averages. The formal statements are
+\code{Model.Cmd.schedule_eq}, \code{Twin.Program.erased} and
+\code{Twin.exact_cost}. This allows us to analyze a composition by
+charging the operations of its subprograms.

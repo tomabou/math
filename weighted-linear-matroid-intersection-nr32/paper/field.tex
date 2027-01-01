@@ -1,0 +1,480 @@
+\section{A bounded trial over an arbitrary field}\label{sec:field}
+
+The recursive solver uses random scalars even when the input field has
+only two elements.  We first quantify the guarantee needed from its
+source of randomness.  We then implement three ways to supply that source
+using fair bits and the operations of $\K$.  The same program runs in
+every characteristic.  A time limit and a final check in $\K$ apply to
+each of the three methods, including those for which the analysis gives
+no probability of success on the current input.
+
+\subsection{Specialization along an adaptive computation}
+
+An alphabet of width $\ell$ is a list $z_0,\ldots,z_{\ell-1}$ of field
+elements.  Call it distinct if the map
+\[
+   \{0,1\}^{\ell}\longrightarrow \K,\qquad
+   \epsilon\longmapsto \sum_{i<\ell}\epsilon_i z_i
+\]
+is injective.  A fresh letter then has $Q=2^\ell$ equiprobable values.
+For $s$ letters the tape costs $1+s(4\ell+4)$ and forming their values
+costs at most $1+s(100+100\ell)$ by scanning the words and adding one
+entry or zero per bit (\code{drawCode}).  The alphabet can be fixed
+throughout a run.
+
+A statement about a uniform finite tape $\Omega$ has \emph{loss at most
+$b$} if $Q$ times its number of exceptions is at most $b|\Omega|$.
+The statement we need includes both a postcondition and a bound on the
+duration of the execution producing the output.  Tape generation has
+a separate unconditional bound.  Losses add under conjunction.  They
+also add for consecutive computations on fresh tapes if, for every
+good first tape, the second computation on the resulting input has the
+stated bound.  Indeed, for tape spaces $\Omega_1,\Omega_2$, the bad pairs
+lie over either bad first tapes, with at most $|\Omega_2|$ continuations
+each, or good first tapes, with at most $b_2|\Omega_2|/Q$ bad continuations
+each.  This gives $(b_1+b_2)|\Omega_1||\Omega_2|/Q$ in total
+(\code{Usually.fiber}, \code{Jet.Gives.link}).
+
+There is a different use of a tape when several queries read overlapping
+parts of it.  For each fixed query, count bad tapes by projection to
+its coordinates, whose fibers all have the same size.  A union bound
+then applies to any fixed list of such queries.  For a search following
+a prescribed correct history one can list the queries on that history
+and charge the first deviation to a query on the list.  Conditioning on
+answers already obtained from the overlapping coordinates could change
+their distribution.
+
+\begin{lemma}[Protection and fresh specialization]\label{f:local}
+Let $C$ have $m=t+c$ rows and $m$ pairs of columns.  Retain $t$ pairs
+and call the other $c$ pairs external.  For a tuple $f$ of $t$ internal
+columns write
+\[
+ B_x(f)=\big[\, C_f \ \big|\ (C_{j,0}+x_j C_{j,1})_{j\ {\rm external}}\,\big].
+\]
+Call $f$ feasible if it can be completed to a basis by choosing one
+endpoint of each external pair.  Draw the $x_j$ independently from
+a distinct alphabet.
+\begin{enumerate}
+\item For a fixed feasible $f$, with loss at most $(1+2t^2)c$, the
+matrix $B_x(f)$ and all $B_x(f[i\gets e])$ for feasible one-column
+exchanges are nonsingular.  No infeasible tuple becomes nonsingular.
+\item Fix a feasible tuple $g$ after any preceding computation and
+draw $x$ afresh.  With loss at most $c+2tc^2+2mtc$, $B=B_x(g)$ is
+nonsingular and $M=B^{-1}C$ has both of the following properties.
+For any external $j$ and internal endpoint $e$, $M_{j,e}\ne0$ exactly
+when a completion exists with $C_e$ in place of the column of pair $j$.
+For every row $i$ one also has
+\begin{equation}\label{f:short}
+ M_{i,(j,1)}M_{j,e}\ne 0 \quad\Longrightarrow\quad M_{i,e}\ne 0 .
+\end{equation}
+Here an external row index of $M$ refers to the position occupied by
+that mixed column in $B$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Multilinearity expands a mixed determinant in determinants of pure
+completions, proving the no-creation assertion.  Now start with a pure
+completion and expose one letter at a time.  As long as a nonsingular
+completion of the unexposed part exists, fix such a witness.  Holding
+its other columns fixed, the next determinant is $d_0+x_jd_1$ with
+at least one $d_i$ nonzero.  At most one letter loses this witness.
+Summing over $c$ steps gives loss $c$.  Applying this to $f$ and at
+most $t\cdot 2t$ exchanges proves the first assertion.
+
+For the second, nonsingularity costs loss $c$.  Cramer's rule expresses
+$M_{j,e}$ as a determinant with column $j$ replaced, divided by $\det B$.
+The same argument on the remaining pairs gives loss at most $c$ for
+each of the $2tc$ tests.  For \eqref{f:short} fix all letters except
+$x_j$.  If $x,y$ agree on these fixed letters and both matrices are
+invertible, the rank-one difference of the matrices gives
+\[
+ (M_x)_{i,e}-(M_y)_{i,e}
+   =(y_j-x_j)(M_x)_{i,(j,1)}(M_y)_{j,e},
+ \qquad M_x=B_x(g)^{-1}C .
+\]
+Indeed, multiply $B_y(g)-B_x(g)$ on the left by $B_x(g)^{-1}$ and on
+the right by $M_y$.  Two violations for the same triple force $x_j=y_j$.
+Thus each of the $2mtc$ triples costs loss at most one.  This proves
+the claimed bound, also conditionally for every good prefix since the
+letters are fresh.  The two statements are \code{Flag.shield_event}
+and \code{Flag.reliable}.
+\end{proof}
+
+By Section~\ref{w:lift}, if $2c<Q$, this protection transfers the
+optimality of the reference and any tied basis back to the projected
+family.  This implication holds simultaneously for every price vector,
+including one computed from the specialization (\code{Protect.transport}).
+Hence we can use the second part for the actual returned basis without
+summing over all possible answers.
+
+\subsection{One loss budget for the full recursion}
+
+Write $\lambda(h)=\lceil\log_2(2h)\rceil$ for $h\ge1$.  In this section
+$1\le r\le n\le r^6$, the padded matrices have $m_0=n+577r$ columns,
+and the rank bound for the paired routine is $a=578r$.  The initial factors can use $a$ coordinates by zero padding the inner
+dimension after the inversion of order $r$. With $N$ here denoting
+the fixed threshold $J_0$ of Theorem~\ref{p:thin} and $D$ its exponent,
+put
+\begin{align*}
+ J&=\lambda(n)+10, & L&=N+128(128J+4),\\
+ \ell&=200(L+4), & D_0&=D+50+3\cdot100.
+\end{align*}
+We use the large-rank regime of Section~\ref{w:time}, namely
+$a\ge2^{1000}$ and $u\ge30000\cdot128J$ for
+$u=\floor{\sqrt{2^{\ceil{\log_{1024}a}}}}+1$.
+Indeed $a\le u^{20}\le 2^{30}a$ by rounding twice.  We have $m_0\le578n$, $3m_0\le2^J$,
+$J\le16\lambda(r)$ and $\ell+1\le\beta\lambda(r)$ for
+$\beta=201(N+300000)$.  In particular $2m_0<Q$.
+
+\begin{lemma}\label{f:budget}
+For either padded objective, a distinct alphabet gives a valid candidate
+with probability at least $1/2$ within a body time bound
+\[
+ T_0=C_0 n r(\lfloor\sqrt r\rfloor+1)\lambda(r)^{D_0}.
+\]
+The tape costs at most $T_0$ on every run.
+\end{lemma}
+
+\begin{proof}
+We give the loss calculation in detail because an input to a recursive
+call may depend on every earlier test.  In a projection from $m=t+c$
+pairs to $t$ pairs the loss, apart from the child, is bounded by
+\[
+  3m+(1+2t^2)c + 2(c+2tc^2+2mtc) \ \le\ 45(m+1)^3 .
+\]
+The three $m$ terms allow full mixed basis tests in obtaining the
+quotient and normalizing the factors after return.  The middle term
+protects the reference.  The last term covers the reference and returned tuples,
+both fixed before the fresh lift.  These are union bounds even when
+the tests use the same letters.  The guarded factored call has this
+loss bound and uses at most $20(m+1)(\ell+1)$ extra tape units
+(\code{Height.Local.wideCall_ok}, \code{Height.Local.wideCall_cost}).
+The dense call fits the same allowances
+(\code{Height.Local.denseCall_ok}, \code{Height.Local.denseCall_cost}).
+
+Set $x=2^{L+4}$.  Two sequences of loss bounds suffice,
+\[
+ E_d=x^{20+6d},\qquad
+ B_i=2^{44(L+4)+6i(128J+4)},\quad B_0=E_4.
+\]
+Here $E_d$ bounds the local recursion, and $B_i$ the recursion for
+instances of size at most $au^i$.  We recall how the elementary estimates
+enter these bounds.  Write $s$ for the padded search length, so
+$m\le s\le x^2$, $m\le x$ and the search depth plus four is at most
+$2x$.  One update of the minimum crossing structure costs loss at
+most $s(6m+2s)\le8x^4$ for a block of at most $s$ registrations and
+$3m$ targets.  A price adjustment uses $m$ initial updates and at most
+$m+1$ triples of further updates.  Including $4m^2$ for the restart,
+its loss is at most
+\[
+   (m+3(m+1))8x^4+4m^2\le64x^6.
+\]
+The sampling step for the weight reduction replaces the last term by
+$1+128J$, giving at most $200x^6$.
+For the large-instance digit routine of Section~\ref{sec:search}, allow
+an additional $1000(2x)^2x^4$ per move.  Multiplying by the bounds for digits
+and moves gives
+\[
+ 120x^2\cdot 21x\big(64x^6+1000(2x)^2x^4\big)
+ \le 11000000x^9\le E_0 .
+\]
+The last inequality follows already from $x\ge16$.  The dense and
+compact versions have per-digit bounds $128s^4$ and $512s^4$,
+respectively, so either contributes at most $120x^2\cdot512x^8\le E_0$.
+These estimates and the projection bound fit in $E_0$
+(\code{Tiers.digit_fail}, \code{Local.digit_fail}, \code{Scale.survey}
+and \code{Scale.digit}).
+
+For $m\ge1$ and $0\le k\le m$ the round limit at parameter $h$ is
+$R_h=\lfloor 2mh/(k+1)\rfloor+1$.  Thus
+$R_h(k+1)\le2m(h+1)$ and $R_h\le 2^{3(h+4)}$ when $3m\le2^h$.
+This applies to $h=L$ and $h=128J$.  In a local round the opening
+uses at most $2E_d$ and the two closing calls use at most $E_d$ and
+$2E_d$, including their projections.  In a round at the larger scale,
+allow $2B_i$ for each of the opening and the adaptive call, $B_i$ for
+the digit call, and five further allowances of $B_i$ for the auxiliary
+operations including restoration.  The bounds close by
+\[
+ R_L\,5E_d\le E_{d+1},\qquad
+ R_{128J}\,16B_i\le B_{i+1}.
+\]
+In both inequalities the round estimate uses at most half the increment
+in the exponent.  Three dense levels use $E_3$, and the additional
+compact level uses $E_4=B_0$.  The sums count only the first failure along
+a computation with an otherwise good prefix.
+
+The inequality $u^{20}\ge a$ gives $m_0\le578r^6\le au^{100}$.
+The outermost paired solve therefore has loss at most $B_{100}$.
+Its time on good tapes and its unconditional tape cost are each at most
+$m_0(C\lambda(r))^{D_0}u^{30}$ by the recursive bounds.  Since
+$u^{30}=O(r(\lfloor\sqrt r\rfloor+1))$, two such calls fit in $T_0$
+after adjusting $C_0$.
+
+To initialize the factors for padded matrices $A,B$, the solver needs
+$A\operatorname{diag}(v)B^{\mathsf T}$ nonsingular for independent
+letters $v$.  Its determinant, up to sign, is the determinant of
+\[
+ \begin{pmatrix} I & B^{\mathsf T}\\ A\operatorname{diag}(v)&0 \end{pmatrix}.
+\]
+For each of the first $m_0$ columns write the column as
+$\binom{e_j}{0}+v_j\binom{0}{A_j}$ in block notation.
+Take $\binom{0}{A_j}$ on the common identity indices and
+$\binom{e_j}{0}$ elsewhere.  Expanding along the latter leaves the two
+identity minors, so the pure completion is nonsingular.  Initialization
+therefore costs loss at most $m_0$.
+The block products and elimination use the preceding matrix bounds
+and fit in $T_0$ as well.  The first paired solve at tolerance zero
+returns an optimal choice.  The second uses this choice as reference,
+again at zero tolerance, to obtain prices certifying precisely that
+choice (\code{Split.twice_ok}).  The total loss is at most
+\[
+ b=m_0+2B_{100},\qquad
+ B_{100}\le 2^{56(L+4)},\qquad 2b\le 2^{200(L+4)}=Q .
+\]
+Indeed $600(128J+4)\le12(L+4)$ and $m_0\le2^J$.
+This is the joint guarantee in \code{Resources.uniform_candidate}
+and \code{Epilogue.half}.
+\end{proof}
+
+\subsection{Obtaining enough letters without knowing the field}
+
+Let $q$ be the first prime greater than $\ell$.  Bertrand's postulate
+gives $q\le2\ell$.  Searching this interval by trial division takes
+polynomial time in $\ell$ and depends only on the dimensions.  For one
+objective, the program tries the following three methods in order,
+returning on the first acceptance.
+\begin{enumerate}
+\item Form $1,2,4,\ldots,2^{\ell-1}$ by doubling in $\K$.
+\item Read the $2rm_0$ entries of the two padded matrices.  Sum a random
+subset, using one independent bit per entry, and call its sum $y$.
+Put $z=2$ if $y(y-1)(y+1)=0$ and $z=y$ otherwise.
+Use $1,z,\ldots,z^{\ell-1}$. This costs just one extra zero test
+and a constant number of field operations (\code{Uniform.nudgeCode}).
+\item Generate $q$ independent strings of $3q$ fair bits.  Interpret
+them in $\K$ by doubling and adding to obtain $a_i$. Use the
+coefficients
+\[
+       c_i=\begin{cases}
+            a_i,&1+1=0\text{ in }\K,\\
+            4a_i+2,&1+1\ne0\text{ in }\K
+           \end{cases}
+\]
+in the relation
+\begin{equation}\label{f:relation}
+  X^q=\sum_{i=0}^{q-1}c_iX^i .
+\end{equation}
+Use length-$q$ coordinate arrays with this relation and take the first
+$\ell$ coordinate vectors as the alphabet.
+\end{enumerate}
+The first two preparations cost $O(\ell+1)$ and $O(rm_0+\ell+1)$,
+respectively.  The third uses $3q^2$ bits.  It builds the powers of
+two once by $3q$ doublings and then forms the $q$ coefficients by
+scanning the words. The additional test and affine map take constant
+work per coefficient (\code{Uniform.adjustCode}). The program never
+needs the value of the characteristic. The purpose of the map is to
+make every relation irreducible over $\mathbb Q$, even when this
+method is reached only after two unsuccessful attempts.
+
+\begin{lemma}\label{f:alphabet}
+For every padded input, one of the methods produces a distinct alphabet
+with probability at least $1/(4q)$, allowing in the third case a field
+extension of a subfield containing the matrix entries.
+\end{lemma}
+
+\begin{proof}
+In characteristic zero or characteristic $p\ge Q$, the first alphabet
+works since the integers from $0$ to $Q-1$ have distinct images.
+
+In prime characteristic $p<Q$, consider the fixed field
+\[
+ S=\{v\in\K:v^{p^{\ell!}}=v\}.
+\]
+This is a finite subfield, being the fixed set of an endomorphism and
+a set of roots of a nonzero polynomial.  Its degree $h$ over
+$\mathbb F_p$ divides $\ell!$, since Frobenius has order $h$ on $S$.
+No computation with $\ell!$ is performed.  If any matrix entry lies
+outside $S$, pair the possible subsets in method 2 by toggling this
+entry.  At most one sum in each pair belongs to $S$. For $y\notin S$
+we have $z=y$, since $0,1,-1$ belong to every subfield.
+The elements $y^{p^i}$ for $0\le i<\ell$ are then distinct. Otherwise
+injectivity of Frobenius would give a period between $1$ and $\ell$,
+hence a period dividing $\ell!$.  Apply these $\ell$ Frobenius powers
+to a putative collision of binary sums of $1,y,\ldots,y^{\ell-1}$.
+The resulting Vandermonde matrix is nonsingular, proving that the bit
+vectors agree.  This argument also covers transcendental entries.
+
+Suppose now that all entries belong to $S$.  Every element of
+$\mathbb F_{p^q}\setminus\mathbb F_p$ has degree $q$ over $\mathbb F_p$,
+since $q$ is prime.  Its monic minimal polynomial specifies a coefficient
+vector in \eqref{f:relation}, and a vector accounts for at most $q$
+such elements.  There are at least $(p^q-p)/q\ge p^q/(2q)$ good vectors
+over $\mathbb F_p$. On the prime field the map $a_i\mapsto c_i$ is
+a permutation. It is the identity for $p=2$, and its slope is a unit
+otherwise. Hence the same number of raw residue vectors lead to a good
+relation (\code{Uniform.sealEquiv}). For $H=2^{3q}$, each residue has at least
+$\lfloor H/p\rfloor$ representatives in $[0,H)$.  Consequently the
+probability of a good relation is at least
+\[
+ \frac{p^q}{2q}\left(\frac{\lfloor H/p\rfloor}{H}\right)^q
+ \ \ge\ \frac{(1-p/H)^q}{2q}
+ \ \ge\ \frac{1-qp/H}{2q}\ \ge\ \frac1{4q},
+\]
+where $2qp\le H$ follows from $p<2^\ell$ and $\ell<q$.
+Since $q$ is coprime to $h\mid\ell!$, the $p^h$-power map still has
+orbit length $q$ on a root.  Thus the relation is irreducible over
+$S$.  In the resulting extension $E/S$ the powers of a root up to
+degree $q-1$ form a basis and the proposed alphabet is distinct.
+The corresponding counts and extension argument are
+\code{many_guides}, \code{enough_tickets} and \code{Uniform.generator}.
+\end{proof}
+
+\subsection{Simulation with the same branch decisions and time limits}
+
+The third method operates on arrays over $\K$ even when the chosen
+polynomial factors over $\K$.  Let $P_c$ be the companion matrix with
+ones just below the diagonal and last column $(c_i)_{i<q}$.  Embed
+a scalar as its multiple of the first unit vector $e_0$.  Addition,
+subtraction and zero testing scan individual coordinates.  To multiply
+by $v$, form
+\[
+  A_v=[\,v,\ P_cv,\ \ldots,\ P_c^{q-1}v\,]
+\]
+and apply $A_v$ to the other argument.  Use $A_v^{-1}e_0$ for the
+reciprocal, taking the zero matrix on singular input.  Over $S$ for
+a good relation, $P_c$ represents multiplication by the root, so
+$A_v$ represents multiplication by the field element with coordinates
+$v$.  This also implements the zero convention for inversion.
+
+Each matrix-vector product uses $q$ dot products of length $q$.
+The $q$ successive steps and the transpose to arrange the columns
+require $O((q+1)^3)$ elementary operations.  The program bounds,
+including the array and control costs, allow $300(q+1)^6$ for $A_v$,
+$500(q+1)^6$ for multiplication, and
+$2000(q+1)^6+T_{\rm elim}(q)$ for inversion by the square elimination
+routine.  In particular a common strict upper bound for each simulated
+primitive including argument routing is $U=C_1(\ell+1)^7\ge4$,
+by the elimination bound and $q\le2\ell$.
+
+An internal time limit can change which branch the computation takes.
+We scale the clock of Lemma~\ref{lem:clock} exactly to preserve each
+such decision.
+
+\begin{lemma}\label{f:clocks}
+With correct scalar operations of duration less than $U$, a command of
+duration $s$ has a simulation of duration exactly $Ps$, where
+$P=20(U+1)^2$.  It preserves the result, including outcomes of internal
+time limits.
+\end{lemma}
+
+\begin{proof}
+Put $v=U-1$.  For a scalar routine of duration $d\le v$, probe it with
+each limit $k<v$, retaining the original input after each probe.  On
+success execute $3(v-1-k)+1$ extra copy steps.  The probe costs
+\[
+  8+3\min(d,k)+{\bf 1}_{d\le k}\big(3(v-1-k)+1\big).
+\]
+Finally run the routine once to obtain its output.  As $d$ increases
+to $d+1$ for $d<v$, the probes with $k>d$ cost three more each and
+the final run costs one more.  The probe with $k=d$ loses exactly
+$3(v-1-d)+1$ steps.  The total is therefore constant, bounded at $d=v$
+by $v(8+3v)+v\le20(v+1)^2$.  A primitive costing $j\ge1$ can be padded
+by copies to $Pj-2$ since $20(v+1)^2+2\le P$.
+
+For the structural induction, the simulated command takes the companion
+matrix as an extra parameter and includes two wrapper steps.
+In a sequence, removing the two inner wrappers pays for retaining the
+parameter by projection and pairing and for the outer wrapper.
+Each control overhead of $b$ steps is supplemented by $b(P-1)$
+steps, including the necessary argument rearrangements.  For instance
+each loop iteration has three overhead steps, so an iteration whose
+body costs $d$ now costs $Pd+3+3(P-1)=P(d+3)$.  The same tests and
+therefore the same iterations are executed.  A time limit $f$ becomes
+$Pf$, preserving the comparison and giving duration
+\[
+ 5+5(P-1)+3\min(Ps,Pf)=P(5+3\min(s,f)).
+\]
+All padding uses executed commands.  This is the induction of
+\code{Cmd.thread_run}, using \code{Cmd.uniform_run} for primitives.
+\end{proof}
+
+There is a typing detail in the formalization.  The candidate syntax
+takes a field as a parameter.  To give the carrier $\K^q$ such a type,
+\code{Uniform.shell} transports a field structure along a bijection,
+using a finite extension when $\K$ is finite and $|\K^q|=|\K|$ when
+$\K$ is infinite.  Every scalar instruction is replaced by the explicit
+array code before execution.  The proof that the translated programs
+agree (\code{roll_paired}) takes arbitrary auxiliary field structures
+on the two carriers.  In particular, the algorithm computes neither
+the bijection nor any operation of the transported structure.
+
+When the input belongs to $S$, the array program in $\K$ is the image
+of the one in $S$ under coordinatewise inclusion.  This follows by
+induction on commands, since arithmetic commutes with the embedding,
+zero tests are reflected, and the same real comparisons are made.  The
+tapes correspond bijectively, with identical execution times.  Thus
+Lemma~\ref{f:clocks} need only be applied over $S$ with a good relation.
+The output consists of discrete choices and real prices.  Determinants
+of matrices over $S$ vanish in $E$ exactly when they vanish in $S$,
+and the same holds under $S\hookrightarrow\K$.  Hence feasibility
+and the exchange tests certifying the prices transfer from $E$ to $\K$
+(\code{roll_embedded}).  In particular the argument requires no embedding
+of $E$ in $\K$.
+
+\subsection{Checking the proposals and sharing the padding}
+
+\begin{proposition}[One trial]\label{f:trial}
+In the dimension regime of Lemma~\ref{f:budget}, one trial returns a
+correct answer for both objectives or declares failure.  Its cost on
+every tape is $O(nr^{3/2}\lambda(r)^{D_0+14})$.  The probability of
+returning an answer is at least $1/M$, where
+\[
+ M=2(8q)^2\le512\beta^2\lambda(r)^2 .
+\]
+\end{proposition}
+
+\begin{proof}
+For each method impose the same cap on the computation preparing the
+alphabet and running the candidate routine,
+\[
+ F=10000(m_0+1)(r+1)\big(U+1+(\ell+1)^2\big)+PT_0 .
+\]
+In the third method, forming the companion matrix and its coefficients
+costs at most $2000(q+1)^2$.  The alphabet and conversion of the two
+tables use at most $600(m_0+1)(r+1)(q+1)^2(\ell+1)$ by filling the
+coordinate arrays.  Both costs and the constant overhead fit in the
+first term by $q\le2\ell$ and the choice of $C_1$.  For a
+good relation the second term pays for the simulated candidate by
+Lemma~\ref{f:clocks}.  The other methods fit directly.  Generating
+the alphabet tape and the candidate tape costs at most $F$ each.  A timeout
+declares failure.  Otherwise decode and check the proposal in $\K$.
+If $V$ bounds the cost of decoding and checking, the bound per method is
+\[
+ F+(F+15+3F+V)+8=5F+23+V .
+\]
+This includes generating the tapes and the full time-limit overhead.
+Taking the first acceptance among three methods costs at most three
+times this amount plus $40$.  This estimate even pays for the tapes
+of skipped methods.  The verifier uses the original field matrix
+bounds, so $V=O(T_0)$.  Two objectives, padding and output assembly
+satisfy the claimed bound since $P=O(\lambda(r)^{14})$.
+The checker is sound for arbitrary proposals, including outputs from a
+reducible relation, a colliding alphabet or a failed recursive invariant.
+
+Fix a padding mask satisfying \code{Dummy.Hits}, so each nonzero
+row hits a strict majority of the groups.  A valid certificate now passes the check.
+Conditional on a good alphabet, the independent candidate tape succeeds
+within the cap with probability at least $1/2$.  In the three cases
+of Lemma~\ref{f:alphabet}, the respective lower bounds for acceptance
+of one objective are $1/2$, $1/4$ and $1/(8q)$.  An earlier acceptance
+already suffices.  This proves the uniform lower bound $1/(8q)$ for
+each objective (\code{single_success}).
+
+Use one mask for both objectives and independent remaining tapes.
+For each good mask the two success fractions multiply.  By the padding
+estimate the good masks have mass at least $15/16$, for which $1/2$
+suffices.  Averaging over the shared mask gives at least
+$\tfrac12(1/(8q))^2$.  Finally $q\le2\ell\le2\beta\lambda(r)$.
+The joint estimates are \code{both_safe}, \code{both_success} and
+\code{Resources.oneBound}.
+\end{proof}

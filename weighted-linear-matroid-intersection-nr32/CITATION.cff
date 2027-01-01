@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: Please cite the paper and specify the exact revision of the Lean sources used.
+title: A Strongly Polynomial Las Vegas Algorithm for Weighted Linear Matroid Intersection over Arbitrary
+  Fields
+authors:
+- family-names: Matoya
+  given-names: Kazuki
+  orcid: https://orcid.org/0009-0003-6714-827X
+type: software
+version: 2.0.0
+keywords:
+- weighted matroid intersection
+- linear matroids
+- strongly polynomial algorithms
+- Las Vegas algorithms
+- Lean
+- formal verification
+preferred-citation:
+  type: unpublished
+  title: A Strongly Polynomial Las Vegas Algorithm for Weighted Linear Matroid Intersection over Arbitrary
+    Fields
+  authors:
+  - family-names: Matoya
+    given-names: Kazuki
+    orcid: https://orcid.org/0009-0003-6714-827X
+  year: 2026
+  url: https://hexagonmath.org/2612.05444
+  notes: Hexagon preprint 2612.05444. Lean source revision d7cf401f7be6f7259050771471047ce02cb5deed.
+repository-code: https://github.com/tomabou/WMI_strong_nr32

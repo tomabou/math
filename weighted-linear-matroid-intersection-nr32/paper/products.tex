@@ -1,0 +1,597 @@
+\section{From tensor identities to costed matrix algorithms}\label{sec:products}
+
+Write $[m,n,w]$ for the product of an $m\times n$ and an $n\times w$
+matrix, with sizes local to this section. For fixed shapes a strict
+exponent gap pays for all linear operations in a recursive algorithm.
+For the largest arrays even a small fixed power loss would change the
+final bound, so we need a second construction.
+
+\subsection{Fixed shapes and column elimination}
+
+\begin{lemma}[Fixed shapes]\label{p:fixed}
+Over every field the cost of $[u^a,u^c,u^b]$ for $u\ge 1$ is $O(u^s)$
+for each row of the following table.
+\[
+\begin{array}{rrrrr}
+\toprule
+a& b& c& U(a,b,c)& s\\ \midrule
+2&2&2&9/2&5\\
+1000&1000&1000&2250&2251\\
+10&6&6&169/10&18\\
+6&10&6&169/10&18\\
+10&10&6&121/6&21\\
+20&12&12&169/5&35\\
+12&20&12&169/5&35\\
+20&20&12&121/3&41\\
+\bottomrule
+\end{array}
+\]
+\end{lemma}
+
+\begin{proof}
+We use the integral witness theorem of the tensor-exponent
+development~\cite{OAI}, imported as \code{Integral.witness}.
+For the positive exponents here, cyclically permute $(a,b,c)$ to
+$(\alpha,\beta,\gamma)$ with a smallest exponent last. The threshold is
+\[
+ U=\alpha+\beta+
+ \frac{\max\{(\alpha+\beta)\gamma-\alpha\beta,0\}^2}
+ {4\alpha\beta\gamma}.
+\]
+For $s>U$ the theorem supplies a fixed integer $t\ge 2$ and an exact
+integral bilinear formula with $d<t^s$ multiplications for dimensions
+at least $[t^a,t^c,t^b]$. Restriction to these dimensions is by zero
+extension. An integer coefficient can be implemented with a fixed number
+of additions and subtractions. The identity specializes to every
+characteristic.
+
+Use the formula on blocks, preserving left-to-right order in each
+product. At level $h+1$ the two input block areas and the output block
+area are $t^{(a+c)h},t^{(b+c)h},t^{(a+b)h}$. For each cell of each
+linear combination there are constantly many reads, arithmetic and
+index operations, and one write. The number of combinations depends
+only on the fixed formula. With $G=t^s$ this gives
+$T_{h+1}\le dT_h+C G^h$.
+Induction gives $T_h\le C' G^h$ for
+$C'\ge\max\{T_0,C/(G-d)\}$. Taking $h=\lceil\log_t u\rceil$ and
+padding and cropping cell by cell costs $O(u^s)$ in total.
+The witnesses and their recursion are separated in \code{MM.seed},
+\code{MM.shapes}, \code{Spine.supply} and \code{MM.Family.ofScale}.
+\end{proof}
+
+For example, taking $u=2^{\lceil\log_{1024}r\rceil}$ gives
+$r\le u^{10}\le 1024r$. The three rows with largest exponent $10$ cost
+$O(r^{9/5}), O(r^{9/5}), O(r^{21/10})$, respectively. An outer
+dimension $n\ge r$ can be divided into at most $2n/r$ strips of
+width at most $r$. Transposing, copying and joining strips visit
+each stored cell a constant number of times.
+
+\begin{lemma}[Ordered elimination]\label{p:elim}
+Suppose a square product of side $q\le 2r$ costs at most $Lq^2$,
+where $r\ge1$. For $A$ of size $m\times n$ with $m,n\le r$, one
+can compute an $n\times m$ matrix $B$ with $ABA=A$ and $BA$
+upper triangular. For each $i$, either row $i$ of $B$ vanishes or
+column $i$ of $BA$ is the $i$th unit vector. The cost is at most
+\[
+ (1000+4(4000+24L))(\lceil\log_2 r\rceil+1)r^2.
+\]
+\end{lemma}
+
+\begin{proof}
+Call the triangular and row conditions properness. Start with $B=0$
+and put $P=BA$, $S=A-ABA$. If $E$ is proper for $S$, append it by
+setting $B'=B+(I-BA)E(I-AB)$. Expansion gives
+\[
+ B'A=P+ES-PES,\qquad A-AB'A=S-SES.
+\]
+The first expression is upper triangular. Unit columns of $P$ have
+zero residual and persist. A unit column of $ES$ is a unit column
+of $B'A$ since the two $P$ terms cancel there. At any remaining
+index both rows of $B,E$ vanish and so does the row of $B'$.
+
+Pad to a square of side $2^{\lceil\log_2 r\rceil}$. Visit the
+quadrants of the current residual in the order top left, bottom
+left, top right, bottom right. For quadrant $(i,j)$ recursively
+compute the answer $E_{ji}$ for $S_{ij}$ and extend by zeros to $E$
+in the transposed position. This is proper for $S$. Indeed the
+only possible nonzero block row of $ES$ is $j$, the earlier block
+columns there are already clear, and its diagonal block is the
+recursive product $E_{ji}S_{ij}$. The update changes $S_{ab}$ to
+$S_{ab}-S_{aj}E_{ji}S_{ib}$. It clears $S_{ij}$ by recursion and
+preserves every previously cleared quadrant, since either $S_{aj}$
+or $S_{ib}$ then vanishes. At side one use the reciprocal with zero
+sent to zero. Trimming preserves all the stated conditions by the
+zero padding.
+
+Each visit uses two products for the residual and four for the
+append operation. Forming the blocks, embedding, subtracting,
+adding and writing the result take a bounded number of cell
+operations per position. The four visits together have nonrecursive
+cost at most $(4000+24L)q^2$ at side $q$, including loop overhead.
+The four children of side $q/2$ have total squared side $q^2$.
+Summing over levels and allowing $1000r^2$ for padding and trimming
+gives the claim (\code{Gauss.sweep_full}, \code{Gauss.eliminate}).
+\end{proof}
+
+The indices with $(BA)_{ii}\ne0$ are precisely the greedy column
+basis in the given order, obtainable by one more padded product
+and a scan of its diagonal. Applying $B$ proves their independence,
+and $A=A(BA)$ expresses each omitted column in terms of earlier
+selected columns. Thus every prefix has the correct rank. For a
+nonsingular square matrix this also proves $B=A^{-1}$.
+
+\subsection{The thin products needed by the search}
+
+\begin{theorem}[Two orientations]\label{p:thin}
+There are constants $D,J_0$ such that if $J\ge J_0$ and
+\[
+  1\le m,n\le 2^J,\qquad w\ge1,\qquad
+  w^{200}\le m^{93},\qquad w^2\le n,
+\]
+then each of $[m,n,w]$ and $[m,w,n]$ has a common field program
+of cost at most $J^Dmn$. The programs take an additional alphabet
+of $\ell\ge 2J$ field elements. Correctness requires that all its
+subset sums be distinct. The cost bound holds on every alphabet.
+\end{theorem}
+
+The formal statement is \code{Design.generated_products} with
+interface \code{Weave.JointFast}. Section~\ref{sec:field} supplies
+the alphabet. For $m,n>1$ the hypotheses imply
+$\log_m w+\log_n w\le 193/200$. This lies within the range of
+Tunc's theorem~\cite[Theorem~3]{Tunc} giving circuits of
+$O(mn\log(2w))$ gates with fixed integer scalings and free copying.
+Here we adapt the tensor construction to include the cost of
+generating coefficients, finding addresses and moving data. We
+keep the map on the largest array sparse in layers, then arrange
+for many uses of the other two maps to share a single set of
+generated tables.
+
+\begin{lemma}[Small formulas]\label{p:small}
+There are fixed positive integers $a,b,c,E$ with
+\[
+ 93(a+1)\le 200c,\qquad b+1\le 2c
+\]
+and a bounded search of cost $2^{O(h)}$ at each sufficiently large
+height $h$. Given $h$ alphabet elements with distinct subset sums,
+it obtains integers $x,y,z,H$ satisfying
+\[
+ z=2^{ch}\le\min(x,y),\qquad x\le 2^{ah},\qquad y\le 2^{bh},
+ \qquad xy\le H\le h^E xy.
+\]
+It also obtains maps $U,V,W$, padded to $H\times H$, satisfying
+\begin{equation}\label{p:id}
+ \sum_{\rho<H}U_{\rho,iy+j} V_{\rho,j'z+k} W_{\rho,i'z+k'}
+ =\delta_{ii'}\delta_{jj'}\delta_{kk'}
+\end{equation}
+for all zero-based indices in the corresponding ranges. The map
+$U$ is given as a product of $h^E$ layers of at most $H$ nonzero
+entries each.
+\end{lemma}
+
+We prove Lemma~\ref{p:small} in the next four subsections.
+
+\subsection{Generated substitutions and separation of blocks}
+
+Use $X,Y,Z$ for the three arguments of a trilinear form. Write
+$A(s),B(s),C(s)$ for equality of two indices of length $s$ on
+$XY,XZ,YZ$, respectively, with a singleton on the unused argument.
+Let $D(s)$ impose equality of all three. Juxtaposition denotes tensor
+product and powers denote tensor powers. Thus \eqref{p:id} is the
+substitution $D(H)\to B(x)A(y)C(z)$. A substitution $P\to Q$ means
+that applying three linear maps to the arguments of $Q$ and evaluating
+$P$ gives $Q$.
+
+We track two properties of substitutions at height $h$. First, their
+dimensions are $2^{O(h)}$ and their entries are generated by fixed
+expressions with bounded loops and finitely many integer parameters
+of size $2^{O(h)}$. We eliminate these parameters below. Second, on
+$X$ the target dimension is at most the source dimension. The map
+uses polynomially many layers in $h$, and the
+sum of rows, columns, and nonzeros over its layers is
+at most the source dimension times a polynomial in $h$. Composition
+concatenates the layers. For tensor products apply one map at a time
+on disjoint slices. A layer's cost is multiplied by the current
+dimension of the other factor, at most that factor's source size.
+Thus normalized costs add. In particular, powering a fixed substitution
+uses one sequence of layers per digit. Coordinate permutations have
+one nonzero per row. Digit tuples use quotient and remainder, and
+a filtered list is indexed by counting preceding admissible tuples.
+These operations have bounded loops even when repeated for every
+entry (\code{Efficient.kr}, \code{repeat_step}).
+
+Put $\mathcal H(v)=D(v)A(v)B(v)C(v)$. For fixed tensors write
+$P\Rightarrow Q$ if for every integer $e\ge1$ there are positive
+$v=2^{O(h)}$, $f=h^{O(1)}$, $u^e\le 2^h$ and generated substitutions
+as above for all sufficiently large $h$,
+\begin{equation}\label{p:arrow}
+ P^h D(f)C(u)\mathcal H(v)\ \longrightarrow\ Q^h\mathcal H(v).
+\end{equation}
+For composition or tensor product use $2e$ in each component.
+One can cancel a common $A(s)$, $B(s)$, $C(s)$ or $D(s)$ from an
+arrow by adjoining identities on the other three factors and absorbing
+$\mathcal H(s^h)$ into $\mathcal H(v)$. An equality index can always
+be shortened by restriction. Interchanging $Y,Z$ preserves the
+conditions, since it fixes $C$ and exchanges $A,B$.
+
+\begin{lemma}[Separation]\label{p:split}
+Suppose a generated fixed-size substitution from $U_0$ produces a tensor product
+of two arrays of blocks with a common argument, either $X$ or $Y$.
+On the other two arguments each array has $q$ row and column labels,
+with types $0,1$ assigned to the labels. A diagonal block is $P$ or
+$Q$ according to type, and types are complementary in the second
+array. Off the diagonal a nonzero requires strictly larger row type
+than column type. Put $V_0=PQ$ and $M=q^2$. Assume the intermediate
+$X$ dimension lies between the $X$ dimensions of $V_0 E(M)$ and
+$U_0$, where $E=C$ for common $X$ and $E=B$ for common $Y$.
+Then $U_0\Rightarrow V_0 E(M)$.
+\end{lemma}
+
+\begin{proof}
+Take $h$ copies and retain label words from a largest class by number
+of type-one positions in the first array. Use the same class in
+the second array. Distinct retained words cannot have a nonzero
+cross term, by strict increase at every differing position. The pairs
+of words give $L$ sectors, $M^h/(h+1)^2\le L\le M^h$, each containing
+$V_0^h$ after permuting digits. Their common argument may still mix.
+
+Set $\zeta=2h+2$, $p=e(M+1)$, $A_0=\zeta^p$,
+$k=\lceil\log_{A_0} M^h\rceil$, $u=\zeta^k$. Use
+$B_0=A_0/\zeta$ for common $X$, and $B_0=A_0\zeta$ for common $Y$.
+Assign distinct $k$-digit base-$A_0$ words to the sectors. Tensor
+with $k$ ordinary convolutions of lengths $A_0,B_0$ computed by
+evaluation and interpolation at $A_0+B_0$ points per digit. On the
+common argument use the sector word $x$, on the row use a base-$B_0$
+word $y$, and on the column use $x'+v'$ digitwise, where $x'$ is
+the row and column sector and $v'$ is another base-$B_0$ word.
+A nonzero requires $x+y=x'+v'$ digitwise. Multiply the respective
+variables by powers of an indeterminate with exponents summed over
+digits, given in each digit by
+\[
+ x_i^2,\qquad (x'_i)^2+2x'_iy_i,\qquad
+ L_0-2x'_i(x'_i+v'_i),\qquad L_0=3(A_0+B_0)^2.
+\]
+The total exponent on surviving terms is
+$kL_0+\sum_i(x_i-x'_i)^2$. Extracting degree $kL_0$ therefore forces
+$x=x'$ and $y=v'$. The exponent calculation is in the integers,
+so the argument applies also in characteristic two. Interpolation
+uses at most $3kL_0+1$ points. All grids have polynomial size in $h$
+and can be drawn from the $2^h$ distinct subset sums. Products of
+linear factors and reciprocals of differences generate the Lagrange
+coefficients. This proves the extraction of $D(L)V_0^h E(B_0^k)$.
+
+For large $h$, $k\le h$, $(1+1/\zeta)^k\le 2$ and
+$u^{e(M+1)}=A_0^k\le A_0 M^h\le 2^{(M+1)h}$. With common $X$,
+the convolution rank is at most $2A_0 M^h$ and $B_0^ku\ge M^h$.
+Use $C(u)$ in \eqref{p:arrow} to reach $C(M^h)$. With common $Y$,
+the rank is at most $2A_0 M^h u$ and $B_0^k\ge M^h u$. The extra
+$B(u)C(u)$ restricts to $D(u)$ by equating the two indices on $Z$.
+In both cases $D(L)D((h+1)^2)$ supplies $D(M^h)$. This restores
+the diagonal factor borrowed from $\mathcal H$ for the convolution,
+up to the polynomial factor $2A_0$ covered by $f$. The interpolation
+copies also cost only a polynomial factor. Each convolution digit
+acts through polynomial-size layers, and the extraction maps each
+target coordinate to a single source coordinate per interpolation
+point. The dimension hypothesis thus gives the required bound on
+$X$. These steps implement \code{Design.arrow_split}.
+\end{proof}
+
+\subsection{Polynomial identities and the choice of aspect ratio}
+
+For this subsection $a,b,d$ denote degrees. Define
+\[
+ F(a,b)=\sum_{i=0}^a\sum_{p=0}^b X_iY_{i+p}Z_p,\qquad
+ G(a,b)=F(a,b)^{\rm flip},
+\]
+where flip exchanges $Y,Z$. Let $O,M$ denote $F,G$ with $X,Y$
+exchanged, respectively. Put
+\[
+ R_{ab}=O(a,b)M(a,a+b),\qquad
+ L_{ab}=O(a,b)M(b,a+b)^{\rm flip}.
+\]
+Flipping $R_{ba}$ gives $L_{ab}$. We derive the starting and
+transition identities used in \code{Cycle.schedule}.
+
+\paragraph{Starting identity.}
+Write $s=a+b+1$. At $2s$ distinct interpolation points $\theta_j$,
+let $\lambda_{v,j}$ be coefficient $v$ of the $j$th Lagrange
+polynomial and $\lambda_{*,j}=\lambda_{2s-1,j}\ne0$. In summand $j$
+take coefficient $\theta_j^i$ on $X_i$. On two blocks of $Y_v$ take
+$\lambda_{v,j}$ and $\lambda_{*,j}\theta_j^v$, and on two blocks of
+$Z_p$ take $\theta_j^p$ and $\lambda_{p,j}/\lambda_{*,j}$. The
+diagonal blocks are $F(a,b)$ and $G(a,a+b)$ by reconstruction of
+monomials. The lower left vanishes since $v+i+p\le 2s-2$ there.
+Pair two copies with complementary types, exchanging $X,Y$ so that
+$Y$ is common. The $X$ dimension is $(2s)^2$ throughout.
+Lemma~\ref{p:split} and its flipped version give
+\[
+ D((2s)^2)\Rightarrow R_{ab} B(4),\qquad
+ D((2s)^2)\Rightarrow L_{ab} A(4).
+\]
+
+\paragraph{A telescoping change of variables.}
+Set $l=a+b+d+2$. Start with $l$ copies of $F(a,b+1)$ sharing $X$.
+In rows $Y_{j,k}$ and columns $Z_{j,k}$, $0\le j<l$, substitute
+linear forms with the following coefficients. Ordinary target
+labels have $0\le i\le l$ and a prime denotes the one additional
+block. Brackets denote indicators.
+\[
+\begin{array}{c@{\quad}l}
+\toprule
+\text{target variable}&\text{coefficient in the corresponding source variable}\\
+\midrule
+Y_{i,v}&[j+k=i+v]\,([i+v<a+b+1]-[j<i])\\
+Y'_v&[j+k+v+1=l]\\
+Z_{i,p}&[j=i][k=p]-[j+1=i][k=p+1]\\
+Z'_p&[j+p=a+d][k=b+1]\\
+\bottomrule
+\end{array}
+\]
+Here $v,p$ run through the row and column degrees of $F(a,b)$
+on ordinary blocks and $G(a,d)$ on the additional block.
+For $X_tZ_{i,p}$ take the difference of rows $(i,t+p)$ and
+$(i-1,t+p+1)$, missing rows counted as zero. Both have the same
+index sum. The difference of the two step functions selects
+precisely $Y_{i,t+p}$. At $i=0,l$ the cutoff in the first line
+gives the same result. Primed rows cancel, with no endpoint term
+since $t+p+v+1<l$ for $v\le d$. For $X_tZ'_p$ the primed row
+condition becomes $p=t+v$. We have obtained $l+1$ copies of
+$F(a,b)$ and one of $G(a,d)$ on the diagonal, with a zero lower
+left block.
+
+Pair this with the construction interchanging $b,d$ and flipping
+$Y,Z$. Apply Lemma~\ref{p:split} with $q=l+2$. For common $X$
+the result is
+\[
+ F(a,b+1)G(a,d+1)C(l^2)
+ \ \Rightarrow\ F(a,b)G(a,d)C((l+2)^2).
+\]
+For $d=a+b$ one can also exchange $X,Y$ throughout, replacing
+$F,G,C$ by $O,M,B$. Indeed the new row lengths of the two diagonal
+types coincide, both $a+b+1$, so the dimension condition holds
+with equality. Since $l=2s$ in this case, cancel $B(4)$ to get
+\[
+ R_{a,b+1} B(s^2)\Rightarrow R_{ab} B((s+1)^2),\qquad
+ L_{a+1,b} A(s^2)\Rightarrow L_{ab} A((s+1)^2).
+\]
+For common $X$ use $F(v,b)G(v,a)=M(a,v)M(b,v)^{\rm flip}$,
+by symmetry of addition. With $v=a+b+k$ repeat the common-$X$
+step $k$ times, reducing both degrees from $a+k,b+k$ to $a,b$.
+The intermediate $C$ factors cancel. Adjoining the two unchanged
+$O$ factors gives, for $s'=v+1$,
+\begin{equation}\label{p:exchange}
+ L_{a,b+k}R_{a+k,b}C((2s'-k)^2)
+ \Rightarrow L_{a+k,b}R_{a,b+k}C((2s'+k)^2).
+\end{equation}
+
+\paragraph{Accumulating the gains.}
+Fix positive integers $t,r$, put $h_0=t+r$, and define
+\[
+ T_j=(L_{jt,jr}^t R_{jt,jr}^r)^{h_0},\qquad
+ F_j=A((jh_0+1)^{2th_0})B((jh_0+1)^{2rh_0})C((j+1)^{2tr}).
+\]
+We show $T_{j+1}F_j\Rightarrow T_jF_{j+1}$. For
+$m=h_0,h_0-1,\ldots,0$ put
+$b_r(i,m)=\min(i,m)+\max(m-i-r,0)$ and take $h_0$ copies of
+\[
+ \prod_{i=1}^t L_{jt+b_r(i,m),\,jr+m-b_r(i,m)}
+ \ \prod_{i=1}^r R_{jt+m-b_t(i,m),\,jr+b_t(i,m)}.
+\]
+The endpoints give $T_{j+1},T_j$. From $m+1$ to $m$, first shrink
+every factor. Since $b_r(i+1,m+1)=b_r(i,m)+1$, the index ranges
+now begin at zero and end at $t-1,r-1$. With $s=jh_0+m+1$ the
+$A,B$ lengths change from $s^{2th_0},s^{2rh_0}$ to
+$(s+1)^{2th_0},(s+1)^{2rh_0}$. Apply \eqref{p:exchange} to the
+two index-zero factors in each copy to replace them by the missing
+last factors. The gap is $k=\min(t,m)-\max(0,m-r)$ and the gain in
+$C$ is at least
+\[
+ \left(\frac{2s+k}{2s-k}\right)^{2h_0}
+ \ge (1+1/s)^{2kh_0}\ge ((j+2)/(j+1))^{2k}.
+\]
+The first inequality follows by multiplying the successive ratios
+of $(2s+i)/(2s-i)$ from $i=0$ to $i=k$. Each ratio is
+$1+4s/((2s-i-1)(2s+i))\ge 1+1/s$ for $0\le i<k$.
+The second uses $s\le(j+1)h_0$ and Bernoulli's inequality.
+Ratios here are implemented by cross multiplication, restriction
+and cancellation of equality indices. Summing $k$ over $m$ gives
+$tr$, since $k$ counts pairs $1\le i\le t$, $0\le j'<r$ with
+$i+j'=m$. Thus the lengths telescope as claimed. Since
+$T_0=F_0=1$, induction and cancellation give $T_j\Rightarrow F_j$.
+Combining with the starting identities yields
+\begin{equation}\label{p:sched}
+ D(x_0y_0)\Rightarrow B(x_0)A(y_0)C((j+1)^{2tr}),\quad
+ x_0=S^{2rh_0},\quad y_0=S^{2th_0},\quad S=2(jh_0+1).
+\end{equation}
+
+\subsection{Supplying the auxiliary factors}
+
+Apply \eqref{p:arrow} to \eqref{p:sched} with $e=1$.
+Reuse the same $\mathcal H(v)$ for $g$ successive applications,
+where $g$ is a fixed positive integer large enough that $v\le 2^{gh}$.
+Write $k=gh$. The input now requires $C(u^g)$ with $u^g\le2^k$
+and $D(f^g)$ with $f^g$ polynomial in $h$. The auxiliary factor
+$\mathcal H(v)$ still needs to be produced from diagonal tensors.
+
+\begin{lemma}\label{p:primer}
+At all large $k$ there is a generated substitution
+\[
+ D(r')\to B(i)A(j')C(2^{2k}),\qquad
+ ij'\le r'\le k^{O(1)}ij',\qquad r'\le 2^{120k}.
+\]
+\end{lemma}
+
+\begin{proof}
+Take $n=40k$, $m=32k$,
+$i=\lfloor 2^m/(2n+1)\rfloor$, $j'=\binom nm2^m$, $r'=5^n$.
+The terms $\binom ns4^s$ sum to $5^n$ and are largest at $s=m$ by
+the consecutive ratio $4(n-s)/(s+1)$. Thus
+$ij'\le r'\le 2(n+1)(2n+1)ij'$.
+
+For every $m$-subset $S$ of the $n$ positions we need every one of
+$i$ row colors represented among subsets of $S$, and every one of
+$2^{2k}$ column colors among $4k$-subsets of the complement of $S$.
+Use a global coloring in each case. For a palette of size $q$ each
+neighborhood contains at least $(2n+1)q$ choices, by the definition
+of $i$ or by $\binom{8k}{4k}\ge 2^{8k}/(8k+1)$. With independent
+uniform colors the expected number of missing pairs of a neighborhood
+and a color is at most $2^n q\exp(-(2n+1))<1$. Assign colors
+successively, minimizing the conditional expectation, which is
+the sum over still missing pairs of $(1-1/q)^b$ for $b$ unassigned
+choices in that neighborhood. The average over the $q$ possible
+next colors equals the current value, so the final integer count
+is zero. These comparisons use the real arithmetic of the weight
+sort in every characteristic. Each step costs a polynomial in $2^n$
+by scanning neighborhoods, choices and colors and multiplying the
+factors individually. This deterministically yields both colorings.
+
+Use the following sum of five products, in which $*$ denotes absence
+of a sign, and signs and bits are in $\{0,1\}$.
+\begin{align*}
+ &-X_*(Y_{00}+Y_{10})(Z_{00}+Z_{10})
+    +(X_*+X_{00})(Y_{00}+Y_{*0})Z_{00}\\
+ &\quad +(X_*+X_{10})Y_{10}(Z_{00}-Z_{01})
+    +(X_*+X_{01})(Y_{00}-Y_{*1})Z_{10}\\
+ &\quad +(X_*+X_{11})(Y_{10}+Y_{*1})(Z_{10}+Z_{01}).
+\end{align*}
+Take its $n$th tensor power. The inner index is a signed $m$-set.
+On $X$ encode its signs and, on that support, the bits of a chosen
+subset of the requested row color. On $Y$ encode its signs and the
+bits of a $4k$-subset in the complement, chosen to have the requested
+column color. On $Z$ keep exactly those bit pairs whose second word
+has weight $4k$, and assign the two colors of the words as output
+indices.
+
+To verify the restriction, expansion at one position shows that a
+sign on $Y$ requires one on $X$. Both signed supports have size $m$,
+so they coincide. Given equal supports, the signs agree and a one
+in the bit of $Y$ requires a one in the second bit of $Z$. Again
+the two weights are equal. With these matches the first bit of $Z$
+must be the bit on $X$ (zero at $*$), and the coefficient is one.
+Conversely the prescribed matches always have coefficient one,
+since the bit on $Y$ vanishes on the signed support. Hence the
+restricted product has precisely the desired coefficients. The $X$
+map selects distinct words and the five-term maps act one digit
+at a time. These give the layer bound as well as the generated
+entries (\code{Primer.supply}).
+\end{proof}
+
+Restrict the last $C$ in Lemma~\ref{p:primer} to $C(u^gv)$.
+Use $D(v^3)C(v)\to\mathcal H(v)$ by dropping one equality on each
+of two diagonal factors. After the $g$ applications release
+$\mathcal H(v)\to B(v)A(v^2)$ by specializing $C(v)$ to a singleton
+and turning $D(v)$ into $A(v)$. The resulting lengths and rank are
+\[
+ x=x_0^k vi,\qquad y=y_0^k v^2j',\qquad z=(j+1)^{2trk},\qquad
+ H_0=(x_0y_0)^k f^g v^3r'.
+\]
+Thus $xy\le H_0\le h^{O(1)}xy$. Choose $t=7$, $r=8$,
+$j=2^p-1$ with $p=5000$. Since $2^p\le S\le 2^{p+5}$,
+the exponents
+\[
+ a=(240(p+5)+122)g,\qquad b=(210(p+5)+122)g,\qquad c=112pg
+\]
+give the claimed bounds on $x,y,z$. Direct substitution gives
+$93(a+1)\le200c$ and $b+1\le2c$ (\code{Design.tune}).
+
+\subsection{Finding and validating a formula}
+
+\begin{proof}[Completion of the proof of Lemma~\ref{p:small}]
+Let $e(h)$ be a polynomial bound on both the number and the
+normalized cost of the $X$ layers. Set $H=(e(h)+1)H_0$, increasing $e$ to an integer
+bound as needed. Pad the layers to square matrices of side $H$
+with zeros. Their original dimensions and individual nonzero
+counts are at most $H$ by the cost invariant. Pad the other two
+maps to the same side, and insert identity layers so that there
+are $h^E$ layers, for a fixed $E$ large enough also to give
+$H\le h^Exy$. This yields \eqref{p:id}.
+
+Each table entry is specified by a fixed expression. For composition
+the expression for a dense entry is a bounded sum of products.
+For a sequence of sparse layers it chooses a layer by its position.
+For powers it uses the digit position and equality tests on the
+unchanged digits. Sector membership is tested by counting types,
+and numbering and inverting the list of sectors can both be done
+by bounded scans. Grids use subset sums in binary index order, and
+the color tables use conditional expectations. These operations use
+tables of side $N=2^{O(h)}$ and loops of fixed nesting depth, even
+when the number of digits grows. Structural induction bounds the
+cost by a polynomial in $N$, since each tabulation or iteration
+executes its body at most $N$ times.
+
+The expression may still contain a fixed number $b_0$ of integer
+parameters, for example intermediate lengths. Choose $N$ a sufficiently
+large fixed exponential in $h$ so that every intended assignment is
+below $N$. Try the at most $N^{b_0}$ assignments by nested loops.
+The test first checks all dimension and padding constraints and
+counts nonzeros by a scan of each layer. It then composes the layers
+by ordinary scalar triple loops and checks \eqref{p:id} for every
+six-tuple of indices, summing over $\rho$ for each tuple. Composing
+at most $N$ layers costs $O(N^4)$ per evaluation of the composite
+matrix. There are at most $N^7$ summands to check, so even
+recomputing this matrix per summand takes polynomial time in $N$.
+All trial loops have explicit bounds independent of the correctness
+of the trial values. The intended assignment passes on a good
+alphabet. Keeping a passing output therefore suffices, regardless
+of which assignment produced it. This is the role of
+\code{Auditor.code}, \code{Expr.lock} and \code{Capsule.builder}.
+The full search still costs $2^{O(h)}$.
+\end{proof}
+
+\subsection{Amortizing generation and applying the maps}
+
+\begin{proof}[Proof of Theorem~\ref{p:thin}]
+Choose fixed positive $d,T$ so that for $h\ge T$ the preceding
+construction applies and its search cost plus $N+N^2+N^3$ is at
+most $q=2^{dh}$. Set
+\[
+ h=T+\left\lceil\frac{\log_2 w}{cd}\right\rceil,\qquad
+ i=q+\lfloor m/x^d\rfloor,\qquad j=q+\lfloor n/y^d\rfloor.
+\]
+Now $h\le 2J$ for large $J$, so a prefix of the alphabet suffices.
+We have $z^d\ge w$, $x^di\ge m$ and $y^dj\ge n$. Also
+\[
+ x^d q\le 2^{(a+1)dh}
+ \le 2^{(a+1)d(T+1)}w^{(a+1)/c}=O(m),
+\]
+by $93(a+1)\le200c$ and $w^{200}\le m^{93}$. Similarly
+$y^dq=O(n)$ by $b+1\le 2c$ and $w^2\le n$.
+Hence $x^di=O(m)$ and $y^dj=O(n)$. Fix an a priori array bound
+$P=C(2J)^{Ed}mn$ with $C$ large enough that
+\[
+ H^dij\le h^{Ed}(x^di)(y^dj)\le P.
+\]
+
+Tensor the formula $d$ times and combine with ordinary multiplication
+of an $i\times j$ matrix by a vector. After padding, this gives
+$[x^di,y^dj,z^d]$. Apply $U^{\otimes d}$ to each of the $ij$
+large slices, $V^{\otimes d}$ to each of the $j$ right slices,
+multiply corresponding coordinates and sum over the $j$ index,
+then apply $(W^{\otimes d})^{\mathsf T}$ to each of the $i$ output
+slices. For $[m,w,n]$ exchange the roles of $X,Z$ in
+\eqref{p:id} and transpose the second matrix. This encodes with
+$W,V$ and decodes with the transposed $U$ layers in reverse order.
+It uses the same coefficient tables.
+
+To see the price, a sparse layer applied to one digit costs
+$O(H^dij)$, since there are $H^{d-1}ij$ vectors of length $H$
+to transform and at most $H$ nonzeros in the
+whole layer. A dense map costs $O(H^{d+1}j)$ or $O(H^{d+1}i)$
+per digit. Both are $O(P)$ because $H\le N\le q\le i,j$.
+Scanning each layer and its transpose yields row lists shared
+across slices. Each slice uses a base address and a stride computed
+from the digit position in $O(d)$ steps. Pointwise products and
+additions take $O(P)$ scalar operations.
+
+More explicitly, one application to $P$ padded positions with
+total row-list length $L$ costs at most $1+50P+103L$ in
+\code{Power.tasksMeter}, including addressed reads. The program
+stops this traversal at $1+153P$ with a default result on overrun.
+The compiled bound is $12+459P$ in \code{Power.tasksCode}.
+The counts above give $L\le P$ for each valid application, so this
+guard cannot change the answer on a good alphabet. Search, list
+construction, input and output scans and the $O(d(h^E+1))$ layer
+applications together cost a polynomial in $J$ times $mn$, absorbed
+by $J^Dmn$ for large $J$ (\code{Factory.price_bound}). The separate
+program-generation result \code{Setup.Offer.catalog} constructs
+both orientations uniformly from the dimensions.
+\end{proof}
