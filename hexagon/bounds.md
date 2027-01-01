@@ -80,7 +80,7 @@ Notation is local to each paper. The models count different operations. Read the
 
 [Theorem 1 and verification scope](../weighted-matching/paper/RECORD.md) · [`GM.main`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/weighted-matching/GeneralMatching/Main.lean#L37)
 
-### [Pfaffian Recognition is in P](../pfaffian-recognition/)
+### [Finding Pfaffian Orientations in Polynomial Time](../pfaffian-recognition/)
 
 | Question | Result |
 |---|---|
@@ -89,7 +89,7 @@ Notation is local to each paper. The models count different operations. Read the
 | Randomness and guarantee | Deterministic decision and construction |
 | Worst-case work | Polynomial bit complexity. At most $m+2$ equations over the two-element field suffice |
 
-[Theorem 1 and verification scope](../pfaffian-recognition/paper/RECORD.md) · [`Pfaffian.pfaffian_recognition_in_p`](https://github.com/tomabou/math/blob/d429ab3d066fa6e728d1dc455765de7f82f8cbc1/pfaffian-recognition/PfaffianRecognition/Main.lean#L120)
+[Theorem 1 and verification scope](../pfaffian-recognition/paper/RECORD.md) · [`Pfaffian.pfaffian_recognition_in_p`](https://github.com/tomabou/math/blob/8b56052b7c97f34f34882b74042a18db7626b1a9/pfaffian-recognition/PfaffianRecognition/Main.lean#L120)
 
 ## Matroid parity
 

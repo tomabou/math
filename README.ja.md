@@ -8,7 +8,7 @@
 
 グラフから入るなら[重み付き二部マッチング](weighted-bipartite-matching/paper/main.pdf)、行列から入るなら[記号行列のランク](edmonds-2r/paper/main.pdf)がおすすめです。[論文の読み方](hexagon/README.ja.md)では、各手法の前提と保証を比較できます。
 
-[Hexagon に掲載した15本](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e)、[NR53 の原稿](weighted-linear-matroid-parity-nr53/paper/README.md)、[Pfaffian 認識の原稿](pfaffian-recognition/README.ja.md)を、それぞれの Lean 4 による形式証明とともに収録しています。プロジェクト名から概要を、論文番号から Hexagon の版履歴を開けます。PDF と TeX はリポジトリ内の原稿です。
+[Hexagon に掲載した15本](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e)、[NR53 の原稿](weighted-linear-matroid-parity-nr53/paper/README.md)、[Pfaffian 向きの構成に関する原稿](pfaffian-recognition/README.ja.md)を、それぞれの Lean 4 による形式証明とともに収録しています。プロジェクト名から概要を、論文番号から Hexagon の版履歴を開けます。PDF と TeX はリポジトリ内の原稿です。
 
 ## 重み付きマッチングとマトロイド交差
 
@@ -21,7 +21,7 @@
 | [2612.05444](https://hexagonmath.org/2612.05444) | [任意の体上の重み付き線形マトロイド交差](weighted-linear-matroid-intersection-nr32/README.ja.md) | [PDF](weighted-linear-matroid-intersection-nr32/paper/main.pdf) · [TeX](weighted-linear-matroid-intersection-nr32/paper/main.tex) · [記録](weighted-linear-matroid-intersection-nr32/paper/RECORD.md) | — | [案内](weighted-linear-matroid-intersection-nr32/docs/audit.md) |
 | [2612.04675](https://hexagonmath.org/2612.04675) | [重み付き線形デルタマトロイド交差の決定的解法](weighted-linear-delta-matroid-intersection/README.ja.md) | [PDF](weighted-linear-delta-matroid-intersection/paper/paper.pdf) · [TeX](weighted-linear-delta-matroid-intersection/paper/paper.tex) · [記録](weighted-linear-delta-matroid-intersection/paper/RECORD.md) | — | [案内](weighted-linear-delta-matroid-intersection/VERIFICATION.md) |
 | [2612.09200](https://hexagonmath.org/2612.09200) | [乱択法による線形デルタマトロイド交差の解の復元](deltamatroid-intersection/README.ja.md) | [PDF](deltamatroid-intersection/paper/main.pdf) · [TeX](deltamatroid-intersection/paper/main.tex) · [記録](deltamatroid-intersection/paper/RECORD.md) | — | [案内](deltamatroid-intersection/VERIFICATION.md) |
-| 原稿 | [一般グラフの Pfaffian 認識](pfaffian-recognition/README.ja.md) | [PDF](pfaffian-recognition/paper/main.pdf) · [TeX](pfaffian-recognition/paper/main.tex) · [記録](pfaffian-recognition/paper/RECORD.md) | [PDF](pfaffian-recognition/paper/main-ja.pdf) · [TeX](pfaffian-recognition/paper/main-ja.tex) | [案内](pfaffian-recognition/docs/Verification.md) |
+| 原稿 | [Pfaffian 向きを多項式時間で求める](pfaffian-recognition/README.ja.md) | [PDF](pfaffian-recognition/paper/main.pdf) · [TeX](pfaffian-recognition/paper/main.tex) · [記録](pfaffian-recognition/paper/RECORD.md) | [PDF](pfaffian-recognition/paper/main-ja.pdf) · [TeX](pfaffian-recognition/paper/main-ja.tex) | [案内](pfaffian-recognition/docs/Verification.md) |
 
 ## マトロイドパリティ
 
