@@ -1,0 +1,12 @@
+$  lake env lean -DautoImplicit=false AllAxioms15.lean
+NR15 | 8135 modules | 142556 declarations | 62920 theorems | [propext, Classical.choice, Quot.sound]
+NR53 | 3269 modules | 79356 declarations | 48347 theorems | [propext, Classical.choice, Quot.sound]
+UMP | 978 modules | 23508 declarations | 14849 theorems | [propext, Classical.choice, Quot.sound]
+OAI | 189 modules | 7597 declarations | 5508 theorems | [propext, Classical.choice, Quot.sound]
+Elementary15 | 7 modules | 191 declarations | 48 theorems | [propext, Classical.choice, Quot.sound]
+Scope15 | 1 modules | 31 declarations | 24 theorems | [propext, Classical.choice, Quot.sound]
+NaturalLog15 | 1 modules | 10 declarations | 9 theorems | [propext, Classical.choice, Quot.sound]
+Independence15 | 1 modules | 4 declarations | 4 theorems | [propext, Classical.choice, Quot.sound]
+Verified source paths against checks15/proof-inputs.sha256, including all 8135 NR15 modules
+exit 0 elapsed 42.7 s
+

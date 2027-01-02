@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Please cite the paper and specify the revision or proof-input manifest used."
+type: software
+title: 'Weighted Linear Matroid Parity in Deterministic $\widetilde{O}_{\varepsilon}(nr^{3/2+\varepsilon}\log(2+W))$ Time'
+authors:
+  - family-names: Matoya
+    given-names: Kazuki
+    orcid: https://orcid.org/0009-0003-6714-827X
+version: "0.1.0"
+repository-code: https://github.com/tomabou/math
+url: https://github.com/tomabou/math/tree/main/weighted-linear-matroid-parity-nr15
+keywords:
+  - weighted linear matroid parity
+  - combinatorial optimization
+  - scaling algorithms
+  - Lean 4
+  - formal verification
+preferred-citation:
+  type: unpublished
+  title: 'Weighted Linear Matroid Parity in Deterministic $\widetilde{O}_{\varepsilon}(nr^{3/2+\varepsilon}\log(2+W))$ Time'
+  authors:
+    - family-names: Matoya
+      given-names: Kazuki
+      orcid: https://orcid.org/0009-0003-6714-827X
+  url: https://github.com/tomabou/math/tree/main/weighted-linear-matroid-parity-nr15/paper
+  notes: "Proof-input manifest SHA-256 5957d057d24dfa648df1ef58b83b4f8026066931c1fb6a67bb33cfba2a43725a."

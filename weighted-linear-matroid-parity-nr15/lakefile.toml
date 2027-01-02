@@ -1,0 +1,29 @@
+name = "weighted-parity-nr53"
+version = "0.1.0"
+defaultTargets = ["NR15", "Elementary15"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "d13f23b723b8a846827a245b89c10fc7d3f11612"
+
+[[lean_lib]]
+name = "NR53"
+
+[[lean_lib]]
+name = "OAI"
+leanOptions = { autoImplicit = false, warningAsError = false }
+
+[[lean_lib]]
+name = "UMP"
+leanOptions = { autoImplicit = true, warningAsError = false }
+
+[[lean_lib]]
+name = "NR15"
+
+[[lean_lib]]
+name = "Elementary15"
+roots = ["Elementary15", "Scope15", "NaturalLog15", "Independence15"]

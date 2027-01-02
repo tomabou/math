@@ -1,0 +1,86 @@
+import NR15.Flag.SailAnchor
+import NR15.Flag.VesselLocalized
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+noncomputable section
+namespace NR15.Flag.Aux.Sail
+open NR53 NR53.Phys NR53.Phys.Bands NR53.Front NR15.Run
+open NR15.Tier Finset Module NR15.Flag.Numerical NR15.Flag.Ordered
+open scoped Classical
+variable {F : Type} [Field F] [DecidableEq F]
+    {N K J m n t i j k l h r o L S R : ℕ}
+    {x : Cabinet F} {p : Level.Sound N x}
+    {q q₀ q₁ : Fold.Slot x}
+    {s : Fin N → ℤ} {ξ : Mem ℕ} {E : Pullback F N}
+    {d : Bool} {ι : Type} {T : ι → ℝ}
+open Ridge
+
+variable {M : Fold.Panel F} {z : Mem Card} {σ τ : Mem ℕ}
+    {t₀ : Fold.Slot x → ℕ} {pick : Fold.Slot x → Fin N}
+    {code : Epoch.Codes} {P Q : Mix.Reg F N}
+    {Y : Fin N → Fin N → F} {b : ℕ}
+
+local notation "work₀" => (Prod.mk (Ridge.index x) q.val)
+
+
+local notation "chart₀" => (((Ridge.index x),σ,τ,code) : Chart F)
+
+
+
+variable {u : Agenda F}
+    {B' : Mem (Mix.Reg F N)} {v : Survey F}
+    {Y₀ : Fin N → Fin N → F}
+local notation "packet₀" => ((u,plan work₀) : Survey F)
+
+
+open NR53.Phys.Drain NR53.Skew NR53.Wedge.Recover
+variable {U : Type} {job : Reprice.Task U N} {f : Fin m → U} {pay : Fin m → ℤ}
+    {A : Matrix (Fin N) (Fin N) F} {V : Publication F N (Fin m)}
+    {Z : TagTree.Array} {W : Fold.Slot x → ℕ} {δ : ℝ}
+    (r₀ : Profile M x job f)
+    (dye : Paint x s) (grows : Growing N x 0) (calendar : Begins x A job f pay s V 0)
+    (leaves : Identifies M Z m)
+    (wide : max N m ≤ code.1)
+    (age : Clock p t₀ b)
+    (stamp : ∀ q : Fold.Slot x, σ q.val = t₀ q)
+    (focus : ∀ q : Fold.Slot x, τ q.val = (pick q).val)
+    (worth : ∀ q : Fold.Slot x, Bottom.Worth p q (pick q))
+    (lower : ∀ u, under p q u → ∀ a : Fold.Slot x, Fold.Child p u a → rank p a < rank p q →
+      Available x V s (Fold.top a) (Fold.hub p a) (z a.val)
+        Z (Zone.endAt code.1 (address code.1 p t₀ a)) (W a))
+    (key : ∀ i : Fin N, ξ i.val = Zone.physical code.1 i.val)
+    (rem : Ramp.Remote code.1 (rank p q) ξ Q)
+local notation "agenda₀" => ((chart₀,M,z,ξ,Level.count x) : Agenda F)
+
+
+include r₀ dye grows calendar leaves wide age worth lower
+
+theorem local_dock (a : Fold.Slot x) (w : under p q a)
+    (raw : ∀ u (j : Fin N), j ∈ Fold.Core p a → Beam.want s u j →
+      ∃ v, Q u (Epoch.raw code j.val) v)
+    (supply : ∀ r, Fold.Child p a r → rank p r < rank p q →
+      ∀ u i, i ∈ Bundle.pool (z r.val).1 u → ∃ v, Q u i v) :
+    Bottom.stocked Q (sailing M z (heading code p t₀ pick a) a) := by
+  have e := grows (Fold.bot a) (Nat.zero_le _) (Fold.hub r₀.sound a)
+    (Fold.wide (Fold.depth r₀.sound a) le_rfl)
+  obtain ⟨U,H,u,D,R,y,h,P,T,z₁,q₁,h₁⟩ := calendar _ (Nat.zero_le _) ⟨_,e⟩
+  have y₁ := h₁.same (Fold.in_core.mp (Fold.bottom r₀.sound a))
+  have c : Bottom r₀.sound a A job f pay V T z₁ q₁ (R.ofAxis (Fold.hub r₀.sound a)) :=
+    ⟨h₁,y₁,by rw [y₁];exact e⟩
+  obtain ⟨j,b',t⟩ := Bottom.elect r₀ c (worth a)
+  let w₀ := heading code p t₀ pick a
+  let n := Wharf.beginAt w₀
+  have b₁ : max N m ≤ n := wide.trans (address_high p a t₀ code.1)
+  have h : Wharf.center w₀ = Bottom.name j := congrArg Fin.val t.symm
+  have inputs (u : Fold.Slot x) (f₀ : Fold.Child p a u) (k₀ : rank p u < rank p a) :
+      Available x V s (Fold.top u) (Fold.hub p u) (z u.val) Z n (W u) := by
+    have z' := lower a w _ f₀ (k₀.trans_eq w.2.1.symm)
+    have j : address code.1 p t₀ a ≤ n := by
+      change _ ≤ Zone.openAt code.1 (address code.1 p t₀ a)
+      unfold Zone.openAt Zone.start Zone.mark;omega
+    exact z'.grow (fun _ _ => rfl)
+      ((age.before ((le_max_left N m).trans wide) (age.earlier f₀)).trans j) le_rfl
+  exact Bottom.supplied_inside r₀ dye leaves b₁ c b' h inputs raw
+    (fun u h₁ g => supply u h₁ (g.trans_eq w.2.1.symm))
+
+end NR15.Flag.Aux.Sail

@@ -1,0 +1,50 @@
+import NR15.Flag.OrderedCert
+
+/-! Heavy readings can be chosen to be the actual coordinate
+dual to each heavy endpoint on the local atlas. -/
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+noncomputable section
+namespace NR15.Flag.Ordered
+open NR53 NR53.Wedge NR53.Skew Module NR15.Tier.Tree Finset
+open scoped Classical
+variable {F N C H J : Type} [Field F] [DecidableEq N] [Fintype N] [Fintype C] [Fintype H]
+  {o : C → H} {stem : H → N} {v : C → N → F}
+  {start : Dual F (N → F)} {hub : N} {arm : J → N → F}
+  {A : Wedge.Form F (N → F)} {U W : Submodule F (N → F)}
+  {i j k : J} {x y z : N → F} {b : F} {p : H} {order : J → ℕ}
+open Pf.Tag.Setting NR53.Wedge.Recover NR15.Root.Tags
+variable {s : N → ℤ} {r t u : ℤ} {Y : Channel F N} {a : Choice o}
+
+variable {E G L : Set N}
+open Submodule
+
+
+structure Coordinate (l : Legs A start hub o stem v arm) : Prop where
+  hub : ∀ i, l.read i (axis F hub) = 0
+  stem : ∀ i k, l.read i (axis F (stem (o k))) = 0
+  wing : ∀ i k, l.read i (v k) = 0
+
+namespace Segment
+variable (h : Segment o stem v hub arm s E G)
+include h
+
+theorem coordinates
+    (p : Wedge.Priced 0 s 0 t start start) (c : Compatible 0 s A A) :
+    ∃ l : Legs A start hub o stem v arm, Coordinate l ∧ ∀ r,
+      Color l (zone F (shaded E s r)) (mask F (shaded E s r)) := by
+  choose f z q g u w d using h.color_read
+  let l : Legs A start hub o stem v arm :=
+    ⟨f,u,w,fun i j a => Heavy.project _ _ _ _ _ _ (z i) (Heavy.kills (q i) (g i) a)⟩
+
+  refine ⟨l,⟨z,q,g⟩,fun r => ⟨fun _ => on_zone,fun i n => ?_,fun i => d i r,?_⟩⟩
+  · exact shade_off (h.colors i) (h.local_arm i) n
+  intro i a
+  let b := Heavy.update A start hub (used stem v a) (arm i)
+  by_cases e : b ∈ zone F (shaded E s r)
+  · exact Or.inl (on_zone.mp e)
+  exact Or.inr (shade_off (heavy_grade h.paints a (h.colors i) p c)
+    (h.local_output i a) e)
+
+end Segment
+end NR15.Flag.Ordered

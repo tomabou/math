@@ -1,0 +1,14 @@
+Unweighted linear matroid parity (UMP)
+Author: Kazuki Matoya
+Source archive: unweighted-linear-matroid-parity-unit-cost-lean.zip
+Archive SHA-256: 5da34b4de9518b111008412c8e6e01f00e7876632f0bdfaf168d58cfad7ac842
+Related project: https://github.com/tomabou/linear_matroid_parity_nr32
+
+This repository includes the 978 UMP source modules needed by NR53.
+Kazuki Matoya has confirmed authorization to distribute these files as
+part of this repository. This notice supersedes the local verification
+notice in the original NR53 archive. No separate license is granted here.
+
+The bundled snapshot is identified by checks/proof-inputs.sha256. Some
+files differ from the related public project. Use the included files to
+reproduce this proof. The weighted program uses NR53.Code and NR53.Flow.

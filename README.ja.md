@@ -8,7 +8,7 @@
 
 グラフから入るなら[重み付き二部マッチング](weighted-bipartite-matching/paper/main.pdf)、行列から入るなら[記号行列のランク](edmonds-2r/paper/main.pdf)がおすすめです。[論文の読み方](hexagon/README.ja.md)では、各手法の前提と保証を比較できます。
 
-[Kazuki Matoya](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e) の論文19本を、それぞれの Lean 4 による形式証明とともに収録しています。プロジェクト名から概要を、論文番号から Hexagon の版履歴を開けます。PDF と TeX はリポジトリ内の原稿です。
+[Kazuki Matoya](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e) の論文20本を、それぞれの Lean 4 による形式証明とともに収録しています。プロジェクト名から概要を、論文番号から Hexagon の版履歴を開けます。PDF と TeX はリポジトリ内の原稿です。
 
 ## 重み付きマッチングとマトロイド交差
 
@@ -28,7 +28,7 @@
 
 | 番号 | プロジェクト | 英語版 | 日本語版 | Lean 4 |
 |---|---|---|---|---|
-| 原稿 | [最短偶数長単純有向閉路](shortest-even-directed-cycle/README.ja.md) | [PDF](shortest-even-directed-cycle/paper/main.pdf) · [TeX](shortest-even-directed-cycle/paper/main.tex) | [PDF](shortest-even-directed-cycle/paper/main-ja.pdf) · [TeX](shortest-even-directed-cycle/paper/main-ja.tex) · [図解](shortest-even-directed-cycle/paper/guide-ja.pdf) | [案内](shortest-even-directed-cycle/docs/Verification.md) |
+| [2701.01213](https://hexagonmath.org/2701.01213) | [最短偶数長単純有向閉路](shortest-even-directed-cycle/README.ja.md) | [PDF](shortest-even-directed-cycle/paper/main.pdf) · [TeX](shortest-even-directed-cycle/paper/main.tex) | [PDF](shortest-even-directed-cycle/paper/main-ja.pdf) · [TeX](shortest-even-directed-cycle/paper/main-ja.tex) · [図解](shortest-even-directed-cycle/paper/guide-ja.pdf) | [案内](shortest-even-directed-cycle/docs/Verification.md) |
 
 ## マトロイドパリティ
 
@@ -38,6 +38,7 @@
 | [2612.10384](https://hexagonmath.org/2612.10384) | [グラフィックマトロイドパリティ](graphic-matroid-parity/README.ja.md) | [PDF](graphic-matroid-parity/paper/paper.pdf) · [TeX](graphic-matroid-parity/paper/paper.tex) · [記録](graphic-matroid-parity/paper/RECORD.md) | — | [案内](graphic-matroid-parity/VERIFICATION.md) |
 | [2612.13268](https://hexagonmath.org/2612.13268) | [列ペアからなる最小重み基底](weighted-linear-matroid-parity/README.ja.md) | [PDF](weighted-linear-matroid-parity/paper/main.pdf) · [TeX](weighted-linear-matroid-parity/paper/main.tex) · [記録](weighted-linear-matroid-parity/paper/RECORD.md) | [PDF](weighted-linear-matroid-parity/paper/main-ja.pdf) · [TeX](weighted-linear-matroid-parity/paper/main-ja.tex) | [案内](weighted-linear-matroid-parity/docs/VERIFICATION.ja.md) |
 | [2701.00763](https://hexagonmath.org/2701.00763) | [線形独立な列ペア集合の総重み最大化](weighted-linear-matroid-parity-nr53/README.ja.md) | [PDF](weighted-linear-matroid-parity-nr53/paper/main.pdf) · [TeX](weighted-linear-matroid-parity-nr53/paper/main.tex) · [原稿案内](weighted-linear-matroid-parity-nr53/paper/README.md) | [PDF](weighted-linear-matroid-parity-nr53/paper/main-ja.pdf) · [TeX](weighted-linear-matroid-parity-nr53/paper/main-ja.tex) | [案内](weighted-linear-matroid-parity-nr53/VERIFICATION.md) |
+| NR15 | [重み付き線形マトロイドパリティの行数指数を $3/2+\varepsilon$ に改善](weighted-linear-matroid-parity-nr15/README.ja.md) | [PDF](weighted-linear-matroid-parity-nr15/paper/main.pdf) · [TeX](weighted-linear-matroid-parity-nr15/paper/main.tex) · [原稿案内](weighted-linear-matroid-parity-nr15/paper/README.md) | [PDF](weighted-linear-matroid-parity-nr15/paper/main-ja.pdf) · [TeX](weighted-linear-matroid-parity-nr15/paper/main-ja.tex) | [案内](weighted-linear-matroid-parity-nr15/VERIFICATION.md) |
 
 ## 記号ランクと行列式
 

@@ -1,0 +1,3 @@
+* text eol=lf
+lakefile.toml -text
+*.pdf binary

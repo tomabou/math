@@ -1,0 +1,4 @@
+$  lake env leanchecker --fresh -v Elementary15
+replaying Elementary15 with --fresh
+exit 0 elapsed 2875.9 s
+

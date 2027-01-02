@@ -93,7 +93,7 @@ Notation is local to each paper. The models count different operations. Read the
 
 ## Directed graphs
 
-### [A Deterministic Polynomial-Time Algorithm for the Shortest Even Directed Cycle](../shortest-even-directed-cycle/)
+### [2701.01213](https://hexagonmath.org/2701.01213) · [A Deterministic Polynomial-Time Algorithm for the Shortest Even Directed Cycle](../shortest-even-directed-cycle/)
 
 **Input and output.** Given an n × n Boolean adjacency matrix, the algorithm returns the edge set of a shortest simple even directed cycle as a Boolean matrix, or the all-false matrix if none exists.
 
@@ -145,7 +145,7 @@ Notation is local to each paper. The models count different operations. Read the
 
 [Theorem 1.1 and verification scope](../weighted-linear-matroid-parity/paper/RECORD.md) · [`WeightedLinearMatroidParity.timeBound`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/Lean/PortEpochWeightedParityMain.lean#L9)
 
-### [2701.00763](https://hexagonmath.org/2701.00763) · [NR53](../weighted-linear-matroid-parity-nr53/) · Maximum-Weight Independent Pairs with Integer Weights
+### [2701.00763](https://hexagonmath.org/2701.00763) · Maximum-Weight Independent Pairs with Integer Weights
 
 | Question | Result |
 |---|---|
@@ -158,6 +158,20 @@ Notation is local to each paper. The models count different operations. Read the
 | Bit lengths and space | The bound counts operations. It gives no bit-complexity or word RAM bound |
 
 [Theorem and model](../weighted-linear-matroid-parity-nr53/README.md#the-theorem) · [Verification](../weighted-linear-matroid-parity-nr53/VERIFICATION.md) · [`NR53.weighted_linear_matroid_parity`](https://github.com/tomabou/math/blob/cb518560cf3931b19baabdc307563e84492b56a8/weighted-linear-matroid-parity-nr53/NR53/Main.lean#L32)
+
+### [NR15](../weighted-linear-matroid-parity-nr15/) · Weighted Linear Matroid Parity with Row Exponent $3/2+\varepsilon$
+
+| Question | Result |
+|---|---|
+| Input representation | An $r\times n$ matrix with $n=2p$ columns in $p$ prescribed pairs. Rows may be dependent |
+| Field and weights | An arbitrary field with exact equality. The pair weights are signed integers of magnitude at most $W$ |
+| Output | A maximum-weight set of original pairs whose columns are jointly independent. The empty set is allowed |
+| Randomness and guarantee | Deterministic for each fixed $\varepsilon>0$. The algorithm computes the weight scale from the input |
+| Cost model | Unit-cost field operations and zero tests, arithmetic and comparisons on weights and prices, index operations and single-cell accesses |
+| Worst-case work | $\widetilde{O}_{\varepsilon}(nr^{3/2+\varepsilon}\log(2+W))$ for $r,n>0$, with only dimension logarithms suppressed. The paper gives constants uniform over fields. The Lean statement fixes the field before choosing the program and constants. A zero dimension takes constant time |
+| Bit lengths and space | The operation count gives no bit-complexity or space bound |
+
+[Proof guide](../weighted-linear-matroid-parity-nr15/paper/README.md) · [Verification](../weighted-linear-matroid-parity-nr15/VERIFICATION.md) · [`NR15.weighted_linear_matroid_parity_elementary`](../weighted-linear-matroid-parity-nr15/Elementary15.lean#L21)
 
 ## Delta-matroid intersection
 
@@ -189,7 +203,7 @@ Notation is local to each paper. The models count different operations. Read the
 
 [Theorem 1 and verification scope](../deltamatroid-intersection/paper/RECORD.md) · [`Delta.weighted_delta_intersection`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection/Delta/Main.lean#L50)
 
-### [2701.00775](https://hexagonmath.org/2701.00775) · [Scaling](../weighted-linear-delta-matroid-intersection-scaling/) · Weighted Linear Delta-Matroid Intersection with Integer Weights
+### [2701.00775](https://hexagonmath.org/2701.00775) · Weighted Linear Delta-Matroid Intersection with Integer Weights
 
 | Question | Result |
 |---|---|

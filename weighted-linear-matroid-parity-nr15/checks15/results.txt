@@ -1,0 +1,49 @@
+$  lake env lean -DautoImplicit=false Audit15.lean
+'NR15.solved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR15.weighted_linear_matroid_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0 elapsed 11.5 s
+
+$  lake env lean -DautoImplicit=false ElementaryAudit15.lean
+'NR15.Elementary.exec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR15.Elementary.Exec.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR15.Elementary.covered_iff_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR15.Elementary.read_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR15.Elementary.run_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR15.Elementary.Run.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR15.Elementary.returns_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR15.weighted_linear_matroid_parity_elementary' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0 elapsed 9.3 s
+
+$  lake env lean -DautoImplicit=false Scope15.lean
+'NR15.ScopeAudit.reader_noScope' depends on axioms: [propext, Quot.sound]
+'NR15.ScopeAudit.project_noScope' depends on axioms: [propext]
+'NR15.ScopeAudit.copy_noScope' depends on axioms: [propext]
+'NR15.ScopeAudit.metered_scope' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0 elapsed 12.2 s
+
+$  lake env lean -DautoImplicit=false NaturalLog15.lean
+'NR15.weighted_linear_matroid_parity_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0 elapsed 19.6 s
+
+$  lake env lean -DautoImplicit=false Execution15.lean
+'NR15.weighted_parity_execution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR15.execution_goal' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0 elapsed 12.1 s
+
+$  lake env lean -DautoImplicit=false Independence15.lean
+'NR15.paired_rank_iff_linearIndependent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR15.weighted_parity_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0 elapsed 12.3 s
+
+$  lake env lean -DautoImplicit=false Worked15.lean
+'NR15.Examples.fast_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR15.Examples.tied_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0 elapsed 12.2 s
+
+$  lake env lean -DautoImplicit=false ScalarAudit15.lean
+'NR53.Chip.realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Chip.metered_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Paced.gross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NR53.Flow.reserve_change' depends on axioms: [propext, Quot.sound]
+exit 0 elapsed 5.0 s
+

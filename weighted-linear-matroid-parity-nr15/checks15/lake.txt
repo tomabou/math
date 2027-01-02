@@ -1,0 +1,30 @@
+$  lean --version
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+exit 0 elapsed 0.1 s
+
+$  lake --version
+Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+exit 0 elapsed 0.1 s
+
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+
+$ lake build NR15
+exit 0 elapsed 35256
+Build completed successfully (15947 jobs).
+8135 built NR15 modules
+682 warning lines including replayed warnings
+
+$ lake build NR15 Elementary15 NR53.OperationAudit NR53.ReadReserve
+exit 0 elapsed 56
+Build completed successfully (15960 jobs).
+1 built NR15 modules
+682 warning lines including replayed warnings
+
+$ lake build NR15 Elementary15 NR53.OperationAudit NR53.ReadReserve
+exit 0 elapsed 10
+Build completed successfully (15960 jobs).
+0 built NR15 modules
+682 warning lines including replayed warnings
+
+Verified 8135 compiled objects for the NR15 import closure.
+The NR15 objects were rebuilt from source. Existing objects for the other libraries were reused.

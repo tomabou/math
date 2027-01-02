@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite this Lean formalization and identify the commit or proof-input manifest used."
+type: software
+title: "A Deterministic Scaling Algorithm for Weighted Linear Matroid Parity over Arbitrary Fields"
+authors:
+  - family-names: Matoya
+    given-names: Kazuki
+version: "0.1.0"
+keywords:
+  - linear matroid parity
+  - weighted matroid parity
+  - deterministic algorithms
+  - formal verification
+  - Lean 4

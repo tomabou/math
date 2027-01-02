@@ -1,0 +1,73 @@
+import NR15.Tier.MarketCharge
+/-! A variable-cost table scan for all active physical classes. -/
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+noncomputable section
+namespace NR15.Tier.Market
+open NR53 NR53.Phys NR53.Wedge NR53.Wedge.Recover NR53.Branched
+open NR53.Front Finset Matrix NR53.Skew NR53.Skew.Hubs Classical
+open NR15.Root.Tags NR15.Tier.Deal NR15.Digit
+open NR15.Tier.Wire.Reader (Image run cabinet)
+variable {F : Type} [Field F] [DecidableEq F] {σ : ℝ}
+namespace Desk
+variable (α : Passes F σ) (β : SignedTerminal.Solver α) (h : 3/2 ≤ σ)
+
+abbrev Point (F : Type) [Field F] [DecidableEq F] := Tick (Desk.n (F:=F))
+def busy (j : Point F) := decide (0 < j.1.load j.2.val)
+abbrev Item (F : Type) [Field F] [DecidableEq F] := {j : Point F // busy j = true}
+def index (j : Item F) : j.val.1.J :=
+  ((j.val.1.active _ j.val.2.isLt).mp (of_decide_eq_true j.property)).choose
+theorem key_index (j : Item F) : key (index j) = j.val.2.val :=
+  ((j.val.1.active _ j.val.2.isLt).mp (of_decide_eq_true j.property)).choose_spec
+
+abbrev pay (d : Desk F) := d.bill α β
+abbrev cost (j : Point F) := j.1.allot α β j.2.val
+abbrev wait (j : Point F) := j.1.lag α
+
+variable {X Y : Type} (a : Desk F → X) (v : Y) (f : Desk F → ℕ → Y)
+def atPoint (j : Point F) := (a j.1,j.2.val)
+include h
+
+theorem visit (base : Fixed F (fun _ : X => v))
+    (num : Paid F a (Desk.n (F:=F)) (pay α β))
+    (step : Paced F (atPoint a) (fun j => f j.1 j.2.val) (cost α β) (wait α)) :
+    Paced F a (fun d => tab v d.n (f d)) (pay α β) (fun d => d.lag α) := by
+  let g := fun (d : Desk F) (k : ℕ) => tab v k (f d)
+  let z := fun j : Point F => (atPoint a j,g j.1 j.2.val)
+  have t := budget α β h
+  have b : Budget (cost α β) := fun j => j.1.allot_one α β h _
+  have u := Paced.input (F:=F) (a:=z) (T:=cost α β) (Q:=wait α)
+  have start : Paid F a (fun d => g d 0) (pay α β) := by
+    apply (base.empty.paid _ t).congr
+    intro d
+    funext i
+    exact (tab_out v _ (Nat.zero_le _)).symm
+  refine Paced.amortized (s:=g) (U:=fun d j => d.allot α β j)
+    t (fun d j _ => d.allot_one α β h j) 1
+    (fun d => by simpa using d.allot_sum α β h) (num.paced _) (start.paced _) ?_
+  have p := ((u.pair (u.fst.seq step)).thenFixed
+    (show Fixed F (fun x : ((X × ℕ) × Mem Y) × Y => store x.1.2 x.1.1.2 x.2) by circuit) b)
+  exact p.congr fun j => tab_succ _ _ _
+
+theorem visit_if (base : Fixed F (fun _ : X => v))
+    (num : Paid F a (Desk.n (F:=F)) (pay α β))
+    (test : Paid F (atPoint a) busy (cost α β))
+    (step : Paced F (fun j : Item F => atPoint a j)
+      (fun j => f j.val.1 j.val.2.val) (fun j => cost α β j) (fun j => wait α j))
+    (idle : ∀ j : Point F, busy j = false → f j.1 j.2.val = v) :
+    Paced F a (fun d => tab v d.n (f d)) (pay α β) (fun d => d.lag α) := by
+  have b : Budget (cost α β) := fun j => j.1.allot_one α β h _
+  refine visit α β h a v f base num ?_
+  have no : Paced F (fun j : {j : Point F // busy j = false} => atPoint a j)
+      (fun _ => v) (fun j => cost α β j) (fun j => wait α j) :=
+    (((Fixed.left.seq base).paid (atPoint a) b).paced (wait α)).pull Subtype.val
+  have next := Paced.choose (b:=fun j => f j.1 j.2.val) (d:=fun _ => v)
+    b (test.paced _) step no
+  refine next.congr ?_
+  intro j
+  split
+  · rfl
+  next e => exact (idle j (Bool.eq_false_iff.mpr e)).symm
+
+end Desk
+end NR15.Tier.Market

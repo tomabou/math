@@ -1,0 +1,1042 @@
+参照先	参照元の宣言	参照元のモジュール	用途	点検内容
+NR53.Code.clip	NR53.Code	NR53.Machine	命令の定義	有限なプログラム構文の構成子を列挙する。
+NR53.Code.clip	NR53.Code.brecOn.go	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.clip	NR53.Code.casesOn	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.clip	NR53.Code.clip	NR53.Machine	構成子	命令自体の宣言。
+NR53.Code.clip	NR53.Code.metered._f	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.clip	NR53.Code.metered.match_1	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.clip	NR53.Code.rec	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.clip	NR53.Code.run._f	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.clip	NR53.Code.run.match_1	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.clip	NR53.Fixed.clip	NR53.Fixed	基本命令	一個の整数に Code.clip を合成して toNat を実現する。負なら 0 とし、費用は定数 3。
+NR53.Code.clip	NR53.Scope.single	NR53.ViewCert	読取り単価	読取り単価を 1 とした評価と Code.run の一致を、命令ごとに確認する。
+NR53.Code.half	NR53.Code	NR53.Machine	命令の定義	有限なプログラム構文の構成子を列挙する。
+NR53.Code.half	NR53.Code.brecOn.go	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.half	NR53.Code.casesOn	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.half	NR53.Code.half	NR53.Machine	構成子	命令自体の宣言。
+NR53.Code.half	NR53.Code.metered._f	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.half	NR53.Code.metered.match_1	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.half	NR53.Code.rec	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.half	NR53.Code.run._f	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.half	NR53.Code.run.match_1	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.half	NR53.Fixed.half	NR53.Fixed	基本命令	一個の整数に Code.half を合成して 2 で整数除算する。追加費用は 1。
+NR53.Code.half	NR53.Scope.single	NR53.ViewCert	読取り単価	読取り単価を 1 とした評価と Code.run の一致を、命令ごとに確認する。
+NR53.Code.halveLoop	NR53.Code	NR53.Machine	命令の定義	有限なプログラム構文の構成子を列挙する。
+NR53.Code.halveLoop	NR53.Code.brecOn.go	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.halveLoop	NR53.Code.casesOn	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.halveLoop	NR53.Code.halveLoop	NR53.Machine	構成子	命令自体の宣言。
+NR53.Code.halveLoop	NR53.Code.metered._f	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.halveLoop	NR53.Code.metered.match_1	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.halveLoop	NR53.Code.rec	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.halveLoop	NR53.Code.run._f	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.halveLoop	NR53.Code.run.match_1	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.halveLoop	NR53.Scope.single	NR53.ViewCert	読取り単価	読取り単価を 1 とした評価と Code.run の一致を、命令ごとに確認する。
+NR53.Code.halveLoop	NR53.logLoop	NR53.Magnitude	桁数	一つの整数を 2 で割りながら、実行した反復の回数を数える。
+NR53.Code.quot	NR53.Code	NR53.Machine	命令の定義	有限なプログラム構文の構成子を列挙する。
+NR53.Code.quot	NR53.Code.brecOn.go	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.quot	NR53.Code.casesOn	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.quot	NR53.Code.metered._f	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.quot	NR53.Code.metered.match_1	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.quot	NR53.Code.quot	NR53.Machine	構成子	命令自体の宣言。
+NR53.Code.quot	NR53.Code.rec	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.quot	NR53.Code.run._f	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.quot	NR53.Code.run.match_1	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.quot	NR53.Fixed.quot	NR53.Fixed	演算の費用証明	Fixed.quot は Code.quot を費用上限 2 の実装として合成する汎用補題。特定データの読出しなし。
+NR53.Code.quot	NR53.Scope.single	NR53.ViewCert	読取り単価	読取り単価を 1 とした評価と Code.run の一致を、命令ごとに確認する。
+NR53.Code.rem	NR53.Code	NR53.Machine	命令の定義	有限なプログラム構文の構成子を列挙する。
+NR53.Code.rem	NR53.Code.brecOn.go	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.rem	NR53.Code.casesOn	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.rem	NR53.Code.metered._f	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.rem	NR53.Code.metered.match_1	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.rem	NR53.Code.rec	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.rem	NR53.Code.rem	NR53.Machine	構成子	命令自体の宣言。
+NR53.Code.rem	NR53.Code.run._f	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.rem	NR53.Code.run.match_1	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.rem	NR53.Fixed.rem	NR53.Fixed	演算の費用証明	Fixed.rem は Code.rem を費用上限 2 の実装として合成する汎用補題。特定データの読出しなし。
+NR53.Code.rem	NR53.Scope.single	NR53.ViewCert	読取り単価	読取り単価を 1 とした評価と Code.run の一致を、命令ごとに確認する。
+NR53.Code.scale	NR53.Code	NR53.Machine	命令の定義	有限なプログラム構文の構成子を列挙する。
+NR53.Code.scale	NR53.Code.brecOn.go	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.scale	NR53.Code.casesOn	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.scale	NR53.Code.metered._f	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.scale	NR53.Code.metered.match_1	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.scale	NR53.Code.rec	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.scale	NR53.Code.run._f	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.scale	NR53.Code.run.match_1	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.scale	NR53.Code.scale	NR53.Machine	構成子	命令自体の宣言。
+NR53.Code.scale	NR53.Fixed.scale	NR53.Fixed	基本命令	二つの引数を pair で計算し、Code.scale により自然数を整数化して整数一個と乗算する。乗算の費用は 1。
+NR53.Code.scale	NR53.Scope.single	NR53.ViewCert	読取り単価	読取り単価を 1 とした評価と Code.run の一致を、命令ごとに確認する。
+NR53.Code.times	NR53.Code	NR53.Machine	命令の定義	有限なプログラム構文の構成子を列挙する。
+NR53.Code.times	NR53.Code.brecOn.go	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.times	NR53.Code.casesOn	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.times	NR53.Code.metered._f	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.times	NR53.Code.metered.match_1	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.times	NR53.Code.rec	NR53.Machine	再帰と場合分け	命令の種類に従って場合分けするために Lean が生成した宣言。
+NR53.Code.times	NR53.Code.run._f	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.times	NR53.Code.run.match_1	NR53.Machine	評価規則	Code.metered または Code.run で各命令を評価する際に生成された宣言。
+NR53.Code.times	NR53.Code.times	NR53.Machine	構成子	命令自体の宣言。
+NR53.Code.times	NR53.Fixed.times	NR53.Fixed	基本命令	二つの添字を計算する費用をそれぞれ加え、Code.times で積を求める費用を 1 とする。
+NR53.Code.times	NR53.Flow.count_meter	NR53.TieLabOutputLoop	出力する要素数	行数が正かどうかを表す 0 または 1 に対の個数を掛ける。count_meter はこの計算の時間が 5 であることを示す。
+NR53.Code.times	NR53.Flow.outputCount	NR53.TieLabOutputLoop	出力する要素数	行数が正かどうかを表す 0 または 1 に対の個数を掛ける。count_meter はこの計算の時間が 5 であることを示す。
+NR53.Code.times	NR53.Scope.single	NR53.ViewCert	読取り単価	読取り単価を 1 とした評価と Code.run の一致を、命令ごとに確認する。
+NR53.Fixed.clip	NR15.Chamber.Desk.Clock.pay_unique	NR15.Tier.TnStamp	時刻	整列した時刻を一つずつ toNat で自然数化し、重複を取り除いて保存。
+NR53.Fixed.clip	NR15.Chamber.Desk.fixed_combine	NR15.Tier.ToVector	時刻	各記録の整数を自然数化して偶奇と半分の時間を調べ、対応する成分を計算。
+NR53.Fixed.clip	NR15.Chamber.Desk.fixed_late	NR15.Tier.TnPay	時刻	接触条件の符号と偶奇を検査。contactTime は整数の非負部分を 2 で割った商と時刻の和。整列の鍵は個別に作る。
+NR53.Fixed.clip	NR15.Chamber.Desk.fixed_limit	NR15.Tier.TnPay	時刻	接触条件の符号と偶奇を検査。contactTime は整数の非負部分を 2 で割った商と時刻の和。整列の鍵は個別に作る。
+NR53.Fixed.clip	NR15.Chamber.Desk.pay_keys	NR15.Tier.TnSched	時刻	接触条件の符号と偶奇を検査。contactTime は整数の非負部分を 2 で割った商と時刻の和。整列の鍵は個別に作る。
+NR53.Fixed.clip	NR15.Chamber.Page.fixed_fetch	NR15.Tier.UbLookup	添字	区画番号×幅+位置で記録を読み、整数の非負部分の商と剰余で時刻と偶奇を計算。
+NR53.Fixed.clip	NR15.Chamber.Vault.fixed_header	NR15.Tier.TlCost	時刻	接触条件の符号と偶奇を検査。contactTime は整数の非負部分を 2 で割った商と時刻の和。整列の鍵は個別に作る。
+NR53.Fixed.clip	NR15.Flag.Aux.Wharf.paid_bench	NR15.Flag.WharfBench	型変換・添字	swing は二つの整数の差の正部分。beginAt は区間長の 3 倍を含む。
+NR53.Fixed.clip	NR15.Radius.March.fixed_wait	NR15.Tier.TwSelect	時刻	waitAt は到着時刻と現在時刻の差の非負部分を求める。対象を個別に走査。
+NR53.Fixed.clip	NR15.Root.Cargo.Reopen.fixed_hour	NR15.Root.MdFolioPurse	型変換	符号を選んだ料金と現在の価格の差の非負部分を求める。
+NR53.Fixed.clip	NR15.Root.High.Lines.fast	NR15.Root.HiEdges	型変換	二つの整数ラベルの和を零以上に制限。各辺について一回ずつ算出。
+NR53.Fixed.clip	NR15.Root.Needles.paid_encode	NR15.Root.MdLibrary	型変換	encode は d+1 セルの tab。各セルの整数を一回 toNat し、体要素は分けて保持。
+NR53.Fixed.clip	NR15.Solo.pay_scan	NR15.Tier.SyModeCost	時刻	二つの整数と現在時刻から差を求め、非負部分に 1 を加えて 2 で割る。
+NR53.Fixed.clip	NR15.Tier.Study.paid_total	NR15.Tier.StudySpan	集計	各整数 z の正部分と −z の正部分を加算して絶対値を求め、順次累計。
+NR53.Fixed.clip	NR53.Alarm.fixed_duration	NR53.AlarmDelay	移動幅	Alarm.duration は結果の先頭の符号付き時刻を toNat で零以上にして 2 で割る。Found.rectangle が各制約と期限を満たす最大整数幅との一致を示す。
+NR53.Fixed.clip	NR53.Alarm.fixed_index	NR53.AlarmScalar	価格の比較キー	Alarm.index は上限 E から切片 R を引いた値の toNat。固定時刻と価格から作る freshKey で一件ずつ更新し、decode が E−index=R を示す。
+NR53.Fixed.clip	NR53.Alarm.fixed_slope	NR53.AlarmScalar	価格の変化率	Alarm.slope は (1−b).toNat。Rate が −1≤b≤1 を要求し、slope_lt で値は 0,1,2 に限られる。
+NR53.Fixed.clip	NR53.Branched.Refill.Fast.Frozen.fix_row	NR53.FrameRunApply	枝長と累積量	Frozen.row は直前の一レコードの length を toNat で非負化し、対応する累積量と組にする。
+NR53.Fixed.clip	NR53.Branched.Refill.Fast.fixed_block	NR53.StackRunSamples	枝長と累積量	Fast.block は直前の length の toNat を jump の最終長に使う。区間の価格差、総延長、係数は別引数で渡す。
+NR53.Fixed.clip	NR53.Branched.Refill.Fast.pay_totals	NR53.StackRunFunding	枝長と累積量	Fast.advance は一レコードの length を符号付き総和に、同じ値の toNat を自然数総和に加える。payScan は二つを組にして保存する。
+NR53.Fixed.clip	NR53.Bundle.fixed_delay	NR53.TriggerCost	移動幅	既存の辺では格納済みの遅延を読み、私有対では二つの価格の和を反転して 2 で整数除算し toNat を取る。delay_private と paid_widths に対応する。
+NR53.Fixed.clip	NR53.Fixed.allowedFor	NR53.Earliest	移動幅	allowedFor は変化率 s に応じて期限 q、余裕 b の toNat、またはその半分を返す。allowed_iff が余裕の非負条件との一致を示す。
+NR53.Fixed.clip	NR53.Forest.fixed_size	NR53.CeilingCost	価格上限	absInt と clip で整数一個の natAbs を得る。Forest.paid_upper は各表を sumN で走査し、絶対値の総和に 1 を足す。
+NR53.Fixed.clip	NR53.Ladder.Wall.Task.paid_limit	NR53.WallBoundsRead	層の上限	timeRoom は (2×時計+1−2×先端価格).toNat。cutoff は実表の上限とこの値、左右二つの容量の最小値を取る。
+NR53.Fixed.clip	NR53.Ladder.Wall.fixed_entryAt	NR53.WallArranged	層の番号	entryAt は一つのタグの色を toNat で求めて stride から引く。向きの補数は別の成分に保持する。
+NR53.Fixed.clip	NR53.Ladder.Wall.fixed_localLine	NR53.WallSlotFixed	層の番号	localLine は一対の両脚 2i と 2i+1 について各価格を toNat にし、各点とその高さを別々に保持する。
+NR53.Fixed.clip	NR53.Ladder.Wall.fixed_rootAt	NR53.WallBirth	層の判定	rootAt は補助軸 j の価格を toNat で上限とし、層 k が上限以下のときだけ対応セル v j k を読む。
+NR53.Fixed.clip	NR53.Ladder.Wall.fixed_rootLevel	NR53.WallSlotFixed	層の番号	rootLevel は tipIndex で先端を一つ指定し、その価格一個を toNat に変換する。
+NR53.Fixed.clip	NR53.Ladder.Wall.fixed_shade	NR53.SparseWall	層の判定	shade の screen は一点の価格を toNat で色に変換し、色と向きの二条件が成立するときに限りその点の係数を残す。
+NR53.Fixed.clip	NR53.Locations.Limits.cost	NR53.FloorTable	移動幅	Limits.gap は報告額から半期間と調整済み価格の各 2 倍を差し引く。term は (4×上限+gap).toNat/4 を求め、minTable が行ごとに比較する。
+NR53.Fixed.clip	NR53.Ordinary.HI.Capture.fixed_equal	NR53.LayerMeet	層の判定	equalPrice は k=s.toNat/2 として s=2k+1 を検査し、exactly で合流が k で初めて起きるか調べる。
+NR53.Fixed.clip	NR53.Ordinary.HI.Capture.fixed_rootForm	NR53.LayerForm	層の判定	rootForm は二軸の色をそれぞれ toNat で読み、和が 2m+1 の場合にだけ skew の一成分を返す。
+NR53.Fixed.clip	NR53.Phys.Bands.Level.Print.cost_len	NR53.PrintEvaluate	枝長と累積量	Print.len は枝の両端 arm false と arm true で fee を別々に読み、和を toNat に変換する。
+NR53.Fixed.clip	NR53.Wedge.Spin.Deferred.Nested.Cut.Lens.fixed_push	NR15.Root.MdFrontier	型変換	一つの長さを toNat で自然数化し位置を更新する。
+NR53.Fixed.clip	NR53.Wedge.Spin.Deferred.Nested.Cut.Lens.paid_freeze	NR15.Root.MdDurable	型変換	表の所定の位置の長さを toNat で自然数化。有効範囲外は零。
+NR53.Fixed.clip	NR53.Wedge.Spin.Deferred.Nested.Cut.ReserveSplit.Registry.paid_search	NR15.Flag.VirtualCount	型変換	検索に使う整数一個を零以上に切り詰めて自然数へ変換。
+NR53.Fixed.half	NR53.Bundle.fixed_delay	NR53.TriggerCost	移動幅	既存の辺では格納済みの遅延を読み、私有対では二つの価格の和を反転して 2 で整数除算し toNat を取る。delay_private と paid_widths に対応する。
+NR53.Fixed.half	NR53.Phys.Roll.parity_charge	NR53.RollPageCost	偶奇判定	整数一個に t−2⌊t/2⌋=1 を適用して t%2=1 を判定する。Print.cost_locate が一軸の所属判定に使う。
+NR53.Fixed.half	NR53.paid_truncated	NR53.DigitTable	重みの桁処理	truncated は各段の各重みを個別に 2 で整数除算する。Paid.loop と payTab により d 段×n 件の費用で別々の配列に書く。
+NR53.Fixed.quot	NR15.Band.fixed_aux	NR15.Band.Parameters	尺度	パラメータ決定の一方の枝で寸法の商に 1 を加える。
+NR53.Fixed.quot	NR15.Buckets.bill_runs	NR15.Buckets.Bill	反復上限	many が count でブロック数を計算。各ブロックは別々に処理。
+NR53.Fixed.quot	NR15.Chain.fixed_bottom	NR15.Chain.Base	分割	split が size/2 を返す。先頭・末尾の範囲で再帰し、各位置を別に扱う。
+NR53.Fixed.quot	NR15.Chain.fixed_split	NR15.Chain.Cost	分割	split が size/2 を返す。先頭・末尾の範囲で再帰し、各位置を別に扱う。
+NR53.Fixed.quot	NR15.Chain.pay_added	NR15.Chain.Cost	分割	split が size/2 を返す。先頭・末尾の範囲で再帰し、各位置を別に扱う。
+NR53.Fixed.quot	NR15.Chamber.Desk.fixed_combine	NR15.Tier.ToVector	時刻	各記録の整数を自然数化して偶奇と半分の時間を調べ、対応する成分を計算。
+NR53.Fixed.quot	NR15.Chamber.Desk.fixed_late	NR15.Tier.TnPay	時刻	接触条件の符号と偶奇を検査。contactTime は整数の非負部分を 2 で割った商と時刻の和。整列の鍵は個別に作る。
+NR53.Fixed.quot	NR15.Chamber.Desk.fixed_limit	NR15.Tier.TnPay	時刻	接触条件の符号と偶奇を検査。contactTime は整数の非負部分を 2 で割った商と時刻の和。整列の鍵は個別に作る。
+NR53.Fixed.quot	NR15.Chamber.Desk.pay_keys	NR15.Tier.TnSched	時刻	接触条件の符号と偶奇を検査。contactTime は整数の非負部分を 2 で割った商と時刻の和。整列の鍵は個別に作る。
+NR53.Fixed.quot	NR15.Chamber.Page.fixed_fetch	NR15.Tier.UbLookup	添字	区画番号×幅+位置で記録を読み、整数の非負部分の商と剰余で時刻と偶奇を計算。
+NR53.Fixed.quot	NR15.Chamber.Vault.fixed_header	NR15.Tier.TlCost	時刻	接触条件の符号と偶奇を検査。contactTime は整数の非負部分を 2 で割った商と時刻の和。整列の鍵は個別に作る。
+NR53.Fixed.quot	NR15.Descent.pay_send	NR15.Descent.Pay	分割	(s+1)/2 による区間の半分の切上げ。
+NR53.Fixed.quot	NR15.Digit.prepare_seed	NR15.Digit.Budget	寸法	初期化時の対数と行数の半分の差を取りリンクを準備。
+NR53.Fixed.quot	NR15.Flag.Assembly.fixed_stride	NR15.Flag.Band	分割	小さい方の寸法を span で割り分割幅を決める。
+NR53.Fixed.quot	NR15.Flag.Aux.Cascade.lower	NR15.Flag.CascadeStep	分割	スタック頂上の区間を半分にし、子区間の開始点と長さを更新。
+NR53.Fixed.quot	NR15.Flag.Aux.Cascade.step	NR15.Flag.CascadeStep	分割	スタック頂上の区間を半分にし、子区間の開始点と長さを更新。
+NR53.Fixed.quot	NR15.Flag.Aux.Epoch.paid_raw	NR15.Flag.ZoneStamp	添字	2×対数の位置を走査。商は対番号、剰余は左右を指定。
+NR53.Fixed.quot	NR15.Flag.Aux.Mix.sifted_paid	NR15.Flag.MixSieve	識別子	2 で割った余りで色を判別し、商を元の位置として個別に挿入。
+NR53.Fixed.quot	NR15.Flag.Aux.Ramp.Bridge.paid_draft	NR15.Flag.RampBridge	分割	区間長を 2 で割り、左右の開始位置と長さを設定。
+NR53.Fixed.quot	NR15.Flag.Aux.Torch.paid_extract	NR15.Flag.TorchPay	識別子	2 で割った商で位置、剰余で色を求める。選択された位置は個別に処理。
+NR53.Fixed.quot	NR15.Flag.Aux.Torch.paid_list	NR15.Flag.TorchFuture	識別子	2 で割った商で位置、剰余で色を求める。選択された位置は個別に処理。
+NR53.Fixed.quot	NR15.Flag.Aux.Torch.paid_pair	NR15.Flag.TorchTwice	識別子	2 で割った商で位置、剰余で色を求める。選択された位置は個別に処理。
+NR53.Fixed.quot	NR15.Flag.Aux.Torch.quick_pair	NR15.Flag.TorchTwice	識別子	2 で割った商で位置、剰余で色を求める。選択された位置は個別に処理。
+NR53.Fixed.quot	NR15.Flag.Aux.Torch.quick_seed	NR15.Flag.TorchPay	識別子	2 で割った商で位置、剰余で色を求める。選択された位置は個別に処理。
+NR53.Fixed.quot	NR15.Flag.Consent.select_period	NR15.Flag.Cap	尺度	h/t+1 とその平方を side と cap に採用。
+NR53.Fixed.quot	NR15.Flag.Contact.fixed_destination	NR15.Flag.Deposit	添字	位置を Batch.t で割った商と剰余を行列の行番号と列番号にする。
+NR53.Fixed.quot	NR15.Flag.Contact.fixed_scatter	NR15.Flag.Deposit	添字	位置を Batch.t で割った商と剰余を行列の行番号と列番号にする。
+NR53.Fixed.quot	NR15.Flag.Dyad.paid_selected	NR15.Flag.DyadTest	分割	二進区間の周期と商で対象を選ぶ。各候補ごとに checked を評価。
+NR53.Fixed.quot	NR15.Flag.Interval.layers_paid	NR15.Flag.Interval	分割	s² を区画の幅とし、長さをこれで割って 1 を加えた回数を使う。
+NR53.Fixed.quot	NR15.Flag.Journal.paid_tick	NR15.Flag.JournalTick	分割	fires の該当区間を調べ、次の周期を 2 倍。繰返しは logFactor(depth)+1 回。
+NR53.Fixed.quot	NR15.Flag.Lane.fixed_answer	NR15.Flag.LaneFixed	識別子	Ratio.keyed は両端からの距離の小さい方を 2 倍し側を表す 0 または 1 を加える。区画幅は 6×L。
+NR53.Fixed.quot	NR15.Flag.Lane.fixed_read	NR15.Flag.LanePaid	添字	位置 k と stride に対し段の番号を商で決め、k−stride×段で内部位置を得る。
+NR53.Fixed.quot	NR15.Flag.Lane.fixed_tap	NR15.Flag.LaneFixed	添字	which は番号を 2 で割り、偶奇を商の 2 倍との比較で判別して一つの位置を指定。
+NR53.Fixed.quot	NR15.Flag.Loom.paid_layer	NR15.Flag.LoomBatch	分割	区画の幅で長さを割り、層ごとに処理。
+NR53.Fixed.quot	NR15.Flag.Loom.paid_turn	NR15.Flag.LoomTurn	添字	幅を更新し、商と剰余に分解した二つの添字で表の各要素を読む。
+NR53.Fixed.quot	NR15.Flag.Loom.paid_use	NR15.Flag.LoomScan	分割	幅の定数倍と商による区間の選択。区間内は各位置を検査。
+NR53.Fixed.quot	NR15.Flag.Macro.Migrate.Seed.pay_bundle	NR15.Flag.MZPay	添字	source は幅で分けた各行について列番号だけを置換。各位置は一つずつ読み書きする。
+NR53.Fixed.quot	NR15.Flag.Macro.Migrate.Seed.pay_rewrite	NR15.Flag.MZPay	添字	source は幅で分けた各行について列番号だけを置換。各位置は一つずつ読み書きする。
+NR53.Fixed.quot	NR15.Flag.Merge.paid_pass	NR15.Flag.MergePay	分割	マージの対象を 2 倍幅の区画に分け、各区画の要素を順に処理。
+NR53.Fixed.quot	NR15.Flag.Numerical.Tile.paid	NR15.Flag.RectTiles	添字	cells は行数×列数。列数で割った商と剰余で各成分の行と列を得る。
+NR53.Fixed.quot	NR15.Flag.Ordered.Bottom.Pass.Harbor.paid_tags	NR15.Flag.QuayCard	添字	2×対数の位置を走査。商と剰余で対象の対と左右を決める。
+NR53.Fixed.quot	NR15.Flag.Ordered.Bottom.Pass.Summit.pay	NR15.Flag.SummitSigned	分割	prepare が Level.width を 2 で割り処理範囲を設定。
+NR53.Fixed.quot	NR15.Flag.Ordered.Bottom.Pass.Wave.billed	NR15.Flag.WaveCode	分割	区間の両端の差を 2 で割り分割点を得る。左右それぞれ処理。
+NR53.Fixed.quot	NR15.Flag.Ordered.Bottom.Pass.Wave.paid_cross	NR15.Flag.WaveCode	分割	区間の両端の差を 2 で割り分割点を得る。左右それぞれ処理。
+NR53.Fixed.quot	NR15.Flag.Ordered.Pale.Batch.paid_codes	NR15.Flag.PaleBatchPay	添字	幅は対数の 2 倍。i/2 と i%2 で各対の左右を選び、符号・価格・木の各表を構築。
+NR53.Fixed.quot	NR15.Flag.Ordered.Pale.Batch.paid_rates	NR15.Flag.PaleBatchPay	添字	幅は対数の 2 倍。i/2 と i%2 で各対の左右を選び、符号・価格・木の各表を構築。
+NR53.Fixed.quot	NR15.Flag.Ordered.Pale.Batch.paid_tree	NR15.Flag.PaleBatchPay	添字	幅は対数の 2 倍。i/2 と i%2 で各対の左右を選び、符号・価格・木の各表を構築。
+NR53.Fixed.quot	NR15.Flag.Ordered.Pale.Slip.fixed_query	NR15.Flag.PaleSlipCost	添字	番号を 3 で割った商で対象を、剰余で 3 種類の欄を一つずつ指定。
+NR53.Fixed.quot	NR15.Flag.Ordered.Pale.Slip.value_fixed	NR15.Flag.RibbonFees	添字	番号を 3 で割った商で対象を、剰余で 3 種類の欄を一つずつ指定。
+NR53.Fixed.quot	NR15.Flag.Panel.paid_wide	NR15.Flag.Tiles	添字	幅で割った商と剰余による区画内位置と、幅×区画番号+位置の相互変換。成分ごとに get。
+NR53.Fixed.quot	NR15.Flag.Static.paid_tick	NR15.Flag.StaticTick	分割	二進区間の発火条件を商で判定し、次の周期を 2 倍する。
+NR53.Fixed.quot	NR15.Gate.Alight.quick_send	NR15.Alight.Issue	添字	Buckets.chunk で要求位置を指定幅の区画番号に直す。各要求の可否は個別に判定。
+NR53.Fixed.quot	NR15.Gate.Alight.test._proof_1	NR15.Alight.Report	添字	test が addr/size の区画を選択し、行と区画内位置を指定して vec を読む。
+NR53.Fixed.quot	NR15.Last.pay_answer	NR15.Last.Program	分割	長さを u+1 で割り 1 を加えた回数だけ反復。
+NR53.Fixed.quot	NR15.Loom.fix_index	NR15.Loom.Fixed	添字	二つの長方形の面積和が size。区間を選んだ後、商と剰余で行と列を得る。
+NR53.Fixed.quot	NR15.Rect.TensorRule.child_code	NR15.Matrix.ProductCode	分割	三辺を公式の固定寸法 q,h,w で割って子の寸法を得る。
+NR53.Fixed.quot	NR15.Rect.TensorRule.join_code	NR15.Matrix.ProductCode	添字	行と列を子行列の寸法で割り、商で出力係数、剰余で子の一成分を指定。
+NR53.Fixed.quot	NR15.Rect.pay_unit	NR15.Matrix.Grid	尺度	整数 1 を掛けて変換後、二進対数を逐次算出し固定値 d で割って 1 を加える。
+NR53.Fixed.quot	NR15.Root.Bands.Tiles.multiply	NR15.Matrix.Tiles	分割	列数をタイル幅で割った商に 1 を加え、各タイルを順に処理。
+NR53.Fixed.quot	NR15.Root.Bands.pay_collect	NR15.Root.Bands	分割	行列を帯に区切る。幅による商と剰余で各成分を指定し、幅×番号で開始行を得る。
+NR53.Fixed.quot	NR15.Root.Bands.tall	NR15.Root.Bands	分割	行列を帯に区切る。幅による商と剰余で各成分を指定し、幅×番号で開始行を得る。
+NR53.Fixed.quot	NR15.Root.DNS.Chain.pay_frame	NR15.Root.Plane	分割	2 倍した寸法を区画幅で割って処理範囲を設定。
+NR53.Fixed.quot	NR15.Root.DNS.RangeCheck.paid_climb	NR15.Root.Ascent	分割	経路を調べるため 2 で割った商と 2 倍した添字を使う。
+NR53.Fixed.quot	NR15.Root.DNS.RangeCheck.pay_step	NR15.Root.RangeCode	分割	2 で割った商とその 2 倍で対象区間を分ける。
+NR53.Fixed.quot	NR15.Root.Flag.M1.paid_hit	NR15.Root.Pulse	添字	表の縦横の積で長さを決め、幅で割った商と剰余で位置を指定。
+NR53.Fixed.quot	NR15.Root.High.Range.paid_axial	NR15.Root.HighSurveyCost	重み	2×対数の位置 k に対し k/2 が対、k%2 が左右。二つの価格 d と 2×重み−d を個別に書く。
+NR53.Fixed.quot	NR15.Root.Partition.quick_detect	NR15.Root.RectWitness	添字	行列の二つの寸法の積で処理長を決め、商と剰余で各位置を指定。
+NR53.Fixed.quot	NR15.Root.Short.fixed_slice	NR15.Root.Layout	分割	寸法の商を使い、分子が分母より小さければ区画数を 1 とする。
+NR53.Fixed.quot	NR15.Root.Slice.paid_patch	NR15.Root.MdPatch	添字	行数×列数のステップで、商と剰余を行と列に使い計 3 枚の表を個別に更新。
+NR53.Fixed.quot	NR15.Solo.pay_scan	NR15.Tier.SyModeCost	時刻	二つの整数と現在時刻から差を求め、非負部分に 1 を加えて 2 で割る。
+NR53.Fixed.quot	NR15.Sponsor.bill_order	NR15.Retest.Invoice	分割	halve が (t+1)/2 で段階的に縮小。t=1 の場合は 0。
+NR53.Fixed.quot	NR15.Sponsor.delay	NR15.Sponsor.Reader	分割	幅による商と区画の大きさの積から遅延を決める。
+NR53.Fixed.quot	NR15.Sponsor.quick_change	NR15.Sponsor.Engine	分割	幅で割って 1 を加えた区画数と幅の積を計算。
+NR53.Fixed.quot	NR15.Sponsor.quick_work	NR15.Retest.Device	分割	寸法の積と商による一件ごとの仕事量の算出。
+NR53.Fixed.quot	NR15.Sweep.fixed_fit	NR15.Sweep.Choice	比較	対象の辺の長さを与えられた幅で割る。幅には定数 1 を掛ける。
+NR53.Fixed.quot	NR15.Tier.Builder.Layout.Fits.emit	NR15.Tier.LayoutCost	添字	2 倍した区間長で表を分け、2 で割った商と剰余で区間内の左右を選ぶ。
+NR53.Fixed.quot	NR15.Tier.Builder.Layout.Fits.make	NR15.Tier.LayoutCost	添字	2 倍した区間長で表を分け、2 で割った商と剰余で区間内の左右を選ぶ。
+NR53.Fixed.quot	NR15.Tier.Builder.Layout.pay_top	NR15.Tier.LayoutCost	添字	2 倍した区間長で表を分け、2 で割った商と剰余で区間内の左右を選ぶ。
+NR53.Fixed.quot	NR15.Tier.Builder.paid_center	NR15.Tier.PaletteCost	添字	区間の始点を引いた番号を 2 で割り左右を決める。二つの位置は別々に保持。
+NR53.Fixed.quot	NR15.Tier.Builder.paid_chunks	NR15.Tier.ChunkCost	分割	区画幅を 1 増やし、商と剰余で行列要素を選び、区画番号と幅の積で開始点を得る。
+NR53.Fixed.quot	NR15.Tier.Builder.paid_evaluated	NR15.Tier.ChunkCost	分割	区画幅を 1 増やし、商と剰余で行列要素を選び、区画番号と幅の積で開始点を得る。
+NR53.Fixed.quot	NR15.Tier.Deal.Mini.pay_build	NR15.Tier.VaCost	添字	二つの長さの和の 2 倍を使用。2 による商と剰余で対と左右を指定し、各試料は個別に取得。
+NR53.Fixed.quot	NR15.Tier.Deal.Mini.pay_samples	NR15.Tier.VaPaid	添字	二つの長さの和の 2 倍を使用。2 による商と剰余で対と左右を指定し、各試料は個別に取得。
+NR53.Fixed.quot	NR15.Tier.Deal.Mini.pay_vector	NR15.Tier.VaFee	添字	二つの長さの和の 2 倍を使用。2 による商と剰余で対と左右を指定し、各試料は個別に取得。
+NR53.Fixed.quot	NR15.Tier.Deal.paid_changes	NR15.Tier.ScenePay	添字	2 で割った商と剰余でそれぞれ対番号と左右を指定。行列の成分は個別に扱う。
+NR53.Fixed.quot	NR15.Tier.Deal.paid_data	NR15.Tier.ScenePay	添字	2 で割った商と剰余でそれぞれ対番号と左右を指定。行列の成分は個別に扱う。
+NR53.Fixed.quot	NR15.Tier.Deal.paid_grid	NR15.Tier.ScenePay	添字	2 で割った商と剰余でそれぞれ対番号と左右を指定。行列の成分は個別に扱う。
+NR53.Fixed.quot	NR15.Tier.Deal.paid_localMap	NR15.Tier.EditPay	添字	位置を 2 で割った商と剰余で一対の左右を指定。表の全長は対数の 2 倍。
+NR53.Fixed.quot	NR15.Tier.Deal.paid_needle	NR15.Tier.ScenePay	添字	2 で割った商と剰余でそれぞれ対番号と左右を指定。行列の成分は個別に扱う。
+NR53.Fixed.quot	NR15.Tier.Deal.paid_page	NR15.Tier.PaperPay	分割	2 で割った商と 2 倍した位置を用いて対象のページを準備。
+NR53.Fixed.quot	NR15.Tier.Deal.paid_update	NR15.Tier.EditPay	添字	位置を 2 で割った商と剰余で一対の左右を指定。表の全長は対数の 2 倍。
+NR53.Fixed.quot	NR15.Tier.Market.Passage.scan_list	NR15.Tier.MixItem	添字	各部分の長さの 2 倍を使い、商と剰余で対と左右を指定して一つずつ走査。
+NR53.Fixed.quot	NR15.Tier.Market.Sight.pay_reverse	NR15.Tier.VfInput	添字	2 による商と剰余で対と左右を選び、2 倍した番号を使い逆の位置を計算。
+NR53.Fixed.quot	NR15.Tier.Market.fixed_point	NR15.Tier.MarketPack	添字	先頭位置を除き、2 で割った商を対番号、剰余を左右の指定に使う。
+NR53.Fixed.quot	NR15.Tier.Panel.paid	NR15.Tier.PanelPay	添字	表の幅による商と剰余で行と列を決め、行番号×幅で開始点を求める。
+NR53.Fixed.quot	NR15.Tier.Sector.cell_cost	NR15.Tier.SectorRate	添字	二部分の長さの和の 2 倍が幅。2 による商と剰余で対の位置を決める。
+NR53.Fixed.quot	NR15.Tier.Sector.col_cost	NR15.Tier.SectorRate	添字	二部分の長さの和の 2 倍が幅。2 による商と剰余で対の位置を決める。
+NR53.Fixed.quot	NR15.Tier.Stream.Fit.join	NR15.Tier.NodeCost	分割	2 で割った商による区間の分割、左右の結果を合わせる際の分割点の指定。
+NR53.Fixed.quot	NR15.Tier.Stream.Fit.left	NR15.Tier.NodeCost	分割	2 で割った商による区間の分割、左右の結果を合わせる際の分割点の指定。
+NR53.Fixed.quot	NR15.Tier.Stream.Fit.right	NR15.Tier.NodeCost	分割	2 で割った商による区間の分割、左右の結果を合わせる際の分割点の指定。
+NR53.Fixed.quot	NR15.Tier.Study.fixed_entry	NR15.Tier.StudySignalCost	添字	2 で割った商と剰余で対・左右を求め、2 倍によって位置を復元する。
+NR53.Fixed.quot	NR15.Tier.Study.paid_next	NR15.Tier.StudySignalCost	添字	2 で割った商と剰余で対・左右を求め、2 倍によって位置を復元する。
+NR53.Fixed.quot	NR15.Tier.Study.paid_request	NR15.Tier.StudySignalCost	添字	2 で割った商と剰余で対・左右を求め、2 倍によって位置を復元する。
+NR53.Fixed.quot	NR15.Tier.Study.pay_names	NR15.Tier.FoldReady	添字	2 倍の位置数を使い、2 による商と剰余で対番号と左右を求める。
+NR53.Fixed.quot	NR15.Tier.Thin.assemble	NR15.Tier.ThinApply	添字	先頭を除いた位置の商と剰余を用いる。2 で割って左右を区別。
+NR53.Fixed.quot	NR15.Tier.Thin.left	NR15.Tier.ThinApply	添字	先頭を除いた位置の商と剰余を用いる。2 で割って左右を区別。
+NR53.Fixed.quot	NR15.Tier.Thin.right	NR15.Tier.ThinApply	添字	先頭を除いた位置の商と剰余を用いる。2 で割って左右を区別。
+NR53.Fixed.quot	NR15.Tune.Design.compute_side	NR15.Tune.Computed	分割	寸法を幅で割り 1 を加えて side とする。
+NR53.Fixed.quot	NR15.WP.Back.fixed_cutRight	NR15.Back.Price	尺度	spent を speed で割り、右側に残す処理範囲を決める。
+NR53.Fixed.quot	NR15.WP.Back.quick_step	NR15.Back.Walk	尺度	残りの Scan.limit を amt で割って一回の進行量を決める。
+NR53.Fixed.quot	NR15.WP.Batch.fixed_mark	NR15.Batch.Page	尺度	delay が幅を尺度で割り 1 を加える。モード別に判定。
+NR53.Fixed.quot	NR15.WP.Front.quick_preload	NR15.WP.Preload	分割	選択した長さを処理単位で割り必要な区画数を求める。
+NR53.Fixed.quot	NR15.WP.Front.quick_resolve	NR15.WP.Choose	分割	端点を範囲に制限し、寸法の 2 倍を加えた差を幅で割る。
+NR53.Fixed.quot	NR15.WP.Source.quick_respond	NR15.WP.Meter	分割	選択した長さを処理単位で割り必要な区画数を求める。
+NR53.Fixed.quot	NR15.WP.Wire.fixed_cellAt	NR15.Wire.Layout	添字	各区画を 8 欄に分ける。1 を引いた位置を 8 で割った商と剰余で一欄ずつ選ぶ。
+NR53.Fixed.quot	NR53.Alarm.fixed_duration	NR53.AlarmDelay	時間の丸め	Alarm.duration は接触時刻の 2 倍のスカラーを非負に切り詰めて 2 で割る。Synced.each_safe・Found.twice に対応。
+NR53.Fixed.quot	NR53.Bisect.paid	NR53.BisectCost	区間二分	Bisect.mid は (左端+右端)/2。探索点の評価と両端更新で同じ中点を使う。
+NR53.Fixed.quot	NR53.Branched.Restitch.Slim.fix_refer	NR53.BookRunInside	平坦添字	BookRunAddress.turn・axisAt の t=(i-1)/2 をファイル幅で割り、順番と軸番号を得る。
+NR53.Fixed.quot	NR53.Branched.Terminal.translate_cost	NR53.TerminalTrial	対番号と端点	TerminalTrial.translate は 2*p 軸を走査し、i/2 で対の逆対応を引いて i%2 を端点にする。
+NR53.Fixed.quot	NR53.Branched.Tight.cell_cost	NR53.TightRate	対番号と端点	TightOutput.cell は k/2 で実対と追加対を区別し、追加対の奇数軸で単位列の成分を作る。
+NR53.Fixed.quot	NR53.Branched.Tight.col_cost	NR53.TightRate	対番号と端点	TightOutput.atCol は k/2 と p を比較し、通常列の参照先または補助の腕 k/2-p を選ぶ。
+NR53.Fixed.quot	NR53.Bundle.col_fixed	NR53.GatherCost	対番号と端点	GatherCost.oldCol は対番号 i/2-p を対応表で戻し、i%2 を再び加算。
+NR53.Fixed.quot	NR53.Contacts.Remap.Runs.Short.pay_depositAt	NR53.SpotWorkCost	平坦添字	SpotWorkCost.depositAt は a/幅・a%幅 ごとに fetch を実行し、三段の表に該当成分を書く。
+NR53.Fixed.quot	NR53.Contacts.Remap.Trail.paid_scatter	NR53.WideLabTrailPrimer	平坦添字	WideLabTrailPrimer.scatterStep は走査番号 t を幅 n で割り、行の対応表 t/n と局所列 t%n で put 先を決定。
+NR53.Fixed.quot	NR53.Elim.Instance.fixed_halve	NR53.ElimTree	再帰幅半減	Elim.Instance.halve は Args の先頭寸法のみ 2 で割る。配列は別に引き継ぐ。
+NR53.Fixed.quot	NR53.Fixed.allowedFor	NR53.Earliest	時間の丸め	Earliest.allowed_iff の条件下で傾きが -2 のとき非負余裕 b.toNat を 2 で割って許容時刻を求める。
+NR53.Fixed.quot	NR53.Force.Heavy.fixed_parts	NR53.StripProgram	ブロック幅	StripProgram.partsNo は a/(c+d+1)+1。ForceArea.spread は部分処理用の寸法。
+NR53.Fixed.quot	NR53.Force.Panel.fixed_pure	NR53.GateProgram	対番号と端点	GateProgram.pureId の追加列は j/2 で gates の該当項を読み、j%2 で軸を選ぶ。
+NR53.Fixed.quot	NR53.Formula.child_code	NR53.ProductCode	行列分割	Product.child は N/q・B/h で二つの部分行列の寸法を求め、成分ごとの線形結合を取る。
+NR53.Fixed.quot	NR53.Formula.join_code	NR53.ProductCode	行列分割	Product.accumulate は辺長 n=N/q から i/n・j/n で係数、i%n・j%n で部分行列の成分を選ぶ。
+NR53.Fixed.quot	NR53.Front.Archive.Wide.fixed_indexStep	NR53.SkuaKeys	平坦添字	SkuaKeys.indexStep は t を columns b で割り、商と余りを indexCell の二つの座標にする。
+NR53.Fixed.quot	NR53.Front.Look.ScanEnv.Initial.Width.fixed_round	NR53.InitLabWidthExposed	寸法算出	Width.width は max cols ((initialMass+9)/10)。paid_width が質量の計算も課金。
+NR53.Fixed.quot	NR53.Front.ticks_cost	NR53.TravelSpec	平坦添字	Travel.ticks は行数*stride 個の制約を走査。k/stride と k%stride によって atLimit の行と種別を選ぶ。
+NR53.Fixed.quot	NR53.Ladder.Bands.Builder.Fast.paid	NR53.BandJoin	寸法算出	BandService.askAt は要求の d/2 を算出。状態と Feed は個別引数で渡す。
+NR53.Fixed.quot	NR53.Ladder.Bands.fixed_tag	NR53.TagPrice	平坦添字	BandLabels.atTag は連番 j を j/2/w で対応表の行、j/2%w で帯、j%2 で端点に変換。
+NR53.Fixed.quot	NR53.Ladder.Wall.Generator.Fast.builder	NR53.WallDepot	寸法算出	WallDepot.specimen の d/2 を算出して layout に渡す。atlas と bank は個別に計算。
+NR53.Fixed.quot	NR53.Ladder.Wall.fixed_clock	NR53.WallCombine	平坦添字	RidgeSplit.file の roster は (d/2)*extent 個の位置を列挙したもの。clock は当該番号/extent による段の取得。
+NR53.Fixed.quot	NR53.Ladder.Wall.fixed_emitItem	NR53.WallArranged	平坦添字	WallDepot.emitItem は l/stride と l%stride からスロットと項番号を求め reply の記録を読む。
+NR53.Fixed.quot	NR53.Ladder.Wall.fixed_makeEnds	NR53.WallDepot	対番号と端点	WallBank.makeEnds は b/2 で Bank の記録を引き、b%2 で showEnd の向きを決める。
+NR53.Fixed.quot	NR53.Ladder.Wall.fixed_numberReal	NR53.WallCombine	対番号と端点	WallCombine.numberReal は実軸範囲 realEnd を 2 で割り対数を得る。
+NR53.Fixed.quot	NR53.Ladder.Wall.fixed_paired	NR53.WallDepot	対番号と端点	WallBank.paired は i/2 にあるレコードの承認と i%2 による端点の条件を確認。
+NR53.Fixed.quot	NR53.Ladder.Wall.fixed_quota	NR53.WallArranged	平坦添字	WallDepot.quota は l/stride と l%stride でスロットと項番号を求め sizeAt で個数を読む。
+NR53.Fixed.quot	NR53.Ladder.Wall.fixed_solo	NR53.WallBirth	対番号と端点	WallBirth.solo は軸番号 j から j/2 の実対マスク 1 セルを true にする。
+NR53.Fixed.quot	NR53.Ladder.Wall.paid_arrangeAll	NR53.WallCombine	平坦添字	WallCombine.arrangeAll は段数*実対数 個に対して pairMap を作る。商で段を、余りの 2 倍で該当軸を指定。
+NR53.Fixed.quot	NR53.Legs.fixed_cell	NR53.AxialCode	対番号と端点	AxialCode.cell は k/2 で列対の行を引き、対の両列の成分を読み k%2 で出力側を指定。
+NR53.Fixed.quot	NR53.Legs.fixed_col	NR53.AxialCode	対番号と端点	AxialCode.colVal は k/2 で重みと行価格を参照し、k%2 で価格式を選ぶ。割るのは列番号。
+NR53.Fixed.quot	NR53.Locations.Limits.cost	NR53.FloorTable	時間の丸め	FloorTable.Limits.term は現場ごとの (4*上限+価格差).toNat/4。rows_iff が floorTest と対応付ける。
+NR53.Fixed.quot	NR53.Oblong.child_code	NR53.OblongCover	行列分割	Oblong.child は寸法 N/q と B/h で部分行列の大きさを計算。成分は対応する線形結合で作る。
+NR53.Fixed.quot	NR53.Oblong.cover	NR53.OblongCover	行列分割	Oblong.tiles のタイル数 t/幅+1 と出力列をタイル番号・局所列に直す商余。該当行列セルを読む。
+NR53.Fixed.quot	NR53.Oblong.join_code	NR53.OblongCover	行列分割	Oblong.accumulate は N/q・B/h で区画寸法を求め、行列添字の商で係数を、余りで内部成分を選ぶ。
+NR53.Fixed.quot	NR53.OrderTree.fixed_slot	NR53.FilePlanData	配置間隔	Plan.slot は区画始点に k*幅/(長さ+1) を加える。整列済みの要素を均等配置する添字計算。
+NR53.Fixed.quot	NR53.OrderTree.paid_ladder	NR53.FilePlanData	木の探索	CountIndexPath.ascend は番地 a/区画幅でノードを引き、(3*容量+1)/2 で次の容量を更新。Counts.path で幅は 2^k。
+NR53.Fixed.quot	NR53.OrderTree.paid_plan	NR53.FilePlanData	木の探索	FilePlanData.plan は ladder が返す区画幅で番地 a を割り、選択した段の盤面セルを引く。
+NR53.Fixed.quot	NR53.OrderTree.paid_prefix	NR53.FilePlanData	木の探索	CountIndexPrefix.addSide は添字を 2 で割り親へ上昇し、奇数なら左隣の個数を累計。
+NR53.Fixed.quot	NR53.Ordinary.HI.Capture.fixed_axisPin	NR53.LayerForm	対番号と端点	LayerForm.number は補助軸の相対添字 (i-startAux)/2 で axisPin の記録を引く。
+NR53.Fixed.quot	NR53.Ordinary.HI.Capture.fixed_equal	NR53.LayerMeet	価格と時刻の変換	LayerMeet.equalPrice は k=s.toNat/2 の前後で合流を検査。Times.eq_price は s=2*meet+1 と同値。
+NR53.Fixed.quot	NR53.Ordinary.HI.Capture.paid_atAxis	NR53.LayerForm	対番号と端点	LayerForm.atAxis は軸 i の実対 i/2 の lineLevels を照会。補助軸には別の計算。
+NR53.Fixed.quot	NR53.Ordinary.HI.Capture.paid_file	NR53.RidgeSplit	時間の丸め	RidgeSplit.file は d/2 段の marks と roster を作り d/2+1 個の saved を使用。分子は深さ。
+NR53.Fixed.quot	NR53.Ordinary.HI.Capture.paid_roster	NR53.RidgeSplit	平坦添字	RidgeSplit.roster は a*n 個の変化位置を調べる。accepts は平坦添字 j から j/n 段と j%n+1 番のタグを引く。slot_ok が範囲を保証。
+NR53.Fixed.quot	NR53.Ordinary.HI.Simulation.paid_next	NR53.RoundCost	寸法算出	RoundCost.settings は dims p r (r/2)。次の表示を計算する前に行数 r の半分を与える。
+NR53.Fixed.quot	NR53.Ordinary.HI.Simulation.paid_saved	NR53.RoundCost	時間の丸め	RoundCost.paid_saved は深さ d から d/2+1 回の保存ループを組み、paid_next を各回課金。
+NR53.Fixed.quot	NR53.Ordinary.HI.fixed_baseAt	NR53.GuideFixed	対番号と端点	HINames.atBase は i/2 にある実対マスクと補助領域の相対添字の偶奇で基底所属を判定。
+NR53.Fixed.quot	NR53.Ordinary.HI.fixed_saveSlot	NR53.ShelfCost	寸法算出	ShelfBatch.saveSlot は Strand の Ids の長さ d.2.1 を 2 で割って棚を決定。内容は別の表に保存。
+NR53.Fixed.quot	NR53.Ordinary.HI.from_cells	NR53.HIDesk	寸法算出	HIDesk.drives の初期表示・answer の pass に行数 rows/2 を与える。dims_fixed の入力。
+NR53.Fixed.quot	NR53.Ordinary.HI.paid_flags	NR53.HitNames	対番号と端点	HitNames.flags は Strand の各軸番号 j を j/2 に直し Tape.paid_mark で対マスクに記す。
+NR53.Fixed.quot	NR53.Ordinary.HI.paid_flatRows	NR53.InitialGridFee	対番号と端点	HomeRows.flatRows は列 j の対番号 j/2 でマスクを 1 セル読み、ゼロにするかを決める。
+NR53.Fixed.quot	NR53.Ordinary.Route.fixed_size	NR53.Dispatch	ブロック幅	Batch.size は max 1 (P/d)。二つの寸法から処理幅を求める。
+NR53.Fixed.quot	NR53.Ordinary.Swap.fixed_axis	NR53.AddressPrice	対番号と端点	Switch.basisId は i/2 で名簿の対を読み、2 倍した番号に i%2 を加えて端点を保存。
+NR53.Fixed.quot	NR53.Ordinary.Swap.fixed_removes	NR53.AddressPrice	対番号と端点	Switch.contains の通常列は列番号 j/2 の解マスクを 1 セル参照。単列は別表。
+NR53.Fixed.quot	NR53.Ordinary.fixed_basic	NR53.MoreCost	対番号と端点	ScanArray.basicCell は名簿 k/2 の対の k%2 側にある行列要素を読む。
+NR53.Fixed.quot	NR53.Ordinary.fixed_entry	NR53.MoreCost	対番号と端点	ScanArray.realRow は i/2 で補助行を特定。realCol は (j-rowCount)/2 の対番号と j%2 から実列を復元。
+NR53.Fixed.quot	NR53.Ordinary.fixed_pivot	NR53.SeatCost	対番号と端点	SeatPrice.pivotCell は j/2 と j%2 で基底対・補助行を判別し、realCol の (j-rowCount)/2 で実対の価格を引く。
+NR53.Fixed.quot	NR53.Ordinary.paid_materialize	NR53.MoreCost	対番号と端点	ScanArray.materialize は i と同じ対の奇数軸 2*(i/2)+1 を表に書く。各行列要素も個別生成。
+NR53.Fixed.quot	NR53.Packing.pay_pairs	NR53.PackRecords	対番号と端点	PackRecords.pureKey は k/2 で pure の記録を引き、k%2 で元の番号と owner を選択。
+NR53.Fixed.quot	NR53.PartialMove.Table.first	NR53.PartialProgram	再帰幅半減	PartialProgram.Job.half_eq による n/2 が左の仕事の幅。n=2^d は仕事の寸法。
+NR53.Fixed.quot	NR53.PartialMove.Table.last	NR53.PartialProgram	再帰幅半減	PartialProgram.Job.half_eq による n/2 が左右の結果を結合する半幅。結果は別引数。
+NR53.Fixed.quot	NR53.PartialMove.Table.second	NR53.PartialProgram	再帰幅半減	PartialProgram.Job.half_eq による n/2 が右の仕事の幅。行列は個別に引き継ぐ。
+NR53.Fixed.quot	NR53.Phys.Roll.axis_cost	NR53.RollEmitCost	対番号と端点	RollMatrix.axisId は対応表 m の k/2 番目の対に k%2 の端点を付け直す。
+NR53.Fixed.quot	NR53.Postorder.Split.Pages.Compressed.paid_guide	NR53.PageSpotTape	平坦添字	PageSparseFill.target のため添字を幅で商余に分ける。guide は全 length 回の paid_position を計上。
+NR53.Fixed.quot	NR53.Postorder.Split.Pages.Compressed.paid_step	NR53.PageSparseCost	平坦添字	PageSparseFill.target は t/幅 と t%幅 で位置を検索。PageSparseCost.step は同じ列余りで書き込む。
+NR53.Fixed.quot	NR53.PriorityTree.fixed_rise	NR53.TournamentPaid	木の探索	TournamentNode.rise は番地/2 を親 p とし、子 2*p と 2*p+1 の表の要素で join を行う。
+NR53.Fixed.quot	NR53.ProductSpec.narrow	NR53.Narrow	行列分割	ProductSpec.narrow は内側寸法 b を有料で求めた roof n で割り、商+1 回の部分和更新を Paid.loop で実行。
+NR53.Fixed.quot	NR53.ProductSpec.wide	NR53.Wide	行列分割	Wide.tiles の個数 t/辺長+1 を求め、出力列を辺長で割った商余でタイル・局所列を引く。
+NR53.Fixed.quot	NR53.Rack.Loom.fixed_colToken	NR53.Loom	対番号と端点	Loom の列記号は i/2-k で記録を引き、i%2 でどちら側の列を参照するか決める。
+NR53.Fixed.quot	NR53.Rack.Loom.fixed_rowToken	NR53.Loom	対番号と端点	Loom の先頭 2*b 行は i/2 で名簿を読み、i%2 で行記号を振り分ける。
+NR53.Fixed.quot	NR53.Repair.Actual.Middle.Veil.paid_move	NR15.Tier.RwShip	時刻	t/2×2 と t を比べて偶奇で分岐。
+NR53.Fixed.quot	NR53.Repair.Actual.Middle.Veil.span_paid	NR15.Tier.RqClock	時刻	t/2 と t/2+1 に対する ticket の差をとり割当て時間を決定。
+NR53.Fixed.quot	NR53.Repair.Actual.Middle.Veil.ticket_paid	NR15.Tier.RqClock	時刻	t を各二進幅で割り商に幅を掛けて加算。幅は min(2^j,t+1) に制限。capped_term と capped_next が評価式との一致を保証。
+NR53.Fixed.quot	NR53.Replace.Adaptive.Table.first	NR53.AdaptiveChange	再帰幅半減	Job.arg の先頭は幅 n=2^d。Job.half_eq で n/2 を左の部分問題の幅にする。
+NR53.Fixed.quot	NR53.Replace.Adaptive.Table.last	NR53.AdaptiveChange	再帰幅半減	Job.half_eq により左右の結果を合成する境界が n/2。行列自体は別引数。
+NR53.Fixed.quot	NR53.Replace.Adaptive.Table.second	NR53.AdaptiveChange	再帰幅半減	Job.half_eq により右の部分問題の寸法を n/2 とする。左の結果を別に受け取る。
+NR53.Fixed.quot	NR53.Replace.Table.first	NR53.ReplaceProgram	再帰幅半減	ReplaceFork.Job.half_eq による n/2 が左部分問題の幅。n=2^d は仕事の寸法。
+NR53.Fixed.quot	NR53.Replace.Table.last	NR53.ReplaceProgram	再帰幅半減	ReplaceFork.Job.half_eq による n/2 が左右の仕事の結果を結合する半幅。
+NR53.Fixed.quot	NR53.Replace.Table.second	NR53.ReplaceProgram	再帰幅半減	ReplaceFork.Job.half_eq による n/2 が右部分問題の幅。左の結果は別引数。
+NR53.Fixed.quot	NR53.Reserve.paid_highKey	NR53.ReserveOrdinal	有界キーの整列	位置を表す数を基数 2(n+2) で割り、上位桁を得る。normalized_bound で元の数が基数の 2 乗未満と示し、paid_ordinal が安定整列 2 回の費用を含む。
+NR53.Fixed.quot	NR53.Seg.Machine.fixed_down	NR53.SegPointCost	木の探索	SegPointCost.down は区間幅 w を 2 分し、枝に応じて次の開始位置を更新。
+NR53.Fixed.quot	NR53.Seg.fixed_child	NR53.SegPointCost	木の探索	SegPointCost.child は中点 a+w/2 と検索添字を比較して長さ w/2 の子を選ぶ。
+NR53.Fixed.quot	NR53.SparseKeys.paid_step	NR53.SparseKeysRun	番地の整列	除数を 2 倍しながら各番地の商の下位 1 ビットを取り出す。payTab と paid_weave を桁ごとに実行し、paid_ranks で桁数と要素数に応じた費用を計上する。
+NR53.Fixed.quot	NR53.Substitute.Batch.first	NR53.ChoiceCalls	再帰幅半減	ChoiceCalls.Job.halve で幅 n=2^d の半分を左の仕事に指定する。各候補は別配列。
+NR53.Fixed.quot	NR53.Substitute.Batch.merge	NR53.ChoiceFull	再帰幅半減	Job.halve による n/2 と出力添字を比べ、左右の Picks の該当セルを payTab で複写。
+NR53.Fixed.quot	NR53.Substitute.Batch.second	NR53.ChoiceCalls	再帰幅半減	ChoiceCalls.Job.halve で半幅 n/2 を右の仕事に指定する。左の候補を別配列で渡す。
+NR53.Fixed.quot	NR53.Tournament.fixed_up	NR53.TourCost	木の探索	TourMany.up は 2 分木の現在番地を 2 で割り、親に best を書く。
+NR53.Fixed.quot	NR53.Wedge.Spin.Deferred.Ledger.Masks.contents_paid	NR53.WideLabMasksReader	平坦添字	Masks.Sheet.key は plan.1*span 個の添字 j を商余でブロックと座標に変換して atCell を引く。key_sound が範囲を保証。
+NR53.Fixed.quot	NR53.Windows.Pending.fixed_stamp	NR53.PendingTotal	時間区画	PendingEpoch.stamp は (時計-1)/区間長。区間変更時の処理を制御する。
+NR53.Fixed.quot	NR53.Windows.collect_paid	NR53.WindowProgram	行列分割	WindowProgram.collect は順序表 a.1 i の行番号を高さで割り、タイル・局所行・元の列 j で 1 成分を読む。
+NR53.Fixed.quot	NR53.Windows.layers_paid	NR53.WindowProgram	行列分割	WindowProgram.count は rows/(step*step)+1。layers がその個数の部分積を tab で構築。
+NR53.Fixed.rem	NR15.Chamber.Desk.fixed_combine	NR15.Tier.ToVector	時刻	各記録の整数を自然数化して偶奇と半分の時間を調べ、対応する成分を計算。
+NR53.Fixed.rem	NR15.Chamber.Desk.fixed_late	NR15.Tier.TnPay	時刻	接触条件の符号と偶奇を検査。contactTime は整数の非負部分を 2 で割った商と時刻の和。整列の鍵は個別に作る。
+NR53.Fixed.rem	NR15.Chamber.Desk.fixed_limit	NR15.Tier.TnPay	時刻	接触条件の符号と偶奇を検査。contactTime は整数の非負部分を 2 で割った商と時刻の和。整列の鍵は個別に作る。
+NR53.Fixed.rem	NR15.Chamber.Desk.pay_keys	NR15.Tier.TnSched	時刻	接触条件の符号と偶奇を検査。contactTime は整数の非負部分を 2 で割った商と時刻の和。整列の鍵は個別に作る。
+NR53.Fixed.rem	NR15.Chamber.Page.fixed_fetch	NR15.Tier.UbLookup	添字	区画番号×幅+位置で記録を読み、整数の非負部分の商と剰余で時刻と偶奇を計算。
+NR53.Fixed.rem	NR15.Chamber.Vault.fixed_header	NR15.Tier.TlCost	時刻	接触条件の符号と偶奇を検査。contactTime は整数の非負部分を 2 で割った商と時刻の和。整列の鍵は個別に作る。
+NR53.Fixed.rem	NR15.Flag.Aux.Epoch.paid_raw	NR15.Flag.ZoneStamp	添字	2×対数の位置を走査。商は対番号、剰余は左右を指定。
+NR53.Fixed.rem	NR15.Flag.Aux.Mix.sifted_paid	NR15.Flag.MixSieve	識別子	2 で割った余りで色を判別し、商を元の位置として個別に挿入。
+NR53.Fixed.rem	NR15.Flag.Aux.Torch.paid_extract	NR15.Flag.TorchPay	識別子	2 で割った商で位置、剰余で色を求める。選択された位置は個別に処理。
+NR53.Fixed.rem	NR15.Flag.Aux.Torch.paid_list	NR15.Flag.TorchFuture	識別子	2 で割った商で位置、剰余で色を求める。選択された位置は個別に処理。
+NR53.Fixed.rem	NR15.Flag.Aux.Torch.paid_pair	NR15.Flag.TorchTwice	識別子	2 で割った商で位置、剰余で色を求める。選択された位置は個別に処理。
+NR53.Fixed.rem	NR15.Flag.Aux.Torch.quick_pair	NR15.Flag.TorchTwice	識別子	2 で割った商で位置、剰余で色を求める。選択された位置は個別に処理。
+NR53.Fixed.rem	NR15.Flag.Aux.Torch.quick_seed	NR15.Flag.TorchPay	識別子	2 で割った商で位置、剰余で色を求める。選択された位置は個別に処理。
+NR53.Fixed.rem	NR15.Flag.Aux.Vessel.Win.Sweep.billed	NR15.Flag.TransitWalk	添字	番号を区間幅で割った剰余と幅との積で対象区画を求める。
+NR53.Fixed.rem	NR15.Flag.Contact.fixed_destination	NR15.Flag.Deposit	添字	位置を Batch.t で割った商と剰余を行列の行番号と列番号にする。
+NR53.Fixed.rem	NR15.Flag.Contact.fixed_scatter	NR15.Flag.Deposit	添字	位置を Batch.t で割った商と剰余を行列の行番号と列番号にする。
+NR53.Fixed.rem	NR15.Flag.Loom.paid_turn	NR15.Flag.LoomTurn	添字	幅を更新し、商と剰余に分解した二つの添字で表の各要素を読む。
+NR53.Fixed.rem	NR15.Flag.Macro.Migrate.Seed.pay_bundle	NR15.Flag.MZPay	添字	source は幅で分けた各行について列番号だけを置換。各位置は一つずつ読み書きする。
+NR53.Fixed.rem	NR15.Flag.Macro.Migrate.Seed.pay_rewrite	NR15.Flag.MZPay	添字	source は幅で分けた各行について列番号だけを置換。各位置は一つずつ読み書きする。
+NR53.Fixed.rem	NR15.Flag.Numerical.Tile.paid	NR15.Flag.RectTiles	添字	cells は行数×列数。列数で割った商と剰余で各成分の行と列を得る。
+NR53.Fixed.rem	NR15.Flag.Ordered.Bottom.Pass.Harbor.paid_tags	NR15.Flag.QuayCard	添字	2×対数の位置を走査。商と剰余で対象の対と左右を決める。
+NR53.Fixed.rem	NR15.Flag.Ordered.Pale.Batch.paid_codes	NR15.Flag.PaleBatchPay	添字	幅は対数の 2 倍。i/2 と i%2 で各対の左右を選び、符号・価格・木の各表を構築。
+NR53.Fixed.rem	NR15.Flag.Ordered.Pale.Batch.paid_rates	NR15.Flag.PaleBatchPay	添字	幅は対数の 2 倍。i/2 と i%2 で各対の左右を選び、符号・価格・木の各表を構築。
+NR53.Fixed.rem	NR15.Flag.Ordered.Pale.Batch.paid_tree	NR15.Flag.PaleBatchPay	添字	幅は対数の 2 倍。i/2 と i%2 で各対の左右を選び、符号・価格・木の各表を構築。
+NR53.Fixed.rem	NR15.Flag.Ordered.Pale.Slip.fixed_query	NR15.Flag.PaleSlipCost	添字	番号を 3 で割った商で対象を、剰余で 3 種類の欄を一つずつ指定。
+NR53.Fixed.rem	NR15.Flag.Ordered.Pale.Slip.value_fixed	NR15.Flag.RibbonFees	添字	番号を 3 で割った商で対象を、剰余で 3 種類の欄を一つずつ指定。
+NR53.Fixed.rem	NR15.Flag.Panel.paid_wide	NR15.Flag.Tiles	添字	幅で割った商と剰余による区画内位置と、幅×区画番号+位置の相互変換。成分ごとに get。
+NR53.Fixed.rem	NR15.Loom.fix_index	NR15.Loom.Fixed	添字	二つの長方形の面積和が size。区間を選んだ後、商と剰余で行と列を得る。
+NR53.Fixed.rem	NR15.Rect.TensorRule.join_code	NR15.Matrix.ProductCode	添字	行と列を子行列の寸法で割り、商で出力係数、剰余で子の一成分を指定。
+NR53.Fixed.rem	NR15.Root.Bands.pay_collect	NR15.Root.Bands	分割	行列を帯に区切る。幅による商と剰余で各成分を指定し、幅×番号で開始行を得る。
+NR53.Fixed.rem	NR15.Root.Flag.M1.paid_hit	NR15.Root.Pulse	添字	表の縦横の積で長さを決め、幅で割った商と剰余で位置を指定。
+NR53.Fixed.rem	NR15.Root.High.Range.paid_axial	NR15.Root.HighSurveyCost	重み	2×対数の位置 k に対し k/2 が対、k%2 が左右。二つの価格 d と 2×重み−d を個別に書く。
+NR53.Fixed.rem	NR15.Root.Partition.quick_detect	NR15.Root.RectWitness	添字	行列の二つの寸法の積で処理長を決め、商と剰余で各位置を指定。
+NR53.Fixed.rem	NR15.Root.Slice.paid_patch	NR15.Root.MdPatch	添字	行数×列数のステップで、商と剰余を行と列に使い計 3 枚の表を個別に更新。
+NR53.Fixed.rem	NR15.Tier.Builder.Layout.Fits.emit	NR15.Tier.LayoutCost	添字	2 倍した区間長で表を分け、2 で割った商と剰余で区間内の左右を選ぶ。
+NR53.Fixed.rem	NR15.Tier.Builder.Layout.pay_top	NR15.Tier.LayoutCost	添字	2 倍した区間長で表を分け、2 で割った商と剰余で区間内の左右を選ぶ。
+NR53.Fixed.rem	NR15.Tier.Builder.paid_center	NR15.Tier.PaletteCost	添字	区間の始点を引いた番号を 2 で割り左右を決める。二つの位置は別々に保持。
+NR53.Fixed.rem	NR15.Tier.Builder.paid_evaluated	NR15.Tier.ChunkCost	分割	区画幅を 1 増やし、商と剰余で行列要素を選び、区画番号と幅の積で開始点を得る。
+NR53.Fixed.rem	NR15.Tier.Deal.Mini.pay_build	NR15.Tier.VaCost	添字	二つの長さの和の 2 倍を使用。2 による商と剰余で対と左右を指定し、各試料は個別に取得。
+NR53.Fixed.rem	NR15.Tier.Deal.Mini.pay_samples	NR15.Tier.VaPaid	添字	二つの長さの和の 2 倍を使用。2 による商と剰余で対と左右を指定し、各試料は個別に取得。
+NR53.Fixed.rem	NR15.Tier.Deal.Mini.pay_vector	NR15.Tier.VaFee	添字	二つの長さの和の 2 倍を使用。2 による商と剰余で対と左右を指定し、各試料は個別に取得。
+NR53.Fixed.rem	NR15.Tier.Deal.paid_changes	NR15.Tier.ScenePay	添字	2 で割った商と剰余でそれぞれ対番号と左右を指定。行列の成分は個別に扱う。
+NR53.Fixed.rem	NR15.Tier.Deal.paid_data	NR15.Tier.ScenePay	添字	2 で割った商と剰余でそれぞれ対番号と左右を指定。行列の成分は個別に扱う。
+NR53.Fixed.rem	NR15.Tier.Deal.paid_grid	NR15.Tier.ScenePay	添字	2 で割った商と剰余でそれぞれ対番号と左右を指定。行列の成分は個別に扱う。
+NR53.Fixed.rem	NR15.Tier.Deal.paid_localMap	NR15.Tier.EditPay	添字	位置を 2 で割った商と剰余で一対の左右を指定。表の全長は対数の 2 倍。
+NR53.Fixed.rem	NR15.Tier.Deal.paid_needle	NR15.Tier.ScenePay	添字	2 で割った商と剰余でそれぞれ対番号と左右を指定。行列の成分は個別に扱う。
+NR53.Fixed.rem	NR15.Tier.Deal.paid_update	NR15.Tier.EditPay	添字	位置を 2 で割った商と剰余で一対の左右を指定。表の全長は対数の 2 倍。
+NR53.Fixed.rem	NR15.Tier.Market.Passage.scan_list	NR15.Tier.MixItem	添字	各部分の長さの 2 倍を使い、商と剰余で対と左右を指定して一つずつ走査。
+NR53.Fixed.rem	NR15.Tier.Market.Sight.pay_reverse	NR15.Tier.VfInput	添字	2 による商と剰余で対と左右を選び、2 倍した番号を使い逆の位置を計算。
+NR53.Fixed.rem	NR15.Tier.Market.fixed_point	NR15.Tier.MarketPack	添字	先頭位置を除き、2 で割った商を対番号、剰余を左右の指定に使う。
+NR53.Fixed.rem	NR15.Tier.Panel.paid	NR15.Tier.PanelPay	添字	表の幅による商と剰余で行と列を決め、行番号×幅で開始点を求める。
+NR53.Fixed.rem	NR15.Tier.Sector.cell_cost	NR15.Tier.SectorRate	添字	二部分の長さの和の 2 倍が幅。2 による商と剰余で対の位置を決める。
+NR53.Fixed.rem	NR15.Tier.Study.fixed_entry	NR15.Tier.StudySignalCost	添字	2 で割った商と剰余で対・左右を求め、2 倍によって位置を復元する。
+NR53.Fixed.rem	NR15.Tier.Study.paid_next	NR15.Tier.StudySignalCost	添字	2 で割った商と剰余で対・左右を求め、2 倍によって位置を復元する。
+NR53.Fixed.rem	NR15.Tier.Study.paid_request	NR15.Tier.StudySignalCost	添字	2 で割った商と剰余で対・左右を求め、2 倍によって位置を復元する。
+NR53.Fixed.rem	NR15.Tier.Study.pay_names	NR15.Tier.FoldReady	添字	2 倍の位置数を使い、2 による商と剰余で対番号と左右を求める。
+NR53.Fixed.rem	NR15.Tier.Thin.assemble	NR15.Tier.ThinApply	添字	先頭を除いた位置の商と剰余を用いる。2 で割って左右を区別。
+NR53.Fixed.rem	NR15.Tier.Thin.left	NR15.Tier.ThinApply	添字	先頭を除いた位置の商と剰余を用いる。2 で割って左右を区別。
+NR53.Fixed.rem	NR15.Tier.Thin.right	NR15.Tier.ThinApply	添字	先頭を除いた位置の商と剰余を用いる。2 で割って左右を区別。
+NR53.Fixed.rem	NR15.WP.Wire.fixed_cellAt	NR15.Wire.Layout	添字	各区画を 8 欄に分ける。1 を引いた位置を 8 で割った商と剰余で一欄ずつ選ぶ。
+NR53.Fixed.rem	NR53.Branched.Restitch.Slim.fix_refer	NR53.BookRunInside	平坦添字	BookRunAddress.turn・axisAt の t=(i-1)/2 をファイル幅で割り、順番と軸番号を得る。
+NR53.Fixed.rem	NR53.Branched.Terminal.translate_cost	NR53.TerminalTrial	対番号と端点	TerminalTrial.translate は 2*p 軸を走査し、i/2 で対の逆対応を引いて i%2 を端点にする。
+NR53.Fixed.rem	NR53.Branched.Tight.cell_cost	NR53.TightRate	対番号と端点	TightOutput.cell は k/2 で実対と追加対を区別し、追加対の奇数軸で単位列の成分を作る。
+NR53.Fixed.rem	NR53.Bundle.col_fixed	NR53.GatherCost	対番号と端点	GatherCost.oldCol は対番号 i/2-p を対応表で戻し、i%2 を再び加算。
+NR53.Fixed.rem	NR53.Contacts.Remap.Runs.Short.pay_depositAt	NR53.SpotWorkCost	平坦添字	SpotWorkCost.depositAt は a/幅・a%幅 ごとに fetch を実行し、三段の表に該当成分を書く。
+NR53.Fixed.rem	NR53.Contacts.Remap.Trail.paid_scatter	NR53.WideLabTrailPrimer	平坦添字	WideLabTrailPrimer.scatterStep は走査番号 t を幅 n で割り、行の対応表 t/n と局所列 t%n で put 先を決定。
+NR53.Fixed.rem	NR53.Cursor.fixed_front	NR53.ConductBound	偶奇による分岐	CursorPanel.frontSize は段数 k の偶奇で二つの寸法 inputs と r を選ぶ。
+NR53.Fixed.rem	NR53.Force.Panel.fixed_pure	NR53.GateProgram	対番号と端点	GateProgram.pureId の追加列は j/2 で gates の該当項を読み、j%2 で軸を選ぶ。
+NR53.Fixed.rem	NR53.Forest.paid_graph	NR53.ForestCost	個数の偶奇	Branches.above は祖先条件を満たす節の個数を totalN で集計。paint はその偶奇を色にする。
+NR53.Fixed.rem	NR53.Formula.join_code	NR53.ProductCode	行列分割	Product.accumulate は辺長 n=N/q から i/n・j/n で係数、i%n・j%n で部分行列の成分を選ぶ。
+NR53.Fixed.rem	NR53.Front.Archive.Wide.fixed_indexStep	NR53.SkuaKeys	平坦添字	SkuaKeys.indexStep は t を columns b で割り、商と余りを indexCell の二つの座標にする。
+NR53.Fixed.rem	NR53.Front.scan_paid	NR53.FrontSpec	巡回添字	Front.jobs は走査番号 i を全軸数で割った余りを検査軸にする。scanAll は各回を実行。
+NR53.Fixed.rem	NR53.Front.ticks_cost	NR53.TravelSpec	平坦添字	Travel.ticks は行数*stride 個の制約を走査。k/stride と k%stride によって atLimit の行と種別を選ぶ。
+NR53.Fixed.rem	NR53.Ladder.Bands.fixed_tag	NR53.TagPrice	平坦添字	BandLabels.atTag は連番 j を j/2/w で対応表の行、j/2%w で帯、j%2 で端点に変換。
+NR53.Fixed.rem	NR53.Ladder.Wall.Task.paid_countOn	NR53.WallBoundsRead	平坦添字	WallBoundsRead.countOn は realTable の各ラベルを実対数で割った余りから端点を引き、ticketSide を 1 件ずつ数える。countOn_eq に対応。
+NR53.Fixed.rem	NR53.Ladder.Wall.Task.paid_local	NR53.WallBoundsRead	平坦添字	WallBoundsRead.paid_local は Ordered.pairId を numberReal で割った余りで実対番号へ戻す。末尾で Fin.val との一致を証明。
+NR53.Fixed.rem	NR53.Ladder.Wall.fixed_emitItem	NR53.WallArranged	平坦添字	WallDepot.emitItem は l/stride と l%stride からスロットと項番号を求め reply の記録を読む。
+NR53.Fixed.rem	NR53.Ladder.Wall.fixed_includeAt	NR53.WallBank	偶奇による分岐	WallKit.includeAt は endLevel と outBit の和の偶奇で層への採用を選ぶ。二つの疎ベクトルは独立に保持。
+NR53.Fixed.rem	NR53.Ladder.Wall.fixed_makeEnds	NR53.WallDepot	対番号と端点	WallBank.makeEnds は b/2 で Bank の記録を引き、b%2 で showEnd の向きを決める。
+NR53.Fixed.rem	NR53.Ladder.Wall.fixed_outBit	NR53.WallBank	偶奇による分岐	WallKit.outBit は Tag の整数添字の偶奇と記録の向きの一致を判定。Item の疎ベクトルは割らない。
+NR53.Fixed.rem	NR53.Ladder.Wall.fixed_paired	NR53.WallDepot	対番号と端点	WallBank.paired は i/2 にあるレコードの承認と i%2 による端点の条件を確認。
+NR53.Fixed.rem	NR53.Ladder.Wall.fixed_quota	NR53.WallArranged	平坦添字	WallDepot.quota は l/stride と l%stride でスロットと項番号を求め sizeAt で個数を読む。
+NR53.Fixed.rem	NR53.Ladder.Wall.fixed_rootAt	NR53.WallBirth	対番号と端点	WallBirth.rootAt は実軸のうち j が偶数かつ k=1 のときだけ solo を生成。
+NR53.Fixed.rem	NR53.Ladder.Wall.fixed_socket	NR53.WallOccurrence	平坦添字	WallBirth.socket は RidgeSplit.roster 由来の平坦な段・タグ番地を extent で割った余り。対応する商が clock。
+NR53.Fixed.rem	NR53.Ladder.Wall.paid_arrangeAll	NR53.WallCombine	平坦添字	WallCombine.arrangeAll は段数*実対数 個に対して pairMap を作る。商で段を、余りの 2 倍で該当軸を指定。
+NR53.Fixed.rem	NR53.Legs.fixed_cell	NR53.AxialCode	対番号と端点	AxialCode.cell は k/2 で列対の行を引き、対の両列の成分を読み k%2 で出力側を指定。
+NR53.Fixed.rem	NR53.Legs.fixed_col	NR53.AxialCode	対番号と端点	AxialCode.colVal は k/2 で重みと行価格を参照し、k%2 で価格式を選ぶ。割るのは列番号。
+NR53.Fixed.rem	NR53.Oblong.cover	NR53.OblongCover	行列分割	Oblong.tiles のタイル数 t/幅+1 と出力列をタイル番号・局所列に直す商余。該当行列セルを読む。
+NR53.Fixed.rem	NR53.Oblong.join_code	NR53.OblongCover	行列分割	Oblong.accumulate は N/q・B/h で区画寸法を求め、行列添字の商で係数を、余りで内部成分を選ぶ。
+NR53.Fixed.rem	NR53.OrderTree.paid_prefix	NR53.FilePlanData	木の探索	CountIndexPrefix.addSide は添字を 2 で割り親へ上昇し、奇数なら左隣の個数を累計。
+NR53.Fixed.rem	NR53.Ordinary.HI.Capture.fixed_select	NR53.LayerForm	対番号と端点	LayerForm.chooseLevel は実軸 i%2 で対の二つの水準から一つを選ぶ。
+NR53.Fixed.rem	NR53.Ordinary.HI.Capture.paid_roster	NR53.RidgeSplit	平坦添字	RidgeSplit.roster は a*n 個の変化位置を調べる。accepts は平坦添字 j から j/n 段と j%n+1 番のタグを引く。slot_ok が範囲を保証。
+NR53.Fixed.rem	NR53.Ordinary.HI.fixed_baseAt	NR53.GuideFixed	対番号と端点	HINames.atBase は i/2 にある実対マスクと補助領域の相対添字の偶奇で基底所属を判定。
+NR53.Fixed.rem	NR53.Ordinary.HI.fixed_mateAt	NR53.GuideFixed	対番号と端点	HINames.partner は開始位置からの差の偶奇で相手の隣接軸 i±1 を選ぶ。
+NR53.Fixed.rem	NR53.Ordinary.HI.fixed_newId	NR53.GuideFixed	巡回添字	Bloom.newId は i%(stash+1) で補助対の枠を循環し、2 倍して leg を加える。
+NR53.Fixed.rem	NR53.Ordinary.Swap.fixed_axis	NR53.AddressPrice	対番号と端点	Switch.basisId は i/2 で名簿の対を読み、2 倍した番号に i%2 を加えて端点を保存。
+NR53.Fixed.rem	NR53.Ordinary.Third.fixed_due	NR53.ThirdFast	時間区画	ThirdWalk.due は (a+1)%b = 0 により b 回ごとの境界を判定。
+NR53.Fixed.rem	NR53.Ordinary.fixed_basic	NR53.MoreCost	対番号と端点	ScanArray.basicCell は名簿 k/2 の対の k%2 側にある行列要素を読む。
+NR53.Fixed.rem	NR53.Ordinary.fixed_entry	NR53.MoreCost	対番号と端点	ScanArray.realRow は i/2 で補助行を特定。realCol は (j-rowCount)/2 の対番号と j%2 から実列を復元。
+NR53.Fixed.rem	NR53.Ordinary.fixed_gate	NR53.MoreCost	対番号と端点	ScanArray.isGate は範囲判定に加えて軸番号 i が奇数か調べる。
+NR53.Fixed.rem	NR53.Ordinary.fixed_pivot	NR53.SeatCost	対番号と端点	SeatPrice.pivotCell は j/2 と j%2 で基底対・補助行を判別し、realCol の (j-rowCount)/2 で実対の価格を引く。
+NR53.Fixed.rem	NR53.Packing.pay_pairs	NR53.PackRecords	対番号と端点	PackRecords.pureKey は k/2 で pure の記録を引き、k%2 で元の番号と owner を選択。
+NR53.Fixed.rem	NR53.Phys.Roll.axis_cost	NR53.RollEmitCost	対番号と端点	RollMatrix.axisId は対応表 m の k/2 番目の対に k%2 の端点を付け直す。
+NR53.Fixed.rem	NR53.Postorder.Split.Pages.Compressed.paid_guide	NR53.PageSpotTape	平坦添字	PageSparseFill.target のため添字を幅で商余に分ける。guide は全 length 回の paid_position を計上。
+NR53.Fixed.rem	NR53.Postorder.Split.Pages.Compressed.paid_step	NR53.PageSparseCost	平坦添字	PageSparseFill.target は t/幅 と t%幅 で位置を検索。PageSparseCost.step は同じ列余りで書き込む。
+NR53.Fixed.rem	NR53.ProductSpec.wide	NR53.Wide	行列分割	Wide.tiles の個数 t/辺長+1 を求め、出力列を辺長で割った商余でタイル・局所列を引く。
+NR53.Fixed.rem	NR53.Rack.Loom.fixed_colToken	NR53.Loom	対番号と端点	Loom の列記号は i/2-k で記録を引き、i%2 でどちら側の列を参照するか決める。
+NR53.Fixed.rem	NR53.Rack.Loom.fixed_rowToken	NR53.Loom	対番号と端点	Loom の先頭 2*b 行は i/2 で名簿を読み、i%2 で行記号を振り分ける。
+NR53.Fixed.rem	NR53.Reserve.paid_smallKey	NR53.ReserveOrdinal	有界キーの整列	位置を表す数を基数 2(n+2) で割った余りを下位桁に使う。small_limit が範囲を、paid_ordinal が整列の費用を示す。
+NR53.Fixed.rem	NR53.SparseKeys.paid_step	NR53.SparseKeysRun	番地の整列	除数を 2 倍しながら各番地の商の下位 1 ビットを取り出す。payTab と paid_weave を桁ごとに実行し、paid_ranks で桁数と要素数に応じた費用を計上する。
+NR53.Fixed.rem	NR53.Wedge.Spin.Deferred.Ledger.Masks.contents_paid	NR53.WideLabMasksReader	平坦添字	Masks.Sheet.key は plan.1*span 個の添字 j を商余でブロックと座標に変換して atCell を引く。key_sound が範囲を保証。
+NR53.Fixed.rem	NR53.Wedge.Spin.Deferred.Ledger.Masks.row_paid	NR53.WideLabMasksReader	平坦添字	Masks.insertAll は各バケット内の番地を span で割った余りに true を書く。bucket・key_sound により番地は i+span*k に対応。
+NR53.Fixed.rem	NR53.Windows.collect_paid	NR53.WindowProgram	行列分割	WindowProgram.collect は順序表 a.1 i の行番号を高さで割り、タイル・局所行・元の列 j で 1 成分を読む。
+NR53.Fixed.scale	NR15.Digit.Stage.array_price	NR15.Digit.Launch	重み	各対の整数重みを一回読み 4 倍。該当しない位置には零。
+NR53.Fixed.scale	NR15.Flag.Aux.Ridge.pay_dark	NR15.Flag.RidgePay	型変換	自然数から 2 を引いた数量に整数の 1 を掛け、符号付きの値に直す。
+NR53.Fixed.scale	NR15.Rect.pay_unit	NR15.Matrix.Grid	尺度	整数 1 を掛けて変換後、二進対数を逐次算出し固定値 d で割って 1 を加える。
+NR53.Fixed.scale	NR15.Root.High.Range.paid_axial	NR15.Root.HighSurveyCost	重み	2×対数の位置 k に対し k/2 が対、k%2 が左右。二つの価格 d と 2×重み−d を個別に書く。
+NR53.Fixed.scale	NR15.Run.TierCompiler.integer	NR15.Tier.SyCircuit	型変換	wireStep の補助補題。一つの自然数に整数 1 を掛けて変換。
+NR53.Fixed.scale	NR15.Tide.pay_send	NR15.Tide.Send	係数	一件の rateAt の整数値を自然数倍する。対象ごとに順次送信。
+NR53.Fixed.scale	NR15.Tier.Fold.pay_level	NR15.Tier.FoldBudget	型変換	2 を引いた自然数の数量に整数の 1 を掛けて型を変換。
+NR53.Fixed.scale	NR15.Tier.Shift.Task.pay_base	NR15.Tier.ShiftPay	重み	各重みを 2×(行数+1) 倍して 1 を引く。
+NR53.Fixed.scale	NR15.Tier.Shift.Task.pay_first	NR15.Tier.ShiftPay	重み	各重みを 4×(行数+1) 倍し、選択印に応じて 1 を足すか引く。
+NR53.Fixed.scale	NR15.Tier.Shift.Task.pay_initial	NR15.Tier.ShiftPay	重み	初期の価格や長さを 8×(行数+1) 倍する。各価格と印は個別に処理。
+NR53.Fixed.scale	NR15.Tier.Shift.Task.pay_length	NR15.Tier.ShiftPay	型変換	行数を整数 1 倍して対数計算に渡す。段数は logFactor(行数)+2。
+NR53.Fixed.scale	NR15.Tier.Study.fixed_install	NR15.Tier.StudyInputCost	型変換・寸法	自然数に整数の 1 を掛けて変換し、表の寸法には 4 倍した値を使う。
+NR53.Fixed.scale	NR53.Branched.paid_table	NR53.BranchedMeasure	移動幅	Branched.fitTable は quoteAt の未報告値を 4M とし、各行の報告額に対応先の幅の 2 倍を加える。Locations.Limits.cost で候補を個別に最小化する。
+NR53.Fixed.scale	NR53.Fixed.asInt	NR53.FixedLogic	型変換	自然数一個を scale で整数 1 と乗算する。結果は同値の整数。
+NR53.Fixed.scale	NR53.Forest.paid_raised	NR53.FeedCost	価格更新	Ordinary.adds は有効で宛先が合う寄与だけを宛先ごとに合計する。raised は元の価格にその 2 倍を加える。tableSum と payTab で課金する。
+NR53.Fixed.scale	NR53.Front.Look.ScanEnv.face_access	NR53.WheatearCost	価格更新	faceOf と Stream.addTime で観測を進める。Stream.price の各軸で readQuote+経過時間×axisSlope を算出し、axisSlope は groupSlope の符号付き値。
+NR53.Fixed.scale	NR53.Front.Look.ScanEnv.fixed_groupPrice	NR53.SkylarkFixed	価格更新	groupPrice は各群の切片に時刻×groupSlope を加える。groupSlope は群の登録状態で決まる −1,0,1 のいずれか。
+NR53.Fixed.scale	NR53.Front.Look.ScanEnv.fixed_nextIntercept	NR53.SkylarkProgram	価格更新	nextIntercept は変更前の groupPrice から同じ時刻×変更後の groupSlope を引き、切片を一群ずつ補正する。
+NR53.Fixed.scale	NR53.Front.Pile.fixed_cash	NR53.PrefixCost	枝長と累積量	Pile.cash は現在の長さの符号付き調整に、保存した累積長−2×支点としての累積長を加える。Sums.buried が逐次和との一致を示す。
+NR53.Fixed.scale	NR53.Front.paid_send	NR53.NextCost	価格更新	Front.send の along は newPrice で価格を軸ごとに旧価格+経過時間×rateAt とする。rateAt は −1,0,1 で payTab が各軸を走査する。
+NR53.Fixed.scale	NR53.Heavy.fixed_cast	NR53.HeavyPlan	型変換	自然数を整数 1 と乗算して符号付きにする。Heavy.bids と score の比較キーは 2n×大きさ+n×再使用フラグ+順位の固定 3 項。Ranked.small により順位<n。
+NR53.Fixed.scale	NR53.Ladder.Wall.Task.paid_limit	NR53.WallBoundsRead	層の上限	timeRoom は (2×時計+1−2×先端価格).toNat。cutoff は実表の上限とこの値、左右二つの容量の最小値を取る。
+NR53.Fixed.scale	NR53.Legs.fixed_col	NR53.AxialCode	初期双対価格	Legs.colVal は列番号 k の商 k/2 で対を一つ特定し、左右に応じて 2u または 2w−2u を計算する。
+NR53.Fixed.scale	NR53.Legs.paid_entry	NR53.AxialCode	初期双対価格	Legs.make は行ごとに −2u を書く。列も fixed_col を使い 2p 回の payTab で作る。
+NR53.Fixed.scale	NR53.Locations.Limits.cost	NR53.FloorTable	移動幅	Limits.gap は報告額から半期間と調整済み価格の各 2 倍を差し引く。term は (4×上限+gap).toNat/4 を求め、minTable が行ごとに比較する。
+NR53.Fixed.scale	NR53.Ordinary.HI.Capture.fixed_adjust	NR53.LayerForm	層の番号	adjustPair は親の高さ p と 2k+1−p を別の整数として返す。和を一定にする補完である。
+NR53.Fixed.scale	NR53.Ordinary.HI.Capture.fixed_equal	NR53.LayerMeet	層の判定	equalPrice は k=s.toNat/2 として s=2k+1 を検査し、exactly で合流が k で初めて起きるか調べる。
+NR53.Fixed.scale	NR53.Ordinary.HI.Capture.fixed_realPair	NR53.LayerForm	層の番号	realPair は高さ h と 2k+2−h を左右の順で組にする。両方とも未掲載なら同一の既定値を二つ返す。
+NR53.Fixed.scale	NR53.Phys.Roll.parity_charge	NR53.RollPageCost	偶奇判定	整数一個に t−2⌊t/2⌋=1 を適用して t%2=1 を判定する。Print.cost_locate が一軸の所属判定に使う。
+NR53.Fixed.scale	NR53.Phys.Uncut.thin_send_paid	NR53.UncutThinSend	価格更新	thinPacket は Front.send の価格更新を保持する。経過時間×rateAt を軸ごとに旧価格へ加え、payTab で読み書きする。
+NR53.Fixed.scale	NR53.Repair.Actual.Forest.Review.pay_receipt	NR15.Tier.LcReceipt	係数	一つの自然数の数量に整数の 8 を掛ける。
+NR53.Fixed.scale	NR53.Replace.paid_ballot	NR53.HeavySelect	支点の選択	Replace.ballot で候補を個別に argmax し、window は価格差が 0 以上で閾値の 2 倍未満のときだけ ratio を使う。Heavy.compare は固定 3 項の優先順を示す。
+NR53.Fixed.scale	NR53.Replace.paid_rule	NR53.ReplaceRule	支点の選択	Replace.rule の新規分岐でのみ、価格差を 0 以上かつ閾値の 2 倍未満と比較する。window に入る係数を各セルで計算する。
+NR53.Fixed.scale	NR53.Reserve.Splice.fixed_localPrice	NR53.CygnetFixed	価格更新	Reserve.Splice.localPrice は局所価格に符号付きの代表価格と経過時間×速度を加える。Front.rateAt は −1,0,1 のいずれか。
+NR53.Fixed.scale	NR53.Wedge.Spin.Deferred.Nested.Cut.ReserveSplit.Registry.fixed_cost_cast	NR15.Flag.VirtualEmit	型変換	自然数に整数の 1 を掛け、符号付きの値へ変換。
+NR53.Fixed.scale	NR53.fixed_priceCell	NR53.SetupCode	重みの尺度変換	priceCell は各コピーで W−w、結合対で W を取り、行数+1 を掛ける。setup は W に各重みの最大絶対値 high を使い、charges_eq が scaled と expense の一対ごとの等式を示す。
+NR53.Fixed.scale	NR53.paid_digits	NR53.DigitTable	桁数	行数を scale で 1 倍して整数化する。paid_log と logLoop_spec の反復半減で行数と最大絶対重みの logFactor を別々に求め 3 を加える。
+NR53.Fixed.times	NR15.Anchor.compute_target	NR15.Anchor.GlancePower	尺度	compute_cap の結果を寸法と掛け合わせ、処理目標を一個の数として作る。
+NR53.Fixed.times	NR15.Anchor.paced_plan	NR15.Anchor.GlancePaid	反復上限	二つの長さの和を 20 倍し plan の処理量を設定。
+NR53.Fixed.times	NR15.Anchor.paced_resume	NR15.Tier.NmDay	反復上限	区間長の和を 20 倍し処理の上限を設定。
+NR53.Fixed.times	NR15.Anchor.paid_ticks	NR15.Tier.NhDay	尺度	段数分だけ P を逐次掛けて時刻の尺度 P^i を作る。段数は設計で決まる。
+NR53.Fixed.times	NR15.Band.fixed_make	NR15.Band.Parameters	尺度	固定指数の冪と積で区間幅を決め、fixed_slice で分割数を得る。
+NR53.Fixed.times	NR15.Bluff.money_paid	NR15.Bluff.Tally	係数	各印の値を 8 倍して個別に合計。配列は二回の添字参照で読む。
+NR53.Fixed.times	NR15.Buckets.quick_piece	NR15.Buckets.Tile	添字	幅×区画番号+内部位置で元の配列を一要素ずつ読む。
+NR53.Fixed.times	NR15.Chamber.Desk.fixed_now	NR15.Tier.ToStatic	時刻	first と last は 0,1,2 のいずれか。経過時間をそれぞれの速度で掛けて状態を進める。
+NR53.Fixed.times	NR15.Chamber.Desk.pay_keys	NR15.Tier.TnSched	時刻	接触条件の符号と偶奇を検査。contactTime は整数の非負部分を 2 で割った商と時刻の和。整列の鍵は個別に作る。
+NR53.Fixed.times	NR15.Chamber.Page.copy_bank	NR15.Tier.UbCopy	寸法	対象数の 2 倍と区画幅との積で写しの長さを決定。配列は各セルに転記。
+NR53.Fixed.times	NR15.Chamber.Page.fixed_fetch	NR15.Tier.UbLookup	添字	区画番号×幅+位置で記録を読み、整数の非負部分の商と剰余で時刻と偶奇を計算。
+NR53.Fixed.times	NR15.Chamber.Page.pay_pack	NR15.Tier.UbCopy	寸法	対象数の 2 倍と区画幅との積で写しの長さを決定。配列は各セルに転記。
+NR53.Fixed.times	NR15.Chamber.Page.pay_which	NR15.Tier.UbLookup	添字	区画番号×幅+位置で記録を読み、整数の非負部分の商と剰余で時刻と偶奇を計算。
+NR53.Fixed.times	NR15.Control.Machine.fixed_adapt	NR15.Control.Schedule	尺度	幅を 2 倍し次の予定を設定。
+NR53.Fixed.times	NR15.Control.Pilot.fuel_cost	NR15.Control.Execute	反復上限	二つの尺度の積を 16000 倍した反復回数。
+NR53.Fixed.times	NR15.Cost.paid_gate	NR15.Cost.Gate	比較	寸法の積と一つの候補の平方を比較して分岐を決める。
+NR53.Fixed.times	NR15.Digit.Prime.pay_labels	NR15.Tier.PrimeCost	寸法	位置数を 2 倍。ラベル・枠の記録はそれぞれ表に保存。
+NR53.Fixed.times	NR15.Digit.prepare_count	NR15.Digit.Budget	寸法	対数 p を 2 倍し列数を算出。高さの計算は別の走査で課金。
+NR53.Fixed.times	NR15.Exception.Kernel.pay_passes	NR15.Exception.GuessPass	比較	尺度の 8 乗・3 乗と寸法および件数の定数倍による閾値判定。標本は個別に参照。
+NR53.Fixed.times	NR15.Exception.Kernel.pay_pick	NR15.Exception.GuessSample	比較	尺度の 8 乗・3 乗と寸法および件数の定数倍による閾値判定。標本は個別に参照。
+NR53.Fixed.times	NR15.Exception.Kernel.product_one	NR15.Exception.ProductPay	寸法	行列積用の幅の平方と定数倍 16777216 を用いる。行列成分の計算は別途課金。
+NR53.Fixed.times	NR15.Exception.Kernel.product_two	NR15.Exception.ProductPay	寸法	行列積用の幅の平方と定数倍 16777216 を用いる。行列成分の計算は別途課金。
+NR53.Fixed.times	NR15.Flag.Assembly.fixed_span	NR15.Flag.Band	尺度	scale×level で帯幅 span を計算。
+NR53.Fixed.times	NR15.Flag.Aux.Cascade.solve	NR15.Flag.CascadeSolve	反復上限	再帰処理用スタックの反復回数 3×長さ+3。各フレームは個別に格納。
+NR53.Fixed.times	NR15.Flag.Aux.Epoch.DeskPay.lifted	NR15.Flag.MachineMove	反復上限	Ridge.duration が Zone.step を含む予約の長さを返す。各時刻を別々に扱う。
+NR53.Fixed.times	NR15.Flag.Aux.Epoch.DeskPay.pay_keys	NR15.Flag.MachineDesk	添字	Epoch.raw が無印のとき 2×尺度+番号を返す。各ラベルごとに参照。
+NR53.Fixed.times	NR15.Flag.Aux.Epoch.DeskPay.pay_labels	NR15.Flag.MachineDesk	添字	Zone.physical による物理区画への変換。各位置を個別に計算。
+NR53.Fixed.times	NR15.Flag.Aux.Epoch.DeskPay.pay_stamps	NR15.Flag.MachineCycle	反復上限	Ridge.duration が Zone.step を含む予約の長さを返す。各時刻を別々に扱う。
+NR53.Fixed.times	NR15.Flag.Aux.Epoch.DeskPay.settings	NR15.Flag.MachineDesk	寸法	spread と radius の積による表の寸法。1073741824 は尺度を掛ける定数で、可変長データを含まない。
+NR53.Fixed.times	NR15.Flag.Aux.Epoch.DeskPay.span	NR15.Flag.MachineForward	寸法	Zone.step×件数で確保するための長さを算出。
+NR53.Fixed.times	NR15.Flag.Aux.Epoch.paid_raw	NR15.Flag.ZoneStamp	添字	2×対数の位置を走査。商は対番号、剰余は左右を指定。
+NR53.Fixed.times	NR15.Flag.Aux.Foam.fixed_label	NR15.Flag.FoamArmsPay	識別子	Mix.tag は 2×番号に色を表す 0 または 1 を加える。
+NR53.Fixed.times	NR15.Flag.Aux.Hearth.paid_close	NR15.Flag.Hearth	添字	Wharf の beginAt と pin が区間長の定数倍を使い、各表の開始位置を定める。
+NR53.Fixed.times	NR15.Flag.Aux.Hearth.paid_order	NR15.Flag.Hearth	添字	Wharf の beginAt と pin が区間長の定数倍を使い、各表の開始位置を定める。
+NR53.Fixed.times	NR15.Flag.Aux.Hearth.paid_pale	NR15.Flag.HearthWhite	寸法	2 倍した幅を淡色部分の処理に渡す。
+NR53.Fixed.times	NR15.Flag.Aux.Mix.Pack.paid_pack	NR15.Flag.MixCanopy	識別子	Mix の番号と色をラベルにし、Flatten で各位置を表に展開。
+NR53.Fixed.times	NR15.Flag.Aux.Ridge.Flock.paid_clocked	NR15.Flag.FlockClock	添字	各位置の割当てとフレーム上の位置指定に使用。表を一要素ずつ構築。
+NR53.Fixed.times	NR15.Flag.Aux.Ridge.Flock.paid_frame	NR15.Flag.FlockTrunk	添字	各位置の割当てとフレーム上の位置指定に使用。表を一要素ずつ構築。
+NR53.Fixed.times	NR15.Flag.Aux.Sail.ticketFixed	NR15.Flag.SailCash	添字	各要求の航路を表の指定位置から取得。区間への振分けに定数倍を使用。
+NR53.Fixed.times	NR15.Flag.Aux.Splice.fixed_mark	NR15.Flag.AliasMark	添字	Wharf の座標を決め、各位置の状態を live で判定。
+NR53.Fixed.times	NR15.Flag.Aux.Splice.paid_audience	NR15.Flag.AliasMark	識別子	Torch.code が番号とフラグを一つの添字にする。リスト要素は別個に保持。
+NR53.Fixed.times	NR15.Flag.Aux.Torch.paid_list	NR15.Flag.TorchFuture	識別子	2 で割った商で位置、剰余で色を求める。選択された位置は個別に処理。
+NR53.Fixed.times	NR15.Flag.Aux.Torch.paid_paired	NR15.Flag.TorchTwice	寸法	2×size 行の表を作り、各行で pairRow を実行。
+NR53.Fixed.times	NR15.Flag.Aux.Vessel.Liner.paid_enter	NR15.Flag.LinerEnter	添字	Wharf.beginAt に用いる区間長の定数倍。入力の並べ替えは別処理。
+NR53.Fixed.times	NR15.Flag.Aux.Vessel.Warm.paid_order	NR15.Flag.WarmBlack	添字	Wharf の区画の長さを 3 倍して pin または beginAt を計算。
+NR53.Fixed.times	NR15.Flag.Aux.Vessel.Warm.paid_post	NR15.Flag.WarmBlack	添字	Wharf の区画の長さを 3 倍して pin または beginAt を計算。
+NR53.Fixed.times	NR15.Flag.Aux.Vessel.Win.Dock.paid_active	NR15.Flag.DockPlace	添字	位置を Zone の所定の区間に移すための定数倍。配列の読書きは一成分ずつ。
+NR53.Fixed.times	NR15.Flag.Aux.Vessel.Win.Dock.paid_collect	NR15.Flag.DockCollect	添字	位置を Zone の所定の区間に移すための定数倍。配列の読書きは一成分ずつ。
+NR53.Fixed.times	NR15.Flag.Aux.Vessel.Win.Dock.paid_locator	NR15.Flag.DockPlace	添字	位置を Zone の所定の区間に移すための定数倍。配列の読書きは一成分ずつ。
+NR53.Fixed.times	NR15.Flag.Aux.Vessel.Win.Dock.paid_print	NR15.Flag.DockPrint	添字	位置を Zone の所定の区間に移すための定数倍。配列の読書きは一成分ずつ。
+NR53.Fixed.times	NR15.Flag.Aux.Vessel.Win.Sweep.billed	NR15.Flag.TransitWalk	添字	番号を区間幅で割った剰余と幅との積で対象区画を求める。
+NR53.Fixed.times	NR15.Flag.Aux.Vessel.bidFixed	NR15.Flag.VesselAct	添字	区間長の定数倍と区間番号×幅+内部位置で各要求を作る。各記録を別に取得。
+NR53.Fixed.times	NR15.Flag.Aux.Vessel.demandFixed	NR15.Flag.VesselAct	添字	区間長の定数倍と区間番号×幅+内部位置で各要求を作る。各記録を別に取得。
+NR53.Fixed.times	NR15.Flag.Aux.Vessel.form	NR15.Flag.VesselAct	添字	区間長の定数倍と区間番号×幅+内部位置で各要求を作る。各記録を別に取得。
+NR53.Fixed.times	NR15.Flag.Aux.Wharf.fixed_arm	NR15.Flag.WharfPay	添字	Zone の各区間を長さの 2 倍・3 倍だけずらして対応する位置を個別に指定。
+NR53.Fixed.times	NR15.Flag.Aux.Wharf.paid_bench	NR15.Flag.WharfBench	型変換・添字	swing は二つの整数の差の正部分。beginAt は区間長の 3 倍を含む。
+NR53.Fixed.times	NR15.Flag.Aux.Wharf.paid_locator	NR15.Flag.WharfLocPay	添字	Zone の各区間を長さの 2 倍・3 倍だけずらして対応する位置を個別に指定。
+NR53.Fixed.times	NR15.Flag.Aux.Wharf.paid_read	NR15.Flag.WharfPay	添字	Zone の各区間を長さの 2 倍・3 倍だけずらして対応する位置を個別に指定。
+NR53.Fixed.times	NR15.Flag.Consent.select_period	NR15.Flag.Cap	尺度	h/t+1 とその平方を side と cap に採用。
+NR53.Fixed.times	NR15.Flag.Contact.fixed_bare	NR15.Flag.Clocks	寸法	h の平方で表の区画幅を決める。
+NR53.Fixed.times	NR15.Flag.Contact.paid_distribute	NR15.Flag.Deposit	反復上限	row×col 個の位置で順次試行、書込みを行う。
+NR53.Fixed.times	NR15.Flag.Contact.paid_page	NR15.Flag.Clocks	対数	2×Batch.t を paid_log に渡す。対数は反復で計算。
+NR53.Fixed.times	NR15.Flag.Dyad.paid_checked	NR15.Flag.DyadTest	添字	区間番号×長さ+内部位置から時刻を復元し、個別の判定に使う。
+NR53.Fixed.times	NR15.Flag.Dyad.paid_selected	NR15.Flag.DyadTest	分割	二進区間の周期と商で対象を選ぶ。各候補ごとに checked を評価。
+NR53.Fixed.times	NR15.Flag.Glass.paid_charts	NR15.Flag.GlassChartPay	添字	ブロック番号×幅+内部位置で charts の配列を読む。
+NR53.Fixed.times	NR15.Flag.Interval.layers_paid	NR15.Flag.Interval	分割	s² を区画の幅とし、長さをこれで割って 1 を加えた回数を使う。
+NR53.Fixed.times	NR15.Flag.Journal.paid_tick	NR15.Flag.JournalTick	分割	fires の該当区間を調べ、次の周期を 2 倍。繰返しは logFactor(depth)+1 回。
+NR53.Fixed.times	NR15.Flag.Journal.paid_tray	NR15.Flag.JournalPay	添字	ページ番号と幅の積に局所位置を加えて元の位置を得る。
+NR53.Fixed.times	NR15.Flag.Lane.fixed_answer	NR15.Flag.LaneFixed	識別子	Ratio.keyed は両端からの距離の小さい方を 2 倍し側を表す 0 または 1 を加える。区画幅は 6×L。
+NR53.Fixed.times	NR15.Flag.Lane.fixed_read	NR15.Flag.LanePaid	添字	位置 k と stride に対し段の番号を商で決め、k−stride×段で内部位置を得る。
+NR53.Fixed.times	NR15.Flag.Lane.fixed_tap	NR15.Flag.LaneFixed	添字	which は番号を 2 で割り、偶奇を商の 2 倍との比較で判別して一つの位置を指定。
+NR53.Fixed.times	NR15.Flag.Lane.paid_request	NR15.Flag.LanePaid	寸法	stride×長さを要求の幅に設定。各段の値は表に保持。
+NR53.Fixed.times	NR15.Flag.Lookahead.pay_stop	NR15.Flag.LookPay	比較	候補数と寸法×最大幅を比較して停止を判定。
+NR53.Fixed.times	NR15.Flag.Loom.paid_check	NR15.Flag.LoomScan	添字	区間番号×幅+内部位置に対して検査を行う。
+NR53.Fixed.times	NR15.Flag.Loom.paid_group	NR15.Flag.LoomProduct	添字	行・列のブロックと局所位置から元の行列の各成分を読み、積は別途課金。
+NR53.Fixed.times	NR15.Flag.Loom.paid_turn	NR15.Flag.LoomTurn	添字	幅を更新し、商と剰余に分解した二つの添字で表の各要素を読む。
+NR53.Fixed.times	NR15.Flag.Loom.paid_use	NR15.Flag.LoomScan	分割	幅の定数倍と商による区間の選択。区間内は各位置を検査。
+NR53.Fixed.times	NR15.Flag.Macro.Migrate.Seed.pay_bundle	NR15.Flag.MZPay	添字	source は幅で分けた各行について列番号だけを置換。各位置は一つずつ読み書きする。
+NR53.Fixed.times	NR15.Flag.Macro.Migrate.Seed.pay_rewrite	NR15.Flag.MZPay	添字	source は幅で分けた各行について列番号だけを置換。各位置は一つずつ読み書きする。
+NR53.Fixed.times	NR15.Flag.Merge.paid_pass	NR15.Flag.MergePay	分割	マージの対象を 2 倍幅の区画に分け、各区画の要素を順に処理。
+NR53.Fixed.times	NR15.Flag.Merge.paid_sort	NR15.Flag.MergeRun	尺度	マージ幅の倍加。処理中の幅は 2^j≤n+2 を満たす。
+NR53.Fixed.times	NR15.Flag.Merge.paid_walk	NR15.Flag.MergePay	分割	マージの対象を 2 倍幅の区画に分け、各区画の要素を順に処理。
+NR53.Fixed.times	NR15.Flag.Motion.paid_clock	NR15.Flag.Lift	寸法	表の初期化で長さを 2 倍。個々の要素は別々に読む。
+NR53.Fixed.times	NR15.Flag.Motion.paid_send	NR15.Flag.Flight	寸法	20 倍した寸法に定数項と s の平方を足し、処理に必要な長さを求める。
+NR53.Fixed.times	NR15.Flag.Numerical.Tile.paid	NR15.Flag.RectTiles	添字	cells は行数×列数。列数で割った商と剰余で各成分の行と列を得る。
+NR53.Fixed.times	NR15.Flag.Oracle.paid_start	NR15.Flag.OracleRun	反復上限	長さを 5 倍し開始時の予算を決める。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Atlas.paid_apply	NR15.Flag.AtlasFixed	寸法	Wave.requests に含まれる幅の定数倍で行列寸法を決定。rectangle で各成分を計算。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Atlas.paid_initial	NR15.Flag.AtlasFixed	寸法	Wave.requests に含まれる幅の定数倍で行列寸法を決定。rectangle で各成分を計算。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Atlas.paid_transpose	NR15.Flag.AtlasPacked	寸法	Wave.requests に含まれる幅の定数倍で行列寸法を決定。rectangle で各成分を計算。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Course.paid_step	NR15.Flag.CourseInit	添字	Parcel の位置と保存先を選び、storeAt で各記録を別に格納。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Echo.paid_bank	NR15.Flag.EchoFixed	寸法	Wave.requests に含まれる 4×N により要求の件数を設定。行列は個別に課金。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Echo.paid_request	NR15.Flag.EchoFixed	寸法	Wave.requests に含まれる 4×N により要求の件数を設定。行列は個別に課金。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Echo.paid_up	NR15.Flag.EchoUp	寸法	Wave.requests に含まれる 4×N により要求の件数を設定。行列は個別に課金。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Harbor.paid_tags	NR15.Flag.QuayCard	添字	2×対数の位置を走査。商と剰余で対象の対と左右を決める。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Parcel.paid_assign	NR15.Flag.ParcelAssign	添字	次の割当て開始点に 3×長さを加え、対象の表を store で更新。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Parcel.paid_output	NR15.Flag.ParcelBank	寸法	D の定義で要求数 4×N を用いる。行列の出力や調査は一成分ずつ実行。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Parcel.paid_probe	NR15.Flag.ParcelClock	寸法	D の定義で要求数 4×N を用いる。行列の出力や調査は一成分ずつ実行。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Parcel.paid_raw	NR15.Flag.ParcelBank	寸法	D の定義で要求数 4×N を用いる。行列の出力や調査は一成分ずつ実行。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Patch.paid_line	NR15.Flag.PassPatchLine	添字	address の位置は n+(4×N+4)×時刻。位置ごとに個別に表を読む。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Pier.paid_dock	NR15.Flag.PierPay	寸法	2+18×quota+4×寸法積を処理量として準備。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Sight.paid_pour	NR15.Flag.SightTrayPay	添字	base に各位置を加えて転記。個別の位置を順次参照。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Summit.paid_load	NR15.Flag.SummitExpense	寸法	2+18×quota+4×寸法積を処理量として準備。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.Pass.Wave.paid_request	NR15.Flag.WaveCode	添字	要求の段を所定の間隔 4×N+4 で表に割り当てる。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.paid_audit	NR15.Flag.EntryAllowance	反復上限	counter は寸法の 3 倍。監査項目は各回で検査。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.paid_claims	NR15.Flag.EntryAllowance	寸法	対の個数の 2 倍を位置数に反映。各記録は別々に参照。
+NR53.Fixed.times	NR15.Flag.Ordered.Bottom.paid_finish	NR15.Flag.EntryBill	寸法	対の個数の 2 倍を位置数に反映。各記録は別々に参照。
+NR53.Fixed.times	NR15.Flag.Ordered.Pale.Batch.paid	NR15.Flag.PaleBatchCost	寸法	複数の幅を定数倍で合わせて集計表を構成。値は Mem へ個別に保存。
+NR53.Fixed.times	NR15.Flag.Ordered.Pale.Batch.paid_codes	NR15.Flag.PaleBatchPay	添字	幅は対数の 2 倍。i/2 と i%2 で各対の左右を選び、符号・価格・木の各表を構築。
+NR53.Fixed.times	NR15.Flag.Ordered.Pale.Batch.paid_rates	NR15.Flag.PaleBatchPay	添字	幅は対数の 2 倍。i/2 と i%2 で各対の左右を選び、符号・価格・木の各表を構築。
+NR53.Fixed.times	NR15.Flag.Ordered.Pale.Batch.paid_tree	NR15.Flag.PaleBatchPay	添字	幅は対数の 2 倍。i/2 と i%2 で各対の左右を選び、符号・価格・木の各表を構築。
+NR53.Fixed.times	NR15.Flag.Ordered.Pale.Slip.fixed_item	NR15.Flag.PaleSlipPay	寸法	一対象につき 3 欄。3 倍した長さで要求・行列を構築。
+NR53.Fixed.times	NR15.Flag.Ordered.Pale.Slip.paid_project	NR15.Flag.RibbonPay	寸法	一対象につき 3 欄。3 倍した長さで要求・行列を構築。
+NR53.Fixed.times	NR15.Flag.Panel.Sample.paid_combine	NR15.Flag.Sample	寸法	行列の一辺を尺度の平方として各セルを別々に処理。
+NR53.Fixed.times	NR15.Flag.Panel.paid_apply	NR15.Flag.Settle	寸法	行列の一辺を尺度の平方として各セルを別々に処理。
+NR53.Fixed.times	NR15.Flag.Panel.paid_tile	NR15.Flag.Tiles	添字	幅で割った商と剰余による区画内位置と、幅×区画番号+位置の相互変換。成分ごとに get。
+NR53.Fixed.times	NR15.Flag.Refit.paid_scatter	NR15.Flag.RefitScatterPaid	比較	2×M²≤H を判定し、散布の方法を選択。
+NR53.Fixed.times	NR15.Flag.Refit.paid_slab	NR15.Flag.RefitSlabPaid	添字	2×m²+3 を引いた位置と 4 倍した長さを用い、各位置を別々に処理。
+NR53.Fixed.times	NR15.Flag.Replay.paid_step	NR15.Flag.PanelScan	尺度	pile の各段で二進区画の幅を 2 倍。段数の基になる Parameters.levels は総数の二進対数。行列は成分ごとに加算。
+NR53.Fixed.times	NR15.Flag.Static.paid_panel	NR15.Flag.StaticPanel	添字	ページ番号と幅の積から対象の区間を決め、各要素を別々に処理。
+NR53.Fixed.times	NR15.Flag.Static.paid_request	NR15.Flag.StaticBilled	添字	ページ番号と幅の積から対象の区間を決め、各要素を別々に処理。
+NR53.Fixed.times	NR15.Flag.Static.paid_tick	NR15.Flag.StaticTick	分割	二進区間の発火条件を商で判定し、次の周期を 2 倍する。
+NR53.Fixed.times	NR15.Flag.Station.paid_fuel	NR15.Flag.Fuel	反復上限	50000×第一寸法×第二寸法+1 の反復回数を計算。
+NR53.Fixed.times	NR15.Flag.Stroke.paid_issue	NR15.Flag.StrokeIssue	寸法	表の初期化で長さを 2 倍。個々の要素は別々に読む。
+NR53.Fixed.times	NR15.Gate.Alight.quick_scene	NR15.Alight.Normal	添字	シーン内の位置に 2×baseQ+1 を加え、各位置を個別に tab へ書く。
+NR53.Fixed.times	NR15.Gate.Census.quick_cut	NR15.Census.Partition	比較	尺度×累積量と区間番号×重みを比較して境界を決める。
+NR53.Fixed.times	NR15.Gate.Census.quick_divide	NR15.Census.Partition	反復上限	segments は 3×scale+1。区画ごとに quick_cut で分割位置を求める。
+NR53.Fixed.times	NR15.Gate.Census.quick_fee	NR15.Census.Lookup	寸法	fee の逐次探索に必要な区間数・重みの寸法積。候補ごとに option を判定。
+NR53.Fixed.times	NR15.Gate.Component.quick_set	NR15.Gate.Device	添字	stripe が区間番号を制限し、1 を加えて高さを掛ける。各位置の表を読む。
+NR53.Fixed.times	NR15.Gate.Horizon.paid_replay	NR15.Horizon.Replay	反復上限	高さの 2 倍を使い反復回数を決定。paid_step で各回を課金。
+NR53.Fixed.times	NR15.Gate.Horizon.paid_step	NR15.Horizon.Replay	反復上限	高さの 2 倍を使い反復回数を決定。paid_step で各回を課金。
+NR53.Fixed.times	NR15.Gate.Horizon.quick_pick	NR15.Horizon.Pick	比較	8×高さ² の空間と候補の寸法積を用いて、一候補ずつ調べる。
+NR53.Fixed.times	NR15.Gate.Rebase.bill_serve	NR15.Rebase.Choice	寸法	リセット対象の区間数と高さから作業位置を決定。内容は各表から読む。
+NR53.Fixed.times	NR15.Gate.Rebase.quick_cook	NR15.Rebase.Feed	寸法	リセット対象の区間数と高さから作業位置を決定。内容は各表から読む。
+NR53.Fixed.times	NR15.Gate.quick_enqueue	NR15.Gate.Enqueue	尺度	二つの寸法の積と固定係数 10000000 で処理量を設定。
+NR53.Fixed.times	NR15.Gate.quick_stream	NR15.Gate.Stream	添字	stripe が区間番号を制限し、1 を加えて高さを掛ける。各位置の表を読む。
+NR53.Fixed.times	NR15.Hull.pay_compact	NR15.Tier.ArLaunch	寸法	ブロック両辺の積を計算。各要素を処理する手続きは別途課金。
+NR53.Fixed.times	NR15.Islet.pay_main	NR15.Islet.Score	集計	二つの参照値をそれぞれ固定された寸法で重み付けし、和を取る。
+NR53.Fixed.times	NR15.Jet.draw_fixed	NR15.Jet.Clock	尺度	寸法和とその 1048576 倍などを使う固定次数の計算で時計の長さを設定。
+NR53.Fixed.times	NR15.Jet.enlarge	NR15.Jet.Clock	尺度	入力寸法を 6 倍または 64 倍して処理の尺度を設定。
+NR53.Fixed.times	NR15.Jet.hear	NR15.Jet.Clock	尺度	入力寸法を 6 倍または 64 倍して処理の尺度を設定。
+NR53.Fixed.times	NR15.Last.fixed_bound	NR15.Last.Step	分割	i×(u+1) を区間の長さで上から制限して境界を得る。
+NR53.Fixed.times	NR15.Loom.fix_index	NR15.Loom.Fixed	添字	二つの長方形の面積和が size。区間を選んだ後、商と剰余で行と列を得る。
+NR53.Fixed.times	NR15.Loom.fix_size	NR15.Loom.Fixed	添字	二つの長方形の面積和が size。区間を選んだ後、商と剰余で行と列を得る。
+NR53.Fixed.times	NR15.Mid.Engine.paid_count	NR15.Tier.MidPaid	反復上限	16000×(寸法+2)×二つの寸法の積により繰返し回数を制限。
+NR53.Fixed.times	NR15.Mouth.pay_lamp	NR15.Mouth.PayLamp	寸法	ランプ用の表の幅を 2 倍。対象位置は一つずつ更新。
+NR53.Fixed.times	NR15.Rake.fix_dispatch	NR15.SweepScan.Engine	寸法	二つの寸法を掛け、処理する一つの領域の大きさを算出。
+NR53.Fixed.times	NR15.Rake.fix_fuel	NR15.SweepScan.Claim	反復上限	80×(寸法+1)×(寸法+1) で反復回数を制限。
+NR53.Fixed.times	NR15.Rake.fix_ignite	NR15.SweepScan.Engine	寸法	2×(3×尺度+1) で走査の一周の長さを設定。
+NR53.Fixed.times	NR15.Rake.fix_round	NR15.SweepScan.Engine	寸法	2×(3×尺度+1) で走査の一周の長さを設定。
+NR53.Fixed.times	NR15.Rect.TensorRule.linear_array	NR15.Matrix.ProductCode	添字	固定公式の行・列番号にブロックの高さ・幅を掛け、内部の位置を加える。
+NR53.Fixed.times	NR15.Rect.fixed_pow	NR15.Matrix.Select	固定指数冪	指数 d に応じて乗算を d 回だけ組み込む。
+NR53.Fixed.times	NR15.Rect.pay_two_pow	NR15.Matrix.Select	尺度	pay_unit の二進対数に応じ 2 を一回ずつ掛ける。unit_bound で得られる幅を制限。
+NR53.Fixed.times	NR15.Root.Bands.pay_tile	NR15.Root.Bands	分割	行列を帯に区切る。幅による商と剰余で各成分を指定し、幅×番号で開始行を得る。
+NR53.Fixed.times	NR15.Root.Board.Begin.job._proof_2	NR15.Root.BeginJob	寸法	2×高さ+1 の範囲で位置ラベルを付け、各要求を個別に処理。
+NR53.Fixed.times	NR15.Root.Board.Begin.quick_consume	NR15.Root.BeginQuick	寸法	2×高さ+1 の範囲で位置ラベルを付け、各要求を個別に処理。
+NR53.Fixed.times	NR15.Root.Board.Gallery.quick_assign	NR15.Root.GalleryTicket	添字	Gallery の対象位置数は 2×total。各位置のシフト・割当てを個別に行う。
+NR53.Fixed.times	NR15.Root.Board.Gallery.quick_chamber	NR15.Root.GalleryFast	添字	Gallery の対象位置数は 2×total。各位置のシフト・割当てを個別に行う。
+NR53.Fixed.times	NR15.Root.Board.Gallery.shift._proof_2	NR15.Root.GalleryBelt	添字	Gallery の対象位置数は 2×total。各位置のシフト・割当てを個別に行う。
+NR53.Fixed.times	NR15.Root.Board.Phase.quick_cookArg	NR15.Root.PhaseCook	寸法	下準備に使う寸法を 2 倍する。
+NR53.Fixed.times	NR15.Root.Board.Turn.flush._proof_2	NR15.Root.TurnRefill	寸法	Turn.job と補充操作の 2 倍した寸法。各更新を別々に計上。
+NR53.Fixed.times	NR15.Root.Board.Turn.job._proof_2	NR15.Root.TurnJob	寸法	Turn.job と補充操作の 2 倍した寸法。各更新を別々に計上。
+NR53.Fixed.times	NR15.Root.Board.Turn.job._proof_6	NR15.Root.TurnJob	寸法	Turn.job と補充操作の 2 倍した寸法。各更新を別々に計上。
+NR53.Fixed.times	NR15.Root.Board.quick_lamps	NR15.Root.DisplayLamps	添字	表示用のラベル範囲を 2 倍し一件ごとに塗り分ける。
+NR53.Fixed.times	NR15.Root.Board.quick_map	NR15.Root.StockMarkerPay	添字	2×total 個のラベル候補を順に調べる。色・優先度・印は個々に取得。
+NR53.Fixed.times	NR15.Root.Board.quick_markers	NR15.Root.StockMarkerPay	添字	2×total 個のラベル候補を順に調べる。色・優先度・印は個々に取得。
+NR53.Fixed.times	NR15.Root.Board.quick_pigment	NR15.Root.StockMarkerPay	添字	2×total 個のラベル候補を順に調べる。色・優先度・印は個々に取得。
+NR53.Fixed.times	NR15.Root.Board.quick_priority	NR15.Root.StockMarkerPay	添字	2×total 個のラベル候補を順に調べる。色・優先度・印は個々に取得。
+NR53.Fixed.times	NR15.Root.Cargo.Pop.fixed_load	NR15.Root.MdPopPass	寸法	load が入力寸法を 8 倍して更新に使用。
+NR53.Fixed.times	NR15.Root.Cargo.Reopen.paid_answer	NR15.Root.MdFolioReading	尺度	寸法を 4096・64 または 64・8 の係数で拡大して処理する。
+NR53.Fixed.times	NR15.Root.Cargo.Reopen.paid_receipt	NR15.Root.MdFolioCheckout	尺度	寸法を 4096・64 または 64・8 の係数で拡大して処理する。
+NR53.Fixed.times	NR15.Root.Cargo.Reopen.paid_written	NR15.Root.MdFolioLedger	比較	2×(8×side)² と 64×high を比較する。対象は二つの寸法。
+NR53.Fixed.times	NR15.Root.Court.paid_left	NR15.Root.MdWide	添字	左または右に送る範囲を寸法の 2・3・4 倍と区画の幅との積で指定。
+NR53.Fixed.times	NR15.Root.Court.paid_right	NR15.Root.MdWide	添字	左または右に送る範囲を寸法の 2・3・4 倍と区画の幅との積で指定。
+NR53.Fixed.times	NR15.Root.DNS.Chain.pay_balanced	NR15.Root.Balanced	寸法	二つの長さの積で探索対象の大きさを設定。各候補は pay_seek で処理。
+NR53.Fixed.times	NR15.Root.DNS.Chain.pay_frame	NR15.Root.Plane	分割	2 倍した寸法を区画幅で割って処理範囲を設定。
+NR53.Fixed.times	NR15.Root.DNS.Chain.pay_pack	NR15.Root.Fit	寸法	候補の幅と区間長の積、長さの 3 倍を使い表の配置を決める。
+NR53.Fixed.times	NR15.Root.DNS.Chain.pay_seek	NR15.Root.Double	尺度	探索カーソルの値を 2 倍して更新。各試行は別に実行。
+NR53.Fixed.times	NR15.Root.DNS.Chain.pay_send	NR15.Root.DenseRun	尺度	feed の各処理長。寸法の定数倍とその積、区画への割当て位置を計算。
+NR53.Fixed.times	NR15.Root.DNS.Chain.pay_tile	NR15.Root.Populate	寸法	対象の候補数の定数倍と区画幅との積を求める。
+NR53.Fixed.times	NR15.Root.DNS.Layers.pay_solve	NR15.Root.SparseRun	寸法	疎な表に必要な寸法を 2 倍。各要素は別に処理。
+NR53.Fixed.times	NR15.Root.DNS.Layers.pay_sweep	NR15.Root.Sweep	反復上限	48+4×(寸法+2) と区画数を使う固定次数の式。各回を別に計上。
+NR53.Fixed.times	NR15.Root.DNS.RangeCheck.paid	NR15.Root.ScanRun	尺度	行列の一辺の定数倍と他辺の積で走査処理の長さを算出。
+NR53.Fixed.times	NR15.Root.DNS.RangeCheck.paid_climb	NR15.Root.Ascent	分割	経路を調べるため 2 で割った商と 2 倍した添字を使う。
+NR53.Fixed.times	NR15.Root.DNS.RangeCheck.pay_step	NR15.Root.RangeCode	分割	2 で割った商とその 2 倍で対象区間を分ける。
+NR53.Fixed.times	NR15.Root.Drive.attempt._proof_1	NR15.Root.DriveAttempt	寸法	Drive が一試行に使う尺度を 4 倍・2 倍し、走査用に 2×(長さ+3) を得る。
+NR53.Fixed.times	NR15.Root.Drive.attempt._proof_4	NR15.Root.DriveAttempt	寸法	Drive が一試行に使う尺度を 4 倍・2 倍し、走査用に 2×(長さ+3) を得る。
+NR53.Fixed.times	NR15.Root.Drive.scan._proof_1	NR15.Root.DriveRun	寸法	Drive が一試行に使う尺度を 4 倍・2 倍し、走査用に 2×(長さ+3) を得る。
+NR53.Fixed.times	NR15.Root.Flag.M1.fixed_pulse	NR15.Root.Pulse	添字	表の縦横の積で長さを決め、幅で割った商と剰余で位置を指定。
+NR53.Fixed.times	NR15.Root.Flag.M1.paid_order	NR15.Root.Pulse	添字	表の縦横の積で長さを決め、幅で割った商と剰余で位置を指定。
+NR53.Fixed.times	NR15.Root.Haul.issue._proof_2	NR15.Root.HaulQuestion	寸法	Haul.issue の要求で寸法を 4 倍する。
+NR53.Fixed.times	NR15.Root.High.Dawn.pay_labels	NR15.Root.HighLayout	添字	列対ごとに 2 倍した位置を求めラベルを参照。
+NR53.Fixed.times	NR15.Root.High.Gale.paid_send	NR15.Root.HighGale	寸法	二つの長さの 20 倍と尺度の平方を使う処理量の設定。
+NR53.Fixed.times	NR15.Root.High.Glide.paid_sizes	NR15.Root.HighFill	寸法	対応する寸法を 2 倍している。対象データは表から個別に取得。
+NR53.Fixed.times	NR15.Root.High.Glide.paid_strength	NR15.Root.HighAmounts	寸法	対応する寸法を 2 倍している。対象データは表から個別に取得。
+NR53.Fixed.times	NR15.Root.High.Glide.pay_setup	NR15.Root.HiSignalCost	尺度	行数等と 1048576 または 2097152 を用いる固定次数の式。seed_size は後者の倍数を平方して寸法に掛ける。
+NR53.Fixed.times	NR15.Root.High.Range.paid_axial	NR15.Root.HighSurveyCost	重み	2×対数の位置 k に対し k/2 が対、k%2 が左右。二つの価格 d と 2×重み−d を個別に書く。
+NR53.Fixed.times	NR15.Root.High.Range.paid_search	NR15.Root.HighSurveyCost	寸法	対応する位置数を 2 倍し、各対につき最大値を探索。
+NR53.Fixed.times	NR15.Root.High.Search.Graph.Fast.paid_start	NR15.Root.HiQueue	寸法	2×n を開始時に求め、各ラベルは個別に保持。
+NR53.Fixed.times	NR15.Root.High.Trial.read	NR15.Root.HxTrial	尺度	4096 または 1048576 を寸法和に掛けて検査の規模を決める。
+NR53.Fixed.times	NR15.Root.High.pay_test	NR15.Root.HxPay	尺度	4096 または 1048576 を寸法和に掛けて検査の規模を決める。
+NR53.Fixed.times	NR15.Root.High.seed_size	NR15.Root.HighDeploy	尺度	行数等と 1048576 または 2097152 を用いる固定次数の式。seed_size は後者の倍数を平方して寸法に掛ける。
+NR53.Fixed.times	NR15.Root.Index.race._proof_1	NR15.Root.Contest	反復上限	race と shoot で 3×寸法と 2×件数+1 の探索上限を計算。
+NR53.Fixed.times	NR15.Root.Index.readBoth._proof_1	NR15.Root.ReadSupports	反復上限	follow に渡す 2 倍した探索長。二つの検索の経過は別々に記録。
+NR53.Fixed.times	NR15.Root.Index.readBoth._proof_2	NR15.Root.ReadSupports	反復上限	follow に渡す 2 倍した探索長。二つの検索の経過は別々に記録。
+NR53.Fixed.times	NR15.Root.Index.replay._proof_1	NR15.Root.ReadSupports	反復上限	follow に渡す 2 倍した探索長。二つの検索の経過は別々に記録。
+NR53.Fixed.times	NR15.Root.Index.save_fast	NR15.Root.TicketBook	添字	選択した長さを 2 倍し、各位置の記録を別々に保存。
+NR53.Fixed.times	NR15.Root.Index.shoot._proof_1	NR15.Root.Contest	反復上限	race と shoot で 3×寸法と 2×件数+1 の探索上限を計算。
+NR53.Fixed.times	NR15.Root.Measure.fixed_data	NR15.Root.MeasureJob	尺度	64×尺度を二つの寸法にそれぞれ掛けて処理範囲を決定。
+NR53.Fixed.times	NR15.Root.Mid.Dense.use_result	NR15.Root.MdDense	比較	3×番号と書庫の長さを比べて選択する。
+NR53.Fixed.times	NR15.Root.Mid.Flat.charged	NR15.Root.MdFast	寸法	行列のパディングに必要な寸法積を計算。
+NR53.Fixed.times	NR15.Root.Needles.paid_track	NR15.Root.MdLibrary	添字	一列の区間の位置を寸法積で求め、各履歴を順に走査する。
+NR53.Fixed.times	NR15.Root.Partition.quick_detect	NR15.Root.RectWitness	添字	行列の二つの寸法の積で処理長を決め、商と剰余で各位置を指定。
+NR53.Fixed.times	NR15.Root.Partition.solve._proof_2	NR15.Root.PartRun	反復上限	limit は 20000000×(n+3)^5。入力から独立な固定指数。
+NR53.Fixed.times	NR15.Root.Perch.pay_packet	NR15.Root.MdSorting	整列	順位の差と幅の積による各要素の位置の計算。個々の順位は tab のセルに保存。
+NR53.Fixed.times	NR15.Root.Rank.paid	NR15.Root.MdDecide	比較	2×M²≤H の判定で処理方法を選択。比較対象は二つの寸法。
+NR53.Fixed.times	NR15.Root.Rank.paid_adapt	NR15.Root.MdPrior	比較	2×M²≤H の判定で処理方法を選択。比較対象は二つの寸法。
+NR53.Fixed.times	NR15.Root.Roll.assembly._proof_2	NR15.Root.RollAssembly	添字	Roll の作業範囲で位置を二つの区間に対応させるための 2 倍。各ラベル・リンクは別々に読み書き。
+NR53.Fixed.times	NR15.Root.Roll.play._proof_3	NR15.Root.Album	寸法	Roll.play の生成補題。元の長さに 1 を加えた 8 倍を計算。
+NR53.Fixed.times	NR15.Root.Roll.quick_bit	NR15.Root.RollQuick	添字	Roll の作業範囲で位置を二つの区間に対応させるための 2 倍。各ラベル・リンクは別々に読み書き。
+NR53.Fixed.times	NR15.Root.Roll.quick_fence	NR15.Root.RollQuick	添字	Roll の作業範囲で位置を二つの区間に対応させるための 2 倍。各ラベル・リンクは別々に読み書き。
+NR53.Fixed.times	NR15.Root.Roll.quick_form	NR15.Root.VistaPay	添字	対応する位置数の 2 倍を求め各要素を一つずつ処理。
+NR53.Fixed.times	NR15.Root.Roll.quick_heads	NR15.Root.RollQuick	添字	Roll の作業範囲で位置を二つの区間に対応させるための 2 倍。各ラベル・リンクは別々に読み書き。
+NR53.Fixed.times	NR15.Root.Roll.quick_links	NR15.Root.RollQuick	添字	Roll の作業範囲で位置を二つの区間に対応させるための 2 倍。各ラベル・リンクは別々に読み書き。
+NR53.Fixed.times	NR15.Root.Roll.quick_seats	NR15.Root.RollAssembly	添字	Roll の作業範囲で位置を二つの区間に対応させるための 2 倍。各ラベル・リンクは別々に読み書き。
+NR53.Fixed.times	NR15.Root.Roll.quick_tick	NR15.Root.RollQuick	添字	Roll の作業範囲で位置を二つの区間に対応させるための 2 倍。各ラベル・リンクは別々に読み書き。
+NR53.Fixed.times	NR15.Root.Roll.setup._proof_3	NR15.Root.RollSetup	添字	Roll の作業範囲で位置を二つの区間に対応させるための 2 倍。各ラベル・リンクは別々に読み書き。
+NR53.Fixed.times	NR15.Root.Rule.paid_unit	NR15.Root.Rule	尺度	一つの規模を 8 倍した値を使用。
+NR53.Fixed.times	NR15.Root.Seat.quick_order	NR15.Root.SeatPay	添字	2 倍した長さの範囲で各位置を個別に読み出す。
+NR53.Fixed.times	NR15.Root.Seat.quick_ribbon	NR15.Root.SeatPay	添字	2 倍した長さの範囲で各位置を個別に読み出す。
+NR53.Fixed.times	NR15.Root.Shell.paid_across	NR15.Roll.AcrossPay	寸法	処理する区画の大きさを寸法積で設定。行列の成分は別に計算。
+NR53.Fixed.times	NR15.Root.Shell.paid_lowPacket	NR15.Roll.LowPay	寸法	処理する区画の大きさを寸法積で設定。行列の成分は別に計算。
+NR53.Fixed.times	NR15.Root.Shell.paid_open	NR15.Root.MdChamberPay	寸法	区画の縦横の積を求めて処理する大きさを設定。区画内の表は別々に処理。
+NR53.Fixed.times	NR15.Root.Shell.paid_shellLine	NR15.Root.MdCarried	寸法	区画の縦横の積を求めて処理する大きさを設定。区画内の表は別々に処理。
+NR53.Fixed.times	NR15.Root.Short.fixed_tests	NR15.Root.Layout	比較	候補の 3 乗と 8 乗の積を比較に使用。指数は固定。
+NR53.Fixed.times	NR15.Root.Short.power	NR15.Root.Layout	固定指数冪	k は固定の指数。乗算を k 回組み込む。
+NR53.Fixed.times	NR15.Root.Slice.paid_alternate	NR15.Root.MdCarried	寸法	区画の縦横の積を求めて処理する大きさを設定。区画内の表は別々に処理。
+NR53.Fixed.times	NR15.Root.Slice.paid_patch	NR15.Root.MdPatch	添字	行数×列数のステップで、商と剰余を行と列に使い計 3 枚の表を個別に更新。
+NR53.Fixed.times	NR15.Root.Slice.paid_proceed	NR15.Root.MdWatch	寸法	更新または取消の対象領域の両辺を掛けて件数を設定。
+NR53.Fixed.times	NR15.Root.Slice.paid_retreat	NR15.Root.MdUndoTime	寸法	更新または取消の対象領域の両辺を掛けて件数を設定。
+NR53.Fixed.times	NR15.Root.Slice.paid_reveal	NR15.Root.MdRevealPaid	寸法	区画の縦横の積を求めて処理する大きさを設定。区画内の表は別々に処理。
+NR53.Fixed.times	NR15.Root.Slice.paid_transfer	NR15.Root.MdTopLevel	寸法	区画の縦横の積を求めて処理する大きさを設定。区画内の表は別々に処理。
+NR53.Fixed.times	NR15.Root.Slice.paid_viewAll	NR15.Root.MdOriginPaid	寸法	区画の縦横の積を求めて処理する大きさを設定。区画内の表は別々に処理。
+NR53.Fixed.times	NR15.Root.Slice.pay_cell	NR15.Root.MdFetch	添字	指定した区画の面積に応じて一つのセルを調べる。
+NR53.Fixed.times	NR15.Root.Solo.Direct.fixed_preload	NR15.Tier.KwDay	尺度	初期読込みのための寸法を 8 倍する。
+NR53.Fixed.times	NR15.Root.Solo.Relaunch.paid_draft	NR15.Tier.EbStorm	寸法	処理対象の二つの寸法の積を求める。表の内容を数値化しない。
+NR53.Fixed.times	NR15.Root.Solo.Relaunch.paid_unroll	NR15.Tier.GaStorm	寸法	展開対象の二辺の積を一つの寸法にする。各位置に別個の記録。
+NR53.Fixed.times	NR15.Root.Solo.Restore.priced_loan	NR15.Tier.MfDay	尺度	一つの尺度の 4 倍を処理量の計算に用いる。
+NR53.Fixed.times	NR15.Root.Stroll.forward._proof_2	NR15.Root.StrollForward	寸法	Stroll.forward に渡す長さを二つの寸法の和ともう一つの寸法の積で決める。
+NR53.Fixed.times	NR15.Root.TF.serviceJob._proof_2	NR15.Root.TFResult	反復上限	serviceJob の fuel は 2×2^30×(n+3)^8。指数は 30 と 8 に固定。
+NR53.Fixed.times	NR15.Root.Tidy.paid_mask	NR15.Root.MdSweepPay	寸法	区画の縦横の積を求めて処理する大きさを設定。区画内の表は別々に処理。
+NR53.Fixed.times	NR15.Root.Tidy.pay_out	NR15.Root.MdTrimPay	添字	行と幅の積を使い対象位置を表から取り出す。
+NR53.Fixed.times	NR15.Root.Tilt.choice_paid	NR15.Root.MdBefore	比較	2×M²≤H の判定で処理方法を選択。比較対象は二つの寸法。
+NR53.Fixed.times	NR15.Root.Vault.quick_patch	NR15.Root.VaultClear	添字	対応する位置数の 2 倍を求め各要素を一つずつ処理。
+NR53.Fixed.times	NR15.Route.paced_hit	NR15.Flag.RouteHit	反復上限	区間長の和を 20 倍し処理の上限を設定。
+NR53.Fixed.times	NR15.Route.paced_lastDay	NR15.Flag.RouteReplant	比較	w/4<age+1 を w<4×(age+1) として判定。
+NR53.Fixed.times	NR15.Shear.pay_table	NR15.Shear.Table	寸法	表の構成に 2 倍した長さを使う。各セルの値は別に求める。
+NR53.Fixed.times	NR15.Solo.fixed_step	NR15.Tier.SyNumbers	時刻	first と last は 0,1,2 のいずれか。経過時間をそれぞれの速度で掛けて状態を進める。
+NR53.Fixed.times	NR15.Sponsor.bill_invoice	NR15.Retest.Invoice	反復上限	初期値 startRate は 4×n²+1、繰返し上限 limit は 2×高さ+5。
+NR53.Fixed.times	NR15.Sponsor.bill_play	NR15.Retest.Device	比較	8 倍・4 倍した尺度を使い再試行に必要な寸法を判定。
+NR53.Fixed.times	NR15.Sponsor.delay	NR15.Sponsor.Reader	分割	幅による商と区画の大きさの積から遅延を決める。
+NR53.Fixed.times	NR15.Sponsor.paid_plan	NR15.Sponsor.Proof	尺度	寸法を 4 倍・8 倍し、その積を予定作業量の算出に使用。
+NR53.Fixed.times	NR15.Sponsor.quick_change	NR15.Sponsor.Engine	分割	幅で割って 1 を加えた区画数と幅の積を計算。
+NR53.Fixed.times	NR15.Sponsor.quick_work	NR15.Retest.Device	分割	寸法の積と商による一件ごとの仕事量の算出。
+NR53.Fixed.times	NR15.Stairs.Concourse.paced_follow	NR15.Flag.FlowPaced	反復上限	区間長の和を 20 倍して巡回を開始。各回の動作を別々に計上。
+NR53.Fixed.times	NR15.Stairs.Gangway.paced_enter	NR15.Flag.ActivatePaid	反復上限	区間長の和を 20 倍して巡回を開始。各回の動作を別々に計上。
+NR53.Fixed.times	NR15.Stairs.Gangway.paced_finish	NR15.Flag.ExitPaid	反復上限	区間長の和を 20 倍して巡回を開始。各回の動作を別々に計上。
+NR53.Fixed.times	NR15.Stairs.Lift.fixed_readAt	NR15.Flag.ShuttleJob	尺度	Pitch の固定個数の寸法から各段のパラメータを得る。記録は段ごとに参照。
+NR53.Fixed.times	NR15.Stairs.Lift.paid	NR15.Flag.PushPaid	寸法	vote が尺度 H の平方を Lens に渡す。表とピボットの処理は別に課金。
+NR53.Fixed.times	NR15.Stairs.Pitch.fixed_b	NR15.Flag.ShuttleKey	尺度	Pitch の固定個数の寸法から各段のパラメータを得る。記録は段ごとに参照。
+NR53.Fixed.times	NR15.Stairs.Pitch.fixed_far	NR15.Flag.ShuttleKey	尺度	Pitch の固定個数の寸法から各段のパラメータを得る。記録は段ごとに参照。
+NR53.Fixed.times	NR15.Stairs.Pitch.paid_height	NR15.Flag.ShuttleKey	尺度	処理段 i まで P を反復乗算し 64×L×P^i を得る。段数は設計で固定した d により制限。
+NR53.Fixed.times	NR15.Sweep.fixed_fit	NR15.Sweep.Choice	比較	対象の辺の長さを与えられた幅で割る。幅には定数 1 を掛ける。
+NR53.Fixed.times	NR15.Tenure.power	NR15.Tenure.Charges	固定指数冪	固定された指数の回数だけ乗算。反復回数の評価に使う数値。
+NR53.Fixed.times	NR15.Tier.Builder.Layout.Fits.emit	NR15.Tier.LayoutCost	添字	2 倍した区間長で表を分け、2 で割った商と剰余で区間内の左右を選ぶ。
+NR53.Fixed.times	NR15.Tier.Builder.Layout.Fits.make	NR15.Tier.LayoutCost	添字	2 倍した区間長で表を分け、2 で割った商と剰余で区間内の左右を選ぶ。
+NR53.Fixed.times	NR15.Tier.Builder.Layout.Fits.side	NR15.Tier.LayoutCost	添字	2 倍した区間長で表を分け、2 で割った商と剰余で区間内の左右を選ぶ。
+NR53.Fixed.times	NR15.Tier.Builder.Layout.pay_top	NR15.Tier.LayoutCost	添字	2 倍した区間長で表を分け、2 で割った商と剰余で区間内の左右を選ぶ。
+NR53.Fixed.times	NR15.Tier.Builder.paid_center	NR15.Tier.PaletteCost	添字	区間の始点を引いた番号を 2 で割り左右を決める。二つの位置は別々に保持。
+NR53.Fixed.times	NR15.Tier.Builder.paid_chunks	NR15.Tier.ChunkCost	分割	区画幅を 1 増やし、商と剰余で行列要素を選び、区画番号と幅の積で開始点を得る。
+NR53.Fixed.times	NR15.Tier.Builder.paid_tips	NR15.Tier.PaletteCost	添字	区間の始点を引いた番号を 2 で割り左右を決める。二つの位置は別々に保持。
+NR53.Fixed.times	NR15.Tier.Compare.paid_horizon	NR15.Tier.TimeCost	対数	climb は尺度が m 以下の間だけ 2 倍し、段数を一段ずつ数える。
+NR53.Fixed.times	NR15.Tier.Compare.paid_link	NR15.Tier.LinkCost	寸法	リンク表の一つの区画の長さを寸法積で求める。
+NR53.Fixed.times	NR15.Tier.Compare.paid_names	NR15.Tier.StampCost	添字	二つの寸法の積を名前の位置の計算に用いる。各名前は別に保存。
+NR53.Fixed.times	NR15.Tier.Compare.paid_part	NR15.Tier.BlockCost	寸法	ブロック両辺の積を計算。各要素を処理する手続きは別途課金。
+NR53.Fixed.times	NR15.Tier.Compare.paid_path	NR15.Tier.TimeCost	集計	リンクごとの長さに 1 を足して 2 倍した時間を個別に足す。
+NR53.Fixed.times	NR15.Tier.Compare.paid_refine	NR15.Tier.StampCost	寸法	一つの長さを 2 倍し対象範囲を設定。
+NR53.Fixed.times	NR15.Tier.Compare.paid_times	NR15.Tier.TimeCost	集計	リンクごとの長さに 1 を足して 2 倍した時間を個別に足す。
+NR53.Fixed.times	NR15.Tier.Deal.Mini.cost_contact	NR15.Tier.VbCost	寸法	2 倍した寸法と全長を用いて接触対象の位置を指定。
+NR53.Fixed.times	NR15.Tier.Deal.Mini.originals._proof_1	NR15.Tier.VcPlans	寸法	一つの長さの 2 倍を用いる。該当セルは一つずつ参照。
+NR53.Fixed.times	NR15.Tier.Deal.Mini.pay_box	NR15.Tier.VdIssue	寸法	一つの長さの 2 倍を用いる。該当セルは一つずつ参照。
+NR53.Fixed.times	NR15.Tier.Deal.Mini.pay_build	NR15.Tier.VaCost	添字	二つの長さの和の 2 倍を使用。2 による商と剰余で対と左右を指定し、各試料は個別に取得。
+NR53.Fixed.times	NR15.Tier.Deal.Mini.pay_cell	NR15.Tier.VdCheap	寸法	一つの長さの 2 倍を用いる。該当セルは一つずつ参照。
+NR53.Fixed.times	NR15.Tier.Deal.Mini.pay_samples	NR15.Tier.VaPaid	添字	二つの長さの和の 2 倍を使用。2 による商と剰余で対と左右を指定し、各試料は個別に取得。
+NR53.Fixed.times	NR15.Tier.Deal.Mini.pay_vector	NR15.Tier.VaFee	添字	二つの長さの和の 2 倍を使用。2 による商と剰余で対と左右を指定し、各試料は個別に取得。
+NR53.Fixed.times	NR15.Tier.Deal.fixed_rack	NR15.Tier.ScenePay	寸法	対数の 2 倍、またはその値に 1 を加えた 17 倍で作業領域の長さを決定。
+NR53.Fixed.times	NR15.Tier.Deal.fixed_rows	NR15.Tier.ScenePay	寸法	対数の 2 倍、またはその値に 1 を加えた 17 倍で作業領域の長さを決定。
+NR53.Fixed.times	NR15.Tier.Deal.fixed_twice	NR15.Tier.ScenePay	寸法	対数の 2 倍、またはその値に 1 を加えた 17 倍で作業領域の長さを決定。
+NR53.Fixed.times	NR15.Tier.Deal.paid_grid	NR15.Tier.ScenePay	添字	2 で割った商と剰余でそれぞれ対番号と左右を指定。行列の成分は個別に扱う。
+NR53.Fixed.times	NR15.Tier.Deal.paid_localMap	NR15.Tier.EditPay	添字	位置を 2 で割った商と剰余で一対の左右を指定。表の全長は対数の 2 倍。
+NR53.Fixed.times	NR15.Tier.Deal.paid_page	NR15.Tier.PaperPay	分割	2 で割った商と 2 倍した位置を用いて対象のページを準備。
+NR53.Fixed.times	NR15.Tier.Market.Erased.Abstract.pay_left	NR15.Tier.VgBlock	添字	2×対数の範囲で番号を管理。ラベル・根・色・選択印の各欄は個別に取得。
+NR53.Fixed.times	NR15.Tier.Market.Erased.Abstract.pay_result	NR15.Tier.VgBlock	添字	2×対数の範囲で番号を管理。ラベル・根・色・選択印の各欄は個別に取得。
+NR53.Fixed.times	NR15.Tier.Market.Erased.pay_colors	NR15.Tier.VgTape	添字	2×対数の範囲で番号を管理。ラベル・根・色・選択印の各欄は個別に取得。
+NR53.Fixed.times	NR15.Tier.Market.Erased.pay_mask	NR15.Tier.VgRecover	添字	2×対数の範囲で番号を管理。ラベル・根・色・選択印の各欄は個別に取得。
+NR53.Fixed.times	NR15.Tier.Market.Erased.pay_meta	NR15.Tier.VgOutput	添字	2×対数の範囲で番号を管理。ラベル・根・色・選択印の各欄は個別に取得。
+NR53.Fixed.times	NR15.Tier.Market.Erased.pay_roots	NR15.Tier.VgOutput	添字	2×対数の範囲で番号を管理。ラベル・根・色・選択印の各欄は個別に取得。
+NR53.Fixed.times	NR15.Tier.Market.Passage.pay_check	NR15.Tier.MixItem	添字	各部分の長さの 2 倍を使い、商と剰余で対と左右を指定して一つずつ走査。
+NR53.Fixed.times	NR15.Tier.Market.Passage.scan_list	NR15.Tier.MixItem	添字	各部分の長さの 2 倍を使い、商と剰余で対と左右を指定して一つずつ走査。
+NR53.Fixed.times	NR15.Tier.Market.Sight.cell_test	NR15.Tier.VfCells	寸法	一つの長さの 2 倍を用いる。該当セルは一つずつ参照。
+NR53.Fixed.times	NR15.Tier.Market.Sight.pay_reverse	NR15.Tier.VfInput	添字	2 による商と剰余で対と左右を選び、2 倍した番号を使い逆の位置を計算。
+NR53.Fixed.times	NR15.Tier.Market.fixed_point	NR15.Tier.MarketPack	添字	先頭位置を除き、2 で割った商を対番号、剰余を左右の指定に使う。
+NR53.Fixed.times	NR15.Tier.Panel.piece	NR15.Tier.PanelPay	添字	表の幅による商と剰余で行と列を決め、行番号×幅で開始点を求める。
+NR53.Fixed.times	NR15.Tier.Sector.width_cost	NR15.Tier.SectorRate	添字	二部分の長さの和の 2 倍が幅。2 による商と剰余で対の位置を決める。
+NR53.Fixed.times	NR15.Tier.Shift.Task.pay_base	NR15.Tier.ShiftPay	重み	各重みを 2×(行数+1) 倍して 1 を引く。
+NR53.Fixed.times	NR15.Tier.Shift.Task.pay_first	NR15.Tier.ShiftPay	重み	各重みを 4×(行数+1) 倍し、選択印に応じて 1 を足すか引く。
+NR53.Fixed.times	NR15.Tier.Shift.Task.pay_initial	NR15.Tier.ShiftPay	重み	初期の価格や長さを 8×(行数+1) 倍する。各価格と印は個別に処理。
+NR53.Fixed.times	NR15.Tier.Study.fixed_entry	NR15.Tier.StudySignalCost	添字	2 で割った商と剰余で対・左右を求め、2 倍によって位置を復元する。
+NR53.Fixed.times	NR15.Tier.Study.fixed_install	NR15.Tier.StudyInputCost	型変換・寸法	自然数に整数の 1 を掛けて変換し、表の寸法には 4 倍した値を使う。
+NR53.Fixed.times	NR15.Tier.Study.paid_next	NR15.Tier.StudySignalCost	添字	2 で割った商と剰余で対・左右を求め、2 倍によって位置を復元する。
+NR53.Fixed.times	NR15.Tier.Study.paid_request	NR15.Tier.StudySignalCost	添字	2 で割った商と剰余で対・左右を求め、2 倍によって位置を復元する。
+NR53.Fixed.times	NR15.Tier.Study.pay_amount	NR15.Tier.StudyBidCost	寸法	一つの長さを 2 倍し対象範囲を設定。
+NR53.Fixed.times	NR15.Tier.Study.pay_layout	NR15.Tier.StudyInputCost	寸法	40×(寸法+1)² と 200×20×寸法和で領域の長さを設定。
+NR53.Fixed.times	NR15.Tier.Study.pay_names	NR15.Tier.FoldReady	添字	2 倍の位置数を使い、2 による商と剰余で対番号と左右を求める。
+NR53.Fixed.times	NR15.Tier.Thin.assemble	NR15.Tier.ThinApply	添字	先頭を除いた位置の商と剰余を用いる。2 で割って左右を区別。
+NR53.Fixed.times	NR15.Tier.Thin.right	NR15.Tier.ThinApply	添字	先頭を除いた位置の商と剰余を用いる。2 で割って左右を区別。
+NR53.Fixed.times	NR15.Tune.Design.compute_G	NR15.Tune.Computed	固定指数冪	G=K×P^(D+2)。K,D は入力寸法に依存しない設計上の定数。
+NR53.Fixed.times	NR15.Tune.Design.compute_H	NR15.Tune.Computed	尺度	H=G^5×R。指数 5 は固定。
+NR53.Fixed.times	NR15.Tune.Design.compute_M	NR15.Tune.Computed	尺度	M=G²×side×Y^j。設計上の段 j を固定して乗算を組み込む。
+NR53.Fixed.times	NR15.Tune.Design.compute_N	NR15.Tune.Computed	尺度	N=100×G^10×s。指数 10 は固定。
+NR53.Fixed.times	NR15.Tune.Design.compute_Y	NR15.Tune.Computed	尺度	固定回数の平方根計算の結果に 1 を加え、係数 jump を掛ける。
+NR53.Fixed.times	NR15.Tune.Design.compute_a	NR15.Tune.Computed	尺度	a=G^4×w。指数 4 は固定。
+NR53.Fixed.times	NR15.Tune.Design.compute_cap	NR15.Tune.Computed	尺度	区画の幅 side を平方して cap とする。
+NR53.Fixed.times	NR15.WP.Front.quick_resolve	NR15.WP.Choose	分割	端点を範囲に制限し、寸法の 2 倍を加えた差を幅で割る。
+NR53.Fixed.times	NR15.WP.Wire.fixed_cellAt	NR15.Wire.Layout	添字	各区画を 8 欄に分ける。1 を引いた位置を 8 で割った商と剰余で一欄ずつ選ぶ。
+NR53.Fixed.times	NR15.WP.Wire.pay_launch	NR15.Wire.Launch	添字	各区画を 8 欄に分ける。1 を引いた位置を 8 で割った商と剰余で一欄ずつ選ぶ。
+NR53.Fixed.times	NR53.Alarm.fixed_capacity	NR53.AlarmDropCost	寸法	AlarmEvent.lean の capacity は 2×(幅の和)×(源の個数の和)。領域の面積。
+NR53.Fixed.times	NR53.Alarm.paid_power	NR53.AlarmShapeCost	2 の累乗	1 から d 回の倍増で探索用の幅を計算する。spec_paid は d = logFactor n + 1 を使い、small_design が幅を 2(n+2) 以下に抑える。
+NR53.Fixed.times	NR53.Branched.Refill.Fast.Frozen.fixed_cell	NR53.FrameRunRead	添字	atCell の二添字を stride×k+i に変換して一要素を get。
+NR53.Fixed.times	NR53.Branched.Refill.Fast.Frozen.pay_pack	NR53.FrameRunApply	寸法	pack のサイズ欄は size×(n+1)+records。レコード本体は payTab で別途列挙。
+NR53.Fixed.times	NR53.Branched.Restitch.Slim.fix_loc	NR53.SlotRunFixed	添字	loc は 1+o×(2×size)+2i というレコード内のセル位置。
+NR53.Fixed.times	NR53.Branched.Restitch.Slim.fix_usedTest	NR53.BookRunInside	比較	usedTest は位置が正かつ 1+records×(2×size) 未満であることを判定。
+NR53.Fixed.times	NR53.Branched.Restitch.Slim.pay_test	NR53.BookRunAddress	比較	testAt は get した二項の先頭成分を一方だけ二倍して比較。
+NR53.Fixed.times	NR53.Branched.Terminal.translate_cost	NR53.TerminalTrial	寸法	translate の出力を 2p 軸分 payTab で構成。一軸ごとの処理を計上。
+NR53.Fixed.times	NR53.Branched.Tight.width_cost	NR53.TightRate	寸法	width は Format の二つのサイズの合計の2倍。
+NR53.Fixed.times	NR53.Branched.Window.fixed_sizes	NR53.WindowOrdinary	寸法	sessionAt の二寸法をそれぞれ 20(a+1)+r+s² とする。
+NR53.Fixed.times	NR53.Branched.Window.paid_data	NR53.WindowInstruction	尺度	probeData の初期値 4M₁+2 と同値の一定メモリ。試験行列は payRect で構築。
+NR53.Fixed.times	NR53.Branched.Window.pay_reduced	NR53.ReaderRunSolve	寸法	reduced からの plan 再構築時も Drive の 2d+1 を使用。
+NR53.Fixed.times	NR53.Branched.fixed_start	NR53.BranchedMove	時刻	start は移動幅を2倍して時刻と初期一定メモリ値に使う。
+NR53.Fixed.times	NR53.Branched.paid_table	NR53.BranchedMeasure	寸法	BranchedMeasure.lean で fitTable の上限用スカラーを2倍する。各軸の値と報告は別に表で計算。
+NR53.Fixed.times	NR53.Bundle.col_fixed	NR53.GatherCost	添字	oldCol で添字を対番号と余りに分け、写した対番号を二倍して余りを足す。
+NR53.Fixed.times	NR53.Bundle.fixed_event	NR53.TriggerCost	添字	列 2(p+j) の一要素を get し isZero でイベントを判定。
+NR53.Fixed.times	NR53.Bundle.fixed_t	NR53.GatherCost	寸法	Bundle.t は二つの個数の合計の2倍。
+NR53.Fixed.times	NR53.Bundle.paid_collect	NR53.GatherCost	寸法	collect の列数に 2(p+k) を設定。内容とは分離。
+NR53.Fixed.times	NR53.Bundle.paid_mandatory	NR53.GatherCost	添字	mandatory の payRect 内で追加分の偶数列 2(p+j−m) を get。
+NR53.Fixed.times	NR53.Bundle.paid_step	NR53.FullCost	比較	5r<2h が一段の処理方法の選択条件。
+NR53.Fixed.times	NR53.Bundle.paid_trim	NR53.FullCost	反復上限	paid_log で得た logFactor m の289倍を trail の回数とする。
+NR53.Fixed.times	NR53.Contacts.Batch.paid	NR53.ContactClass	対数	2t を整数化して paid_log へ渡し層数を決定。
+NR53.Fixed.times	NR53.Contacts.Remap.Runs.Short.fix_position	NR53.SpotWorkCost	添字	position のテーブルを k×stride+対応先番号で get。
+NR53.Fixed.times	NR53.Contacts.Remap.Runs.Short.pay_finish	NR53.SpotWorkCost	反復上限	寸法と size の積を fill の Paid.loop 回数に渡す。
+NR53.Fixed.times	NR53.Contacts.Remap.Trail.paid_scatter	NR53.WideLabTrailPrimer	反復上限	領域面積を payScan 回数にして一要素ずつ scatter。
+NR53.Fixed.times	NR53.Contacts.Remap.pay_root	NR53.RemapData	対数	2×span に対する有料の対数計算から root を得る。
+NR53.Fixed.times	NR53.Cursor.fixed_low	NR53.ConductBound	添字	low は 2a+1−(a+1+b) という反対側の位置。
+NR53.Fixed.times	NR53.Doubling.variable_bracket	NR53.QueryPath	2 の累乗	有料の探索中に試行値を一回ずつ倍増。DoubleUntil.lean で ceiling d は正の d に対し d より大きく 2d 以下。
+NR53.Fixed.times	NR53.Flat.row	NR53.LinearRunCopy	添字	put の番地を行幅×行番号+列番号とする。
+NR53.Fixed.times	NR53.Force.Heavy.fixed_start	NR53.StripProgram	添字	区画の開始位置を区画番号×spread で計算。
+NR53.Fixed.times	NR53.Force.Panel.fixed_pure	NR53.GateProgram	添字	pureId の領域境界 2c および端番号 2⌊j/2⌋ を計算。
+NR53.Fixed.times	NR53.Force.Panel.paid_answer	NR53.GateProgram	寸法	flagged が走査する 2k+2 個の表示位置。
+NR53.Fixed.times	NR53.Force.Panel.paid_loom	NR53.GateProgram	寸法	2c 個の pureId を payTab で作り、補助2項は各番号を二倍して指定。
+NR53.Fixed.times	NR53.Forest.fixed_common	NR53.RulesCost	比較	common は件数1または 4倍した件数と別の件数との比較。
+NR53.Fixed.times	NR53.Forest.paid_ruleThree	NR53.RulesCost	比較	ruleThree では common が偽のとき一つの集計値の4倍と件数を比較。
+NR53.Fixed.times	NR53.Formula.linear_array	NR53.ProductCode	添字	固定された部分行列番号×ブロック寸法+内部添字で二つの添字を求め一係数を get。
+NR53.Fixed.times	NR53.Front.Archive.Wide.finish_paid	NR53.WideLabReconstruct	寸法	復元表に 2d+2 を渡す。経路とレコードはそれぞれ payTab で構成。
+NR53.Fixed.times	NR53.Front.Archive.Wide.paid_keys	NR53.SkuaKeys	反復上限	prepareKeys は n×(d+1) 回の payScan で indexStep を実行。
+NR53.Fixed.times	NR53.Front.Look.ScanEnv.Initial.Rates.fixed_band	NR53.InitLabRatePhysical	識別子	physicalBand は軸由来の c を2倍し傾きと印の一条件だけで0か1を加算。
+NR53.Fixed.times	NR53.Front.Look.ScanEnv.Initial.Rates.fixed_count	NR53.InitLabRateResults	寸法	既存の span に変更個数の6倍を加えて列挙数を得る。
+NR53.Fixed.times	NR53.Front.Look.ScanEnv.Initial.Rates.fixed_span	NR53.InitLabRateBoundary	寸法	変更表の span は 8n+3。
+NR53.Fixed.times	NR53.Front.Look.ScanEnv.Initial.Rates.fixed_twice	NR53.InitLabRateResults	添字	twice では 3n 境界で前半と後半を選び trial に相対位置を渡す。
+NR53.Fixed.times	NR53.Front.Look.ScanEnv.Initial.Rates.fixed_which	NR53.InitLabRateResults	添字	which で n と 2n の境界を比較し三つの候補群から選択。
+NR53.Fixed.times	NR53.Front.Look.ScanEnv.Initial.Width.fixed_slots	NR53.InitLabWidthExposed	寸法	InitLabWidthTotals.lean の slots=2(d+1) は各レコードを二つに分けた範囲。
+NR53.Fixed.times	NR53.Front.Look.ScanEnv.Initial.Width.paid_cell	NR53.InitLabWidthExposed	件数判定	二分探索で得た境界差に一つの指示値を掛け cellCount を得る。InitLabWidthTotals.lean の area は同じ区間内だけの集計。
+NR53.Fixed.times	NR53.Front.Look.ScanEnv.Initial.Width.paid_slot	NR53.InitLabWidthExposed	識別子	書庫の検索結果 k に対する 2k+判定ビット。InitLabWidthTotals.slot_lt で slots 未満。
+NR53.Fixed.times	NR53.Front.Look.ScanEnv.Initial.fixed_unpack	NR53.InitLabTrack	寸法	入力展開で 44×高さ×幅、10×幅、2×窓幅を初期パラメータに使う。
+NR53.Fixed.times	NR53.Front.Look.ScanEnv.horizon_code	NR53.RollWidth	対数	(n+1)² を OrderTree.Log.paid_level に渡して探索の高さを決定。
+NR53.Fixed.times	NR53.Front.paid_byAge	NR53.AgeProgram	反復上限	(3r+1)×2n+2 は stable_paid に与える時刻の範囲。値の列は lookup_cost で取得。
+NR53.Fixed.times	NR53.Front.paid_flags	NR53.LaneCost	比較	flags の各位置で取得値の一方を二倍して他方と比較。
+NR53.Fixed.times	NR53.Front.scan_paid	NR53.FrontSpec	反復上限	(3r+1)×2n 回の count を Paid.credit に渡し各 visit を課金。
+NR53.Fixed.times	NR53.Front.ticks_cost	NR53.TravelSpec	反復上限	n×m が minimum の探索対象件数。商と余りで各候補の添字を復元して個別試験。
+NR53.Fixed.times	NR53.Heavy.Group.fixed_key	NR53.HeavyGroupPaid	比較	getKey は隣接サイズと元サイズについて二倍のしきい値を比較し個別の順位候補を選択。
+NR53.Fixed.times	NR53.Heavy.Group.paid_chart	NR53.HeavyGroupPaid	比較	連続するサイズの二倍比較で cache の当該要素を更新し payScan。
+NR53.Fixed.times	NR53.Heavy.Group.paid_move	NR53.HeavyGroupPaid	寸法	paid_weave にキーの範囲として2倍の寸法を渡し順序表を更新。
+NR53.Fixed.times	NR53.Heavy.pay_advance	NR53.HeavyPlan	識別子	HeavyPlan.lean で bids=2×前回の個数×n+順位。個数は初期2または列挙数、順位<n。遷移ごと Seats.arrange が再採番し、値の列は payTab。
+NR53.Fixed.times	NR53.Interval.fixed_power	NR53.RatioNatural	固定冪	k についての帰納で k 回の有料乗算を合成。呼出側の 2,4,5,8,9,12,13,16 や InterWide.lean の指数はプログラムごとに固定。
+NR53.Fixed.times	NR53.Ladder.Bands.fixed_bands	NR53.TagPrice	寸法	BandLabels.lean の bands は 2a+2。
+NR53.Fixed.times	NR53.Ladder.Bands.fixed_issue	NR53.BandService	寸法	issue の一寸法を二つの入力値から 12(r+2p) とする。
+NR53.Fixed.times	NR53.Ladder.Bands.fixed_size	NR53.TagPrice	寸法	BandLabels.lean の batchSize は個数×bands×2。タグそのものは別の表。
+NR53.Fixed.times	NR53.Ladder.Bands.fixed_tag	NR53.TagPrice	添字	j を商と余りで分け、2a+1−j に反転して token の索引とする。
+NR53.Fixed.times	NR53.Ladder.Wall.Router.fixed_exit	NR53.WallSignalCost	比較	m≤i<2m の区間を判定して exit を識別。
+NR53.Fixed.times	NR53.Ladder.Wall.Router.fixed_next	NR53.WallSignalCost	識別子	nextAt は 4×(所有者番号×(幅+2)+レベル+1)。固定個数の座標を識別する。
+NR53.Fixed.times	NR53.Ladder.Wall.Router.fixed_number	NR53.WallSignalCost	識別子	numberAt は 4×(所有者番号×(幅+2)+レベル)、4(i−m)+1、2、3のいずれか。識別区分は4種。
+NR53.Fixed.times	NR53.Ladder.Wall.Router.fixed_signal	NR53.WallSignalCost	比較	2m と 2m+1 が signal の特別な二位置。対ごとに条件分岐し別途 contact を処理。
+NR53.Fixed.times	NR53.Ladder.Wall.Router.paid_names	NR53.WallSlotRead	寸法	2m+2 番号を fixed_number の payTab で作る。
+NR53.Fixed.times	NR53.Ladder.Wall.Router.paid_reps	NR53.WallSlotRead	寸法	2m+2 件の Reel.paid_range を使って代表元を列挙。
+NR53.Fixed.times	NR53.Ladder.Wall.Router.paid_span	NR53.WallRouterArcs	寸法	2m 件の span を Reel.paid_range で列挙。
+NR53.Fixed.times	NR53.Ladder.Wall.Router.paid_wires	NR53.WallRouterArcs	識別子	辺の始点は 4j+1、終点は nextAt。辺ごとに計算。
+NR53.Fixed.times	NR53.Ladder.Wall.Task.fixed_panel	NR53.WallBoundsRead	比較	panel の i が m 未満、2m 未満、その他のどこかを選択。
+NR53.Fixed.times	NR53.Ladder.Wall.Task.paid_arrays	NR53.WallBoundsRead	寸法	arrays の展開件数 2m+2 を算出。項目は fixed_read と fixed_panel で取得。
+NR53.Fixed.times	NR53.Ladder.Wall.Task.paid_atoms	NR53.WallBoundsRead	添字	偶数番地 2j の一要素を get して指定値に等しいか判定。
+NR53.Fixed.times	NR53.Ladder.Wall.Task.paid_countOn	NR53.WallBoundsRead	添字	2k の側を fixed_ticketSide で取り、indicator を有料で合計。
+NR53.Fixed.times	NR53.Ladder.Wall.Task.paid_limit	NR53.WallBoundsRead	時刻	2×clock+1 から支点値の2倍を引いて clip し cutoff の候補とする。
+NR53.Fixed.times	NR53.Ladder.Wall.Task.paid_side	NR53.WallBoundsRead	件数判定	各側の件数は 2×countOn+支点が当該側にあるかの指示値。
+NR53.Fixed.times	NR53.Ladder.Wall.fixed_bins	NR53.WallArranged	寸法	bins は件数×stride の配列長。
+NR53.Fixed.times	NR53.Ladder.Wall.fixed_descriptor	NR53.WallSlotFixed	添字	descriptor の反転位置 2×clock+2−q と片側の番号 2j+1。値は別に get。
+NR53.Fixed.times	NR53.Ladder.Wall.fixed_endLevel	NR53.WallBank	添字	endLevel は 2u+1−fromStart で端からの段を反転。
+NR53.Fixed.times	NR53.Ladder.Wall.fixed_localLine	NR53.WallSlotFixed	添字	localLine は同じ対の二添字 2i と 2i+1 を使用。
+NR53.Fixed.times	NR53.Ladder.Wall.fixed_lookup	NR53.WallCombine	添字	lookupIndex は p×幅+所属番号−1 の位置を get。
+NR53.Fixed.times	NR53.Ladder.Wall.fixed_numberReal	NR53.WallCombine	寸法	numberReal は (2m)/2 により軸数を対の個数に戻す。
+NR53.Fixed.times	NR53.Ladder.Wall.fixed_rootAt	NR53.WallBirth	比較	rootAt の i<2m で実対の区間を判定。軸の偶奇は別に比較。
+NR53.Fixed.times	NR53.Ladder.Wall.fixed_serial	NR53.WallCombine	識別子	serial は 2×番号+Bool のみ。WallCombine.lean で Address の単射を証明。
+NR53.Fixed.times	NR53.Ladder.Wall.fixed_showEnd	NR53.WallBank	添字	showEnd は 2u+1 から先頭位置を引いて逆向きの位置を得る。
+NR53.Fixed.times	NR53.Ladder.Wall.fixed_sourceEnd	NR53.WallBank	添字	sourceEnd は 2u+l を basePoint の座標に用いる。
+NR53.Fixed.times	NR53.Ladder.Wall.fixed_stride	NR53.WallArranged	寸法	stride は 2m+1 の固定式。
+NR53.Fixed.times	NR53.Ladder.Wall.paid_arrangeAll	NR53.WallCombine	反復上限	二寸法の積を preimages の走査件数とし、商と余りの2倍で各組を照会。
+NR53.Fixed.times	NR53.Ladder.Wall.paid_targets	NR53.WallDepot	添字	対番号 j から 2j、2j+1 の二要素を個別に get。
+NR53.Fixed.times	NR53.Ladder.Wall.paid_upper	NR53.WallDepot	寸法	upperIds は 2m 件を enumerate して fixed_paired を判定。
+NR53.Fixed.times	NR53.Ladder.fixed_dims	NR53.LadPass	寸法	small と large は j²、2j² と二つの寸法の min、max を組み合わせる。
+NR53.Fixed.times	NR53.Ladder.fixed_prepare	NR53.LadderLayer	反復上限	prepare は添字が範囲内なら 2n+1、他は0を先頭の回数欄に置く。
+NR53.Fixed.times	NR53.Ladder.paid_step	NR53.LadRange	比較	変数 b の平方を境として次の step で paid_open を使うか判定。
+NR53.Fixed.times	NR53.Legs.fixed_cell	NR53.AxialCode	添字	列を2で割った対番号 i に対し片側の列番号 2i を再構成。
+NR53.Fixed.times	NR53.Legs.paid_entry	NR53.AxialCode	寸法	beginTable では pairs の2倍が列数。各セルは別計算。
+NR53.Fixed.times	NR53.Legs.paid_leaders	NR53.Leaders	添字	2×対番号の列を get して isZero で先頭を判定。
+NR53.Fixed.times	NR53.Nested.Grove.pay_page	NR53.MeetSpread	対数	2×Batch.t を整数化して paid_log に渡す。
+NR53.Fixed.times	NR53.Oblong.prep	NR53.OblongCover	添字	対象ブロックの番号×幅を元の列番号に加え一成分を get。
+NR53.Fixed.times	NR53.OrderTree.Log.paid_combined	NR53.DualSelectPaid	添字	二分木の現在節の2倍が左の子。fixed_total で部分木件数を得る。
+NR53.Fixed.times	NR53.OrderTree.Log.paid_level	NR53.RankCostBudget	対数	level は有料で求めた二分探索深さに10を加えた値の2倍。RankCostBudget.lean で level+1≤25 logFactor n。
+NR53.Fixed.times	NR53.OrderTree.fixed_slot	NR53.FilePlanData	添字	区間を等分する位置。基点×幅+⌊順位×幅/(長さ+1)⌋ に一件を挿入。
+NR53.Fixed.times	NR53.OrderTree.paid_ladder	NR53.FilePlanData	尺度	ascend の一段で間隔を二倍し比較基準を ⌊(3k+1)/2⌋ に更新。段ごとに track_fixed。
+NR53.Fixed.times	NR53.OrderTree.paid_power	NR53.FilePlanData	2 の累乗	1を H 回倍増し、OrderAccessAll.lean の paid_set_board が update の番地範囲 2^H に使用。各印は Board の別要素。H の選定例は WagtailTree.lean、RollWidth.lean、RankCostBudget.lean。
+NR53.Fixed.times	NR53.OrderTree.paid_select	NR53.FilePlanData	添字	節 i の左の子 2i で件数を get し 2i と 2i+1 に分岐、各段に track_fixed。
+NR53.Fixed.times	NR53.Ordinary.Greedy.paid_flush	NR53.OnePay	比較	2P≤pending を Paid.test の判定に使用。
+NR53.Fixed.times	NR53.Ordinary.Greedy.paid_reset	NR53.History	添字	reset で 2p+i 番のキーを get して行を選ぶ。
+NR53.Fixed.times	NR53.Ordinary.Greedy.paid_test	NR53.PairTryCost	添字	対 i の試験を 2i と 2i+1 の二位置で実行。
+NR53.Fixed.times	NR53.Ordinary.HI.Capture.fixed_load	NR53.UndoPaid	添字	loadPin の番地は 2p+r+2k。fixed_ticket で一枚読む。
+NR53.Fixed.times	NR53.Ordinary.HI.Capture.fixed_rootForm	NR53.LayerForm	比較	2a+1 と二つの clip した値の和を比較し、skew を読むか決定。
+NR53.Fixed.times	NR53.Ordinary.HI.Capture.fixed_select	NR53.LayerForm	比較	chooseLevel は実対の境界 2p と添字の偶奇で値を選択。
+NR53.Fixed.times	NR53.Ordinary.HI.Capture.fixed_start	NR53.LayerForm	添字	startAux は最初の補助対位置 2p+r+2×0。
+NR53.Fixed.times	NR53.Ordinary.HI.Capture.paid_labels	NR53.RidgeSplit	比較	labels は番号が 2p 未満なら0、他は規定の端処理で一つの値を返す。
+NR53.Fixed.times	NR53.Ordinary.HI.Capture.paid_lineLevels	NR53.LayerForm	添字	lineLevels で同じ対の二位置 2i と 2i+1 を処理。
+NR53.Fixed.times	NR53.Ordinary.HI.Capture.paid_roster	NR53.RidgeSplit	反復上限	二寸法の積を enumerate の件数にし、各位置を商と余りで二添字に分けて get。
+NR53.Fixed.times	NR53.Ordinary.HI.ICase.paid_fields	NR53.InspectCell	寸法	raised の stop 引数の先頭に 2d+1 を設定。left と right は別成分。
+NR53.Fixed.times	NR53.Ordinary.HI.dims_fixed	NR53.HIDesk	寸法	g=2p、f=g+r として f+2(f+1) 等の寸法を構成。
+NR53.Fixed.times	NR53.Ordinary.HI.fixed_addPair	NR53.OrderFee	添字	Tape に軸番号 2i、2i+1 を別々に fixed_push。
+NR53.Fixed.times	NR53.Ordinary.HI.fixed_baseAt	NR53.GuideFixed	比較	境界 2p と 2p+r で baseAt の参照先と偶奇判定を選択。
+NR53.Fixed.times	NR53.Ordinary.HI.fixed_mateAt	NR53.GuideFixed	比較	2p と 2p+r で対の範囲を判別し、相方を添字の ±1 で求める。
+NR53.Fixed.times	NR53.Ordinary.HI.fixed_newId	NR53.GuideFixed	識別子	newId は 2p+r+2(i mod (s+1))+側の1ビット。GuideFixed.lean の幅内で再利用。
+NR53.Fixed.times	NR53.Ordinary.HI.fixed_span	NR53.LoadFee	寸法	span は 2p+r+2(s+1) の表幅。
+NR53.Fixed.times	NR53.Ordinary.HI.fixed_widthOf	NR53.GuideFixed	寸法	widthOf も 2p+r+2(s+1) の表幅。
+NR53.Fixed.times	NR53.Ordinary.HI.paid_flatRows	NR53.InitialGridFee	寸法	flatRows の payRect を r 行 2p 列で行う。
+NR53.Fixed.times	NR53.Ordinary.HI.paid_load	NR53.LoadFee	寸法	loadDesk の m=2p+r を計算し p,r とともに使う。
+NR53.Fixed.times	NR53.Ordinary.HI.paid_patch	NR53.HitCost	添字	更新対象の識別で軸 2p+id がどちらかの端点かを比較。
+NR53.Fixed.times	NR53.Ordinary.HI.paid_rootTape	NR53.OrderFee	添字	rootTape に 2p+i を、当該項の印が立つときだけ push。
+NR53.Fixed.times	NR53.Ordinary.Route.MenuCost.paid_ones	NR53.Dispatch	尺度	paid_cubefloor で求めた z を平方し Greedy.paid_pass の二番目の尺度とする。
+NR53.Fixed.times	NR53.Ordinary.Swap.fixed_axis	NR53.AddressPrice	添字	basisId は 2p 境界で分け、対番号の2倍+端の余り、または 2p+追加番号。
+NR53.Fixed.times	NR53.Ordinary.Swap.fixed_removes	NR53.AddressPrice	比較	fixed_axis の結果が 2p 未満かで読む表を選ぶ。一対または一行の印を get。
+NR53.Fixed.times	NR53.Ordinary.Swap.paid_data	NR53.SwapPrice	寸法	更新する data の全幅 r+2p。二つの寸法だけに依存。
+NR53.Fixed.times	NR53.Ordinary.Third.fixed_value	NR53.ThirdFast	添字	(行 i、列 2j+側) の単一の行列要素を取得。
+NR53.Fixed.times	NR53.Ordinary.Third.paid_ask	NR53.ThirdFast	添字	2t と 2t+1 を引数に二度 paid_row を適用。
+NR53.Fixed.times	NR53.Ordinary.Third.paid_both	NR53.ThirdFast	添字	r+2p が幅、2t と 2t+1 が対の両端の指定。
+NR53.Fixed.times	NR53.Ordinary.Third.paid_step	NR53.ThirdFast	比較	number q < b² で一段の実行方式を分岐。
+NR53.Fixed.times	NR53.Ordinary.fixed_basic	NR53.MoreCost	添字	2p の境界で参照範囲を分け、写した対番号の2倍に k mod 2 を加え一係数を取得。
+NR53.Fixed.times	NR53.Ordinary.fixed_count	NR53.MoreCost	寸法	count は既存行数に追加個数の2倍を足した軸数。
+NR53.Fixed.times	NR53.Ordinary.fixed_entry	NR53.MoreCost	添字	2p 境界と対番号の写像から 2b+(j mod 2) の列を選び単一の値を返す。
+NR53.Fixed.times	NR53.Ordinary.fixed_gate	NR53.MoreCost	比較	範囲 2p≤i<rowCount に属し奇数かを判定する isGate。
+NR53.Fixed.times	NR53.Ordinary.fixed_pivot	NR53.SeatCost	添字	価格表の 2p+b または 2h+b への get。2倍する量は対番号。
+NR53.Fixed.times	NR53.Ordinary.fixed_rows	NR53.MoreCost	寸法	rowCount は二つの個数の和の2倍。
+NR53.Fixed.times	NR53.Ordinary.paid_coords	NR53.MoreCost	寸法	coords 準備時に行数と対の個数の2倍から n=r+2p を求める。
+NR53.Fixed.times	NR53.Ordinary.paid_materialize	NR53.MoreCost	添字	materialize は各 j に対応する 2⌊j/2⌋+1 を payTab で一要素ずつ記録。
+NR53.Fixed.times	NR53.Ordinary.paid_pairTips	NR53.RampIds	添字	pairTips は対応表から得た対番号を2倍し最初の端の番号を記録。
+NR53.Fixed.times	NR53.Ordinary.paid_slots	NR53.SeatCost	添字	slots は基点と番号の和を2倍し payTab で各位置を設定。
+NR53.Fixed.times	NR53.Paced.inside	NR53.DelayInside	課金	Makes の一要素の時間上界 u に一様定数 L を掛ける。DelayInside.lean でこの値を inside_high に渡し各読出費用に反映。
+NR53.Fixed.times	NR53.Packing.pay_pairs	NR53.PackRecords	寸法	pureData は 2×pure件数の payTab。対番号を商、端を余りで選んで一つずつ取得。
+NR53.Fixed.times	NR53.Packing.pay_positions	NR53.PackSlotCost	添字	positions の場合分けで共有レコードの位置に 2d+相対番号を使う。
+NR53.Fixed.times	NR53.Packing.pay_positions_lit	NR15.Tier.IcPlace	添字	位置または対象の範囲を 2 倍する。配列は位置ごとに参照。
+NR53.Fixed.times	NR53.Packing.pay_range	NR15.Tier.JdProbe	添字	位置または対象の範囲を 2 倍する。配列は位置ごとに参照。
+NR53.Fixed.times	NR53.Packing.pay_records	NR53.PackRecords	識別子	比較結果1ビットを使った 2w+判定値が共有レコードの一つの欄。レコードは payTab で別々に記録。
+NR53.Fixed.times	NR53.Packing.pay_relabel	NR53.PackResult	添字	番号を 2k+逆引き番号に変更。各項は payTab で計算。
+NR53.Fixed.times	NR53.Paired.charged_arrange	NR53.TieLabPairRun	寸法	行数が正なら2p列、他は0列。TieLabPairRun.lean で列IDと係数を個別に get する Fixed.rectangle を使用。
+NR53.Fixed.times	NR53.PartialMove.result_cost	NR53.PartialProgram	寸法	部分更新の q' は 2q。size_cost、pad_cost とは別にサイズを算出。
+NR53.Fixed.times	NR53.Phys.Bands.Level.fixed_capacity	NR53.LevelDirectory	寸法	capacity は 5×count+2。
+NR53.Fixed.times	NR53.Phys.Roll.axis_cost	NR53.RollEmitCost	添字	axisId は写した対番号の2倍に元の端の余りを足す。
+NR53.Fixed.times	NR53.Phys.Uncut.Timeline.Track.LayerOpening.settings	NR15.Flag.LeafFetch	寸法	幅と 2 倍した長さ、3×(幅+1) を加えた長さを用意。
+NR53.Fixed.times	NR53.Phys.Uncut.Timeline.Track.Opening.settings	NR53.UncutStartConsole	寸法	options の数値欄に 2l および m+3(w+1) を設定。対数欄は paid_log で別計算。
+NR53.Fixed.times	NR53.Postorder.Split.Pages.Compressed.paid_cells	NR53.PageSparseCost	反復上限	二寸法の積 length を Paid.loop の回数にして各セルの fill を行う。
+NR53.Fixed.times	NR53.Postorder.Split.Pages.Compressed.paid_guide	NR53.PageSpotTape	寸法	二寸法の積 length 件を Paid.tabulate で埋め target の表を構築。
+NR53.Fixed.times	NR53.Postorder.Split.Pages.Compressed.paid_rank_step	NR53.PageSparseInput	識別子	各軸で Heavy.bids=2×個数×幅+順位を計算。PageSparseInput.lean で元の順位と一致し、HeavyPlan.lean で順位は幅未満。
+NR53.Fixed.times	NR53.PriorityTree.fixed_rise	NR53.TournamentPaid	添字	上昇先 p=⌊i/2⌋ の子 2p と隣の位置を処理。
+NR53.Fixed.times	NR53.ProductSpec.blocks	NR53.Strip	添字	productTile の列はタイル幅×タイル番号+内部番号。payRect で各要素をコピー。
+NR53.Fixed.times	NR53.Rack.Loom.fixed_colToken	NR53.Loom	添字	colToken の区間内位置 i−2k−2t を求め、各対の偶奇を判定。
+NR53.Fixed.times	NR53.Rack.Loom.fixed_rowToken	NR53.Loom	添字	rowToken は境界 2b、2(b+p) と対番号で場合分け。
+NR53.Fixed.times	NR53.Rack.Loom.paid_tray	NR53.Loom	寸法	行数 2k+端数、列数 2p で rowToken と colToken を個別に payTab。
+NR53.Fixed.times	NR53.Rack.paid_program	NR53.TrayCost	寸法	2p 列を payRect で構築。2k を境界に単位行列部分と contact を分け表示用にも使用。
+NR53.Fixed.times	NR53.Ratio.paid_depth	NR53.RatioRun	対数	2l を paid_log に渡し depth を決定。
+NR53.Fixed.times	NR53.Recovery.Book.fixed_len	NR53.BookDemand	寸法	len は size と 4(a+b+1) の小さい方を選ぶ。
+NR53.Fixed.times	NR53.Recovery.Mid.Fir.Fast.Segments.fixed_write	NR15.Tier.PyPaid	添字	一件の開始位置または範囲の最大値を取り、2 倍して対象欄を決める。
+NR53.Fixed.times	NR53.Recovery.Mid.Fir.Fast.Segments.paid_frame	NR15.Tier.PxFuse	寸法	位置数を 2 倍。ラベル・枠の記録はそれぞれ表に保存。
+NR53.Fixed.times	NR53.Recovery.Mid.Fir.Fast.Segments.paid_selections	NR15.Tier.PxFuse	添字	一件の開始位置または範囲の最大値を取り、2 倍して対象欄を決める。
+NR53.Fixed.times	NR53.Recovery.Mid.Fir.Fast.paid_trial	NR15.Tier.QzPaid	寸法	2 倍した幅の表で各位置を個別に取り出す。
+NR53.Fixed.times	NR53.Recovery.fixed_fuel	NR53.RecoveryBound	反復上限	fuel は 12n(8n+3)+1 の固定次数式。
+NR53.Fixed.times	NR53.Refine.paid_split	NR53.LabelCode	ビット列の分類	各候補について代表番号を 2 倍し、今の 1 ビットを足す。Labels.lean の bounded と fresh が代表番号を n 未満、一時キーを 2n 未満と示す。各段の再採番も費用に含む。
+NR53.Fixed.times	NR53.Repair.Actual.Forest.Relay.fix_signal	NR53.TieLabRelayRoom	添字	signal は幅×k+i の単一の get。TieLabRelayRoom.lean の read_signal、fix_mask、fix_coeff で参照。
+NR53.Fixed.times	NR53.Repair.Actual.Forest.Relay.paid_source	NR53.TieLabRelayRoom	寸法	TieLabRelayRoom.lean でコピー対象の size=レコード数+幅×件数。source の長さ欄に渡す。
+NR53.Fixed.times	NR53.Repair.Actual.Forest.Splice.paid_join	NR53.TieLabSpliceOffset	添字	二つの領域の各面積が addPos の書込開始位置と長さ。pay_write は要素単位。
+NR53.Fixed.times	NR53.Repair.Actual.Middle.Transit.fixed_single	NR53.TieLabMidMoveFormer	添字	single の参照位置は k×m+i。取得した値を別の境界と比較。
+NR53.Fixed.times	NR53.Repair.Actual.Middle.Veil.Pinnacle.paid_sweep	NR15.Tier.XoTurn	尺度	二つの入力尺度 H と b をそれぞれ 6 倍して sweep に使用。
+NR53.Fixed.times	NR53.Repair.Actual.Middle.Veil.Pinnacle.pay_foyer	NR15.Tier.YaPath	反復上限	一つの長さの 6 倍。繰返し本体は各回に課金。
+NR53.Fixed.times	NR53.Repair.Actual.Middle.Veil.Shadow.finish	NR15.Tier.XtPaired	反復上限	一つの長さの 6 倍。繰返し本体は各回に課金。
+NR53.Fixed.times	NR53.Repair.Actual.Middle.Veil.paid_descend	NR15.Tier.RwShip	反復上限	寸法を 6 倍し繰返し回数として使用。
+NR53.Fixed.times	NR53.Repair.Actual.Middle.Veil.paid_move	NR15.Tier.RwShip	時刻	t/2×2 と t を比べて偶奇で分岐。
+NR53.Fixed.times	NR53.Repair.Actual.Middle.Veil.ticket_paid	NR15.Tier.RqClock	時刻	t を各二進幅で割り商に幅を掛けて加算。幅は min(2^j,t+1) に制限。capped_term と capped_next が評価式との一致を保証。
+NR53.Fixed.times	NR53.Repair.Actual.Observed.paid_limits	NR53.TieLabObserveStart	寸法	各 allot は別々の入力数値から 20(x+1)。
+NR53.Fixed.times	NR53.Replace.Adaptive.Table.paid	NR53.AdaptiveChange	寸法	再帰処理の引数に2倍した寸法を渡す。各部分問題は compiled で実行。
+NR53.Fixed.times	NR53.Replace.Table.paid	NR53.ReplaceProgram	寸法	適応版と同じく再帰処理の一寸法を2倍し compiled に渡す。
+NR53.Fixed.times	NR53.Reserve.Borders.paid_result	NR53.PiperInput	比較	fewer は二つの件数の片方を二倍して比較し Paid.test の条件に使う。
+NR53.Fixed.times	NR53.Reserve.Bundle.fixed_trips	NR53.BundleLapBound	反復上限	maxTrips に Splice.fixed_limit と 2n(k+1) を足し合わせる。
+NR53.Fixed.times	NR53.Reserve.Recall.fixed_mainLabel	NR53.RecallSave	時刻	mainLabel の先頭は t=1 の特例以外で 2((n+1)t+n)+2。参照値からの第二成分は独立。
+NR53.Fixed.times	NR53.Reserve.Splice.fixed_limit	NR53.SilentLoopBudget	反復上限	limitAt は複数の件数を k+1 倍して足し、ceilingWork と 6n²(k+1) 等を加算。
+NR53.Fixed.times	NR53.Reserve.Splice.paid_delivery	NR53.SilentSendProgram	反復上限	3×入力寸法を Guard.trace_paid の最大移動数にし、課金は実際の移動数+1。
+NR53.Fixed.times	NR53.Reserve.Strand.fixed_shot	NR53.GustProgram	時刻	GustTarget.lean の Recall.slot は (n+1)×時刻+j を二倍して2を加えた番号。係数や各辺の値は別々に計算。
+NR53.Fixed.times	NR53.Reserve.Strand.fixed_sideSlot	NR53.DawnPair	識別子	sideSlot は 2×番号+端を表す1ビット。
+NR53.Fixed.times	NR53.Reserve.Strand.fixed_timestamp	NR53.TwigStamp	時刻	timestamp は (n+1)×時刻+軸の2倍。時刻は今回か前回の一方、軸欄は i または n。
+NR53.Fixed.times	NR53.Reserve.fixed_ceiling	NR53.ReserveAllowance	反復上限	a=n(n+1)、b=k+1 として ceilingWork=(4b+1)(a+(2d+2a+6n)b)。
+NR53.Fixed.times	NR53.Reserve.fixed_counter	NR53.ReservePaceBound	反復上限	counter は fixed_fuel の2倍、件数×(k+1)、6n²(k+1) の和。
+NR53.Fixed.times	NR53.Reserve.fixed_fuel	NR53.ReserveAllowance	反復上限	fuel は (件数+2n)(k+1)+ceilingWork。
+NR53.Fixed.times	NR53.Reserve.fixed_position	NR53.ReserveRankMap	時刻	ReserveRankMap.lean で時刻と軸の対を 2((n+1)t+j)、新規を 2j+1 で区別。各軸別に payTab、順位は paid_ordinal。
+NR53.Fixed.times	NR53.Reserve.paid_broadcast	NR53.ReserveReportCost	反復上限	入力の先頭寸法の3倍を paid_calls での親方向の呼出上限とする。
+NR53.Fixed.times	NR53.Reserve.paid_rankMap	NR53.ReserveRankMap	寸法	rankBase=2(n+2) は paid_ordinal に渡す範囲。位置の表は paid_positions で別途構築。
+NR53.Fixed.times	NR53.Shell.Right.fixed_end	NR53.ShellAll	添字	fixed_end の末端からの位置 2h+1−j−p を求めて当該要素を get。
+NR53.Fixed.times	NR53.Shell.Scene.fixed_add	NR53.ShellTrack	比較	i<2r なら port を push、他は現在のリストを維持。
+NR53.Fixed.times	NR53.Shell.Scene.paid_size	NR53.ShellTrack	寸法	PortData の2倍の件数に2を加えて size を求める。
+NR53.Fixed.times	NR53.Shell.Scene.prepare	NR53.ShellUpperCost	添字	2m+2 件を payTab で処理。2r+1、2h+1 からの差を逆向きの位置として使用。
+NR53.Fixed.times	NR53.Shell.Scene.start_cost	NR53.ShellUpperCost	添字	state 0 の端の位置 2m に一件の初期化レコードを put。
+NR53.Fixed.times	NR53.Shell.fixed_twin	NR53.ShellScene	添字	twin は 2r 境界を使い先頭と次の r 要素の番号を交換。外側は恒等。
+NR53.Fixed.times	NR53.SparseKeys.paid_step	NR53.SparseKeysRun	番地の整列	除数を 2 倍しながら各番地の商の下位 1 ビットを取り出す。payTab と paid_weave を桁ごとに実行し、paid_ranks で桁数と要素数に応じた費用を計上する。
+NR53.Fixed.times	NR53.Tournament.fixed_best	NR53.TourCost	添字	二分木の子 2j と 2j+1 の二値を個別に get して maxN。
+NR53.Fixed.times	NR53.Tournament.fixed_descend	NR53.TourCost	添字	descendTo は子の添字 2j と 2j+1 で二値を読み一比較で移動先を選ぶ。
+NR53.Fixed.times	NR53.Tournament.paid_edit	NR53.TourCost	対数	2n に対する paid_log の結果を固定回数の上昇走査 payScan に渡す。
+NR53.Fixed.times	NR53.Tournament.paid_winner	NR53.TourCost	対数	2n に対する paid_log の結果で winner の探索深さを求める。
+NR53.Fixed.times	NR53.Transfer.Pattern.fixed_tag	NR53.SparseLift	識別子	SparseLift.lean の tag_eq と key。4×ポート番号+2×使用許可+生存フラグの三項だけを区別し行ごとに格納。
+NR53.Fixed.times	NR53.Wedge.Spin.Deferred.Ledger.Desk.fixed_room	NR53.WideLabLedgerDeskInstructions	寸法	room の第一寸法を 2d+1 とし、深さに対応するレコードは個別に get。
+NR53.Fixed.times	NR53.Wedge.Spin.Deferred.Ledger.Masks.Sheet.paid_rank_step	NR53.WideLabMasksPay	識別子	各軸の Heavy.bids=2×個数×幅+順位。WideLabMasksPay.lean の bid で元の値に一致し、HeavyPlan.lean の順位は幅未満。
+NR53.Fixed.times	NR53.Wedge.Spin.Deferred.Ledger.Masks.contents_paid	NR53.WideLabMasksReader	反復上限	二寸法の積を preimages による逆像リストの入力件数として使用。
+NR53.Fixed.times	NR53.Wedge.Spin.Deferred.Nested.Cut.ReserveSplit.Stretch.paid_indices	NR15.Flag.VirtualPaint	添字	行番号から 1 を引き、幅を掛けて各位置を決める。
+NR53.Fixed.times	NR53.Wedge.Spin.Deferred.Thaw.Fast.paid_expose	NR15.Tier.RhIssue	寸法	2 倍した幅の表で各位置を個別に取り出す。
+NR53.Fixed.times	NR53.WideChoice.decide_plain	NR53.RatioSelected	比較	n×t^12 と span^12 の大小で方法を選択。指数は両方とも固定の12。
+NR53.Fixed.times	NR53.WideChoice.paid_span	NR53.RatioPrice	尺度	paid_sqrt で求めた整数平方根を使い t+n(⌊√n⌋+1) を計算。
+NR53.Fixed.times	NR53.Windows.collect_paid	NR53.WindowProgram	添字	s² を一ブロックの大きさとし番号を商と余りに分解後、各セルを get。
+NR53.Fixed.times	NR53.Windows.copy_paid	NR53.WindowProgram	添字	行番号を s²×ブロック番号+内部番号とし行、列それぞれを get。
+NR53.Fixed.times	NR53.Windows.layers_paid	NR53.WindowProgram	反復上限	⌊件数/s²⌋+1 を層数として Paid.sumTab で一層ずつ処理。
+NR53.Fixed.times	NR53.Windows.tally_paid	NR53.WindowProgram	添字	s²×区画番号+内部番号を使い、s² 個の個別判定を tableSum で合計。
+NR53.Fixed.times	NR53.fix_backed	NR53.DelayInstall	課金	一要素の上界に Makes の一様定数 L を掛ける。DelayInstall.lean の Paced.install で個々の読み出し費を検証。
+NR53.Fixed.times	NR53.fixed_twinCell	NR53.SetupCode	添字	2p、4p で行列区間を分け、4p+2i と隣接位置で追加単位列の要素を判定。
+NR53.Fixed.times	NR53.paid_chunk	NR53.Narrow	添字	区画幅×区画位置をオフセットとし左右行列の各対象成分を payRect 内で get。
+NR53.Fixed.times	NR53.paid_cubefloor	NR53.Cubic	比較	候補 j の3乗を二回の乗算で作り、入力と比較して整数立方根を求める。
+NR53.Fixed.times	NR53.paid_prepare	NR53.SetupCode	寸法	2r 行 2(2p+r) 列の行列を payRect で構築。
+NR53.Fixed.times	NR53.paid_roof	NR53.RootWidth	比較	候補 k の平方を正の入力と比較し整数平方根の切上げを求める。
+NR53.Fixed.times	NR53.paid_setup	NR53.SetupCode	比較	列数 2p と行数 r から min(r,2p) を求める。
+NR53.Fixed.times	NR53.size_code	NR53.Pad	固定底冪	Pad.lean の bump と size_scan。n を覆うまで固定底 q>1、h を一段ずつ掛け、k=Nat.clog q n で (q^k,h^k,k) のみを得る。
+NR53.Fixed.times	_private.NR15.Cost.Gate.0.NR15.Cost.power	NR15.Cost.Gate	固定指数冪	k はプログラムで固定。初期値 1 に入力を k 回掛ける。

@@ -1,0 +1,16 @@
+/.lake/
+/final15.trace
+__pycache__/
+*.pyc
+*.olean
+*.olean.*
+*.ilean
+/paper/*.aux
+/paper/*.log
+/paper/*.out
+/paper/*.toc
+/paper/*.xdv
+/paper/*.synctex.gz
+/paper/*.fls
+/paper/*.fdb_latexmk
+.DS_Store

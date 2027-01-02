@@ -8,7 +8,7 @@
 
 Start with [weighted bipartite matching](weighted-bipartite-matching/paper/main.pdf) for the graph problem, or [symbolic rank](edmonds-2r/paper/main.pdf) for the matrix perspective. The [reading guide](hexagon/README.md) compares the guarantees and computational models.
 
-This repository contains 19 papers by [Kazuki Matoya](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e), each with a Lean 4 formalization. Select a project for its overview or a paper number for its Hexagon version history. PDF and TeX links open the repository editions.
+This repository contains 20 papers by [Kazuki Matoya](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e), each with a Lean 4 formalization. Select a project for its overview or a paper number for its Hexagon version history. PDF and TeX links open the repository editions.
 
 ## Weighted matching and matroid intersection
 
@@ -28,7 +28,7 @@ This repository contains 19 papers by [Kazuki Matoya](https://hexagonmath.org/us
 
 | ID | Project | Paper | Lean 4 |
 |---|---|---|---|
-| Preprint | [Shortest even directed cycle](shortest-even-directed-cycle/) | [PDF](shortest-even-directed-cycle/paper/main.pdf) · [TeX](shortest-even-directed-cycle/paper/main.tex) · [Notes](shortest-even-directed-cycle/paper/README.md) · [日本語](shortest-even-directed-cycle/paper/main-ja.pdf) | [Guide](shortest-even-directed-cycle/docs/Verification.md) |
+| [2701.01213](https://hexagonmath.org/2701.01213) | [Shortest even directed cycle](shortest-even-directed-cycle/) | [PDF](shortest-even-directed-cycle/paper/main.pdf) · [TeX](shortest-even-directed-cycle/paper/main.tex) · [Notes](shortest-even-directed-cycle/paper/README.md) · [日本語](shortest-even-directed-cycle/paper/main-ja.pdf) | [Guide](shortest-even-directed-cycle/docs/Verification.md) |
 
 ## Matroid parity
 
@@ -38,6 +38,7 @@ This repository contains 19 papers by [Kazuki Matoya](https://hexagonmath.org/us
 | [2612.10384](https://hexagonmath.org/2612.10384) | [Graphic matroid parity](graphic-matroid-parity/) | [PDF](graphic-matroid-parity/paper/paper.pdf) · [TeX](graphic-matroid-parity/paper/paper.tex) · [Record](graphic-matroid-parity/paper/RECORD.md) | [Guide](graphic-matroid-parity/VERIFICATION.md) |
 | [2612.13268](https://hexagonmath.org/2612.13268) | [Minimum-weight bases of column pairs](weighted-linear-matroid-parity/) | [PDF](weighted-linear-matroid-parity/paper/main.pdf) · [TeX](weighted-linear-matroid-parity/paper/main.tex) · [Record](weighted-linear-matroid-parity/paper/RECORD.md) · [日本語](weighted-linear-matroid-parity/paper/main-ja.pdf) | [Guide](weighted-linear-matroid-parity/docs/VERIFICATION.md) |
 | [2701.00763](https://hexagonmath.org/2701.00763) | [Maximum-weight independent sets of column pairs](weighted-linear-matroid-parity-nr53/) | [PDF](weighted-linear-matroid-parity-nr53/paper/main.pdf) · [TeX](weighted-linear-matroid-parity-nr53/paper/main.tex) · [Notes](weighted-linear-matroid-parity-nr53/paper/README.md) · [日本語](weighted-linear-matroid-parity-nr53/paper/main-ja.pdf) | [Guide](weighted-linear-matroid-parity-nr53/VERIFICATION.md) |
+| NR15 | [Weighted linear matroid parity with row exponent $3/2+\varepsilon$](weighted-linear-matroid-parity-nr15/) | [PDF](weighted-linear-matroid-parity-nr15/paper/main.pdf) · [TeX](weighted-linear-matroid-parity-nr15/paper/main.tex) · [Notes](weighted-linear-matroid-parity-nr15/paper/README.md) · [日本語](weighted-linear-matroid-parity-nr15/paper/main-ja.pdf) | [Guide](weighted-linear-matroid-parity-nr15/VERIFICATION.md) |
 
 ## Symbolic rank and determinants
 
