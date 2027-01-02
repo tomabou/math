@@ -1,0 +1,358 @@
+% XeLaTeX, two passes. Noto Serif CJK JP and Noto Sans CJK JP.
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,mathtools}
+\usepackage{geometry,enumitem,booktabs,tabularx,array,fancyhdr,titlesec}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,bookmarksnumbered=true]{hyperref}
+\setmainfont{Noto Serif CJK JP}[BoldFont=Noto Serif CJK JP Bold]
+\setsansfont{Noto Sans CJK JP}[BoldFont=Noto Sans CJK JP Bold]
+\setmonofont{Latin Modern Mono}
+\newfontfamily\latin{Latin Modern Roman}
+\newcommand{\publication}[1]{{\latin\itshape #1}}
+\XeTeXlinebreaklocale "ja"
+\XeTeXlinebreakskip=0pt plus .14em
+\geometry{left=24mm,right=24mm,top=24mm,bottom=24mm,headheight=20pt,headsep=6mm,footskip=12mm}
+\definecolor{ink}{HTML}{15364A}
+\definecolor{accent}{HTML}{00635E}
+\definecolor{muted}{HTML}{41576A}
+\definecolor{rulecolor}{HTML}{A0BABB}
+\definecolor{pale}{HTML}{F0F7F6}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdfauthor={Kazuki Matoya},pdftitle={最短偶数長単純有向閉路の決定的多項式時間アルゴリズム},
+  pdfsubject={Lean 形式化に沿った日本語解説}}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2.5pt plus .8pt minus .5pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.32}
+\raggedbottom
+\setlist{leftmargin=2.2em,itemsep=3pt,parsep=1pt,topsep=3pt}
+\setlist[enumerate]{label=\textcolor{accent}{\sffamily\bfseries\arabic*.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{muted}最短偶数長単純有向閉路\quad Lean 形式化の解説}
+\fancyhead[R]{\footnotesize\sffamily\color{muted}Kazuki Matoya}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulecolor}\leaders\hrule height .4pt\hfill}}
+\fancyfoot[C]{\small\sffamily\color{ink}\thepage}
+\fancypagestyle{opening}{\fancyhf{}\renewcommand{\headrule}{}\fancyfoot[C]{\small\sffamily\color{ink}\thepage}}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\textcolor{accent}{\thesection}}{.85em}{}
+\titlespacing*{\section}{0pt}{0pt}{9pt}
+\newcommand{\lead}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{accent}#1}\quad\ignorespaces}
+\newcommand{\code}[1]{{\ttfamily\small\detokenize{#1}}}
+\newcommand{\panel}[1]{\par\medskip\noindent\begingroup\setlength{\fboxsep}{9pt}%
+  \colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}#1\end{minipage}}\endgroup\par\medskip}
+\newcommand{\modules}[1]{\par\vfill\noindent{\color{rulecolor}\rule{\linewidth}{.45pt}}\par
+ \noindent{\footnotesize\sffamily\color{muted}Lean での対応\qquad #1}\par}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\F}{\mathbb F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\N}{\mathcal N}
+\newcommand{\R}{\mathcal R}
+\begin{document}
+\thispagestyle{opening}
+\pdfbookmark[1]{主定理と出力}{opening}
+\noindent{\sffamily\small\color{muted}Lean 形式化に沿った日本語解説\hfill 2027年1月1日}\par
+\noindent{\color{accent}\rule{\linewidth}{.85pt}}\par\smallskip
+\noindent{\sffamily\bfseries\fontsize{18}{25}\selectfont\color{ink}最短偶数長単純有向閉路の\\決定的多項式時間アルゴリズム}\par\smallskip
+\noindent{\sffamily\color{ink}Kazuki Matoya\hfill\footnotesize
+\href{https://orcid.org/0009-0003-6714-827X}{ORCID 0009-0003-6714-827X}}\par
+\medskip
+\noindent 有向三角形を二周すると、長さ六の閉じた歩道が得られる。この歩道が答えになることはない。求めるのは、始点に戻るまで同じ頂点を二度使わない偶数長の閉路である。
+
+\panel{\textbf{主定理}\quad 一つの決定的プログラム $p$ と定数 $c$ が存在し、任意の頂点数 $n$ とブール隣接行列 $G$ に対し、$p$ は最短の偶数長単純有向閉路の辺集合を隣接行列として返す。該当する閉路がなければ全成分が偽の行列を返す。同じ実行の基本操作数と、その実行で扱う各数値のビット長はともに $(n+2)^c$ 以下である。}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,
+ vertex/.style={circle,draw=ink,line width=.7pt,fill=white,inner sep=1pt,minimum size=5.8mm,font=\sffamily\small,text=ink},
+ arc/.style={->,draw=muted,line width=.85pt},
+ hit/.style={->,draw=accent,line width=1.7pt}]
+\node[vertex] (a) at (0,0) {0};
+\node[vertex] (b) at (-1.95,.95) {1};
+\node[vertex] (c) at (-1.95,-.95) {2};
+\node[vertex] (d) at (1.95,.95) {3};
+\node[vertex] (e) at (1.95,-.95) {4};
+\draw[arc] (a) -- (b); \draw[arc] (b) -- (c); \draw[arc] (c) -- (a);
+\draw[arc] (a) -- (d); \draw[arc] (d) -- (e); \draw[arc] (e) -- (a);
+\node[font=\sffamily\small,text=ink] at (0,-1.72) {三角形二つをつないでも解はない};
+\begin{scope}[shift={(7.6,0)}]
+\node[vertex] (f) at (-1.55,.95) {0};
+\node[vertex] (g) at (1.55,.95) {1};
+\node[vertex] (h) at (1.55,-.95) {2};
+\node[vertex] (i) at (-1.55,-.95) {3};
+\draw[hit] (f) -- (g); \draw[hit] (g) -- (h); \draw[hit] (h) -- (i); \draw[hit] (i) -- (f);
+\draw[arc,dashed] (h) -- (f);
+\node[font=\sffamily\small,text=accent] at (0,-1.72) {返すのは太線の四辺だけ};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\lead{どこで単純性を保証するか}
+置換の非自明な巡回成分が一つの単純閉路を表す。奇置換の移動点数を最小化すると、偶数長の巡回成分を一つだけ残せる。さらに辺の削除を試み、最短長を変えずに削れる辺をすべて落とす。
+
+\lead{どこで乱択を除くか}
+標数二の多項式で奇置換を取り出す。変数の少数の組に制限したとき、すべての小行列式が一つの小さな行列を共有することを利用する。この表示を使うと、重み付き Edmonds 問題で証明済みの共通中心探索を呼び出せる。
+
+\lead{どこまで形式化したか}
+Lean の主定理は、プログラムの存在、全入力での正当性、操作数、途中の数値のビット長を同時に扱う。実用的な指数の評価や実行ファイルの抽出は範囲外である。
+\lead{読み方}
+第2節と第3節でグラフから多項式への帰着を述べる。第4節から第6節では共通中心定理の仮定を確かめ、第7節で閉路を復元する。実行記録とビット長は第8節、検証コマンドは第9節にまとめた。
+\modules{\code{SEDC.shortest_even_directed_cycle}\quad \code{Solves.sequence}\quad \code{SEDCAudit.vertex_lists}}
+\setcounter{section}{1}
+\clearpage
+\section{奇置換の最小重みと閉路の長さ}
+
+頂点を $1,\dots,n$ と書く。置換 $\sigma$ が\textbf{許容される}とは、$\sigma(i)\ne i$ となる各 $i$ について辺 $i\to\sigma(i)$ があることをいう。固定点に自己ループは不要である。最短偶数長単純有向閉路の長さを $L(G)$ とし、解がないときは $L(G)=n+1$ とする。
+
+\lead{奇置換を使う理由}
+長さ $a$ の巡回置換の符号は $(-1)^{a-1}$ である。許容奇置換を互いに素な巡回成分に分けると、少なくとも一つは偶数長になる。その成分は許容閉路であり、長さは移動点数以下である。逆に、偶数長の単純閉路は残りの頂点を固定すれば許容奇置換になる。したがって
+\[
+ L(G)=\min\bigl(\{n+1\}\cup
+ \{|\supp\sigma|:\sigma\text{ は許容奇置換}\}\bigr).
+\]
+最小の許容奇置換では、含まれている一つの偶数長成分がすべての移動点を使う。
+
+\lead{転倒対に印を付ける}
+標数二の体上で独立な変数行列 $X,Y$ を取り、$M=X+Y$ とする。$E_{ia}$ は行列単位である。$i<j$ かつ $b<a$ のとき
+\[
+ D_{ia,jb}(M)=\sum_{\epsilon,\delta\in\{0,1\}}
+            \det(M+\epsilon E_{ia}+\delta E_{jb})
+\]
+と置く。多重線形性により二つの増分の両方を使った項だけが残る。これは行 $i,j$ と列 $a,b$ を除いた小行列式に等しい。そこで
+\[
+ H(X,M)=\sum_{i<j,\,b<a}X_{ia}X_{jb}D_{ia,jb}(M),
+ \qquad F(X,Y)=\det(M)H(X,M)
+\]
+と置く。$Y=0$ とすると、一つの置換の単項式はその転倒対の個数だけ $H$ に現れる。転倒対の偶奇が置換の符号を決め、異なる置換は異なる単項式を与える。従って
+\[
+                   H(X,X)=\sum_{\sgn(\sigma)=-1}\prod_i X_{i,\sigma(i)}.
+\]
+
+\lead{行列式を掛けても最小値が変わらない理由}
+$X$ の対角成分に重み零を与える。対角以外で辺がある成分には一を与え、残りの $X$ とすべての $Y$ には $n+1$ を与える。このベクトルを $w$ とする。重み $n+1$ 未満の項には $Y$ が現れない。$\det X$ の重み零の項は対角積だけなので、最小重みの奇置換単項式に掛けても相殺は起きない。
+\panel{$n\ge2$ なら $F\ne 0$ であり、
+\[
+                 L(G)=\min\{n+1,\ \min_{\alpha\in\supp F}w\cdot\alpha\}.
+\]
+非零性は、$H(X,X)$ が任意の互換の単項式を含み、$\det X$ も非零であることから分かる。}
+\modules{\code{Graph}\quad \code{SEDC.H_self}\quad \code{F_ne}\quad \code{min_eq_length}}
+\clearpage
+
+\section{すべての小行列式を同じ行列で扱う}
+
+外側の成分と余因子の積をまとめるため、次の式を使う。
+\[
+ \A(B,Q)=\sum_{i<j,\,b<a}B_{ia}B_{jb}
+                     (Q_{ai}Q_{bj}+Q_{aj}Q_{bi}).
+\]
+$\det M$ を $D_{ia,jb}(M)$ に掛けると、二つの余因子の積の和が得られる。実際、$D$ は行 $i,j$ を単位行 $e_a^\top,e_b^\top$ に取り替えた行列式である。行 $i$ に
+\[
+                 (\det M)e_a^\top=\sum_k(\adj M)_{ak}M_{k,*}
+\]
+を使う。$k=i,j$ 以外の項には同じ行が二つ現れる。残る二項を足すと、標数二では行交換の符号も消える。これで特異行列を含めて $F(X,Y)=\A(X,\adj M)$ が従う。
+
+\lead{変化させる座標が $h$ 個のとき}
+各変数に定数を掛け、全体にも定数 $c$ を掛けた多項式を考える。ある点での外側の行列を $B$、内側の行列を $M$ とし、$M$ が可逆なら $R=M^{-1}$ と書く。$h$ 個の変数に変位 $y_1,\ldots,y_h$ を入れると、一変数が $M$ のちょうど一成分を動かすため
+\[
+  \Delta=\Delta_X+\Delta_Y=U D V,\quad
+  D=\diag(y_1,\ldots,y_h),\quad W=RU,\quad T=VW,\quad K=I_h+TD
+\]
+と書ける。$U$ の各列は定数倍した単位列、$V$ の対応する行は単位行である。$X,Y$ の二つの変数が同じ成分を動かす場合もこの式で扱える。
+
+\panel{変位後の多項式は $c(\det M)^2\A(B+\Delta_X,Q)$ と書ける。全項で共有する余因子行列の表示は
+\[
+  Q=\adj(I_n+WDV)R=(\det K)R-WD(\adj K)VR .
+\]}
+両辺に左から $I_n+WDV$ を掛けると、$(I_n+WDV)WD=WDK$ と $\det(I_n+WDV)=\det K$ により、いずれも $(\det K)R$ になる。$\det K$ の定数項は一なので、多項式環で消去できる。変位後の行列が可逆である必要はない。
+
+\lead{係数をまとめてから数える}
+$B+\Delta_X$ の各成分は $\beta=(1,y_1,\ldots,y_h)$ の線形結合である。$Q$ の各成分は共通の列 $\rho=(\det K,((D\adj K)_{pq})_{p,q})$ の線形結合である。従って四つ組の添字を固定して元の行列に関する和を先に取ると、表示は
+\[
+              \lambda\sum_{u,v,p,q}A_{uvpq}\beta_u\beta_v\rho_p\rho_q
+\]
+となる。パラメータは $\lambda$、$T$、$A$ の各成分であり、個数 $p(h)=1+h^2+(1+h)^2(1+h^2)^2$、各係数のパラメータ次数 $b(h)\le 2+2h$ は $n$ に依存しない。
+\modules{\code{Jacobi}\quad \code{Chart.adj_update}\quad \code{Chart.decode_params}\quad \code{Chart.represent}}
+\clearpage
+\section{局所関係式から正則な中心へ}
+
+以後、個々の変数の次数の上限として $d=4$ を使う。$F$ 自体は各変数について高々二次だが、初期化に使う補助多項式も同時に扱えるようにする。変数の数は $m=2n^2$ である。
+
+\lead{一つの関係式を固定する}
+$\R(h)=(3+4h)^8$、$\ell_h=\R(h)+1$ とする。前節の $p=p(h)$、$b=2+2h$ に対し
+\[
+                       \binom{p+b\ell_h}{p}<2^{\ell_h}
+\]
+が成り立つ。実際、$a=3+4h$ とすると $p+b\le a^6$、$15p\le a^7$ であり、左辺は $(a^{15})^p\le 2^{15ap}\le 2^{a^8}$ 以下である。$s=128$ では $\ell=\ell_s\le 2^s$ が成り立つ。
+
+$s$ 変数の係数表で任意の $\ell$ 個の位置を選ぶ。各位置を高々一回使う積は $2^\ell$ 個ある。共通の表示を代入すると、これらは $p(s)$ 変数、総次数 $b(s)\ell$ 以下の多項式である。次元より個数の方が多いので有理数上で線形従属する。自由なスカラー $\lambda$ のべきごとに分けて非零な斉次成分を取り、分母を払い係数の最大公約数で割る。得られる関係式 $f$ は標数二でも非零で、各位置について高々一次である。位置の各選び方に対してこのような $f$ を固定する。
+
+\lead{特異な点への拡張}
+変数をスケールした多項式を $P$ と書く。$P=0$ なら斉次性で十分である。$P\ne0$ なら、$P$ の値が非零の点では内側の行列式も非零なので前節を適用できる。関係式を代入して得られる多項式を $g$ とすると、無限体上のすべての点で $Pg=0$ である。多項式環は整域だから $g=0$。この議論が特異な点と正確な持ち上げを同時に扱う。
+
+\lead{正則性の検査}
+計算には無限体 $k=\F_2(\zeta)$ を使い、重みは別の変数 $t$ で表す。重み $u$ で正規化した多項式を $G_u=t^{-\mu}F(t^u z)$ とする。$\mu$ は最小重みであり、$t$ の負のべきは残らない。$H_S(z)$ を $G_u(t,z+y_S)$ の $y_S$ に関する係数表、$\tau(v)$ をこの表の平行移動とする。独立変数 $U$ を加え
+\[
+    E_f=f\bigl(\tau(v)(H_S(z)+t^qU)\bigr),\qquad
+    g_f=\overline{t^{-\nu E_f} E_f}
+\]
+を考える。$\nu$ は係数全体で最小の $t$ の指数、上線は定数項を取る操作である。$\nu(0)=+\infty$ とし、$\nu\ge0$ となる元が作る環を付値環と呼ぶ。検査は、数値代入でこの最小指数が保たれ、$\mathrm d_U g_f$ の係数行列で全変数を含む位置の列が独立になることを求める。
+
+$v=0$ で $g_f$ は非定数の多重一次式なので、対応する $\ell$ 列に支えを持つ非零の微分行がある。従って共通核の次元は $\ell$ 未満である。平行移動と相補立方体補題により、この核には全変数を含む位置だけに支えを持つ非零ベクトルがない。ここで既存の中心存在定理の仮定がそろう。
+\modules{\code{Chart.count}\quad \code{Chart.universal}\quad \code{Chart.open_centers}\quad \code{WSlope.Global.canonical_centers}}
+\clearpage
+
+\section{最初の中心と表をどう作るか}
+
+存在証明で得た点を入力に渡すことはできない。アルゴリズムは、正則性の検査に必要な指数を決定し、全ブロックで検査に合格する点を自分で探す。初期重みは零なので、$E_f$ の最小指数は $U$ に関する最低次数の $q$ 倍になる。従って最初は $q=1$ の一回でよい。
+
+\lead{逆行列を独立な変数にする}
+二つの行列 $B,R$ を独立に動かし
+\[
+ \N_{B,R}(\Delta_X,\Delta_Y)=
+ \A\bigl(B+\Delta_X,\,\adj(I+R(\Delta_X+\Delta_Y))R\bigr)
+\]
+と置く。$R$ が可逆なら、中心 $(B,R^{-1}-B)$ における $F$ の変位多項式は $\det(R^{-1})^2\N_{B,R}$ である。$f$ の斉次性により、この非零スカラーを除いても指数と列の独立性は変わらない。$R$ が特異でも $\N$ 自身は計算できる。
+
+\panel{$s$ 変数への制限で、各係数の $B,R$ に関する総次数は $6(2+2s)$ 以下である。前々節の $T$ は一次以下、$\beta$ の線形結合の係数は一次以下、$\rho$ の線形結合の係数は二次以下である。従って $A$ の成分の次数は $1+1+2+2=6$ 以下となる。}
+
+\lead{未知の指数を読む}
+一つのブロックで正則性を満たす点では、各式の非零係数一つと、列の独立性を示す小行列式一つを選べる。その積の次数を定数 $D$ で抑えられる。真の最小指数より低い係数は可逆な $R$ 上で零だから、多項式として恒等的に零である。$D$ は行列の大きさに依存しない。次数 $D$ 以下の非零多項式は、高々 $D$ 個の成分だけを十分大きな格子から取り、ほかを零にした点のどこかで非零になる。非零単項式一つの変数だけを残し、各変数について根の個数を使えばよい。
+
+候補を $(0,I)$ と直線で結ぶ。正則性を示す積は片方の端点で非零となり、$\det R$ は別の端点で非零となる。この二つの積は次数 $D+n$ 以下の非零多項式である。直線上の有限格子に正則かつ可逆な点が存在するから、可逆な候補で出現する指数の最小値を取れば真の指数が分かる。
+
+\lead{すべてのブロックを満たす}
+各ブロックが個別には合格点まで延長できるという条件を保ちながら、成分を一つずつ確定する。延長可能性は、未確定部分で非零成分が高々 $D$ 個の格子点を列挙して調べる。次の成分について一ブロックが除外する値は高々 $D$ 個である。格子の大きさを $n+(m^s+1)D$ より大きくすれば共通の値を取れる。最後に再び $(0,I)$ との直線を使い、すべての検査と可逆性を同時に確保する。元の変数に戻し、補間によって最初の表を計算する。
+\modules{\code{Frame.frame_guard}\quad \code{Initial.order_eq}\quad \code{Initial.start}\quad \code{bootstrap}}
+\clearpage
+\section{共通中心定理の再利用}
+
+精度 $P$ とは $t^P$ 未満の層を知っていることをいう。正則な中心 $x$ では、$G_u(t,x+y)$ の係数のうち、$y$ の変数を高々 $s$ 個使うものだけを保存する。各層の個数は $\sum_{j\le s}\binom mj d^j$ である。$t^P$ 以上の係数を取り替えても $q\le P$ なら独立変数 $U$ の付値環上の平行移動に吸収できる。
+
+\lead{小さな表で任意の点を評価する}
+ブロック $S$ の外の座標 $i$ を一つ動かすと、$H_S(x+ze_i)$ のうち、$S$ の全変数と $z$ が同時に現れる係数だけが欠ける。これらをまず零で埋める。$t^l z^a$ の係数を $\rho=(P-l)/a$ が大きい順、同じなら $a$ の小さい順に直す。$z=t^\rho A$ を代入すると、残りの誤差はすべて $t^P$ の倍数である。$t^P$ で割って定数項を取った誤差は $A$ について最低でも $a$ 次なので、$A^a$ の係数には誤差の二次以上の積が寄与しない。
+
+従って前節までの微分行列に対する線形方程式で誤差を一意に決められる。座標を一つずつ動かす際、全移動量に共通の変数を掛けて、各中間点で元の基準指数における微分行列の列の独立性を検査する。移動量零の点が正則なので十分多くの試行が成功し、補間で目的の値が分かる。これが既存の復元手続である。
+
+\lead{新しい中心から何が読めるか}
+ブロック $A$ の観測量と、多項式 $f$ の検査値を
+\[
+              Z_A(z)=(z_A,H_A(z)),\qquad n_P^Z(f)=\nu f(Z+t^P U)
+\]
+とする。新しい $U$ を各観測成分に置く。$f$ の係数は $k(t)$ から取り、観測の自由変数や $U$ を含めない。共通中心探索は次の性質を持つ一点 $x$ を返す。
+\panel{$|A|\le s+1$ の各 $A$ について、$|J_A|\le |A|+(d+1)^{|A|}$ となる座標集合 $J_A$ が存在し、すべての検査多項式 $f$ について
+\[
+             n_P^{Z_A(x+y_{J_A})}(f)=n_P^{Z_A(z)}(f)
+\]
+が成り立つ。右辺はすべての変数を自由にした値である。}
+
+\lead{既存の探索定理の仮定を満たす理由}
+途中の特殊化で $M$ が特異になる可能性がある。制限多項式全体が零なら零の表示を使う。非零なら無限な定数体上の平行移動で、値が非零になる点を取れる。そこで第3節の表示を使い、平行移動を戻すと、係数は定数体上の線形結合で表される。次数とパラメータ数は増えない。これで既存の探索が要求するすべての幅について、部分的に特殊化した係数表の表示と第4節の個数評価がそろう。平行移動を実際に探す操作は不要である。
+
+\lead{プログラムが実際に検査するもの}
+証明中の補助多項式は、その個数と次数の上界だけを使う。探索中は基準点と自由座標の組を維持し、補助点の配列を別に持つ。候補を動かし、小行列式の最小付値の総和が減れば基準点を更新する。更新の間は基準点を固定し、複数の点から列を取る小行列式の比較を一つずつ満たす。比較の数も更新回数も多項式で抑えられる。最後に必要な条件を満たす補助点が存在することから、返す基準点について上の等式が従う。
+\modules{\code{Chart.present}\quad \code{Search.presents_F}\quad \code{Search.requests}\quad \code{Search.select}}
+\clearpage
+
+\section{重みの更新と閉路の復元}
+
+\lead{二進スケーリング}
+精度 $P_0=md+1$ から始める。目標重みのビットを上位から読み、各桁の初めに重みと最小値を二倍し、$t$ を $t^2$ に置き換えて精度も二倍にする。次に各座標のビット $\epsilon\in\{0,1\}$ を一つずつ加える。座標 $i$ の更新に対し
+\[
+ L(t,z)=G_u(t,z_1,\ldots,t^\epsilon z_i,\ldots,z_m),\qquad a=\nu L
+\]
+と置く。各単項式の指数の増分は $0$ 以上 $d$ 以下である。異なる単項式は異なったままなので $0\le a\le d$ である。新しい状態は
+\[
+          u'=u+\epsilon e_i,\quad \mu'=\mu+a,\quad
+          G_{u'}=t^{-a}L,\quad P'=P-a
+\]
+となる。一桁の処理後に少なくとも $2P_0-md>P_0$ だけ精度が残るので $P_0$ に切り詰められる。各更新の直前には $P>d$ が保証される。
+
+\lead{最小指数をどう読むか}
+前節の共通中心 $x$ を求める。$A=\{i\}$ の観測量から $L$ を付値環上の多項式写像で作れる。$P>a$ なので独立変数による摂動は最低次の項を変えない。従って $x$ から定数個の座標を動かすと最低次の項が見える。許される座標集合をすべて試し、有限格子上で得た指数の最小値を取ればよい。
+
+\lead{次の表の正則性を保つ}
+$s$ 個の座標 $S$ について $A=S\cup\{i\}$ と取る。変位多項式の $i$ 番目の変位に $D-z_i$ を代入し、$D^j$ の係数に $t^{\epsilon j}$ を掛ける。最後に $D$ を $z_i+y_i$ または $z_i$ に戻す。この操作に元の $z_i$ が必要なため、観測量に生の座標を含めてある。
+
+一般に付値環上の多項式写像 $\Phi$ と $Z'=t^{-a}\Phi(Z)$ に対し
+\[
+ \nu f(Z'+t^{P'}V)=
+ \nu f\bigl(t^{-a}\Phi(Z+t^PU)+t^{P'}V\bigr).
+\]
+実際、$t^{-P}(\Phi(Z+t^PU)-\Phi(Z))$ の各成分は付値環に属し、これを $V$ の平行移動で吸収できる。右辺の $V$ の各係数は古い観測量の検査である。従って共通中心の等式を新しい表に移せる。分数の指数を使う場合、$t=\pi^b$ とし、$k(\pi)$ 上の検査を $\sum_{j=0}^{b-1}\pi^j f_j$ と書く。$f_j$ の係数は $k(t)$ に属する。精度 $P$ は整数なので、代入後の非零項の付値は小数部分が異なり、最小のものが打ち消されない。
+
+各ブロックの検査に成功する点を有限格子から見つけ、二点を結ぶ直線上で既に満たした条件を保ちながら統合する。最後に各座標を格子点に戻し、数値の大きさを抑える。
+
+\lead{辺を返す}
+元のグラフに $s+3$ 個の孤立頂点を加えて長さを計算し、元の $n+1$ で上から切る。追加頂点はどの許容置換でも固定点である。入力の各辺を順に仮削除し、最短長が変わらなければ削除を確定する。最後に残る最短閉路の外の辺は、それを調べた時点でも削れたはずである。従って残るのはちょうどその閉路の辺である。解がなければすべての辺が消える。
+\modules{\code{Solver.Data.minimize}\quad \code{wide_length}\quad \code{WideLengthCost.all}\quad \code{recover_solves}}
+\clearpage
+\section{計算結果と計算コストを同じ実行から得る}
+
+計算モデルは、単位コストの算術・比較を行う高水準の疑似コードである。プログラムは基本命令、逐次合成、対の構成、条件分岐、配列の構成、回数を定めた反復から作る。基本命令に任意の関数を格納する引数はない。値には自然数、符号付き整数、体の元、それらの対と配列を使う。対や配列の受け渡しは参照を共有する。
+
+\lead{一つの実行記録}
+$\operatorname{execute}(p,\operatorname{input}(G))$ の結果を $r$ と書く。$r$ は出力 $r.\mathrm{out}$ と、実行順に並べた基本操作の列 $r.\mathrm{events}$ を持つ。計算量はこの列の長さである。補助的に別の評価関数でサイズの上限を扱い、どのサイズ測度を与えても出力と時間がこの実行記録に一致することを証明する。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{.97\linewidth}{@{}l r X@{}}
+\toprule
+操作 & 記録数 & 記録の内容\\
+\midrule
+体の加算 & 3 & 二つの成分の読み出しと一回の加算\\
+体の逆数 & 3 & 零判定、分岐、逆数の計算または零の出力\\
+自然数の差 & 5 & 二成分の読み出し、比較、分岐、減算または零の出力\\
+配列の参照 & 6 & 二成分、長さ、比較、分岐、単一要素または既定値\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+行列積の一成分は一つの内積で求める。行列式では列の置換に使える候補を走査し、逆行列と行列式の値を各成分の算術から更新する。格子探索は候補の列挙と各候補の検査から構成し、配列同士の一括比較や集合探索のための特別な命令は使わない。これらは既存のコスト付き手続を合成している。
+
+\lead{有理関数の高さ}
+内部の無限体 $\F_2(\zeta)$ の元は、分子と分母を係数配列で保持する。畳み込み、多項式の除算、最大公約数の計算にも基本操作を課す。各中心座標の分子・分母の次数が高々 $b$ なら、全分母の積で分母を払った座標の次数は高々 $mb$ である。各単項式には高々 $md$ 個の因子しかなく、元の係数は零か一である。従って保存する表の各成分の高さは $(m,d,b)$ の多項式で抑えられる。補間の中間点 $x+\lambda\sum_{j\le i}(y_j-x_j)e_j$ の各座標も、$x,y$ と格子の値 $\lambda$ から定数回の演算で作れるので、同じ評価が使える。各段階で中心を格子点に戻すことで、この上界を元の多項式から毎回計算できる。
+
+\lead{有理数上への移し替え}
+二進係数を有理数の $0,1$ で表し、標数二の加減算は二つのビットの差が零かどうかを判定して実現する。乗算と非零元の逆数は一致する。追加で現れる体の値は $-1$ だけである。構文に関する帰納法で、操作数は高々三倍、最大ビット長は元の上界と三の大きい方以下になる。符号付き整数、添字、配列長も検査の対象である。
+\modules{\code{Cost.Prog}\enspace \code{Cost.Trace.execute}\enspace \code{Compute.lane_bound}\enspace \code{BinarySimulation.compile_simulates}}
+\clearpage
+
+\section{Lean の主定理を検証する}
+
+\lead{最初に読むファイル}
+\code{SEDC.lean} にある主定理の量化の順序が重要である。プログラムと指数を先に固定し、その後ですべての頂点数と隣接行列を取る。入力に正則な中心、証明用のパラメータ、答えの候補を渡す場所はない。
+
+\panel{\raggedright\code{SEDC.shortest_even_directed_cycle}\par\smallskip
+$\exists p,\ \exists c,\ \forall n,\ \forall G,\quad
+ r=\operatorname{execute}(p,\operatorname{input}(G))$ とすると、次のすべてを満たす $H$ が存在する。
+\begin{itemize}
+\item $r$ の出力は $H$ の符号化であり、$\operatorname{Solves}(G,H)$ が成り立つ。
+\item 全零行列が出力されることと、重複のない偶数長の閉路が存在しないことは同値である。
+\item $r$ の操作数は $(n+2)^c$ 以下であり、実際の読み出しと逆数計算は安全である。
+\item 評価関数の出力・時間と $r$ の出力・操作数は一致する。
+\item 最終出力と各操作の引数・結果に現れる数値のビット長は $(n+2)^c$ 以下である。入力ビット長 $L$ に対し $(n+2)^c\le (L+2)^c$ も同じ定理に含まれる。
+\end{itemize}}
+
+\lead{補助検査}
+\code{checks/Audit.lean} では、解を頂点列で表した主張を改めて導出する。入力長は $n^2+\lfloor\log_2 n\rfloor+1$ とし、$n=0$ のときは一ビットとする。プログラムの構成子と基本命令を検査し、実行器が最短長の数学的定義やコストの証明に依存しないことも調べる。
+
+\lead{再検証の手順}
+\code{tomabou/math} 内の \code{weighted-edmonds} と今回のプロジェクトを隣り合わせに置く。使用する版は Lean 4.28.0 と Mathlib v4.28.0 である。以下のコマンドでビルドと再検証を行う。
+\begin{quote}
+\ttfamily\small
+cd shortest-even-directed-cycle\\
+lake build\\
+bash scripts/verify.sh --replay
+\end{quote}
+再検証では今回のビルド済みモジュールを検索経路から外してコンパイルし直す。許す公理は \code{propext}、\code{Classical.choice}、\code{Quot.sound} の三つである。既存の証明を含む再検証には \code{--fresh} を使う。
+
+\lead{参照先}
+\begin{enumerate}
+\item Kazuki Matoya, \publication{A Strongly Polynomial Algorithm for Weighted Edmonds' Problem with Bounded Coefficient Rank}, \href{https://hexagonmath.org/pdf/2612.10471v2}{Hexagon 2612.10471v2}, 2026. 同稿の共通中心と精度に関する議論を今回の多項式に適用した。既存の \href{https://github.com/tomabou/math/tree/927464a6a824f3e530491500d80ec5b12be2a3e4/weighted-edmonds}{Lean ソース}を再利用している。
+\item Boxuan Chen ほか、\publication{Fast Odd-Permutation Sums in Characteristic Two and Shortest Even Directed Cycles}, \href{https://arxiv.org/abs/2609.12021v3}{arXiv:2609.12021v3}, 2026.
+\item Andreas Björklund、Thore Husfeldt、Petteri Kaski、\publication{The Shortest Even Cycle Problem is Tractable}, \href{https://doi.org/10.1145/3519935.3520030}{STOC 2022}.
+\end{enumerate}
+\vfill
+\noindent{\footnotesize\sffamily\color{muted}英文論文と Lean 形式化に対応する解説である。数学的議論の検討、Lean ソースの作成・検証、原稿の執筆・推敲に OpenAI Codex を使用した。}
+\end{document}

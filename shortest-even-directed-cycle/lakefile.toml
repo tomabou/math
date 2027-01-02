@@ -1,0 +1,10 @@
+name = "shortest-even-directed-cycle"
+version = "0.1.0"
+defaultTargets = ["SEDC"]
+
+[[require]]
+name = "weighted_edmonds"
+path = "../weighted-edmonds"
+
+[[lean_lib]]
+name = "SEDC"

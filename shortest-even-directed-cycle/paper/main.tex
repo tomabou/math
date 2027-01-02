@@ -1,0 +1,1401 @@
+% Single-file submission edition. Run pdfLaTeX three times.
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,courier}
+\usepackage[scaled=.9]{helvet}
+\usepackage{pict2e}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,enumitem,needspace,array}
+\usepackage{cite}
+\newcommand{\MSTitle}{A Deterministic Polynomial-Time Algorithm for the Shortest Even Directed Cycle}
+\newcommand{\MSDisplayTitle}{A Deterministic Polynomial-Time Algorithm\\for the Shortest Even Directed Cycle}
+\newcommand{\MSShortTitle}{The shortest even directed cycle}
+\newcommand{\MSAuthor}{Kazuki Matoya}
+\newcommand{\MSOrcid}{0009-0003-6714-827X}
+\newcommand{\MSAuthorPage}{https://github.com/tomabou}
+\newcommand{\MSDate}{1 January 2027}
+\newcommand{\MSRecord}{Preprint}
+\newcommand{\MSMain}{thm:main}
+\newcommand{\MSProofSection}{sec:verification}
+% BEGIN MATOYA SERIES | Common pdfLaTeX style | 2026-12-31
+% Load after any manuscript-specific packages. Set MS... metadata before input.
+% The single-file editions contain this block verbatim for offline compilation.
+\RequirePackage{geometry,xcolor,fancyhdr,titlesec,hyperref,etoolbox}
+\providecommand{\MSTextWidth}{158mm}
+\providecommand{\MSAuthor}{Kazuki Matoya}
+\providecommand{\MSOrcid}{0009-0003-6714-827X}
+\providecommand{\MSAuthorPage}{https://github.com/tomabou}
+\providecommand{\MSDisplayTitle}{\MSTitle}
+\providecommand{\MSPaperTitle}{\MSTitle}
+\providecommand{\MSDate}{\today}
+\providecommand{\MSRecord}{Preprint}
+\providecommand{\MSRecordLink}{}
+\providecommand{\MSBeforeDate}{}
+\providecommand{\MSMain}{thm:main}
+\providecommand{\MSProofSection}{sec:verification}
+\providecommand{\MSProofURL}{}
+\providecommand{\MSProofID}{}
+\providecommand{\MSProofFile}{}
+\providecommand{\MSDeclaration}{}
+\providecommand{\MSProofHeading}{Formal verification}
+\providecommand{\MSShortTitle}{\MSTitle}
+\providecommand{\MSIfLink}[2]{\ifdefempty{#1}{#2}{\href{#1}{#2}}}
+\geometry{a4paper,textwidth=\MSTextWidth,top=26mm,bottom=27.5mm,
+  headheight=15pt,headsep=14pt,footskip=29pt,centering}
+\definecolor{MSInk}{HTML}{15364A}
+\definecolor{MSAccent}{HTML}{00635E}
+\definecolor{MSSlate}{HTML}{41576A}
+\definecolor{MSRule}{HTML}{A0BABB}
+\title{\MSTitle}
+\author{\MSAuthor}
+\date{\MSDate}
+\hypersetup{pdfauthor={\MSAuthor},pdftitle={\MSPaperTitle},pdflang={en},
+  pdfdisplaydoctitle=true,colorlinks=true,linkcolor=MSAccent,
+  citecolor=MSAccent,urlcolor=MSAccent,bookmarksnumbered=true}
+\newcommand{\MSRoman}{\fontfamily{lmr}\selectfont}
+\newcommand{\MSSans}{\fontfamily{lmss}\selectfont}
+\newcommand{\MSPageNumber}{{\small\MSSans\color{MSInk}\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MSSans\color{MSSlate}\MSShortTitle}
+\fancyhead[R]{\footnotesize\MSSans\color{MSSlate}\MSAuthor}
+\fancyfoot[C]{\MSPageNumber}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{msopening}{\fancyhf{}\fancyfoot[C]{\MSPageNumber}%
+ \renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\normalfont\MSRoman\bfseries\fontsize{14}{17}\selectfont\color{MSInk}}%
+  {\textcolor{MSAccent}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\normalfont\MSRoman\bfseries\fontsize{12}{15}\selectfont\color{MSInk}}%
+  {\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .9ex minus .3ex}{1.25ex plus .25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .7ex minus .2ex}{.85ex plus .25ex}
+\newcommand{\MSRuleLine}[2]{\par\nobreak\nointerlineskip
+  \hbox{\color{#1}\rule{\linewidth}{#2}}\par\nobreak}
+\renewcommand{\maketitle}{%
+  \thispagestyle{msopening}\pdfbookmark[1]{Title and abstract}{msopening}%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  {\MSSans\small\color{MSSlate}\MSIfLink{\MSRecordLink}{\textbf{\MSRecord}}%
+     \hfill\MSBeforeDate\MSDate\par}
+  \vspace{6pt}\MSRuleLine{MSAccent}{.85pt}\vspace{10pt}%
+  {\MSRoman\bfseries\fontsize{18}{21.6}\selectfont\color{MSInk}%
+    \raggedright\MSDisplayTitle\par}
+  \vspace{7pt}%
+  {\MSRoman\large\color{MSInk}\MSAuthor
+    \hfill{\MSSans\footnotesize\href{https://orcid.org/\MSOrcid}{ORCID \MSOrcid}%
+    \hspace{1.2em}\href{\MSAuthorPage}{Contact}}\par}
+  \vspace{8pt}\MSRuleLine{MSRule}{.45pt}\vspace{7pt}%
+  \endgroup}
+\renewenvironment{abstract}{\par\begingroup\small\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{2.5pt}\textbf{\color{MSInk}Abstract.}\enspace\ignorespaces}%
+  {\par\endgroup\nobreak\vspace{6pt}}
+\newcommand{\MSGuide}[1]{%
+  \begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \MSRuleLine{MSRule}{.45pt}\vspace{6pt}%
+  {\MSSans\small\bfseries\hyperref[\MSMain]{Theorem~\ref*{\MSMain}}%
+   \hspace{1.3em}\hyperref[\MSProofSection]{\MSProofHeading}%
+   \ifdefempty{\MSProofURL}{}{\hfill\href{\MSProofURL}{Proof sources \texttt{\MSProofID}}}\par}
+  \ifdefempty{\MSProofFile}{}{%
+   \vspace{2pt}{\small\color{MSSlate}\MSSans Lean 4\enspace
+      \href{\MSProofFile}{\texttt{\MSDeclaration}}\par}%
+  }%
+  \vspace{2pt}{\small\color{MSSlate}\raggedright #1\par}%
+  \vspace{6pt}\MSRuleLine{MSRule}{.45pt}\endgroup}
+% END MATOYA SERIES
+
+\setlist{leftmargin=1.6em,topsep=4pt,itemsep=3pt,parsep=1pt}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{1.6pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.025}
+\raggedbottom
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\lead}[1]{\par\smallskip\noindent{\MSSans\bfseries\color{MSAccent}#1}\enspace}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a deterministic polynomial-time algorithm that finds a shortest
+simple directed cycle of even length or reports that none exists.
+In the early 1970s, Younger asked whether one could detect an even
+directed cycle in polynomial time. The polynomial-time existence
+test announced in 1997 left open how to find a shortest such cycle.
+In 2021, Bj\"orklund, Husfeldt and Kaski gave the first polynomial-time
+algorithm for this optimization problem. It uses randomness, as does the
+faster algorithm of Chen and coauthors (2026). The deterministic case
+had remained open since 2021.
+We encode odd permutations by marking inversions in characteristic two.
+After multiplication by a determinant, all the marked minors share a
+single $h\times h$ matrix on any $h$ free coordinates. This lets us apply
+the common-center theorem for weighted Edmonds' problem. In Lean 4 we
+verify correctness and polynomial bounds on the operation count and
+intermediate bit lengths for the same execution on every input.
+\end{abstract}
+\MSGuide{Section~\ref{sec:reduction} explains why the answer is a simple cycle.
+Sections~\ref{sec:chart} and~\ref{sec:frame} give the two algebraic constructions.
+Section~\ref{sec:search} identifies the part of the common-center theorem used here.}
+
+\section{The problem and the result}\label{sec:intro}
+A shortest odd directed cycle is easy to find. Make two copies of each
+vertex, one for each parity. For every arc $u\to v$ add the arcs
+$(u,b)\to(v,1-b)$ for $b=0,1$. The distance from $(s,0)$ to $(s,1)$
+is the length of a shortest odd closed walk from $s$ back to itself,
+since every step flips the parity bit. Run breadth-first search from
+each $(s,0)$ and retain a path attaining the smallest finite distance.
+If no such path exists, there is no odd cycle. On an $n$-vertex
+graph given by its adjacency matrix, the $n$ searches take $O(n^3)$
+time in total.
+
+Why is the shortest walk over all starting vertices a simple cycle?
+An extra visit to a vertex splits the walk into two shorter closed walks
+of positive length. One must be odd, contradicting minimality~\cite{BHK}.
+For even length both pieces can be odd. In a directed triangle, the
+shortest positive even closed walk goes twice around the triangle, yet
+there is no even cycle.
+
+We require all vertices before the final return to be distinct. Opposite
+arcs form a cycle of length two. Loops are allowed in the input and
+cannot occur in an even simple cycle.
+
+\begin{theorem}\label{thm:main}
+There are a deterministic program $p$ and an integer $c$ with the following
+property. On input $n\ge 0$ and a Boolean $n\times n$ adjacency matrix,
+$p$ outputs the adjacency matrix of a shortest even simple directed cycle
+if one exists, and the all-zero matrix otherwise. Its execution takes at
+most $(n+2)^c$ unit operations. The same bound holds for the bit length of
+every numerical operand and result in the rational realization of this
+execution.
+\end{theorem}
+
+We count elementary field arithmetic and zero tests, integer and index
+arithmetic, scalar comparisons, individual array accesses and elementary
+control operations. Section~\ref{sec:cost} gives the precise model. The
+constants are very large. The result concerns polynomial time with no
+claim of a useful numerical exponent.
+
+\subsection{Related work}
+
+For undirected graphs, Yuster and Zwick~\cite{YZ} gave an $O(n^2)$
+algorithm for finding a shortest even cycle. In directed graphs, the existence
+question posed by Younger~\cite{Younger} in the early 1970s took over two decades
+to settle. Robertson, Seymour and Thomas~\cite{RST} and, independently,
+McCuaig~\cite{McC} obtained a polynomial-time test via the structure
+of bipartite graphs admitting a Pfaffian orientation. They announced
+their results jointly in 1997~\cite{MRST}.
+
+\medskip\noindent
+\begin{minipage}[c]{.75\linewidth}
+Given an existence test, we can recover \emph{some} even cycle by
+trying to delete arcs one at a time and keeping each deletion that
+leaves an even cycle. In the graph shown here, the pairs $1,2$ and
+$3,4$ each form a shortest cycle.
+Deleting $2\to1$ and then $4\to3$ preserves existence at both steps.
+Only the cycle of length four remains. Section~\ref{sec:update} uses
+deletion with a stronger test that preserves the minimum length.
+\end{minipage}\hfill
+\begin{minipage}[c]{.22\linewidth}
+\centering\setlength{\unitlength}{1pt}
+\begin{picture}(86,64)
+\color{MSInk}\small
+\put(13,54){\circle{16}}\put(13,54){\makebox(0,0){$1$}}
+\put(73,54){\circle{16}}\put(73,54){\makebox(0,0){$2$}}
+\put(73,10){\circle{16}}\put(73,10){\makebox(0,0){$3$}}
+\put(13,10){\circle{16}}\put(13,10){\makebox(0,0){$4$}}
+\linethickness{.6pt}
+\put(23,51){\vector(1,0){40}}\put(73,44){\vector(0,-1){24}}
+\put(63,13){\vector(-1,0){40}}\put(13,20){\vector(0,1){24}}
+\color{MSAccent}\linethickness{.9pt}
+\put(63,57){\vector(-1,0){40}}\put(23,7){\vector(1,0){40}}
+\end{picture}
+\end{minipage}\par
+
+\medskip
+In 2021, Bj\"orklund, Husfeldt and Kaski~\cite{BHK} gave the first
+polynomial-time algorithm for the shortest even directed cycle.
+Building on the cycle-cover characterization of Vazirani and
+Yannakakis~\cite{VY}, they separated permutations by sign using the
+permanent and determinant over a ring of characteristic four.
+Their randomized algorithm computes the length in
+$\widetilde O(n^{\omega+3})$ time and finds a cycle attaining it in
+$\widetilde O(n^{\omega+4})$ time. In 2026, Chen, Cui, Li, Miao and
+Wang~\cite{Chen} improved these bounds to $\widetilde O(n^{\omega+1})$
+and $\widetilde O(n^4)$, respectively. Here $\omega$ is an admissible
+exponent for square matrix multiplication and $\widetilde O$ suppresses
+polylogarithmic factors.
+
+\subsection{Where randomness enters}
+
+Chen and coauthors can evaluate the sum of odd-permutation monomials
+and all its first derivatives \emph{deterministically} in $O(n^\omega)$
+field operations in characteristic two~\cite{Chen}. Their graph algorithm
+still chooses random values for the arc variables. To see why, give
+each arc $i\to j$ the label $z x_{ij}$ and each fixed point the label
+one. Sum the products of labels over odd permutations whose moved
+points follow arcs. If the sum is nonzero, the smallest exponent of $z$
+with nonzero coefficient is the minimum length by
+Section~\ref{sec:reduction}. In our example the coefficient of $z^2$ is
+\[
+                  x_{12}x_{21}+x_{34}x_{43}.
+\]
+Setting every $x_{ij}$ to one makes the two terms cancel in
+characteristic two. The four-cycle still contributes $z^4$, so the
+apparent minimum rises from two to four. Independent uniform substitutions for the $x_{ij}$
+over a sufficiently large finite field preserve the minimum with high
+probability.
+
+We use the inversion identity of~\cite{Chen} and keep the arc variables
+distinct. Giving each nonloop arc weight one turns the length question into
+minimization over monomials with nonzero coefficients.
+
+\lead{Our approach.} The common-center method of~\cite{Matoya} optimizes monomial weight in
+determinants of matrix pencils with bounded coefficient rank. Its search
+theorem needs a description of the coefficients on any $h$ free
+coordinates using a number of parameters bounded in terms of $h$ alone.
+The number of marked minors grows with $n$, so treating them separately
+would lose this bound. We show that a single update of one adjugate
+suffices for all the minors. To initialize the search we also retain the
+marked entries in a separate matrix, since the sum of the two matrix
+blocks does not determine them.
+
+\newpage
+\section{From cycles to a weight minimum}\label{sec:reduction}
+Let $G$ have vertex set $[n]=\{1,\ldots,n\}$. A permutation $\sigma$ is
+allowed if $i\to\sigma(i)$ is an arc for every moved point $i$.
+Write $L(G)$ for the length of a shortest even simple directed cycle,
+with value $n+1$ in its absence.
+
+\begin{lemma}\label{lem:odd}
+The minimum of $n+1$ and the support sizes of all allowed odd
+permutations equals $L(G)$. Each minimizing odd permutation is a single
+nontrivial cycle on its support.
+\end{lemma}
+\begin{proof}
+A cycle of length $a$ has sign $(-1)^{a-1}$. An odd permutation has an
+even cycle in its disjoint cycle decomposition. That cycle follows
+allowed arcs and has size at most the size of the support. Conversely,
+extending an even cycle by fixed points gives an allowed odd permutation.
+In a minimizing odd permutation the even cycle uses every moved point.
+\end{proof}
+
+Work in characteristic two. For a matrix $M$ write $E_{ia}$ for a
+matrix unit and set
+\[
+ D_{ia,jb}(M)=
+ \sum_{\epsilon,\delta\in\{0,1\}}
+       \det(M+\epsilon E_{ia}+\delta E_{jb})
+ \qquad(i<j,\ b<a).
+\]
+Multilinearity cancels the terms missing either marked increment. Hence
+$D_{ia,jb}$ is the determinant after deleting rows $i,j$ and columns
+$a,b$, with the empty determinant equal to one. Define
+\begin{equation}\label{eq:H}
+ H(X,M)=\sum_{i<j,\,b<a}X_{ia}X_{jb}D_{ia,jb}(M).
+\end{equation}
+For two independent matrices $X,Y$ of variables put
+\begin{equation}\label{eq:F}
+ M=X+Y,\qquad F(X,Y)=\det(M) H(X,M).
+\end{equation}
+
+\begin{lemma}[Inversion count]\label{lem:inv}
+In characteristic two,
+\[
+ H(X,X)=\sum_{\sgn(\sigma)=-1}\ \prod_i X_{i,\sigma(i)} .
+\]
+\end{lemma}
+\begin{proof}
+In the determinant expansion the sign is one in the ground field. The
+summand of~\eqref{eq:H} contributes the monomial of $\sigma$ exactly
+when $\sigma(i)=a$ and $\sigma(j)=b$. Thus its total coefficient is
+the number of inversions of $\sigma$ reduced modulo two. Different
+permutations give different monomials since the variable in each row
+records its column.
+\end{proof}
+
+Assign weight zero to the diagonal of $X$, weight one to $X_{ij}$
+for an off-diagonal arc, and weight $n+1$ to every other label,
+including all of $Y$. Write $w$ for this vector of $m=2n^2$ weights.
+For a nonzero polynomial $P$ let
+$\mu_P(w)=\min_{\alpha\in\supp P}w\cdot\alpha$.
+
+\begin{proposition}\label{prop:min}
+For $n\ge2$, $F$ is nonzero, has coefficients in $\F_2$, and satisfies
+\[
+                 L(G)=\min\{n+1,\mu_F(w)\}.
+\]
+Its individual degrees are at most two.
+\end{proposition}
+\begin{proof}
+At $Y=0$ the transposition of vertices $1,2$ contributes to $H(X,X)$,
+and $\det X$ contains its diagonal product. Their product is nonzero
+over the polynomial domain. Terms involving $Y$ have weight at least
+$n+1$. At $Y=0$ the initial form of $\det X$ at minimum weight is
+the diagonal product alone. Multiplication by it preserves distinctness
+of the lightest monomials of $H(X,X)$, and all other determinant terms
+have positive weight. Below $n+1$ the monomials of
+Lemma~\ref{lem:inv} are exactly the allowed odd permutations with their
+support sizes as weights. Apply Lemma~\ref{lem:odd}. Finally a marked
+entry lies in a deleted row, so $H(X,X+Y)$ and $\det(X+Y)$ are each
+multiaffine in the labels. All coefficients arise from sums and
+products of zeros and ones.
+\end{proof}
+
+For example, two disjoint directed triangles give an even-length
+collection of cycles. Their product permutation is even and contributes
+zero to the inversion sum. Lemma~\ref{lem:odd} excludes every false
+positive from a collection of odd cycles, regardless of their number.
+
+
+\section{A common matrix for all the marked minors}\label{sec:chart}
+
+For the rest of the proof use the uniform individual degree bound $d=4$.
+It also covers the auxiliary polynomial in Section~\ref{sec:frame}.
+We first derive the representation required at all weights, including
+on partly specialized sets of coordinates.
+
+\subsection{The adjugate identity}
+
+Define the scalar
+\[
+ \cA(B,Q)=\sum_{i<j,\,b<a}B_{ia}B_{jb}
+             (Q_{ai}Q_{bj}+Q_{aj}Q_{bi}).
+\]
+Jacobi's complementary-minor identity in characteristic two gives
+\begin{equation}\label{eq:jacobi}
+     F(X,Y)=\cA(X,\adj(X+Y)).
+\end{equation}
+For completeness, $D_{ia,jb}$ is the determinant of $M$ with rows
+$i,j$ replaced by the unit rows $e_a^\top,e_b^\top$. Multiply that
+determinant by $\det M$ and expand row $i$ using
+\[
+          (\det M)e_a^\top=\sum_k(\adj M)_{ak}M_{k,*}.
+\]
+All terms except $k=i,j$ have repeated rows. The first remaining term is
+$(\adj M)_{ai}(\adj M)_{bj}$. The other interchanges two rows and gives
+$(\adj M)_{aj}(\adj M)_{bi}$ in characteristic two. This also proves
+the identity when $M$ is singular.
+
+\subsection{A bounded number of variables}
+
+Consider a scaled polynomial $P(z)=c F(\xi\odot z)$ over an extension
+field, where $\odot$ denotes coordinatewise multiplication. Here $\xi$
+denotes scalars, for example powers of an indeterminate. At a center
+$\theta$ write $B=X(\xi\odot\theta)$ and $M=B+Y(\xi\odot\theta)$.
+Free an ordered block $S$ of $h$ distinct labels by adding $y_p$ to
+coordinate $p$ in the block. Denote the resulting increments of the two
+matrices by $\Delta_X,\Delta_Y$. Each label changes one entry of $M$,
+even if two labels change the same entry. Thus
+\[
+ \Delta=\Delta_X+\Delta_Y=U D V,\qquad D=\diag(y_1,\ldots,y_h),
+\]
+where column $p$ of $U$ is the scaled unit column at the affected row
+and row $p$ of $V$ is the unit row at the affected column.
+
+Suppose first that $M$ is invertible. Put $R=M^{-1}$, $W=RU$,
+$T=VW$ and $K=I_h+TD$. Factoring $M$ from $M+\Delta$ in
+\eqref{eq:jacobi} gives
+\begin{equation}\label{eq:normal}
+ P(\theta+y_S)=c\,(\det M)^2
+    \cA\big(B+\Delta_X,\,\adj(I_n+WDV)R\big).
+\end{equation}
+The second argument in this expression has the polynomial formula
+\begin{equation}\label{eq:update}
+  \adj(I_n+WDV)R=(\det K)R-WD(\adj K)VR .
+\end{equation}
+Indeed $\det(I_n+WDV)=\det K$, and $(I_n+WDV)WD=WDK$.
+Left multiplication by $I_n+WDV$ therefore takes both sides to
+$(\det K)R$. We can cancel over the polynomial ring by multiplying
+by the adjugate, since $\det K$ has constant term one. No inverse of a
+displaced matrix is required. Formula~\eqref{eq:update} itself holds
+for arbitrary $R$.
+
+Define two lists of polynomials
+\[
+ \beta=(1,y_1,\ldots,y_h),\qquad
+ \rho=\big(\det K,\ ((D\adj K)_{pq})_{p,q=1}^h\big).
+\]
+Every entry of $B+\Delta_X$ is a scalar linear combination of $\beta$.
+By~\eqref{eq:update} each entry of the second matrix is a scalar linear
+combination of the \emph{same} list $\rho$. Its coefficients at $a,i$ are
+$R_{ai}$ and $-W_{ap}(VR)_{qi}$.
+
+\begin{proposition}[Common parameters]\label{prop:chart}
+With
+\[
+ p(h)=1+h^2+(1+h)^2(1+h^2)^2,\qquad b(h)=2+2h,
+\]
+the coefficients in $y$ of~\eqref{eq:normal} are values of fixed
+integer polynomials of degree at most $b(h)$ in $p(h)$ parameters.
+The polynomials depend only on $h$ and the coefficient position.
+\end{proposition}
+\begin{proof}
+Distribute the products in $\cA$ and sum all coefficients of a fixed
+ordered quadruple of list indices. This gives
+\begin{equation}\label{eq:model}
+       \lambda\sum_{u,v,p,q} A_{uvpq}\,\beta_u\beta_v\rho_p\rho_q,
+       \qquad \lambda=c(\det M)^2.
+\end{equation}
+The parameters are $\lambda$, the $h^2$ entries of $T$, and the
+$(1+h)^2(1+h^2)^2$ entries of $A$. All sums involving indices of
+the original $n\times n$ matrix are inside these coefficients.
+The entries of $\rho$ have degree at most $h$ in $T$. The two factors
+$\lambda,A_{uvpq}$ give the other two degrees. Determinants and
+adjugates here have integral polynomial formulas.
+\end{proof}
+
+\subsection{Equations and specialized observations}
+
+Two consequences of the parameter count will be used. One requires the
+same equations for all centers. The other allows different coefficient
+polynomials after each specialization, with uniform degree and count.
+
+Put $\cR(h)=(3+4h)^8$ and $\ell_h=\cR(h)+1$. Then
+\begin{equation}\label{eq:count}
+               \binom{p(h)+b(h)\ell_h}{p(h)}<2^{\ell_h}.
+\end{equation}
+Indeed, for $a=3+4h$, expansion gives $p+b\le a^6$ and $15p\le a^7$.
+Thus $p+b\ell_h\le a^{15}$ and the left side is at most
+$a^{15p}\le 2^{15ap}\le 2^{a^8}$. Fix
+\[
+          s=128,\qquad \ell=\ell_s\le 2^s .
+\]
+All choices depending only on $s,d$ are uniform constants in the algorithm.
+In particular, no coefficient vector indexed by the full set of input
+labels has to be expanded to choose them.
+
+For a polynomial $P$ of individual degree at most $d$ let
+$\cH_S(P;\theta)$ be the vector of coefficients of $P(\theta+y_S)$
+in the box $\{0,\ldots,d\}^S$.
+
+\begin{lemma}[Universal equations]\label{lem:fixed}
+For any $\ell$ distinct coefficient positions on an $s$-block there is a
+nonzero homogeneous multiaffine polynomial $f$ supported on those
+positions, of degree between $1$ and $\ell$, which vanishes on
+$\cH_S(P;\theta)$ for every scaled $F$ and every center. Its integer
+coefficients can be fixed independently of the graph and it stays
+nonzero in characteristic two.
+\end{lemma}
+\begin{proof}
+Substitute~\eqref{eq:model} into all $2^\ell$ squarefree products of
+the selected positions. These have degree at most $b(s)\ell$ in
+$p(s)$ parameters. Inequality~\eqref{eq:count} gives a nontrivial
+linear dependence over $\Q$. Separate powers of the free parameter
+$\lambda$ to retain a nonzero homogeneous part. Its degree is positive
+since a nonzero constant cannot vanish. Clear denominators and divide
+by the gcd of the coefficients. The identity holds over $\Z$ and the
+primitive polynomial is nonzero modulo every prime.
+
+For singular centers, regard $\theta$ as indeterminates. If $P=0$,
+homogeneity gives the assertion. Otherwise $P(\theta)$ is nonzero in
+the fraction field, hence so is $\det M$ by~\eqref{eq:F}. Apply
+Proposition~\ref{prop:chart} there. The resulting equation is a
+polynomial identity in $\theta$ and specializes everywhere.
+\end{proof}
+
+\begin{lemma}[Rows after specialization]\label{lem:rows}
+Let $k_0$ be an infinite field of characteristic two, and allow extension
+coefficients for a scaled $F$ and the center, including independent
+indeterminates for some free coordinates. For each $h$-block the vector
+$\cH_S(P;\theta)$ has a presentation by $p(h)$ parameters over that
+extension with coefficient polynomials over $k_0$ of degree at most
+$b(h)$. The estimate~\eqref{eq:count} holds for this presentation.
+\end{lemma}
+\begin{proof}
+If the whole restriction $P(\theta+y_S)$ is zero, take the zero
+polynomials. Otherwise it is nonzero at some $v\in k_0^h$ by the
+univariate root bound applied successively. At $\theta+v_S$ the
+determinant is nonzero. Use Proposition~\ref{prop:chart} there and
+substitute $y-v$ back into the resulting polynomial. Taking each
+coefficient is a $k_0$-linear combination of coefficient polynomials,
+which preserves their degree bound. The count is unchanged. This is an
+existence argument about the exact coefficients. The search does not
+compute $v$ or any of these parameters.
+\end{proof}
+
+
+\section{Information stored at a center}\label{sec:regular}
+We state the parts of the common-center construction we need, using
+the notation of~\cite[Sections 2--6]{Matoya}. Work over
+$k=\F_2(\zeta)$ with a second indeterminate $t$ for weights.
+For an integer weight vector $u$ let
+\begin{equation}\label{eq:normalized}
+ \mu=\mu_F(u),\qquad
+ G_u(t,z)=t^{-\mu}F((t^{u_i}z_i)_i).
+\end{equation}
+All coefficient orders are nonnegative and some coefficient has order
+zero. The valuation $\nu$ of a polynomial in independent indeterminates
+is the least $t$-order of its coefficients, with $\nu(0)=+\infty$.
+Fractional orders can equivalently be tested by replacing $t$ by a power
+of a fresh variable. The exact polynomial $G_u$ is used in proofs.
+A precision $P$ stands for the layers of orders $0,\ldots,P-1$.
+
+\subsection{Regularity and existence}
+
+At a numerical point $x\in k^m$ retain $\mu$, $P$, $x$, and the
+coefficients
+\[
+        [y^\alpha]G_u(t,x+y)\pmod {t^P},
+        \qquad |\supp\alpha|\le s .
+\]
+There are $\sum_{i\le s}\binom mi d^i$ such positions with exponents at
+most $d$. Assume $m>s$, as will be arranged by padding. Write
+$H_S(z)=\cH_S(G_u;z)$ and denote translation of a coefficient vector by
+$\tau(v)$, so $(\tau(v)H)_\alpha=[y^\alpha]\sum_\beta H_\beta(y+v)^\beta$.
+The inverse is $\tau(-v)$.
+
+Order each block by its labels. Fix one equation from
+Lemma~\ref{lem:fixed} for each $\ell$-subset of positions and use
+that same family on all ordered blocks. For each $f$ take $v$ on $S$ and a
+fresh independent variable $U_\alpha$ at every coefficient position.
+For $0<q\le P$ put
+\begin{align}
+ E_f(z;v,U)&=f\big(\tau(v)(H_S(z)+t^qU)\big), \nonumber\\
+ e_f&=\nu E_f,\qquad
+ g_f(z;v,U)=\overline{t^{-e_f}E_f(z;v,U)}. \label{eq:noise}
+\end{align}
+The bar denotes the residue. The reference order $e_f$ is taken with
+$z$ indeterminate. A point is regular at this level and block if it
+attains every reference order and the matrix of coefficient rows of
+the differentials $\mathrm d_U g_f$, expanded in $v,U$, has independent
+columns on $\supp\alpha=S$. Translation in $v$ is included in the
+tests. We require regularity for the blocks and levels used below.
+Our definition omits the extra condition $G_u(0,x)\ne0$ in the
+definition of a good point in~\cite[Section 3]{Matoya}.
+The evaluator below uses only the orders and column ranks.
+We store $\mu$ separately and compute its increments by singleton
+probes in Section~\ref{sec:update}. Neither step needs the leading
+value to be nonzero at the stored center.
+
+\begin{lemma}[Regularity, {\cite[Section 3]{Matoya}}]\label{lem:open}
+The regularity conditions hold on a nonempty open set. They can be
+tested on any lift of the stored coefficients to precision $P$, once
+the reference orders are known.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:fixed}, the term of noise degree zero is identically
+zero, including after translation. The highest noise component shows
+$e_f\le q\deg f$. Setting $v=0$ preserves $e_f$ since the general
+expression is obtained by translating $z$ on $S$ and applying $\tau(v)$
+to $U$, both invertible integral changes. Hence at $v=0$ the residue is
+a nonconstant multiaffine polynomial in the selected noise variables.
+At least one ordinary first derivative is nonzero in any characteristic.
+
+The common kernel $W(z)$ of the coefficient rows has dimension less
+than $\ell$. Otherwise projection onto some $\ell$ positions would be
+surjective, contradicting the nonzero row supported on those positions.
+Furthermore $W(z+r_S)=\tau(r)W(z)$ for independent $r$, by composition
+of translations in~\eqref{eq:noise} and differentiation in $U$.
+
+Identify a vector on the box with its polynomial in the $s$ variables
+$y$. On any space of dimension less than $2^s$, generic translation
+followed by deletion of full-support coefficients is injective.
+Indeed, a failure gives a nonzero polynomial in the space over the
+rational function field of $r$ vanishing on each $y_i=r_i$.
+Choose two independent values for each $r_i$ and specialize $r$ to
+each vertex of this cube. Evaluate the resulting $2^s$ polynomials
+on all vertices. Each row vanishes except at its complementary vertex,
+where the independent coordinates give a nonzero evaluation. This
+contradicts the dimension bound. Apply this argument to $W(z)$, use
+the translation identity and undo $z\mapsto z+r_S$. There is no
+nonzero kernel vector supported on the full-support positions.
+
+The nonzero coefficients and minors give open conditions. Finitely
+many suffice. In fact $e_f$ is a lower envelope of lines with integer
+intercepts and slopes in $\{1,\ldots,\ell\}$ indexed by noise degree.
+Between consecutive possible crossings the leading components are
+fixed. It suffices to use the positive endpoints and one point per
+interval, with denominators bounded in terms of $\ell$. Finally changing
+a lift by $t^P C$ replaces $U$ by $U+t^{P-q}C$. This integral translation
+and its inverse preserve orders, and their reductions preserve the
+common differential kernel. This includes $q=P$.
+\end{proof}
+
+The program uses the finite schedule of~\cite{Library}. In integer
+coordinates it stretches $t\mapsto t^b$ and tests precision $j$, for
+$0<j\le bP$ and $j$ at most a fixed constant times the maximum precision.
+This includes the required rational samples $q=j/b$. For $b\ge j$ the
+stored layers below $j$ depend only on the constant layer. Such
+denominators can be clipped to $j$. The number of scheduled tests per
+block is polynomial. At a regular center the attained orders are read
+by scanning the lifted expressions.
+
+\subsection{Evaluation from the stored coefficients}
+
+We recall why the table supplies a polynomial-time evaluator,
+as in~\cite[Proposition 4.1]{Matoya}. For a coordinate $i\notin S$
+consider $h(z)=H_S(x+ze_i)\bmod t^P$ with the polynomial lift of
+orders $0,\ldots,P-1$. Only entries $[t^l z^a]h_\alpha$ with $a>0$
+and $\supp\alpha=S$ can be missing. Initialize the unknown entries
+to zero, obtaining $B(z)$. Process pairs $(l,a)$ in decreasing order
+of $\rho=(P-l)/a$, breaking ties by increasing $a$. At a given pair
+the error
+\[
+            V(A)=\overline{t^{-P}(B(t^\rho A)-h(t^\rho A))}
+\]
+exists and has no terms of degree less than $a$ in $A$. This follows
+from the ordering and correctness of preceding pairs. Its coefficients
+are supported on the missing positions.
+
+At level $q=P$ insert $B(t^\rho A)$ in~\eqref{eq:noise}, normalize and
+reduce. The result is the residue computed at $h(0)$ with noise
+$U+V(A)$. Indeed the normalized expression for $h(z)$ is integral by
+the global lower bound and the change of lift in
+Lemma~\ref{lem:open}. Substitution of $t^\rho A$ reduces $z$ to zero.
+The additional error translates the noise. Taking $[A^a]$ now gives
+the differential applied to $[A^a]V$. Products of two errors cannot
+contribute. Independent full-support columns give a unique solution
+of this linear system. Subtract it from the entries being repaired.
+One extracts the required order in the full expression on the
+chosen lift, even if that order exceeds the stored precision.
+
+This recovers one external coordinate. Blocks containing this
+coordinate are translated directly, and smaller tables are obtained
+by projection. For a target $z$ try $x+\lambda\sum_{j\le i}(z_j-x_j)e_j$.
+At each intermediate table test full column rank at the original
+orders, discarding the trial before proceeding if this fails.
+At $\lambda=0$ every required nonvanishing has a witness. Their product has polynomial
+degree in $\lambda$, since each true layer has degree at most $md$,
+all tests and minors have bounded size, and the number of tests is
+polynomial in $m,P$. A grid exceeding this degree by $md+1$ leaves
+enough successful trials for interpolation at $\lambda=1$. Interpolation
+on $d+1$ nodes per additional free variable supplies any bounded-size
+restriction or coefficient table. This evaluation uses only the fixed
+input table of the current search.
+
+
+\section{Initialization with two independent matrices}\label{sec:frame}
+
+At $u=0$ the exact polynomial is $F$. For each equation in
+\eqref{eq:noise} the order is $q$ times the least occupied noise
+degree. Thus it suffices to find regularity at the single level one.
+A common nonzero scalar multiplying a block table multiplies the
+component of noise degree $j$ by its $(\deg f-j)$th power, by
+homogeneity. Taking the differential preserves this factor. Consequently
+the same orders and rank tests apply after dropping a nonzero scalar.
+
+With $B,R$ now independent $n\times n$ matrices, introduce the
+polynomial in the displacements
+\begin{equation}\label{eq:frame}
+ \cN_{B,R}(\Delta_X,\Delta_Y)=
+ \cA\big(B+\Delta_X,\,\adj(I_n+R(\Delta_X+\Delta_Y))R\big).
+\end{equation}
+If $R$ is invertible, at the center $(X,Y)=(B,R^{-1}-B)$ we have
+\[
+ F(B+\Delta_X,R^{-1}-B+\Delta_Y)
+       =\det(R^{-1})^2\cN_{B,R}(\Delta_X,\Delta_Y).
+\]
+Every center with $X+Y$ invertible is obtained this way. Formula
+\eqref{eq:frame} remains polynomial when $R$ is singular. In particular
+the search can evaluate it everywhere.
+
+\begin{lemma}\label{lem:degree}
+Every displacement has individual degree at most four in
+$\cN_{B,R}$. On any $h$-block each coefficient has total degree
+at most $6b(h)$ in the entries of $B,R$.
+\end{lemma}
+\begin{proof}
+Each displacement affects just one column of $I_n+R(\Delta_X+\Delta_Y)$,
+so each adjugate entry is affine in it. Two adjugate entries and two
+outer entries suffice. To bound the degree in the frame entries use
+\eqref{eq:update} directly with unscaled $U,V$. In~\eqref{eq:model}
+set $\lambda=1$. The entries of $T$ have degree at most one.
+The coefficients of $\beta$ have degree at most one and those of
+$\rho$ in the entry expansions have degree at most two, by the formulas
+following~\eqref{eq:update}. Thus each collected entry of $A$ has degree
+at most $1+1+2+2=6$. Apply Proposition~\ref{prop:chart} to the decoder.
+\end{proof}
+
+\begin{proposition}\label{prop:start}
+A deterministic polynomial-time procedure constructs a regular initial
+center and its stored table using elementary operations over $k$.
+\end{proposition}
+\begin{proof}
+Lemma~\ref{lem:open} gives a regular point with $\det(X+Y)\ne0$,
+since the determinant is a nonzero polynomial and $k$ is infinite.
+It gives an invertible frame witnessing feasibility of every block.
+This point serves only as a witness.
+
+Fix a block and its true orders. Lower coefficients vanish on
+invertible frames by homogeneity, hence everywhere by polynomiality.
+At a passing frame select one nonzero coefficient at each prescribed
+order and one nonzero full column minor. Their product witnesses
+the test wherever it is nonzero. By Lemma~\ref{lem:degree} its degree
+is bounded by a constant $D$ depending only on the equations and
+$s,d$. Each entry has degree at most $6b(s)\ell$ and the minor has
+size $d^s$. The determinant of $R$ will be treated separately.
+Use a grid of size greater than $n+(m^s+1)D$.
+
+\lead{Finding the orders.}
+Any nonzero polynomial of degree at most $D$ is nonzero at a vector
+with at most $D$ nonzero entries, each chosen from the grid. Keep the variables of
+one nonzero monomial, set all others to zero, and apply the grid
+bound. Join each such candidate frame by a line to $(0,I_n)$ and
+test the grid points on the line. A regular candidate exists by the
+preceding witness argument. Its nonvanishing polynomial is nonzero
+at one endpoint, while $\det R$ is nonzero at the other. The product
+has degree at most $D+n$ on that line. Some tested frame is therefore
+regular and invertible. Scan the invertible trials for the least
+occupied noise degree for each equation. No trial can beat the generic
+minimum, by the change of frame and homogeneity. A regular trial
+attains it. This finds the orders without knowing the witnesses.
+
+\lead{Meeting all blocks.}
+Fix the frame coordinates in sequence, maintaining that each block
+separately has a completion passing its test. After fixing a prefix,
+feasibility for one block is tested by trying completions with at most
+$D$ further nonzero grid entries. The same monomial argument applies
+after substitution of the prefix. For each block take a witness at
+one feasible completion. As a polynomial of the next coordinate
+with the other entries of that completion fixed, it excludes at most
+$D$ grid values. The grid size allows a common next choice across all
+blocks. Trying values in order therefore succeeds. This step permits
+singular $R$. Finally join the resulting frame to $(0,I_n)$ again.
+The product of witnesses over all blocks times $\det R$ is a nonzero
+univariate polynomial of degree at most $m^s D+n$, so a grid search
+gives a regular invertible frame.
+
+Recover the center $(B,R^{-1}-B)$. As at later updates, use this
+single successful point to choose witnesses and replace its coordinates
+by grid values preserving them, as described in Section~\ref{sec:update}.
+Evaluate~\eqref{eq:F} at the resulting center on bounded displacement
+grids and interpolate the required coefficients. Higher $t$-layers are zero. The numbers of blocks,
+supports of size at most $D$ and tested grid assignments are
+polynomial in $m,n$ for fixed $D,s$. The evaluations in~\eqref{eq:F}
+and~\eqref{eq:frame} use polynomially many determinants, including
+row replacements for the adjugate. Their scalar implementation is
+described in Section~\ref{sec:cost}.
+\end{proof}
+
+
+\section{Reusing the common-center search}\label{sec:search}
+
+We specify the search result used here and check the hypotheses that
+depend on the input polynomial. The search and its analysis are from
+\cite[Sections 5--11]{Matoya} and the polynomial interfaces
+of~\cite{Library}. In particular the argument below does not require
+a bounded-rank determinantal representation of $F$.
+
+For an observation set $A$, define
+\[
+ Z_A(z)=(z_A,H_A(z)),\qquad r(h)=h+(d+1)^h,\quad h=|A|.
+\]
+An observation includes the raw coordinates because a change of weight
+uses a substitution in a raw variable. A chart based at $x$ with free
+set $J$ is $x+y_J$, with the coordinates of $y_J$ independent.
+The sets $A$ and $J$ may differ. For an integral tuple $Z$,
+a polynomial test $f$ over $k(t)$ and a rational level $q$, put
+\begin{equation}\label{eq:metric}
+        n_q^Z(f)=\nu f(Z+t^q U), \qquad 0\le q\le P ,
+\end{equation}
+where $U$ is fresh noise. Test coefficients are independent of the
+free variables and noise. Integral translation of $U$ proves that
+these values depend only on $Z$ modulo $t^P$.
+
+\begin{proposition}[Common-center search for the present tables]\label{prop:search}
+Suppose $d<P\le 2(md+1)$ and the regular table of Section~\ref{sec:regular}
+is available. In deterministic polynomial time one obtains a point $x$
+such that for every $|A|\le s+1$ there exists $J_A$, $|J_A|\le r(|A|)$,
+satisfying
+\begin{equation}\label{eq:goal}
+    n_P^{Z_A(x+y_{J_A})}(f)= n_P^{Z_A(z)}(f)
+                         \quad\text{for every test } f .
+\end{equation}
+On the right all coordinates of $z$ are independent.
+\end{proposition}
+
+\begin{proof}
+We use the comparison argument in the proof of
+\cite[Theorem 6.1]{Matoya}. We check its hypotheses through the
+polynomial interfaces of~\cite{Library}, since the stated theorem
+in~\cite{Matoya} concerns normalized determinants and imposes additional
+conditions on the starting point.
+
+\lead{Input to the search.}
+The input is an integral polynomial tuple to precision $P$, an
+evaluator on bounded charts, and testable open conditions holding at
+the starting point. Integrality and the individual degree bound follow
+from~\eqref{eq:normalized} and Proposition~\ref{prop:min}.
+The true normalized polynomial gives an exact lift. Its translates
+satisfy Lemma~\ref{lem:fixed}. Section~\ref{sec:regular} supplies the
+evaluator and the open conditions. For each block and sample one may
+fix the first nonzero coefficient and full-rank minor at the starting
+point and require them to stay nonzero. These choices have polynomial
+degree bounds, even though the evaluator itself uses branching.
+
+\lead{Scores and bounded tests.}
+For clarity we recall the comparison used by the search.
+For observations of size $h$ use
+\[
+ B(h)=r(h)!\,d^{r(h)-1},\qquad L(h)=\max\{\ell,B(h)\}.
+\]
+Use the monomials of degree at most $L(h)$ in $r(h)$ placeholders.
+Form their coefficient rows after substitution of the observed tuple
+plus $t^P U$, expanding in the chart variables and $U$. The score
+is the minimum order of a full row minor. The pure noise columns give
+an upper bound $P\sum_{|\alpha|\le L(h)}|\alpha|$. A minimum-order
+minor normalizes this matrix to an integral matrix with identity pivot
+columns, by Cramer's rule. On nested charts the score cannot increase
+under enlargement. Equal scores mean equality of test values through
+degree $L(h)$. A state is terminal if enlarging any free set by up to
+the prescribed search width gives no strict score decrease.
+
+The sparse specialization and residue argument of
+\cite[Section 5]{Matoya} applies to any such tuple of individual
+degrees at most $d$. Its count uses
+$(1+dB)^{r-1}<\binom{B+r}{r}$ for $B=r!d^{r-1}$. It supplies a
+specialization retaining at most $r$ free coordinates and shows that
+the comparison through degree $B$ on nested charts extends to all
+degrees. The identity
+\[
+ n_{q'}^Z(f)=\min_\alpha\big\{q'|\alpha|+n_q^Z(D^\alpha f)\big\},
+              \qquad q'\le q ,
+\]
+with Hasse derivatives $D^\alpha$, extends equality to lower levels.
+Expand in fresh noise of order $q'$ and absorb the order-$q$ noise
+by integral translation. For fractional levels one can use a field
+$k(\pi)$ with $\pi^b=t$, where $b$ clears the denominators and $\nu(\pi)=1/b$.
+
+\lead{The dependence on the matrix model.}
+In the proof of the representatives lemma in
+\cite[Section 10, \emph{Reducing the dimension of representatives}]{Matoya},
+a partly specialized reference chart on $h$ labels requires a
+multiaffine dependence on any $\cR(h)+1$ exact noise-free coefficient
+positions. Lemma~\ref{lem:rows} and~\eqref{eq:count} give this even on
+singular charts. The parameters may involve free chart variables.
+The coefficient polynomials are over the infinite scalar field
+$k(t)$ or the extension $k(\pi)$ used in the comparison.
+Thus the dependence is over that field. With fewer positions the
+dimension bound is immediate. This step uses the exact lift and
+is independent of the order to which the numerical table has been
+computed.
+
+Normalize each dependence at the noisy tuple to order zero. Its
+reduction is nonzero, multiaffine in the selected noise variables
+and zero at zero noise on the exact lift. Its gradient gives a nonzero
+row on those positions. By projection the common kernel has dimension
+at most $\cR(h)$. The representatives lemma provides a single space
+of dimension at most $\binom{\cR(h)+D}{D}-1$ representing the vectors
+of admissible bounded functionals of positive orders through $D$,
+modulo the noise scale times integral vectors. Start with $a=s+1$ and choose each next width $h$ so that
+\begin{equation}\label{eq:growth}
+       h>2a,\qquad
+       \left(2+\binom{\cR(h)+da}{da}\right)^{L(a)}<2^{h-a}.
+\end{equation}
+This is possible since $\cR(h)$ is polynomial in $h$. In fact it is
+exactly the function used in the library at $d=4$. The fixed widths
+and the finite precision partition can therefore be used unchanged.
+Neither the values of the presentation parameters nor their valuations
+are inputs to the search.
+
+\lead{Final comparison.}
+The remaining transfer, selection and complementary-cube arguments
+of~\cite[Sections 7--11]{Matoya} use the valuation comparisons, the
+translation rule $\tau$, the degree bounds and the preceding
+representative estimate. In the formal interface this dependence is
+explicit. The theorem \code{requested} in
+\code{WeightedEdmonds.Search.Requests} takes an arbitrary exact
+polynomial of bounded individual degree and norm at most one, agreeing
+with the working polynomial to the stored precision. Its other
+polynomial-specific input is a presentation of the coefficient rows
+at terminal charts, together with~\eqref{eq:growth}. Taking the
+true $G_u$ and Lemma~\ref{lem:rows} supplies these inputs. This
+provides the auxiliary tests for the existing search with the same
+bounds on their number and degree.
+
+\lead{Computing the comparison with bounded tests.}
+The numerical selection follows~\cite[Section 15.2]{Matoya}
+and \code{Search.Cover} in~\cite{Library}. The auxiliary polynomials
+themselves are unknown to the program. Let $B_*$ bound their number.
+Enlarge the monomial lists to cover their degrees and let $H_*$ bound
+the row counts of these enlarged lists. The first bound is polynomial
+in the input size, and the second is constant. Maintain an anchor with
+its free sets and an array of more than $B_*H_*$ auxiliary points,
+initially copies of the anchor.
+
+For a list of $h'$ rows, assign the $h'$ column positions of a full
+minor to distinct array indices. Choose a subset of the positions.
+In a chosen position take a coefficient column at its assigned point
+with only the noise variables free. Elsewhere take a column on the
+anchor chart. The comparison asks whether some such determinant
+attains the minimum order on the chart. The number of assignments
+and subsets is polynomial since $h'\le H_*$. These tests reduce to
+finite grids and univariate determinant coefficient scans.
+
+To find a restart try bounded-coordinate shifts of any point, including
+the anchor, and replacement of one free set. The new anchor must pass
+the common conditions, with no increase in ordinary scores and a
+strict decrease in at least one. Reset all points to this anchor.
+The sum of ordinary scores bounds the number of restarts. Between
+restarts move one point, keeping the required conditions and scores,
+preserving all attained comparisons and gaining another.
+The grid and progress lemmas in \code{Search.Cover} guarantee a
+restart or such a move until all comparisons hold and the charts
+are terminal. At termination each point with the anchor's free sets
+gives the anchor chart's test orders. In particular, fixing those
+free variables at the point cannot lower the orders.
+
+Here is why the comparisons suffice. Normalize the anchor rows using
+a minimum-order minor. The resulting coefficient columns are integral
+on the chart and at the auxiliary points. If a scalar test of the
+given degree lost its leading value at $h'$ distinct points, its
+normalized nonzero residue row would annihilate all coefficient
+columns at these points. Yet the comparison assigning all positions
+to these points gives an invertible matrix after reduction, a
+contradiction. This proves the claim at level $P$. For a lower level,
+use a Hasse derivative realizing the minimum in the formula above.
+Thus each auxiliary test excludes fewer than $H_*$ points. Some point
+meets every test simultaneously. Its existence gives~\eqref{eq:goal}
+at the anchor by~\cite[Section 11]{Matoya}. The program certified by
+\code{UValueSearch.chooseSetting} returns the anchor and its free
+sets. It need not identify the auxiliary point.
+\end{proof}
+
+
+\Needspace{8\baselineskip}
+\section{Changing weights and returning the cycle}\label{sec:update}
+
+\subsection{One digit}
+
+Start with $u=0$, $\mu=0$ and precision $P_0=md+1$. Read the weights
+of Section~\ref{sec:reduction} from the most significant bit, allowing
+leading zeros. At the beginning of a round double $u,\mu,P$ and
+replace $t$ by $t^2$ in the layers. The regularity schedule is
+preserved by stretching as in Section~\ref{sec:regular}. Sweep through
+the coordinates, processing a digit $\epsilon\in\{0,1\}$ at coordinate
+$i$. Define
+\[
+ L(t,z)=G_u(t,z_1,\ldots,t^\epsilon z_i,\ldots,z_m),
+             \qquad a=\nu L .
+\]
+Each monomial shifts by an integer in $[0,d]$. Distinct $z$-monomials
+remain distinct, so $0\le a\le d$. Thus
+\begin{equation}\label{eq:step}
+ u'=u+\epsilon e_i,\qquad \mu'=\mu+a,\qquad
+ G_{u'}=t^{-a}L,\qquad P'=P-a.
+\end{equation}
+The discarded layers do not affect $L$ below $P$. Before a digit
+$P>d$, and at the end of the sweep $P\ge 2P_0-md>P_0$.
+Cut the precision to $P_0$ and begin the next round. A length routine
+on $n$ vertices may use $n+1$ rounds since $n+1<2^{n+1}$.
+
+\subsection{Reading the loss and building the next table}
+
+For each $s$-block $S$ take $A=S\cup\{i\}$. The table of
+$L(t,z+y_S)$ is an integral polynomial map $\Phi$ of $Z_A(z)$.
+In the displacement polynomial for $A$ substitute $D-z_i$ for the
+displacement at $i$, with $D$ an indeterminate. Multiply $[D^j]$ by
+$t^{\epsilon j}$. Finally put $D=z_i+y_i$ if $i\in S$ and $D=z_i$
+otherwise. This explains the raw coordinate in the observation.
+With $A=\{i\}$ the same construction gives $L$ itself.
+
+Use Proposition~\ref{prop:search}. For the singleton observation, noise
+of order $P$ cannot change $a<P$. Equality~\eqref{eq:goal} therefore
+gives the exact minimum order on a bounded chart. One can simply try
+all choices of at most $r(s+1)$ free labels at the returned point and
+all assignments from a sufficiently large grid. The leading coefficient
+on a successful chart is a nonzero polynomial of degree at most $md$.
+No trial can attain a smaller order. The minimum of the observed orders
+therefore gives $a$, with no need to know the successful free set.
+
+For a general integral map $\Phi$ with $Z'=t^{-a}\Phi(Z)$ integral
+we have
+\begin{equation}\label{eq:transport}
+ \nu f(Z'+t^{P'}V)
+   =\nu f\big(t^{-a}\Phi(Z+t^PU)+t^{P'}V\big).
+\end{equation}
+Translate $V$ by $t^{-P}(\Phi(Z+t^PU)-\Phi(Z))$, an integral vector
+independent of $V$. Each coefficient in $V$ gives a test in~\eqref{eq:goal}.
+For tests over $k(\pi)$, write $f=\sum_{j<b}\pi^j f_j$ with $f_j$ over
+$k(t)$. After substitution at integer precision $P$ the nonzero summands
+have distinct orders modulo one. Taking minima transfers equality.
+The Hasse formula handles lower levels, including precision cuts.
+In particular, the orders and rank conditions of~\eqref{eq:noise}
+for the new table are attained generically on their respective charts.
+To check this, insert the extra noise $t^{P'}V$ in the new table.
+At any required level $q\le P'$ it translates $U$ by
+$t^{P'-q}V$. The reference orders transfer coefficient by coefficient
+by~\eqref{eq:transport}. After normalization every differential entry
+is integral, and the translation is an invertible operation on the
+coefficient rows, also after reduction. A nonzero full column minor
+on the unrestricted tuple exists by Lemma~\ref{lem:open}. Some such
+minor after noise insertion has order zero, and this order transfers
+as a polynomial test to the chart. Undoing the translation preserves
+the rank there. This argument also covers the endpoint $q=P'$.
+
+For each block and level the bounded-coordinate grid trials therefore
+include a successful point. The reference orders are the minima on
+that list. Fix the lift given by the truncated layers for all these tests.
+For each block and level scan for one joint witness, the
+product of a full minor and one leading coefficient per equation,
+nonzero at a successful point. Merge the trial points one by one.
+On the line joining two points preserve every joint witness nonzero
+at either endpoint. Their product is nonzero on the line, so a grid
+side greater than the sum of their degrees suffices. Finally replace
+each coordinate by a grid element while preserving all witnesses by
+the same root bound. This resets the height bound in every round.
+
+Compute the new sparse table there from the old evaluator, the
+substitution above and~\eqref{eq:step}, using interpolation in the
+bounded displacement sets. A cut uses the corresponding restriction
+of the layers. The old table answers every query until its successor
+has been constructed. This prevents a recursive chain of evaluation
+costs across digits.
+
+\subsection{Padding and deletion}
+
+For a graph on $n$ vertices adjoin $s+3$ isolated vertices and use
+the weights and precision appropriate to the padded order. An allowed
+permutation fixes all the new vertices. Restricting to the old vertices
+and extending by fixed points preserve sign and support size. Cap
+the resulting length at $n+1$. Proposition~\ref{prop:min} then
+computes $L(G)$ for every $n$, including zero and one.
+
+To return the actual edges use the following procedure. Here
+$\operatorname{Length}$ denotes the program just described.
+\begin{enumerate}
+\item Set $H=G$ and $b=\operatorname{Length}(G)$.
+\item Visit all $n^2$ entries in row order. At $(i,j)$ form $H'$
+by clearing that entry. If $\operatorname{Length}(H')=b$, set $H=H'$.
+\item Return $H$.
+\end{enumerate}
+The length stays equal to $b$. In the absence case every deletion
+succeeds. Otherwise take any shortest cycle in the final $H$.
+An edge outside it could have been removed when visited because
+the final cycle was already present then, while deletion cannot
+decrease the minimum. Hence every remaining edge is in this cycle.
+The returned Boolean matrix records exactly one shortest simple
+even directed cycle.
+
+\subsection{The complete length routine}
+
+The pseudocode groups operations by the proofs above. The underlying
+program can recompute intermediate quantities, with each use charged.
+Here $N$ is the padded order, and a state $S$ contains the minimum,
+the precision, the numerical center and the sparse table. A search
+uses the evaluator built from its input state. The subsequent probes,
+consolidation and tabulation finish before that state is discarded.
+
+\begin{center}
+\setlength{\fboxsep}{8pt}
+\fcolorbox{MSRule}{MSAccent!3}{\begin{minipage}{.92\linewidth}
+\small
+\textbf{Length}$(G)$\par\smallskip
+\begin{tabbing}
+\qquad\=\qquad\=\qquad\=\kill
+$N\gets n+s+3$. Pad $G$ with isolated vertices to order $N$.\\
+$m\gets 2N^2$, $P_0\gets md+1$. Form the weights $w$ of Section~\ref{sec:reduction}.\\
+$S\gets$ the state at weight zero and precision $P_0$ from Proposition~\ref{prop:start}.\\
+\textbf{for} $b=N,N-1,\ldots,0$ \textbf{do}\\
+\>Double the minimum and precision of $S$ and insert zero odd layers.\\
+\>\textbf{for} $i=1,\ldots,m$ \textbf{do}\\
+\>\>$\epsilon\gets$ bit $b$ of $w_i$, with bit zero the least significant.\\
+\>\>$x\gets$ common-center search from $S$ (Proposition~\ref{prop:search}).\\
+\>\>Read $a$ from the singleton probes about $x$.\\
+\>\>Use the block probes about $x$ to find the orders for~\eqref{eq:step}.\\
+\>\>Consolidate the successful probes and reset the center to the grid.\\
+\>\>$S\gets$ the state of~\eqref{eq:step} tabulated at this center.\\
+\>\textbf{end for}\\
+\>Search from $S$, lower the precision to $P_0$ and rebuild the state.\\
+\textbf{end for}\\
+\textbf{return} $\min\{n+1,\mu(S)\}$.
+\end{tabbing}
+\end{minipage}}
+\end{center}
+
+The value of the current weight vector can be recovered from the input,
+the round and the position in the sweep. The coefficient support,
+an exact polynomial lift, the presentation parameters and the
+unrestricted values in~\eqref{eq:goal} are used only in the proof.
+
+\section{Cost and sizes of intermediate values}\label{sec:cost}
+
+\subsection{Primitive operations}
+
+We use the unit-cost arithmetic and comparison model of~\cite{Library}.
+A program is built from scalar primitives, sequential composition,
+pairing, conditional choice, array tabulation and bounded iteration.
+Only zero and one are scalar constants. An array or tuple can be
+passed by reference. An array is constructed by computing and storing
+each entry. Access reads one entry after checking the index. In
+particular there is no primitive for equality of two arrays, or for
+minimizing over a set. A conditional runs its selected branch.
+
+The interpreter records primitive events. For example, binary
+arithmetic charges the two operand projections and the scalar operation.
+A lookup charges two projections, a length read, a comparison, a
+branch and one read or default output. Natural subtraction includes a
+comparison and branch to handle saturation at zero. Inversion tests for zero and
+branches before taking a genuine inverse or returning zero. The same
+run gives the answer and the number of events. Formal measures used
+to bound the sizes of values have no influence on the computation.
+
+\subsection{Composite operations}
+
+Each requested matrix product entry uses a dot product, with a loop
+over the common index. The
+determinant procedure in~\cite{Library} starts from an invertible
+matrix and replaces columns, testing pivots and maintaining its
+inverse. For a replacement by $v$ at $i$ with old inverse $U$, the
+determinant multiplier is $(Uv)_i$. For a nonzero multiplier the
+new inverse has entries
+\[
+       U_{ab}-\frac{(Uv)_a-\mathbf1_{a=i}}{(Uv)_i}U_{ib}.
+\]
+This formula uses scalar dot products and a quotient. Each pivot
+scan has linearly many candidates, and there are linearly many column
+steps. The same routine handles zero pivots and column additions.
+An adjugate entry is one row-replacement determinant. Thus evaluations of
+\eqref{eq:F} and~\eqref{eq:frame}, with $O(n^4)$ marked pairs, take
+polynomially many scalar operations. Linear systems in the local
+tests have dimensions bounded by constants. Their minors, pivots
+and solutions can be found by scalar scans and determinants.
+
+For fixed width $h$, enumeration with repetitions and a dummy label
+uses $O_h((m+1)^h)$ tuples and index tests. A grid of polynomial side
+on a bounded number of coordinates has polynomial size. One-dimensional
+interpolation uses products and sums indexed by the nodes. For a
+bounded number of free variables it is iterated by coordinate.
+The number of layers is $O(md)$, or polynomially many after
+stretching. One dense convolution pass on two lists of length $l$ tests
+$O(l^2)$ coefficient pairs with zero padding. The search widths and
+test degrees are fixed before the input, so all required tables
+and prescribed minors are obtained by polynomially many of
+these operations. The score argument in Proposition~\ref{prop:search}
+bounds the number of searches and restarts. Each of the $N+1$ rounds
+has $2N^2$ digit updates and one cut. The deletion loop stores the
+original target length alongside the current matrix. It makes one
+length comparison for each of the $n^2$ entries.
+
+
+\subsection{From rational functions to scalar events}
+
+The infinite field $k=\F_2(\zeta)$ is realized by pairs of dense
+polynomial arrays with a reduced monic denominator. Distinct powers
+of $\zeta$ give grids of polynomial size and polynomial degree.
+The realization of~\cite{Library} implements coefficient operations,
+convolution, division with remainder and gcd normalization by loops.
+Thus a rational-function operation costs polynomially many binary
+field and index operations when the input degrees are polynomial.
+The valued field used in proving~\eqref{eq:goal} supplies no primitive.
+
+Here a height bound must persist through all updates. To see the
+additional estimate needed for $F$, suppose the stored center coordinates
+have numerator and denominator degrees at most $b$. A product $z$ of
+their denominators has degree at most $mb$, as do the cleared coordinates.
+For any weight layer and any displacement coefficient, multiply the
+translated coefficient by $z^{md}$. Each monomial in the selected
+layer gives a sum of products with at most $md$ factors from the
+cleared coordinates and $z$, padding by $z$ as needed. All original
+coefficients are binary. Hence the numerator and denominator degrees
+are polynomial in $m,d,b$, independently of the number of monomials
+or the weight vector. The formal proof uses the coarser bounds
+$(d+1)^m$ choices of monomial and $2^{md}$ choices of factors, with
+only their logarithms entering the sum bound. These expansions are
+used solely to bound the sizes of stored values.
+
+Apply this estimate also at every partial move
+$x+\lambda\sum_{j\le i}(y_j-x_j)e_j$ in the evaluator. Each coordinate
+uses a bounded number of sums and products of entries of $x,y$ and
+the grid scalar $\lambda$, so the same polynomial bound applies
+uniformly to the intermediate tables. Within a stage the programs
+of~\cite{Library} bound temporary degrees in terms of array sizes and
+starting heights. For elimination use minors after common denominator
+clearing. Consolidation returns the center to the grid, bounding the
+next table directly from $F$ in every round. During a merge,
+$a+\lambda(b-a)$ needs only the product of the two denominators
+when the grid scalar $\lambda$ is a power of $\zeta$. Its height is
+at most the sum of the two input heights and the degree of $\lambda$.
+Merging one fresh probe at a time therefore gives an additive bound
+before the grid reset. The padded weights use $N+1$ binary digits.
+The bounds include signs, indices and integer variables.
+
+For a realization over $\Q$, encode each binary coefficient by $0$
+or $1$. Multiplication and nonzero inversion agree on these bits.
+For binary addition or subtraction take the rational difference,
+test it for zero, and return zero or one accordingly. This introduces
+at most the extra rational scalar $-1$. Negation preserves a bit.
+By induction over the program, including tabulation and iteration,
+this transformation multiplies the operation bound by at most three
+and replaces the previous peak scalar size $b'$ by at most
+$\max\{3,b'\}$. Array lengths, indices and signed integers are counted
+as well. In this convention a rational uses the signed bit length of
+its reduced numerator plus the bit length of its positive denominator.
+No list of coefficients is packed into one integer.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:start} initializes the regular table.
+Proposition~\ref{prop:search} and~\eqref{eq:transport} maintain it
+through every step of binary scaling. Equation~\eqref{eq:step} gives
+the exact minimum at the final weight. By Proposition~\ref{prop:min}
+and padding this computes the required length. The deletion procedure
+returns the stipulated matrix. Each part is a composition of the
+costed programs just described. Combining their polynomial bounds,
+including the constant overhead for rational simulation, gives a
+single exponent $c$ independent of $n,G$. The dense input has length
+$n^2$ plus the bit length of $n$, which is at least $n$ in total.
+The same conclusion therefore holds with polynomial bounds in the
+input length.
+\end{proof}
+
+\lead{Bit computation.}
+An ordinary polynomial-time simulation follows as well. Keep pairs
+and arrays by reference. Each creation of a pair and each array
+entry written requires only a constant number of references and
+is charged in the program. Thus the input and the execution together
+need at most polynomially many cells, even with shared subarrays.
+All indices, integers and rational numbers have polynomial bit length.
+Elementary arithmetic and even sequential scans for access then take
+polynomial bit time. This corollary is separate from the formal
+arithmetic-model statement.
+
+\section{Formal verification}\label{sec:verification}
+
+The companion Lean 4 development uses the library
+\code{weighted-edmonds} in the same repository~\cite{Library}.
+The main declaration is
+\[
+        \code{SEDC.shortest_even_directed_cycle}.
+\]
+Its quantifiers place a single program and exponent before the order
+and the graph. The input is a pair of the order and an array of rows
+of Boolean flags. The predicate \code{SEDC.Solves} requires either
+absence and the empty graph, or the exact moved edges of an allowed
+single cycle of minimum positive even support size. A nontrivial
+one-orbit permutation encodes a simple cycle up to cyclic rotation.
+The theorem equates an all-zero output with the absence of a
+duplicate-free even cycle list including its closing arc. It relates
+the power bound to the dense input length. The independent audit uses
+\code{Solves.sequence} to express optimality in vertex-list form.
+
+For the run $r$ of the rational program, the theorem gives the output
+predicate, a bound on the length of $r$'s event list, and the bit
+bound on the output and on the argument and result of every event.
+It also proves that the output and the event count agree with the
+program interpreter for every auxiliary choice of the scalar size
+measure. Recorded inversions have nonzero arguments and actual array
+reads are in range. The statement is a program existence theorem.
+Its fixed constants may be chosen by classical reasoning independently
+of the input. It does not provide an optimized executable or a numerical
+value of $c$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.41\linewidth}>{\raggedright\arraybackslash}p{.55\linewidth}@{}}
+\toprule
+Argument & Principal modules under \code{SEDC}\\
+\midrule
+Graph specification and recovery &
+\code{Graph}, \code{GraphRecovery}, \code{GraphPadding}\\
+Inversion sum and minimum &
+\code{Parity}, \code{Jacobi}, \code{Valuation}\\
+Common parameters and equations &
+\code{Chart}, \code{Restriction}, \code{ChartDegree}, \code{ChartCount}, \code{Equations}\\
+Exact and specialized tables &
+\code{Translated}, \code{ExactLift}, \code{Presentation}\\
+Initial center and its cost &
+\code{Frame}, \code{Initial}, \code{InitialCostStart}\\
+Search and scaling &
+\code{Search}, \code{Solver}, \code{Algorithm}\\
+Heights and implementation &
+\code{ComputeBound}, \code{ComputeReload}, \code{GraphCost}, \code{GraphSimulation}, \code{GraphAlgorithm}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lead{Reproducibility.}
+In the directory \code{shortest-even-directed-cycle} run
+\code{lake build} followed by \code{bash scripts/verify.sh --replay}.
+The verification checks the axioms and replays the project declarations.
+It also checks which results from~\cite{Library} occur in the proof.
+In particular, \code{WSlope.Global.canonical_centers} gives the open set in
+Lemma~\ref{lem:open} from the exact lifts. The search uses
+\code{requested} and \code{UValueSearch.chooseSetting} as described
+in Section~\ref{sec:search}. The theorem \code{UCost.RCost.Protocol.execute}
+assembles the costed program for the scaling steps. The interpretation of
+the model, the match between the formal definition and the intended
+problem, and the exposition here remain matters for independent review.
+
+\lead{Attribution and preparation.}
+Sections~\ref{sec:regular}--\ref{sec:update} adapt the common-center
+and precision arguments of~\cite{Matoya} to the polynomial
+\eqref{eq:F}. OpenAI Codex was used extensively in developing the
+mathematical argument, preparing the Lean formalization, and drafting
+and revising the manuscript.
+
+\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{2pt}
+\raggedright
+\bibitem{BHK}
+A.~Bj\"orklund, T.~Husfeldt and P.~Kaski.
+The shortest even cycle problem is tractable.
+\href{https://arxiv.org/abs/2111.02992v1}{arXiv:2111.02992v1}, 2021.
+\emph{STOC}, 2022, \doi{10.1145/3519935.3520030}.
+Journal version, \emph{SIAM Journal on Computing}, 2024,
+\doi{10.1137/22M1538260}.
+
+\bibitem{Chen}
+B.~Chen, B.~Cui, H.~Li, X.~Miao and H.~Wang.
+Fast odd-permutation sums in characteristic two and shortest even
+directed cycles. \href{https://arxiv.org/abs/2609.12021v3}{arXiv:2609.12021v3},
+2026.
+
+\bibitem{Matoya}
+K.~Matoya. A strongly polynomial algorithm for weighted Edmonds'
+problem with bounded coefficient rank.
+\href{https://hexagonmath.org/pdf/2612.10471v2}{Hexagon 2612.10471v2},
+2026. \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+
+\bibitem{Library}
+K.~Matoya. Lean formalization for weighted Edmonds' problem.
+\href{https://github.com/tomabou/math/tree/927464a6a824f3e530491500d80ec5b12be2a3e4/weighted-edmonds}{\code{tomabou/math}, \code{weighted-edmonds}, revision \code{927464a6a824}}.
+In particular the modules \code{Local.Parametrization},
+\code{Search.Requests}, \code{Search.Selection},
+\code{Algorithm.Resolver} and \code{Model.Trace}.
+
+\bibitem{McC}
+W.~McCuaig. P\'olya's permanent problem.
+\emph{Electronic Journal of Combinatorics} \textbf{11}(1), R79, 2004.
+
+\bibitem{MRST}
+W.~McCuaig, N.~Robertson, P.~D.~Seymour and R.~Thomas.
+Permanents, Pfaffian orientations, and even directed circuits
+(extended abstract). \emph{STOC}, 402--405, 1997.
+
+\bibitem{RST}
+N.~Robertson, P.~D.~Seymour and R.~Thomas.
+Permanents, Pfaffian orientations, and even directed circuits.
+\emph{Annals of Mathematics} \textbf{150}(3), 929--975, 1999.
+
+\bibitem{VY}
+V.~V.~Vazirani and M.~Yannakakis.
+Pfaffian orientations, 0--1 permanents, and even cycles in directed graphs.
+\emph{Discrete Applied Mathematics} \textbf{25}(1--2), 179--190, 1989.
+
+\bibitem{Younger}
+D.~H.~Younger. Graphs with interlinked directed circuits.
+\emph{Proceedings of the Midwest Symposium on Circuit Theory},
+vol.~2, XVI2.1--XVI2.7, 1973.
+
+\bibitem{YZ}
+R.~Yuster and U.~Zwick. Finding even cycles even faster.
+\emph{SIAM Journal on Discrete Mathematics} \textbf{10}(2), 209--222, 1997.
+\end{thebibliography}
+\end{document}

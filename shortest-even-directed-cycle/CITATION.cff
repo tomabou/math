@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: Please cite the manuscript and specify the exact revision of the Lean sources used.
+type: software
+title: A Deterministic Polynomial-Time Algorithm for the Shortest Even Directed Cycle
+authors:
+- family-names: Matoya
+  given-names: Kazuki
+  orcid: https://orcid.org/0009-0003-6714-827X
+version: 0.1.0
+repository-code: https://github.com/tomabou/math
+keywords:
+- directed cycles
+- graph algorithms
+- derandomization
+- odd permutations
+- Lean 4
+- formal verification
+preferred-citation:
+  type: unpublished
+  title: A Deterministic Polynomial-Time Algorithm for the Shortest Even Directed Cycle
+  authors:
+  - family-names: Matoya
+    given-names: Kazuki
+    orcid: https://orcid.org/0009-0003-6714-827X
+  year: 2027
+  notes: Preprint with accompanying Lean 4 formalization.
