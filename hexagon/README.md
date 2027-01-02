@@ -1,8 +1,8 @@
-# Eighteen papers on combinatorial optimization and symbolic matrices
+# Nineteen papers on combinatorial optimization and symbolic matrices
 
 [Kazuki Matoya](https://orcid.org/0009-0003-6714-827X) · [Hexagon profile](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e) · [日本語](README.ja.md) · [Assumptions and bounds](bounds.md) · [BibTeX](matoya.bib) · [LaTeX template](template/)
 
-This guide groups 16 Hexagon papers, the [NR53 manuscript](../weighted-linear-matroid-parity-nr53/), and the [delta-matroid scaling manuscript](../weighted-linear-delta-matroid-intersection-scaling/) on GitHub by problem. Paper numbers link to the Hexagon version history. Lean declarations link to specific commits. When citing a result, identify the manuscript version and the proof revision separately.
+This guide groups 19 papers by problem. Paper numbers link to the Hexagon version history. Lean declarations link to specific commits. When citing a result, identify the manuscript version and the proof revision separately.
 
 ## Where to start
 
@@ -53,6 +53,14 @@ Can we orient the edges so that every perfect matching has the same sign in the 
 
 [English PDF](../pfaffian-recognition/paper/main.pdf) · [TeX](../pfaffian-recognition/paper/main.tex) · [日本語 PDF](../pfaffian-recognition/paper/main-ja.pdf) · [日本語 TeX](../pfaffian-recognition/paper/main-ja.tex) · [Paper record](../pfaffian-recognition/paper/RECORD.md) · [`Pfaffian.pfaffian_recognition_in_p`](https://github.com/tomabou/math/blob/8b56052b7c97f34f34882b74042a18db7626b1a9/pfaffian-recognition/PfaffianRecognition/Main.lean#L120)
 
+## Directed graphs
+
+### [A Deterministic Polynomial-Time Algorithm for the Shortest Even Directed Cycle](../shortest-even-directed-cycle/)
+
+Two opposite arcs form a cycle of length two. Traversing a directed triangle twice gives an even walk but repeats vertices. The deterministic algorithm finds a shortest simple even directed cycle in polynomial time or reports that none exists.
+
+[Paper](../shortest-even-directed-cycle/paper/main.pdf) · [SEDC.shortest_even_directed_cycle](https://github.com/tomabou/math/blob/fcd490c358f38d28a2af28a7f5563c3da3c639f1/shortest-even-directed-cycle/SEDC.lean#L25) · [Verification](../shortest-even-directed-cycle/docs/Verification.md)
+
 ## Matroid parity
 
 ### [2612.04817](https://hexagonmath.org/2612.04817) · Improved Deterministic Time Bounds for Linear Matroid Parity over Arbitrary Fields
@@ -73,7 +81,7 @@ The [linear matroid parity algorithm](https://hexagonmath.org/2612.04817v1) take
 
 [PDF](../weighted-linear-matroid-parity/paper/main.pdf) · [TeX](../weighted-linear-matroid-parity/paper/main.tex) · [Guarantees and history](../weighted-linear-matroid-parity/paper/RECORD.md) · [`WeightedLinearMatroidParity.timeBound`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/Lean/PortEpochWeightedParityMain.lean#L9)
 
-### [NR53](../weighted-linear-matroid-parity-nr53/) · A deterministic $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ algorithm for weighted linear matroid parity
+### [2701.00763](https://hexagonmath.org/2701.00763) · [NR53](../weighted-linear-matroid-parity-nr53/) · A deterministic $\widetilde O_{F,\varepsilon}(nr^{5/3+\varepsilon}\log(W+2))$ algorithm for weighted linear matroid parity
 
 In the [three-pair example](../weighted-linear-matroid-parity-nr53/README.md#start-with-three-pairs), the pair of weight 5 rules out both pairs of weight 3. The two lighter pairs together give 6. NR53 maximizes total weight subject to joint column independence, even for matrices with dependent rows. Processing signed integer weights one digit at a time gives a running time linear in the column count up to logarithmic factors for fixed row count and weight bound.
 
@@ -93,7 +101,7 @@ The [deterministic algorithm](https://hexagonmath.org/2612.04675v2) handles orde
 
 [PDF](../deltamatroid-intersection/paper/main.pdf) · [TeX](../deltamatroid-intersection/paper/main.tex) · [Guarantees and history](../deltamatroid-intersection/paper/RECORD.md) · [`Delta.weighted_delta_intersection`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection/Delta/Main.lean#L50)
 
-### [Scaling](../weighted-linear-delta-matroid-intersection-scaling/) · Weighted Linear Delta-Matroid Intersection in Deterministic $O_\varepsilon(N^{5/2+\varepsilon}\log(2+W))$ Time
+### [2701.00775](https://hexagonmath.org/2701.00775) · [Scaling](../weighted-linear-delta-matroid-intersection-scaling/) · Weighted Linear Delta-Matroid Intersection in Deterministic $O_\varepsilon(N^{5/2+\varepsilon}\log(2+W))$ Time
 
 [04675](https://hexagonmath.org/2612.04675) gives a deterministic $O(N^5)$ bound for weights in an ordered field. For signed integers of magnitude at most $W$, processing one digit at a time gives $O_\varepsilon(N^{5/2+\varepsilon}\log(2+W))$ operations for fixed $\varepsilon>0$. The algorithm returns an optimum with both private completions or reports infeasibility.
 

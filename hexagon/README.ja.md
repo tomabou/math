@@ -1,8 +1,8 @@
-# 組合せ最適化と記号行列の18本
+# 組合せ最適化と記号行列の19本
 
 [Kazuki Matoya](https://orcid.org/0009-0003-6714-827X) · [Hexagon の投稿者ページ](https://hexagonmath.org/users/user_e73cc5d0-fd2b-4a93-9838-c080080ac94e) · [English](README.md) · [計算量・仮定の一覧](bounds.md) · [BibTeX](matoya.bib) · [共通 LaTeX](template/README.ja.md)
 
-Hexagon 掲載の16本と、GitHub で公開している [NR53 の原稿](../weighted-linear-matroid-parity-nr53/README.ja.md)、[デルタマトロイド交差のスケーリング法](../weighted-linear-delta-matroid-intersection-scaling/README.ja.md) を問題別にまとめました。論文番号からは Hexagon の版履歴を、Lean の宣言名からは検証対象のコミットにある定理を開けます。
+19本の論文を問題別にまとめました。論文番号からは Hexagon の版履歴を、Lean の宣言名からは検証対象のコミットにある定理を開けます。
 
 ## 読む順序
 
@@ -53,6 +53,14 @@ Hexagon 掲載の16本と、GitHub で公開している [NR53 の原稿](../wei
 
 [English PDF](../pfaffian-recognition/paper/main.pdf) · [TeX](../pfaffian-recognition/paper/main.tex) · [日本語 PDF](../pfaffian-recognition/paper/main-ja.pdf) · [日本語 TeX](../pfaffian-recognition/paper/main-ja.tex) · [論文情報](../pfaffian-recognition/paper/RECORD.md) · [`Pfaffian.pfaffian_recognition_in_p`](https://github.com/tomabou/math/blob/8b56052b7c97f34f34882b74042a18db7626b1a9/pfaffian-recognition/PfaffianRecognition/Main.lean#L120)
 
+## 有向グラフ
+
+### [偶数長の最短単純有向閉路を求める決定性多項式時間アルゴリズム](../shortest-even-directed-cycle/README.ja.md)
+
+逆向きの辺が対になっていれば長さ2の閉路ができます。一方、三角形を2周すると頂点が重複するため、単純閉路にはなりません。ブール隣接行列から、偶数長の単純有向閉路のうち最短のものを辺集合として返します。存在しない場合は全成分が偽の行列を返します。
+
+[日本語版](../shortest-even-directed-cycle/paper/main-ja.pdf) · [図解](../shortest-even-directed-cycle/paper/guide-ja.pdf) · [SEDC.shortest_even_directed_cycle](https://github.com/tomabou/math/blob/fcd490c358f38d28a2af28a7f5563c3da3c639f1/shortest-even-directed-cycle/SEDC.lean#L25) · [検証手順](../shortest-even-directed-cycle/docs/Verification.md)
+
 ## マトロイドパリティ
 
 ### [2612.04817](https://hexagonmath.org/2612.04817) · 任意の体での線形マトロイドパリティ
@@ -73,7 +81,7 @@ Hexagon 掲載の16本と、GitHub で公開している [NR53 の原稿](../wei
 
 [PDF](../weighted-linear-matroid-parity/paper/main.pdf) · [TeX](../weighted-linear-matroid-parity/paper/main.tex) · [保証範囲と履歴](../weighted-linear-matroid-parity/paper/RECORD.md) · [`WeightedLinearMatroidParity.timeBound`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/Lean/PortEpochWeightedParityMain.lean#L9)
 
-### [NR53](../weighted-linear-matroid-parity-nr53/README.ja.md) · 符号付き整数重みの線形マトロイドパリティ
+### [2701.00763](https://hexagonmath.org/2701.00763) · [NR53](../weighted-linear-matroid-parity-nr53/README.ja.md) · 符号付き整数重みの線形マトロイドパリティ
 
 [4 行 3 対の例](../weighted-linear-matroid-parity-nr53/README.ja.md#原稿の-4-行-3-対の例)では、重み 5 の対を取ると、残りのどちらの対を加えても同じ列が重複します。軽い二対を選べば 4 列が一次独立になり、合計は $3+3=6$ です。NR53 はこのように、選んだ列がすべて一次独立になる範囲で総重みを最大化します。符号付き整数重みを一桁ずつ処理することで、行数と重みの上限が固定なら、計算量は対数因子を除いて列数に比例します。
 
@@ -93,7 +101,7 @@ Hexagon 掲載の16本と、GitHub で公開している [NR53 の原稿](../wei
 
 [PDF](../deltamatroid-intersection/paper/main.pdf) · [TeX](../deltamatroid-intersection/paper/main.tex) · [保証範囲と履歴](../deltamatroid-intersection/paper/RECORD.md) · [`Delta.weighted_delta_intersection`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection/Delta/Main.lean#L50)
 
-### [Scaling](../weighted-linear-delta-matroid-intersection-scaling/README.ja.md) · 整数重みの線形デルタマトロイド交差のスケーリング法
+### [2701.00775](https://hexagonmath.org/2701.00775) · [Scaling](../weighted-linear-delta-matroid-intersection-scaling/README.ja.md) · 整数重みの線形デルタマトロイド交差のスケーリング法
 
 [04675](https://hexagonmath.org/2612.04675) は順序体上の重みに対して $O(N^5)$ 演算を保証します。重みが絶対値 $W$ 以下の整数なら、一桁ずつ処理することで、固定した $\varepsilon>0$ ごとに $O_\varepsilon(N^{5/2+\varepsilon}\log(2+W))$ 演算で最適解と両側の証人を求めるか、実行不能と判定できます。
 

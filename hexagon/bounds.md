@@ -91,6 +91,16 @@ Notation is local to each paper. The models count different operations. Read the
 
 [Theorem 1 and verification scope](../pfaffian-recognition/paper/RECORD.md) · [`Pfaffian.pfaffian_recognition_in_p`](https://github.com/tomabou/math/blob/8b56052b7c97f34f34882b74042a18db7626b1a9/pfaffian-recognition/PfaffianRecognition/Main.lean#L120)
 
+## Directed graphs
+
+### [A Deterministic Polynomial-Time Algorithm for the Shortest Even Directed Cycle](../shortest-even-directed-cycle/)
+
+**Input and output.** Given an n × n Boolean adjacency matrix, the algorithm returns the edge set of a shortest simple even directed cycle as a Boolean matrix, or the all-false matrix if none exists.
+
+**Cost.** A fixed power of $(n+2)$ bounds both the operation count and intermediate bit lengths in the same deterministic execution. The result gives no practical exponent.
+
+[Paper](../shortest-even-directed-cycle/paper/main.pdf) · [SEDC.shortest_even_directed_cycle](https://github.com/tomabou/math/blob/fcd490c358f38d28a2af28a7f5563c3da3c639f1/shortest-even-directed-cycle/SEDC.lean#L25) · [Verification](../shortest-even-directed-cycle/docs/Verification.md)
+
 ## Matroid parity
 
 ### [2612.04817](https://hexagonmath.org/2612.04817) · Linear Matroid Parity over Arbitrary Fields
@@ -135,7 +145,7 @@ Notation is local to each paper. The models count different operations. Read the
 
 [Theorem 1.1 and verification scope](../weighted-linear-matroid-parity/paper/RECORD.md) · [`WeightedLinearMatroidParity.timeBound`](https://github.com/tomabou/math/blob/a9c74f3ff31b340994f0bbb70b8bc4939671ff82/weighted-linear-matroid-parity/Lean/PortEpochWeightedParityMain.lean#L9)
 
-### [NR53](../weighted-linear-matroid-parity-nr53/) · Maximum-Weight Independent Pairs with Integer Weights
+### [2701.00763](https://hexagonmath.org/2701.00763) · [NR53](../weighted-linear-matroid-parity-nr53/) · Maximum-Weight Independent Pairs with Integer Weights
 
 | Question | Result |
 |---|---|
@@ -179,7 +189,7 @@ Notation is local to each paper. The models count different operations. Read the
 
 [Theorem 1 and verification scope](../deltamatroid-intersection/paper/RECORD.md) · [`Delta.weighted_delta_intersection`](https://github.com/tomabou/math/blob/c3d168765d78454c491ab5cd581886c3f1e038ca/deltamatroid-intersection/Delta/Main.lean#L50)
 
-### [Scaling](../weighted-linear-delta-matroid-intersection-scaling/) · Weighted Linear Delta-Matroid Intersection with Integer Weights
+### [2701.00775](https://hexagonmath.org/2701.00775) · [Scaling](../weighted-linear-delta-matroid-intersection-scaling/) · Weighted Linear Delta-Matroid Intersection with Integer Weights
 
 | Question | Result |
 |---|---|
